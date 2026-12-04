@@ -8,10 +8,273 @@ How each answer is written:
   Then code / calculation / table wherever the question asks for it.
 
 
+================================================================================
+INDEX - ALL QUESTIONS AND FOLLOW-UP FAQs
+================================================================================
+
+Q12. Explain 3
+       FAQ 12.1 - From a developer's perspective, in what scenarios do we
+                  use processes and in what scenarios do we use threads
+                  while coding?
+       FAQ 12.2 - What are the considerations and precautions while
+                  handling processes and threads?
+       FAQ 12.3 - While coding, how do process state transitions actually
+                  happen?
+       FAQ 12.4 - How do training an ML model and image processing keep
+                  the CPU busy all the time? (Why are they CPU-bound?)
+       FAQ 12.5 - How do you check what process is running using its PID
+                  on a normal laptop? How do you check PIDs inside a
+                  container and inside a VM? Who actually assigns the
+                  PID?
+       FAQ 12.6 - PRACTICAL ASSIGNMENT - Open an app, find its PID and
+                  thread count, inspect individual threads (TIDs) with
+                  Process Explorer, watch its CPU, memory, and network
+                  usage, then end it and see what changes.
+
+Q13. Explain the four necessary conditions for deadlock using two
+     transactions that acquire locks in opposite order. Compare
+     prevention, avoidance, and detection.
+       FAQ 13.1 - To prevent deadlock, must we break all 4 conditions, or
+                  is breaking just one condition enough?
+       FAQ 13.2 - What is deadlock (simple definition)? What does
+                  Peterson's solution say, and how do its turn and flag
+                  variables guarantee mutual exclusion between two
+                  processes? How does this map to a developer's real
+                  pessimistic-locking code?
+
+Q14. Compare FCFS, SJF, and Round Robin. For processes P1=5, P2=3, and
+     P3=1 with arrival time 0, draw the Gantt charts and calculate
+     average waiting time. Use quantum 2 for Round Robin and initially
+     queue processes in P1, P2, P3 order.
+
+Q15. Explain paging, virtual memory, page faults, and thrashing. What
+     happens from the moment a program accesses a page that is absent
+     from RAM?
+       FAQ 15.1 - While coding, how does our program affect paging and
+                  virtual memory?
+       FAQ 15.2 - In what scenarios do we need virtual memory?
+       FAQ 15.3 - When does thrashing happen? Connect with real life and
+                  with programming / coding cases.
+       FAQ 15.4 - In virtual memory, how does the OS decide which program
+                  (data) is not needed and should be moved to disk? For
+                  example, on a server running many products/services,
+                  how does it decide what to transfer?
+       FAQ 15.5 - What is paging? Walk through, step by step, how the OS
+                  handles a page fault from the moment a program accesses
+                  a missing page - now seen as a DevOps engineer watching
+                  it happen on a real production server (PHP-FPM /
+                  Laravel), with the commands used to diagnose it and how
+                  swap is actually set up.
+       FAQ 15.6 - Explain memory allocation strategies - first fit, best
+                  fit, and worst fit - and how each relates to internal
+                  and external fragmentation. How do you check which one
+                  Ubuntu / a Laravel server actually uses, and what do you
+                  control as DevOps?
+
+Q16. Solve the producer-consumer problem with a bounded buffer using
+     semaphores. Explain the roles of empty, full, and mutex.
+
+Q17. Explain RAID levels (RAID 0, 1, 5, 10) and what problem each one
+     solves.
+
+Q18. Explain file allocation methods - contiguous, linked, and indexed
+     allocation.
+
+Q19. How does a DevOps engineer configure and troubleshoot swap, virtual
+     memory, software RAID, and file allocation on Ubuntu? List 20 useful
+     Linux commands - for each, show sample output, explain what it
+     means, and say when to use it.
+
+Q20. Explain user mode and kernel mode. What is the use of having two
+     modes? Give a real-time application example of a mode switch.
+       FAQ 20.1 - On a real Ubuntu/Laravel server, where exactly do user
+                  mode and kernel mode sit, and how do I observe the
+                  switch with DevOps commands (ps, strace, top, namei)?
+
+
 --------------------------------------------------------------------------------
 Q12. Explain processes and threads. Draw a process-state diagram showing ready,
      running, and waiting states, with the events that cause each transition.
 --------------------------------------------------------------------------------
+Practical Aspect
+Open Task Manager and check PIDs
+- Press Ctrl + Shift + Esc to open Task Manager.
+- If Windows 10 opens it in compact view, click More details at the bottom.
+- Open the Processes tab to see running apps and background processes, along with their CPU, memory, disk, and network usage.
+- Open the Details tab to see the PID (Process ID) of each process.
+- A process is a running instance of a program. Its PID identifies that instance while it is running.
+2. Show the thread count
+- In the Details tab, right-click any column heading and choose Select columns.
+- Check Threads and click OK.
+- If a chrome.exe process (for example, PID 4200) shows 23 in the Threads column, that process has 23 threads.
+- The Threads column shows the total count for that PID. To see what each thread is doing, you need a tool that shows individual threads.
+3. Understand why Chrome has multiple PIDs
+- Chrome divides its work across several processes. That is why you may see multiple chrome.exe rows with different PIDs.
+- The main browser process manages windows, tabs, and the browser interface.
+- Renderer processes handle webpage content.
+- The GPU process helps draw graphics and display video.
+- The network service process handles internet requests and downloads.
+- Chrome can also use separate processes for extensions.
+- Separating the work helps contain failures. For example, a renderer can crash while the rest of Chrome stays open.
+4. Understand how multiple threads work
+- A thread is a unit of execution within a process that the operating system can schedule.
+- When you open a webpage, Chrome can fetch data, draw the content it already has, play a video, and respond when you scroll. It distributes this work across threads and processes.
+- On different CPU cores, threads can run in parallel. On a single core, the operating system can switch between them.
+- This helps Chrome stay responsive while other work is in progress.
+5. Understand what threads share
+- Threads inside the same process share that process’s memory. For example, the 23 threads in Chrome process PID 4200 share its memory space.
+- Each thread has its own stack, CPU register state, and program counter. The program counter tracks where the thread is in its instructions.
+- Separate Chrome processes (for example, PID 4200 and PID 5812) have their own memory spaces. They can exchange information through inter-process communication (IPC).
+6,HolidayLandmark processes and PIDs
+- HolidayLandmark uses multiple PHP-FPM worker processes (for example, PIDs 24110, 24111, and 24112). Each handles one PHP request at a time.
+- A PHP-FPM worker (PID 24110) can load trip listings for a tourist.
+- A PHP-FPM worker (PID 24111) can load the dashboard for an organizer.
+- A PHP-FPM worker (PID 24112) can load My Bookings for another tourist.
+- The same worker (PID 24112) can handle a different feature on its next request.
+7. File uploads and email notifications
+- Choosing a file in a form happens on the user’s device.
+- When the browser sends the file to the server, an available PHP-FPM worker (for example, PID 24110) handles the upload request.
+- If Laravel queues an email notification, a separate queue worker (for example, PID 24200) can send it in the background.
+8. Slow queries and heavy calculations
+- A slow database query or heavy calculation keeps the assigned worker (for example, PID 24111) busy for longer.
+- Other workers (PIDs 24110 and 24112 in this example) can continue handling requests. If every worker in the pool (PIDs 24110, 24111, and 24112 in this example) is busy, new requests may have to wait.
+9. Threads and shared memory
+- Threads within the same process share that process’s memory.
+- Music app example. One thread can play a song while another lets you browse albums. Both can access details about the currently playing song.
+- Video app example. Video playback continues while you browse the video library.
+- Messaging app example. A photo downloads while you continue reading the chat.
+10.How Does Each Thread Keep Its Own Local Variables, Stack, and CPU Registers?
+| What each thread has | How it stays separate | HolidayLandmark example in one process (PID 24111) |
+|---|---|---|
+| **Local variables** | Each thread has its own function calls. A local variable for a call can be stored in that thread’s stack frame or in a CPU register. | Thread 1 uses `organizerId = 42` to render the dashboard. Thread 2 uses `bookingId = 815` to process a booking. |
+| **Stack** | Each thread has its own stack and a stack pointer that tracks its current position. The stack holds information about active function calls. | Thread 1 has `renderDashboard() → loadSummary()` on its stack. Thread 2 has `processBooking() → calculateTotal()` on its stack. |
+| **CPU registers** | Each thread has its own register state. When the CPU switches threads, the operating system saves the outgoing thread’s register state and restores the incoming thread’s state. | Thread 1 can resume calculating the dashboard subtotal. Thread 2 can resume calculating the booking total. |
+11 Running and Idle states
+- When a user opens the HolidayLandmark dashboard, an available worker (for example, PID 24111) becomes Running while it handles the request.
+- After sending the response, the same worker (PID 24111) becomes Idle if it has no other request to handle. The dashboard can stay open in the browser.
+- If applying a booking filter sends a new API request, the same worker (PID 24111) or another available worker (for example, PID 24112) becomes Running to handle it.
+- The same worker (PID 24111) can go from Idle → Running → Idle many times while keeping its PID.
+===========QUESTIONS====================
+section wise
+1. Process and PID interview questions
+Q1 In computer organization, what are the stack, CPU registers, and the program counter? Where is each located, and what role does it play during program execution?
+| Component | What it is | Where it lives | What it does |
+|---|---|---|---|
+| **Stack** | An area of memory organized as **Last In, First Out (LIFO)** | In the program’s memory | Tracks active function calls. It can hold local variables, saved values, and return addresses. |
+| **CPU registers** | Small, fast storage locations | Inside the CPU | Hold values and addresses the CPU uses directly while executing instructions. |
+| **Program counter (PC)** | A special CPU register | Inside the CPU | Tracks the instruction address from which execution continues. |
+| **Stack pointer (SP)** | A special CPU register | Inside the CPU | Holds the address of the current top of the stack. |
+How they work together in HolidayLandmark
+1. Call a function. renderDashboard() calls calculateBookingTotal(). The CPU jumps to the function’s instructions, and the program saves a return address so execution can resume in renderDashboard() afterward.
+2. Use the stack. The called function can reserve space on the stack for local values and saved registers. The stack pointer tracks the top of that space.
+3. Calculate using registers. The CPU can put 2 guests and 1500 rupees per guest in registers, multiply them, and hold 3000 in a register.
+4. Return to the caller. The function releases its stack space. Execution continues at the saved return address in renderDashboard().
+Q1. Why does Google Chrome have multiple PIDs?
+
+Chrome runs several processes for work such as managing the browser interface, rendering pages, drawing graphics, and handling network requests.
+Windows assigns each process its own PID. Several chrome.exe rows can therefore have the same name and different PIDs.
+Practical check. Press Ctrl + Shift + Esc → Details and look for the different PIDs next to chrome.exe.
+Q2. Does a PID change when a process becomes idle?
+
+The PID stays the same while the process is alive.
+Example. A HolidayLandmark PHP-FPM worker (PID 24111) handles the dashboard request, sends the response, and then waits for its next request. It can go from Idle → Running → Idle while keeping PID 24111.
+If the worker exits, its PID can eventually be reused. Check the process name and start time when you need to verify that it is still the same instance.
+Q3. What is the difference between PID and PPID?
+
+PID identifies a process. PPID identifies its parent process.
+Example. A PHP-FPM master process (PID 24090) starts a worker (PID 24111). The worker’s PPID is 24090.
+Practical check on Ubuntu. Run ps -o pid,ppid,stat,args -p 24111 using an actual worker PID from your server.
+Q4. Can a worker be busy even when CPU usage is low?
+
+Yes. A PHP-FPM worker (PID 24111) can be busy handling a dashboard request while it waits for MariaDB to return query results.
+PHP-FPM can report the worker as Running because it has an active request. Linux can show the process sleeping because it is waiting for a result. These describe two different things.
+2. Threads interview questions
+Q5. If Chrome PID 4200 shows 23 threads, what does that mean?
+
+The Chrome process (PID 4200) contains 23 threads at that moment. The count includes threads that are waiting.
+Practical check. In Windows Task Manager, go to Details → right-click a column heading → Select columns → Threads.
+Q6. What do threads inside one process share?
+
+Threads share their process’s memory space. Each thread has its own stack and CPU execution state, including its program counter.
+Example. In a music app, one thread can play audio while another updates the library interface. Both can access shared information about the song currently playing.
+Q7. Can two threads run at the same time on one CPU core?
+
+On one logical CPU, the operating system switches between runnable threads. This lets tasks make progress concurrently.
+With multiple logical CPUs, two threads can execute in parallel.
+Q8. Does a slow HolidayLandmark request block every other request?
+
+A slow query keeps the assigned PHP-FPM worker (PID 24111) busy. Other available workers (PIDs 24110 and 24112) can still handle requests.
+If all workers are busy, new requests may have to wait. A shared bottleneck, such as an overloaded database, can slow several workers at once.
+
+Container and PID interview questions
+
+9.. Does a Docker container have a PID?
+- The processes inside the container have PIDs. Docker can report the host PID of the container’s main process.
+- With Docker’s default PID namespace isolation, the main process is PID 1 inside the container. The Linux host can see that same process under a different PID.
+Where you look	Example PID	What it identifies
+Inside the HolidayLandmark container	1	The container’s main process
+On the Ubuntu Docker host	28740	The same process as seen by the host
+Think of Flat 1 in Building A and Flat 1 in Building B. Each building starts its flat numbering at 1. The full address tells you which flat you mean.
+Q10. How can two containers both show PID 1?
+- Each container can have its own PID namespace, which gives it a separate view of process IDs.
+- A HolidayLandmark web container can have its own PID 1, and a separate Laravel queue container can also have its own PID 1. On the same Linux host, those two processes have different host PIDs.
+Think of Flat 1 in Building A and Flat 1 in Building B. Each building starts its flat numbering at 1. The full address tells you which flat you mean.
+| Container | First process | PID inside its container | PID on the Linux host |
+|---|---|---:|---:|
+| HolidayLandmark web | PHP-FPM master | `1` | `28740` |
+| HolidayLandmark queue | Laravel queue worker | `1` | `28810` |
+Q11. What happens when PID 1 exits inside a container?
+- The container stops when its main process exits. A configured restart policy can start it again.
+- Example. If the main process in your HolidayLandmark queue container is php artisan queue:work and it exits, the queue container stops. A separate web container can remain running.
+Q12. Can one container run multiple processes and threads?
+- Yes. A container running PHP-FPM can have a master process and several worker processes. Each worker has its own PID, and each process can have one or more threads.
+- Example. If PHP-FPM starts directly as the container’s main process, the master can be PID 1 inside the container and its workers can have their own container PIDs.
+13.How are process IDs (PIDs) assigned in an AWS virtual machine and its Docker containers?
+How does this compare with how Windows assigns PIDs and displays them in Task Manager?
+AWS provides the EC2 virtual machine. The operating system inside the VM assigns and manages PIDs. On a Linux VM, Docker typically gives a container its own PID namespace, so the same PHP worker can appear as PID 7 inside the container and PID 24111 on the VM.
+On your laptop, Windows assigns PIDs to its own processes, and Task Manager displays them. PIDs are local to their operating system or PID namespace, so the same number can identify different processes in different places.
+14.What is the difference between a host PID and a namespace-local PID, and why can the same process have both?
+A host PID is the process ID seen by the host operating system. A namespace-local PID is the process ID seen from inside a PID namespace, such as a Docker container.
+For example, the Linux kernel on your EC2 VM can assign the same HolidayLandmark PHP worker PID 24111 in the host namespace and PID 7 in the container’s namespace. Both are OS-assigned IDs for the same running process.
+4. Practical exercise on your Ubuntu Docker host
+Step 1. Find a running container.
+docker ps --format '{{.Names}}'
+
+Use its actual name in place of holidaylandmark-web below.
+
+Step 2. Find the main process’s PID on the host.
+docker inspect --format '{{.State.Pid}}' holidaylandmark-web
+
+Example output: 28740.
+
+Step 3. Check PID 1 from inside the container.
+docker exec holidaylandmark-web cat /proc/1/status
+
+Look for the Name and Pid lines. With the default separate PID namespace, the Pid line shows 1.
+
+Step 4. Match both PIDs from the host.
+ps -p 28740 -o pid,ppid,nlwp,stat,args
+rg '^NSpid:' /proc/28740/status
+
+- Replace 28740 with the host PID you found in Step 2.
+- NLWP shows the number of threads in that process.
+- If NSpid shows 28740 1, you have verified that host PID 28740 and container PID 1 identify the same running process
+1. How Docker identifies the container
+- Docker identifies a container by its Container ID. You can also refer to it by its container name, such as holidaylandmark-web.
+- When you run docker ps, the CONTAINER ID column identifies the container.
+2. What the host PID identifies
+- The host PID identifies the container’s main process as seen by the Linux host.
+- For example, Docker might identify holidaylandmark-web as container a1b2c3d4e5f6. Its main process might be PID 28740 on the host and PID 1 inside the container.
+- To see the host PID, run docker inspect --format '{{.State.Pid}}' holidaylandmark-web.
+
+Real-life example — A restaurant kitchen
+Imagine HolidayLandmark runs inside Kitchen No. 12 in a food court.
+- Kitchen No. 12 = Container ID a1b2c3d4e5f6. It identifies the entire kitchen.
+- Head chef’s badge No. 28740 = Host PID 28740. It identifies the head chef working in that kitchen. In HolidayLandmark, the head chef represents the main PHP-FPM process.
+- Other cooks have their own badges. They represent the PHP-FPM worker processes. One cook can prepare trip listings while another handles the organizer dashboard.
+
+==================================================================
+
 
 >> Operating System
    Definition : System software that manages hardware (CPU, memory, disk,
@@ -476,6 +739,402 @@ FAQ 12.4  How do training an ML model and image processing keep the CPU busy
    memory - every pixel or every weight is updated again and again, with
    nothing to wait for. So the CPU stays near 100%, and we speed it up with
    more cores, vectorized libraries, or GPUs - not with threads."
+
+
+FAQ 12.5  How do you check what process is running using its PID on a
+          normal laptop? How do you check PIDs inside a container and
+          inside a VM? Who actually assigns the PID?
+
+>> Who assigns the PID (the key fact)
+   Definition : The OPERATING SYSTEM KERNEL assigns a PID to every
+                running program - never Docker, never the application
+                itself. Your laptop also has an OS, and that OS kernel
+                gives a PID to Chrome, VS Code, Docker, and everything
+                else running on it, exactly the same way a server does.
+   Simple     : Laptop OS kernel -> assigns the PID. Docker -> only
+                STARTS container processes. Container's own PID
+                namespace -> gives that process its own, separate PID
+                VIEW (see Q12's main process-state answer above for what
+                a process actually is).
+
+   The chain, step by step:
+     Laptop OS kernel  -> assigns a real PID to every running program
+     Docker             -> starts the container's processes
+     Container's PID    -> gives the process INSIDE the container its
+     namespace             own, separate PID view (often starting at 1)
+
+>> Real-life example - AWS flat, Linux manager, Docker room
+   Definition : AWS gives you a FLAT (an EC2 VM). Inside that flat, the
+                building manager (Linux, the EC2 instance's own OS) gives
+                every worker/process an ID card called a PID. Docker then
+                builds a separate ROOM inside that flat (a container),
+                and inside that room, the first worker is called PID 1 -
+                a SEPARATE numbering system from the flat manager's own.
+
+   Real life                    | AWS / Docker
+   -------------------------------+----------------------------------------
+   Building                       | AWS data center
+   Flat                           | EC2 VM
+   Flat owner/manager             | Linux OS running inside the EC2 VM
+   Worker ID card                 | PID
+   Room inside the flat           | Docker container
+   First worker in the room       | PID 1 (inside that container)
+   A named worker                 | The HolidayLandmark application
+
+   Step by step:
+     1. You create an EC2 VM in AWS -> AWS gives you a flat.
+
+          AWS building
+          └── EC2 Flat
+
+     2. That EC2 VM runs Linux -> Linux is the flat manager; it gives an
+        ID number to every worker/process in the flat.
+
+          EC2 Flat
+          ├── Linux manager
+          ├── Worker PID 100 -> Docker
+          ├── Worker PID 120 -> SSH
+          └── Worker PID 150 -> HolidayLandmark
+
+     3. You run Docker -> Docker builds a separate ROOM inside the flat.
+
+          EC2 Flat
+          └── Docker
+              └── Container room
+
+     4. Docker starts HolidayLandmark inside that container -> inside
+        the room, the first worker gets ID number 1.
+
+          Container room
+          └── PID 1 -> HolidayLandmark app
+
+     5. From OUTSIDE the room, the SAME worker has a different ID - the
+        EC2 Linux manager still calls it PID 150:
+
+          EC2 Flat view:        PID 150 -> HolidayLandmark
+          Container room view:  PID 1   -> HolidayLandmark
+
+   It is the same worker, but two different ID systems:
+     - EC2/host PID  : the ID given by the flat manager (Linux on the EC2
+                       VM) - this is the REAL, host-wide PID.
+     - Container PID : the ID shown INSIDE the room (the Docker
+                       container's own PID namespace) - only meaningful
+                       inside that room.
+
+   Simple answer : AWS creates the flat (the EC2 VM). Linux gives real
+   PID numbers to every process on that VM. Docker builds a room (the
+   container) and shows the FIRST process inside that room as PID 1 -
+   both numbers are correct at the same time, they are just two
+   different views of one process.
+
+   On a normal laptop, Windows or Linux assigns Chrome, VS Code, and
+   Docker Desktop each a unique PID directly. When Docker starts a
+   container, the Linux kernel additionally creates a PID NAMESPACE for
+   that container - the container's first process becomes PID 1 inside
+   that namespace (this is Q12's PID 1 idea, and the full container-PID
+   depth is in the Virtualization-and-containers file's Q1/Q2), while the
+   SAME process also has a different, real PID on the host machine.
+
+>> Checking PIDs on a Windows laptop - click method
+   1. Press Ctrl + Shift + Esc to open Task Manager.
+   2. Click "More details" if it opened in simple view.
+   3. Open the Processes tab.
+   4. Right-click a column heading (e.g. "Name") -> "Select columns".
+   5. Tick "PID (Process identifier)" -> OK.
+   You now see a PID column next to every running application.
+
+>> Checking PIDs on a Windows laptop - command method
+    > tasklist
+    Image Name                     PID Session Name        Session#    Mem Usage
+    ========================= ======== ================ =========== ============
+    chrome.exe                    4520 Console                    1    250,120 K
+    Code.exe                      6812 Console                    1    320,480 K
+    docker-desktop.exe            7310 Services                   0    180,220 K
+
+    > tasklist /fi "PID eq 4520"      # find one process BY its PID
+
+   `tasklist` lists every currently running process together with its
+   PID.
+
+>> Checking PIDs on Linux or macOS
+    $ ps aux
+    USER   PID  %CPU %MEM     COMMAND
+    john  1200  1.2  3.4  /Applications/Google Chrome.app
+    john  1450  0.4  1.2  /Applications/Visual Studio Code.app
+    root  1800  0.2  0.8  dockerd
+
+    $ ps aux | grep -i chrome          # find one app by name
+    $ ps -p 1450 -o pid,user,cmd       # details for one known PID
+
+   `ps` lists active processes and their PID; `-p` selects one process
+   directly by the PID you already know.
+
+>> Checking PIDs inside a CONTAINER (two different views, same process)
+   Step 1 - from the laptop/host, list running containers:
+    $ docker ps
+    CONTAINER ID   IMAGE                  PORTS                    NAMES
+    a1b2c3d4e5f6   holidaylandmark:latest 0.0.0.0:8080->8080/tcp   holidaylandmark
+
+   Step 2 - see that container's processes, FROM THE HOST's point of view:
+    $ docker top holidaylandmark
+    UID   PID    PPID   C   STIME   TTY     TIME     CMD
+    root  1490   1480   0   10:12   ?       00:00:05 python app.py
+    root  1520   1490   0   10:12   ?       00:00:02 python worker.py
+
+   Step 3 - see the SAME processes, FROM INSIDE the container:
+    $ docker exec -it holidaylandmark ps aux
+    USER   PID  COMMAND
+    root     1  python app.py
+    root    20  python worker.py
+
+   Both are correct at the same time : inside the container the main app
+   is PID 1 (its own PID namespace); from the host, `docker top` shows
+   that exact same process as PID 1490 (the host's own, real PID). One
+   running process, two valid PID numbers, because each belongs to a
+   different PID namespace.
+
+>> Checking PIDs inside a VM
+   A VM has its OWN guest OS kernel, so it keeps a completely separate
+   process table from the host - there is no "two views of one process"
+   here, unlike the container case above.
+    $ ssh user@vm-ip
+    $ ps aux          # exactly the same command as a normal Linux laptop,
+                       # because to the VM's own kernel, it IS a normal
+                       # Linux machine
+
+>> VM vs container - PID assignment, side by side
+   Item                | VM                              | Container
+   ----------------------+-----------------------------------+--------------------------------
+   What it is            | A full virtual computer with its  | An isolated application
+                        | own OS                              | environment on the host OS
+   OS kernel              | Has its own GUEST OS kernel        | Shares the HOST's Linux kernel
+   PID assignment         | The VM's own OS assigns PIDs       | Host kernel assigns the real
+                        | inside the VM, independently        | PID; the container's PID
+                        | of the host                          | namespace shows its own view
+   Check command, inside  | ps aux (after SSH-ing in)          | docker exec -it container
+                        |                                      | ps aux
+   Check command, from    | SSH into the VM, then ps aux       | docker top container
+   outside                |                                      |
+
+   Why the difference exists : a VM boots a full OS, so it has its own
+   real process table, completely separate from the host's. A container
+   does NOT boot a full OS - it shares the host's kernel, but the kernel
+   gives it an isolated PID NAMESPACE, so the same process can honestly
+   be "PID 1" inside and some other PID on the host, at the same time.
+
+>> Practical flow, start to finish
+     Laptop OS
+     └── Docker Desktop / Docker Engine
+         └── Container: holidaylandmark
+             ├── PID 1  -> HolidayLandmark app
+             └── PID 20 -> worker
+
+    docker ps                              # 1. list running containers
+    docker top holidaylandmark             # 2. see its processes, host view
+    docker exec -it holidaylandmark ps aux # 3. see its processes, inside view
+
+   Interview one-liner: "The OS kernel always assigns the PID - on a
+   laptop that's Task Manager/tasklist on Windows or ps aux on Linux/
+   macOS; Docker never assigns PIDs itself, it just starts the process
+   and the kernel gives the container its own PID namespace. So the same
+   container process is honestly PID 1 inside the container (docker exec
+   ps aux) and a different real PID on the host (docker top) at the same
+   time. A VM is different - it boots its own kernel, so ps aux after
+   SSH-ing in is its own completely separate process table, not a second
+   view of anything on the host."
+
+
+FAQ 12.6  PRACTICAL ASSIGNMENT - Open an app, find its PID and thread
+          count, watch its CPU, memory, and network usage, then end it
+          and see what changes.
+
+>> What this assignment proves
+   Definition : A running app IS a process (or several processes), a
+                process has a PID, a process is made of threads, and all
+                the resource usage you see in Task Manager (CPU, memory,
+                network) is being measured PER PROCESS, live - not some
+                fixed number. Ending the process makes its PID and all
+                its threads disappear immediately, while the rest of the
+                system keeps running untouched.
+   Simple     : This is Q12's whole answer (processes, threads, states),
+                but you watch it happen with your own hands instead of
+                reading it.
+
+>> Step 1 - Find the app and its processes
+   1. Save your work and open Chrome or Edge with a single video tab.
+      Use a browser you are OK closing for this exercise.
+   2. Press Ctrl + Shift + Esc -> "More details" -> Processes tab.
+   3. Click the arrow next to the browser's name in the list. Notice
+      that ONE app can expand into SEVERAL processes - this is the
+      multi-process browser architecture (a separate process per tab/
+      extension, for isolation - the same "one crash shouldn't kill
+      everything" idea as Q12's process-vs-thread crash-effect table).
+   4. Right-click one of its entries -> "Go to details". Write down the
+      highlighted row's Name and PID.
+   5. Right-click a column heading -> "Select columns" -> enable
+      "Threads". Write down the thread count for that PID - e.g. PID
+      18004 | Threads 23 means that ONE browser process currently has 23
+      threads running inside it.
+
+>> Step 1b - Go deeper: see what those threads actually ARE
+   Definition : Task Manager's Threads column only gives you a COUNT -
+                it does not say what each thread is doing. To see
+                individual threads, you need Chrome's OWN Task Manager
+                (to find out what a PID is FOR) and Microsoft's Process
+                Explorer (to see each thread's ID and activity).
+
+   1. Find out what your PID is actually used for, inside Chrome:
+        - Switch to Chrome itself and press Shift + Esc to open CHROME's
+          own Task Manager (different from Windows Task Manager).
+        - Look for your PID (e.g. 18004) in the "Process ID" column - if
+          hidden, right-click a column header and enable it.
+        - Read the Task column next to it - you'll see things like a tab
+          name, "GPU Process", an extension, or a utility service. The
+          SAME PID can appear on several rows if those tasks share one
+          process (this is exactly Q12's point that one process can run
+          several pieces of work on shared memory/threads).
+
+   2. See the individual threads, with Process Explorer:
+        - Download and open Microsoft's Process Explorer (a free
+          Sysinternals tool).
+        - Find chrome.exe with the SAME PID you wrote down -> double-
+          click it -> open the "Threads" tab.
+        - Each row is now ONE THREAD inside that process, with its own
+          TID (Thread ID) - the per-thread equivalent of a PID.
+        - Click the CPU column to sort threads by how much CPU EACH ONE
+          is currently using.
+        - Select a thread near the top of that sorted list and click
+          "Stack". If readable function names are shown, they hint at
+          what that thread was doing when sampled; if you only see raw
+          addresses or generic "wait" functions, its exact job may not
+          be identifiable from the UI alone - that's normal and fine for
+          this exercise.
+
+   Try it live : play and pause your video tab while Process Explorer's
+   Threads list is open, sorted by CPU - watch which TIDs move up and
+   down the list as decoding work starts and stops. The TOTAL thread
+   count usually stays the same (e.g. still 23) even while CPU drops,
+   because existing threads simply go idle/wait rather than being
+   destroyed - only ENDING the process (Step 3 below) actually removes
+   threads.
+
+>> Step 2 - Watch CPU, memory, and network change
+   1. Go back to Processes. Note the browser's CPU, Memory, and Network
+      values while the video is PAUSED.
+   2. Play the video for 15-30 seconds and record the values again.
+   3. Pause it and watch for another 15 seconds.
+        - CPU usually DROPS once playback stops - decoding video frames
+          was the CPU-bound work (see FAQ 12.4's CPU-bound explanation).
+        - Memory can stay roughly the SAME, because the browser process
+          is still open and still holding what it already loaded.
+        - Network can spike in BURSTS even while paused, as the browser
+          buffers/downloads ahead of where playback actually is.
+   4. Open the Performance tab and click CPU, Memory, and Wi-Fi/Ethernet.
+      These graphs show usage for the WHOLE LAPTOP. The Processes tab
+      shows usage attributed to just the one app/process - the same
+      distinction DevOps tools make between system-wide and per-process
+      metrics (compare `top`'s overall us/sy/wa vs `pidstat` per process,
+      from FAQ 15.5).
+
+>> Step 3 - End the app and check what disappears
+   1. Go back to Processes. Select the browser's whole group and click
+      "End task".
+   2. Switch to Details and check whether the EXACT PID you wrote down
+      has disappeared. Some browser background processes may remain, so
+      check your SPECIFIC PID, not just "is Chrome still listed anywhere".
+   3. Go back to Performance and compare the graphs - other apps can
+      still freely use CPU, RAM, and network; nothing else was affected.
+   4. Reopen the browser and check its PID again. You will usually see a
+      DIFFERENT PID, because starting the browser again creates a brand
+      new process - a PID is never reused for the "same" app across a
+      fresh launch (this is New -> Ready -> Running from Q12's process-
+      state diagram, happening again from scratch).
+
+   Record your own results:
+   Observation          | Paused | Playing | After End task
+   -----------------------+--------+---------+-----------------
+   Browser CPU            |        |         |
+   Browser memory         |        |         |
+   Browser network        |        |         |
+   Thread COUNT (Task Mgr)|        |         |
+   Busiest TID (Proc Exp) |        |         |
+   Is your PID still      |        |         |
+   visible?               |        |         |
+
+   ACTUALLY RUN (live, via PowerShell instead of the GUI tools - same
+   idea, just scripted): app = Notepad (Windows 11's modern, packaged
+   Notepad, not the old lightweight one - that's why it has so many
+   threads/memory for "just a text editor").
+   Observation             | Just opened | After 10s idle | After End task
+   ------------------------+-------------+----------------+----------------
+   PID                     | 29948       | 29948          | gone (confirmed)
+   Thread COUNT            | 44          | 44 (unchanged) | 0 - process gone
+   CPU (sec, cumulative)   | 3.28        | 4.03           | -
+   Memory (Working Set)    | 201.27 MB   | 202.53 MB      | freed
+   Network (TCP conns)     | none        | none           | -
+   Busiest TID (by CPU)    | 14184 (0.92s), then 9856, 12928, 36860...| same TID still busiest | thread gone with process
+   New PID after reopen    | -           | -              | 25788 (different - confirms PID is never reused)
+
+   What this run shows, point by point:
+   - 44 threads existed the instant the process started, and the count
+     did NOT change after 10 idle seconds - threads are created up
+     front for the app's subsystems (UI, text rendering, spell-check,
+     etc.), they just sit in a Wait state when there's no work, exactly
+     like FAQ 12.6's "idle thread is not a destroyed thread" point.
+   - CPU only crept up by ~0.75s in 10 idle seconds - that's background
+     OS/UI housekeeping, not real work, because nobody was typing.
+   - Memory stayed almost flat (201 -> 202 MB) - an idle process holds
+     onto what it already loaded; it doesn't grow just by existing.
+   - Checking Get-NetTCPConnection for this PID returned nothing - a
+     local text editor has no reason to open a network socket, unlike
+     a browser streaming video (FAQ 12.6's network-burst point is a
+     browser-specific, not a general-process, behavior.
+   - Stop-Process ended PID 29948, and it immediately could not be
+     found - proving a process and ALL its threads vanish together,
+     with nothing surviving on their own.
+   - Reopening Notepad produced PID 25788, not 29948 - a fresh launch
+     is always New -> Ready -> Running from scratch; Windows never
+     hands the old PID back to the "same" app.
+
+   What to observe, specifically for threads:
+   Action               | What to check
+   -----------------------+---------------------------------------------
+   Pause the video        | Record PID, thread count, and CPU. Threads
+                          | can still EXIST while CPU usage is low - a
+                          | thread that is idle/waiting is not a thread
+                          | that was destroyed.
+   Play the video          | Watch PER-THREAD CPU usage in Process
+                          | Explorer. If your chosen process barely
+                          | changes, check another browser PID - one
+                          | handling decoding will show higher CPU.
+   End the browser task    | Check whether your recorded PID disappears.
+                          | When that process ends, every one of its
+                          | threads ends with it - none survive on their
+                          | own.
+
+   What to remember from the experiment : the browser is the APP. Each
+   row in Details is a PROCESS, with its own PID. The Threads column
+   counts HOW MANY threads exist inside that one process; Process
+   Explorer's per-TID CPU column shows WHICH of them are actually doing
+   work right now - thread COUNT and thread ACTIVITY are two different
+   numbers, and the count can stay flat even while activity swings from
+   0% to near 100% and back. When the process ends, its PID disappears
+   and every thread inside it stops with it - nothing survives a
+   process's death except what it had already written to disk or sent
+   over the network before it closed.
+
+   Interview one-liner: "I can show this live in Task Manager - one
+   browser app expands into several processes, each with its own PID and
+   thread count; CPU tracks actual decoding work and drops the moment
+   playback pauses, memory stays flat because the process is still
+   resident, and network still bursts in the background. Going deeper
+   with Process Explorer, the thread COUNT stays the same whether the
+   video is playing or paused, but the PER-THREAD CPU ranking changes
+   completely - proving that thread count measures how many threads
+   exist, while per-thread CPU shows which ones are actually working.
+   Ending the task removes that exact PID and every thread inside it
+   immediately, while every other process on the machine is completely
+   unaffected."
 
 
 --------------------------------------------------------------------------------
@@ -2467,3 +3126,248 @@ Q19. How does a DevOps engineer configure and troubleshoot swap, virtual
    findmnt and the UUID in /etc/fstab - because an app writing to an
    unmounted mount point silently writes to the wrong disk, which findmnt
    is what catches."
+
+
+--------------------------------------------------------------------------------
+Q20. Explain user mode and kernel mode. What is the use of having two modes?
+     Give a real-time application example of a mode switch.
+--------------------------------------------------------------------------------
+
+>> User mode and kernel mode (simple definition first)
+   Definition : These are the two privilege levels (settings) a CPU can run
+                in. In USER MODE a program can only touch its own memory
+                and cannot directly use hardware - it is restricted. In
+                KERNEL MODE (also called supervisor mode) the OS runs with
+                full access to hardware, memory, and every other process.
+                A hardware bit (the mode bit) tells the CPU which one is
+                active right now.
+   Simple     : User mode = a restricted guest. Kernel mode = the owner
+                with full keys to the whole building.
+   Example    : A bank - customers (user mode) can use the lobby and ATM
+                but cannot enter the vault; only bank staff (kernel mode)
+                can open the vault, move cash, or change the safe's
+                settings. A customer who needs vault access must ask staff
+                to do it for them.
+
+>> Why two modes exist (the use of having them)
+   Definition : Without this separation, a single buggy or malicious
+                program could directly write to another program's memory,
+                crash a device driver, or stop the whole OS, because it
+                would have the same hardware power as the OS itself. The
+                two-mode design PROTECTS the system: user programs are
+                boxed in, and only the trusted kernel code can touch
+                hardware and shared resources.
+   Simple     : The use is protection and stability - one crashing app
+                should not take down the whole computer or read another
+                app's private data.
+   Example    : Chrome running one tab (user mode) cannot directly read
+                WhatsApp Desktop's memory or your disk's raw sectors. If
+                a tab crashes, only that tab closes - Windows and your
+                other apps keep running, because the tab never had direct
+                hardware access to break.
+
+>> What a user-mode program must do to get kernel work done
+   Definition : A user-mode program cannot read a file, use the network,
+                or allocate memory by itself - it must ask the kernel
+                through a SYSTEM CALL (e.g. open(), read(), write(),
+                malloc() internally calling the kernel). The CPU's mode
+                bit flips from user to kernel, the kernel does the work on
+                the program's behalf, then flips back to user mode and
+                returns the result.
+   Simple     : The app politely asks the OS to do the risky part; it
+                cannot do it directly itself.
+   Example    : Clicking "Save" in MS Word - Word (user mode) cannot write
+                bytes to the disk controller itself; it calls a system
+                call, the kernel takes over in kernel mode, writes the
+                file safely, then control returns to Word in user mode.
+
+Mode switch - step by step (e.g. reading a file):
+   1. Program runs in USER MODE, calls read(fd, buf, size).
+   2. CPU executes a special trap/syscall instruction -> mode bit flips to
+      KERNEL MODE.
+   3. Kernel validates the request (is fd valid? does this process own
+      it?), then talks to the disk driver to fetch the data.
+   4. Kernel copies the data into the program's buffer.
+   5. Mode bit flips back to USER MODE; the program's read() call returns
+      with the data, as if nothing special happened.
+
+   Feature              | User mode                     | Kernel mode
+   ---------------------+--------------------------------+---------------------------
+   Who runs here        | Normal apps (browser, Word,    | OS core, device drivers
+                        | your code)                     |
+   Hardware access      | None directly                  | Full - CPU, memory, disks,
+                        |                                 | network cards
+   Memory access        | Only its own process memory    | All memory, all processes
+   A crash here         | Only that program crashes      | Can crash the whole system
+   How you get kernel   | System call (trap)              | -
+   work done            |                                  |
+   Example instruction  | Ordinary arithmetic, app logic  | Privileged instructions
+                        |                                  | (disk I/O, interrupt
+                        |                                  | control, page table edits)
+
+>> Real-time application example - a web server handling a request
+   Definition : Even a single HTTP request flips between the two modes
+                several times, because each piece of real work (network,
+                disk, memory) must go through the kernel.
+   Walk-through : A Laravel/Node server receiving one API request -
+     1. Network card receives the request -> kernel mode handles the
+        interrupt and hands the bytes to the server process.
+     2. Server code (user mode) parses the request and decides what to do.
+     3. Server queries the database -> this needs a network/socket system
+        call -> kernel mode sends the query and waits for the reply.
+     4. Database driver reads data from disk -> kernel mode again (disk
+        I/O is privileged).
+     5. Server code (user mode) builds the JSON response.
+     6. Sending the response back -> another system call -> kernel mode
+        writes it onto the network card.
+   Why it matters here : If step 3 or 4 could be done directly in user
+                mode with no check, a bug in the app could corrupt the
+                disk or another tenant's data on a shared server - the
+                mode switch is what keeps one request isolated from
+                everything else running on that machine.
+
+   Other everyday real-time examples:
+     - Opening a file in a text editor -> open()/read() system calls.
+     - Playing a video -> user-mode player app asks the kernel-mode GPU/
+       audio drivers to actually push frames and sound to hardware.
+     - A mobile app checking GPS location -> it cannot read the GPS chip
+       itself; it calls an OS API, which runs in kernel mode to talk to
+       the hardware, then returns the coordinates to the app.
+
+   Interview one-liner: "User mode is restricted - apps can only touch
+   their own memory and must ask the kernel for anything involving
+   hardware. Kernel mode has full access and does that privileged work on
+   the app's behalf through a system call, then switches back. The use of
+   having two modes is protection and stability: a crash or bug in one
+   user-mode app cannot corrupt hardware, another process's memory, or
+   bring down the whole system. Even a single web request flips modes
+   several times - for the network interrupt, the database I/O, and the
+   disk read - each time trusting only the kernel with the risky part."
+
+
+  ............................................................................
+  Q20 - FREQUENTLY ASKED FOLLOW-UP QUESTIONS (with answers)
+  ............................................................................
+
+FAQ 20.1  On a real Ubuntu/Laravel server, where exactly do user mode and
+          kernel mode sit, and how do I observe the switch with DevOps
+          commands (ps, strace, top, namei)?
+
+>> The Linux layer stack (where the mode boundary actually sits)
+   Definition : User mode sits ABOVE the system call interface; kernel
+                mode sits BELOW it. The same physical CPU runs both -
+                it just flips its privilege bit depending on which layer
+                is currently executing.
+   Simple     : Everything above "system call interface" in the stack
+                below is user mode; everything at or below it is kernel
+                mode.
+
+   Layer (top to bottom)            | Role on an Ubuntu server
+   ----------------------------------+--------------------------------------
+   Applications (PHP-FPM, Apache,    | PHP-FPM runs your Laravel code;
+   Bash)                             | application logic, e.g. decoding
+                                     | JSON, runs here - USER MODE.
+   Runtime and libraries (PHP,       | PHP's own engine and glibc prepare
+   glibc)                            | the request but still run as the
+                                     | process's own code - USER MODE.
+   System call interface             | The boundary itself - calls like
+                                     | openat(), read(), write() are how
+                                     | user mode asks for kernel work.
+   Linux kernel (filesystem, memory, | Checks permissions, manages memory,
+   scheduler, networking) + drivers  | schedules CPU, talks to devices -
+                                     | KERNEL MODE.
+   Hardware (CPU, RAM, SSD, NIC)     | The CPU enforces the privilege
+                                     | rules; RAM holds data; the SSD
+                                     | stores files.
+
+   Where Ubuntu fits: Ubuntu IS both layers together - the Linux kernel
+   plus user-space software (Bash, systemd, PHP, your app). Even a command
+   run with `sudo` still executes its own code in user mode; `sudo` only
+   changes WHICH account's permissions the kernel checks when that code
+   asks for something.
+
+>> Walk-through - a Laravel file read through the layers
+   Code       : file_get_contents('/var/www/app/config.json');
+   1. USER MODE   : PHP-FPM runs your Laravel code and requests to open
+                    the file.
+   2. KERNEL MODE : the CPU enters the kernel via a system call. Linux
+                    checks the PHP-FPM worker's file permissions and
+                    returns a file descriptor if access is allowed.
+   3. KERNEL MODE : PHP requests the file's contents (another system
+                    call); Linux supplies the bytes from the page cache,
+                    or reads them from disk if not cached.
+   4. USER MODE   : PHP resumes and processes the bytes - e.g. your
+                    json_decode() call runs entirely in user mode, no
+                    kernel involvement.
+
+>> DevOps commands to actually see this happening
+   1. ps - see what runs in user space, and as which account
+        $ ps -eo pid,user,args | grep '[p]hp-fpm'
+        1204 root      php-fpm: master process (/etc/php/8.4/fpm/php-fpm.conf)
+        1290 www-data  php-fpm: pool www
+        1291 www-data  php-fpm: pool www
+      Means      : Both master and workers run PHP-FPM code in user mode.
+                   The USER column is the Linux account the kernel checks
+                   permissions against whenever that process asks for a
+                   file, socket, or other resource.
+      Use it when: Confirming which account actually owns a running
+                   worker, before checking file permissions for it.
+
+   2. strace - watch a process cross into kernel mode
+        $ sudo apt install strace php-cli
+        $ demo_file=$(mktemp)
+        $ printf 'Hello from Linux\n' > "$demo_file"
+        $ strace -e trace=openat,read -P "$demo_file" \
+            php -r 'echo file_get_contents($argv[1]);' "$demo_file"
+        openat(AT_FDCWD, "/tmp/tmp.ABC123", O_RDONLY) = 3
+        read(3, "Hello from Linux\n", 8192)          = 17
+        Hello from Linux
+
+        What you see              | What happens
+        ---------------------------+-----------------------------------
+        php -r ...                | PHP executes your code in USER MODE.
+        openat(...) = 3           | CPU enters KERNEL MODE; Linux checks
+                                   | access and returns file descriptor 3.
+        read(3, ...) = 17         | CPU enters KERNEL MODE again; Linux
+                                   | returns 17 bytes (maybe from page
+                                   | cache, maybe from disk).
+        Hello from Linux          | PHP resumes in USER MODE and prints
+                                   | the text via another (hidden) syscall.
+      Use it when: You need direct proof of exactly which line of code
+                   triggers a mode switch, and what the kernel returned.
+
+   3. top - see how much CPU time goes to each mode
+        $ top -b -d 1 -n 2 | grep '^%Cpu' | tail -n 1
+        %Cpu(s): 12.0 us, 4.0 sy, 0.0 ni, 82.0 id, 2.0 wa, 0.0 hi, 0.0 si, 0.0 st
+      Means      : `us` = CPU time running ordinary USER-MODE code (e.g.
+                   PHP application logic). `sy` = CPU time spent on
+                   KERNEL-MODE work (handling system calls). `wa` = time
+                   counted as I/O wait - a separate bucket from `sy`.
+      Use it when: Checking whether a slow server is busy in application
+                   code (high `us`) or spending unusually heavy time
+                   inside the kernel (high `sy`), e.g. from excessive
+                   syscalls or interrupts.
+
+   4. namei - diagnose a real permission problem along the path
+        $ file=/var/www/myapp/storage/app/uploads/example.pdf
+        $ sudo -u www-data -- namei -l "$file"
+        $ sudo -u www-data -- test -r "$file" && echo "Readable by PHP-FPM user"
+      Means      : `namei -l` prints the permissions at EVERY level of the
+                   path. The worker account needs search (x) permission on
+                   every parent directory and read permission on the file
+                   itself.
+      Use it when: PHP-FPM reports "Permission denied" reading an upload -
+                   this is the mode boundary in action: PHP asks to open
+                   the file in user mode, and Linux enforces access in
+                   kernel mode, directory by directory.
+
+   Interview one-liner: "On Linux, user mode is everything above the
+   system call interface - my application, PHP, and its libraries;
+   kernel mode is everything at or below it - the kernel's filesystem,
+   memory, scheduler, networking, and drivers. The same CPU runs both; it
+   just flips privilege at each syscall. I can see this directly: `ps`
+   shows which account a user-mode process runs as, `strace` shows the
+   exact syscalls where it enters kernel mode, `top`'s us/sy/wa columns
+   show how much CPU time went to each side, and `namei -l` shows exactly
+   which permission check the kernel is enforcing when a request like a
+   file read fails."

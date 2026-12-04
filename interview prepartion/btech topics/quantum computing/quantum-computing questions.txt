@@ -9,6 +9,22 @@ How each answer is written:
   Then a table / diagram / code wherever the question needs it.
 
 
+
+MY query
+Q1. is AI  is able to generate more quantum state through qbits to give many possibilities to give accurate result
+Five ways to ask a common question about AI and quantum computing
+1. Simple — Can quantum computers help AI give more accurate answers?
+2. Curiosity hook — If qubits can represent many possibilities at once, could that help AI make better predictions?
+3. Classroom question — How do quantum computers use qubits, and could that improve the accuracy of some AI tasks?
+4. With an example — Could an AI system use a quantum computer to find a better delivery route among thousands of possibilities?
+5. Technical — How might quantum algorithms use superposition and interference to improve results in specific AI tasks?
+Corrected statement
+Quantum computers use qubits to represent multiple possibilities in superposition. For certain problems, quantum algorithms use interference to increase the chance of measuring a useful result. Whether this improves AI accuracy depends on the task and the algorithm.
+
+Q.When should an AI-powered application use a quantum computer rather than a classical computer, and why?
+An AI-powered application should use a quantum computer when a quantum algorithm can solve a specific task faster or produce a better result in the same time than the best practical classical method.
+The potential benefit comes from how the algorithm uses qubits to solve that particular problem. It can use superposition to represent multiple possibilities and interference to increase the chance of measuring a useful answer.
+Example: In a delivery app, AI can predict travel times on a classical computer. A quantum algorithm could help find routes for a large fleet if it produces better routes within the same planning time. For a simple 10-stop delivery route, a classical solver is generally sufficient.
 --------------------------------------------------------------------------------
 Q1. What is the basic execution chain of a quantum computer compared with
     a classical computer, and how do compilers, machine code, qubits, and

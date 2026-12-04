@@ -8,6 +8,103 @@ How each answer is written:
   Then a table / diagram / code wherever the question needs it.
 
 
+================================================================================
+INDEX - ALL QUESTIONS AND FOLLOW-UP FAQs
+================================================================================
+
+Q1.  What is cloud computing? Explain its essential characteristics (as per
+     NIST) with real-life examples.
+       FAQ C.5 - Compare the 5 NIST characteristics - on-demand self-service,
+                 broad network access, resource pooling, rapid elasticity,
+                 and measured service - with a simple example for each.
+
+Q2.  Explain the three cloud service models - IaaS, PaaS, and SaaS - with
+     examples. Who manages what in each model?
+
+Q3.  Explain the cloud deployment models - public, private, hybrid, and
+     community cloud - with when to use each.
+
+Q4.  Explain virtualization and hypervisors (Type 1 vs Type 2). How does a
+     virtual machine differ from a container?
+       FAQ C.6 - What are virtual machines and virtualization, and how are
+                 they related?
+       FAQ C.7 - How does a VM differ from a container - with a simple
+                 real-life analogy, and how do you define a container
+                 technically?
+       FAQ C.8 - In simple words, what exactly does the hypervisor GIVE to a
+                 VM (CPU, memory, storage)? How are virtualization and the
+                 hypervisor related? And what are the actual steps to
+                 create a VM on AWS using it?
+
+Q5.  Compare Docker and Kubernetes. What problem does each one solve?
+       FAQ C.9 - How do Docker and Kubernetes BOTH fit under the
+                 "containerization" concept? Define containerization in
+                 simple terms, and explain it using the class/object
+                 analogy.
+
+Q6.  Explain horizontal vs vertical scaling, and elasticity vs scalability.
+
+Q7.  Explain load balancing - what it does, common algorithms, and where it
+     sits in a cloud architecture.
+
+Q8.  Explain auto-scaling, high availability, and fault tolerance with
+     real-life examples. How do they work together?
+       FAQ C.2 - What is the difference between Availability Zones and
+                 Regions? Why does this matter for designing a highly
+                 available system?
+
+Q9.  Explain the CAP theorem. How does it relate to the choice of cloud
+     databases?
+
+Q10. Explain serverless computing / Function as a Service (FaaS). What are
+     its pros, cons, and the "cold start" problem?
+       FAQ C.1 - As a developer, when do we actually choose VM vs container
+                 vs serverless for deploying something? Give a decision
+                 table.
+
+Q11. Explain cloud storage types - object, block, and file storage - with
+     examples.
+
+Q12. Explain a CDN (Content Delivery Network) and how it reduces latency.
+
+Q13. Explain cloud security basics - the shared responsibility model, IAM,
+     and encryption at rest vs in transit.
+
+Q14. Explain multi-tenancy and cloud-native design (12-factor apps,
+     microservices).
+       FAQ C.3 - While coding an application for the cloud, what
+                 precautions should a developer actually take (so it
+                 scales and survives failures)?
+
+Q15. Explain SLA, availability percentages, RTO/RPO, and disaster recovery
+     strategies.
+
+Q16. Explain cloud cost models - CapEx vs OpEx, on-demand vs reserved vs
+     spot instances.
+
+Q17. Explain cloud migration strategies (the "6 R's") and hybrid/multi-cloud.
+
+Q18. Explain basic cloud networking - VPC, subnets, and security groups.
+
+Q19. Explain CI/CD and DevOps in the context of cloud deployments.
+
+Q20. Explain monitoring and observability (logs, metrics, and traces) for
+     cloud systems.
+       FAQ C.4 - Compare the major AWS, Azure, and Google Cloud (GCP)
+                 services for the same core needs - a quick cross-
+                 reference table.
+
+Q21. How can a DevOps engineer configure and manage memory and storage on
+     an Ubuntu AWS EC2 instance without logging in over SSH? Use a
+     Laravel server as the example - what do you configure in the AWS
+     Console, what do you configure inside Ubuntu via Systems Manager,
+     and what does Linux manage automatically?
+
+Q22. How do AWS and the operating system (OS) share responsibility for
+     managing physical hardware, CPU, memory, and storage on an EC2
+     instance?
+
+
 --------------------------------------------------------------------------------
 Q1. What is cloud computing? Explain its essential characteristics (as per
     NIST) with real-life examples.
@@ -528,6 +625,31 @@ Q4. Explain virtualization and hypervisors (Type 1 vs Type 2). How does a
    simpler, used on personal laptops.
      Example: VirtualBox, VMware Workstation, Parallels.
 
+   How the layers stack up (Type 1 style - hypervisor directly on hardware):
+
+        +-----------+   +-----------+   +-----------+
+        |   VM 1    |   |   VM 2    |   |   VM 3    |
+        | (OS + App)|   | (OS + App)|   | (OS + App)|
+        +-----+-----+   +-----+-----+   +-----+-----+
+              ^               ^               ^
+              |               |               |
+        +-----+---------------+---------------+-----+
+        |       Virtualization Layer (Hypervisor)     |
+        +------------------------+---------------------+
+                                 ^
+                                 |
+        +--------------------------------------------+
+        |  Physical Hardware (CPU, Memory, Storage,   |
+        |  Network)                                   |
+        +--------------------------------------------+
+
+   Reading it : each VM has its own OS + App sitting on top; the
+   hypervisor sits directly on the physical hardware and is the ONLY
+   layer that touches CPU/memory/storage/network directly - every VM
+   goes through it, never straight to the hardware. (A Type 2 hypervisor
+   draws the same way, except there is one more box - a host OS - between
+   the hypervisor and the physical hardware.)
+
 >> Virtual Machine (VM) vs Container
    Definition : A VM virtualizes the HARDWARE and includes a full guest OS;
                 a container virtualizes the OPERATING SYSTEM and shares the
@@ -739,6 +861,162 @@ FAQ C.7  How does a VM differ from a container - with a simple real-life
    than a VM, but share more with their neighbours."
 
 
+FAQ C.8  In simple words, what exactly does the hypervisor GIVE to a VM
+         (CPU, memory, storage)? How are virtualization and the
+         hypervisor related? And what are the actual steps to create a
+         VM on AWS using it?
+
+>> Simple answer first
+   Definition : Yes - a hypervisor gives each VM a virtual computer: it
+                hands out virtual CPUs, virtual RAM, and access to
+                virtual storage and network devices. The VM then boots
+                its OWN operating system and kernel on top of that, and
+                that guest OS is what actually manages the processes
+                running inside the VM.
+   Simple     : Hypervisor = gives out the raw ingredients (CPU, RAM,
+                storage, network). Guest OS = cooks with them.
+
+   On AWS EC2, the same idea drawn as "you -> EC2 -> hypervisor -> the
+   4 resources it hands out":
+
+          (you)
+            |
+            v
+         +------+        +------------+       +----> Storage
+         | EC2  | -----> | HYPERVISOR | ---+-> Network
+         +------+        +------------+    +-> Memory
+                                            +-> CPU
+
+   Reading it : you never talk to the hypervisor directly - launching an
+   EC2 instance is the request; EC2 hands that request to the hypervisor,
+   and the hypervisor is the single layer that then gives your VM its
+   share of storage, network, memory, and CPU (on Nitro-based instance
+   types, this is Nitro Hypervisor for CPU/memory plus Nitro Cards for
+   storage/network, as the table below shows).
+
+>> One physical server running two VMs (who manages what)
+   Example : AWS has one physical server running an Ubuntu VM for your
+   Laravel app and a Windows VM for a different customer, side by side.
+
+   Component      | What it manages
+   -----------------+-----------------------------------------------------
+   Hypervisor       | Gives each VM access to physical CPU time and
+                    | memory, and ISOLATES the VMs - Ubuntu cannot read
+                    | the Windows VM's memory, or the other way round.
+   Ubuntu kernel    | Manages processes INSIDE the Ubuntu VM - Apache,
+                    | PHP-FPM, and any Docker containers you run there.
+   Windows kernel   | Manages processes inside the Windows VM, completely
+                    | separately.
+
+>> Relation between virtualization and the hypervisor
+   Definition : Virtualization is the TECHNIQUE (the idea of making one
+                physical server's resources available as several
+                virtual computers). The hypervisor is the actual
+                SOFTWARE that implements that technique.
+   Simple     : Virtualization = the concept. Hypervisor = the program
+                that does it.
+
+   Term            | Meaning                                | AWS example
+   -----------------+-----------------------------------------+---------------------------------
+   Virtualization   | Makes one physical server's resources   | A physical AWS server can run
+                    | available as separate virtual computers | several isolated EC2 VMs
+   Hypervisor       | Gives each VM virtual CPUs and memory,  | The Nitro Hypervisor does this
+                    | maps them to physical resources, keeps  | job on Nitro-based EC2 instance
+                    | VMs isolated from each other            | types
+   Virtual machine  | The virtual computer that boots its own | Your Ubuntu EC2 instance
+                    | OS and kernel                           | running Laravel
+
+   Where Docker fits : if you run Docker INSIDE that EC2 instance, the
+   Ubuntu kernel isolates and manages the container processes - the
+   hypervisor only manages the EC2 VM those containers happen to run
+   inside; it never sees the containers themselves.
+
+>> Steps to actually create a VM on AWS using the hypervisor
+   You never call the hypervisor directly - launching an EC2 instance of
+   a Nitro-based type (e.g. t3.micro) is how you ask AWS to use it on
+   your behalf.
+
+   Step 1 - Launch the VM in the AWS Console
+     EC2 Console -> pick a Region (e.g. Asia Pacific - Mumbai) ->
+     Instances -> Launch instances.
+
+     Console field                     | What to select
+     ------------------------------------+--------------------------------
+     Name                                | ubuntu-vm-lab
+     Application and OS Images (AMI)     | Ubuntu Server 24.04 LTS, 64-bit
+                                          | (x86)
+     Instance type                       | t3.micro -> 2 vCPUs, 1 GiB RAM
+     Key pair                            | Create/select one; download the
+                                          | .pem file for SSH
+     Network settings -> Edit            | Public subnet with a route to
+                                          | an internet gateway, enable
+                                          | Auto-assign public IP, allow
+                                          | SSH (TCP 22) from My IP
+     Configure storage                   | Keep the default EBS root
+                                          | volume
+
+     Click Launch instance -> wait for state = Running and status checks
+     to pass -> copy the Public IPv4 address.
+
+   Step 2 - See what the hypervisor actually gave your VM
+     ssh -i "ubuntu-vm-lab.pem" ubuntu@<PUBLIC_IPV4>
+
+     Then inside the VM:
+       lscpu | grep '^CPU(s):'   # vCPUs visible to Ubuntu
+       free -h                  # RAM visible to Ubuntu
+       lsblk                    # disks visible to Ubuntu (the EBS root
+                                 # volume included)
+       uname -r                 # the running Ubuntu guest kernel
+
+     You should see 2 CPUs. Available memory can show a little less than
+     1 GiB because some memory is reserved. uname -r shows exactly which
+     kernel your VM booted - that kernel is what now manages everything
+     running inside the VM.
+
+   Step 3 - What happened underneath, when you clicked Launch
+     1. EC2 provisions the instance on a physical AWS server.
+     2. The Nitro Hypervisor provides CPU and memory isolation for your
+        VM; other Nitro hardware components handle networking (VPC) and
+        storage (EBS) access.
+     3. Ubuntu boots its own kernel from the root volume. That kernel
+        then manages processes inside the VM - SSH, PHP-FPM, Docker
+        containers, anything you run.
+
+   Afterwards : EC2 -> Instances -> Instance state - Reboot restarts
+   Ubuntu; Stop shuts the VM down but keeps its EBS storage (and billing
+   for that storage continues); Start boots it again (the public IPv4 can
+   change); Terminate deletes the VM - check EBS -> Volumes afterwards for
+   any volume that was NOT deleted with it, since a retained volume keeps
+   billing even after the VM itself is gone.
+
+>> Confirming it in one line - who gives what
+   "Hypervisor gives CPU, memory, and storage to VMs" - correct, with one
+   small AWS-specific detail: on EC2, this is split across the Nitro
+   System, not handled by one single piece of software.
+
+   Nitro component    | What it gives the VM
+   ---------------------+---------------------------------------------
+   Nitro Hypervisor     | CPU allocation and isolation, RAM allocation
+                        | and isolation
+   Nitro Cards          | Access to EBS storage and VPC networking
+   Ubuntu kernel (guest)| Uses all of the above to actually run your
+                        | processes - PHP-FPM, Docker containers, etc.
+
+   Example : your t3.micro VM sees 2 vCPUs, 1 GiB of RAM, and the EBS
+   disk you configured during launch - Ubuntu then uses them exactly like
+   a real machine's resources.
+
+   Interview one-liner: "A hypervisor gives each VM a virtual computer -
+   virtual CPUs, memory, and access to storage and networking - and the
+   VM then boots its own OS and kernel to manage its own processes on top
+   of that. Virtualization is the general technique; the hypervisor is
+   the software that actually implements it. On AWS, I never call the
+   hypervisor directly - launching a Nitro-based EC2 instance type is how
+   I ask AWS to use its Nitro Hypervisor (CPU/RAM) and Nitro Cards
+   (EBS/VPC) on my behalf, and commands like lscpu, free -h, and lsblk
+   inside the VM show me exactly what it was given."
+
+
 --------------------------------------------------------------------------------
 Q5. Compare Docker and Kubernetes. What problem does each one solve?
 --------------------------------------------------------------------------------
@@ -802,6 +1080,139 @@ Q5. Compare Docker and Kubernetes. What problem does each one solve?
    machines - scaling, healing, and updating them automatically. You rarely
    need Kubernetes for one container, but almost always need it for a
    production microservices fleet."
+
+
+  ............................................................................
+  Q5 - FREQUENTLY ASKED FOLLOW-UP QUESTIONS (with answers)
+  ............................................................................
+
+FAQ C.9  How do Docker and Kubernetes BOTH fit under the "containerization"
+         concept? Define containerization in simple terms, and explain
+         it the way I think about it - containerization is like a CLASS,
+         Docker is the tool, and a container is like an OBJECT.
+
+>> The three layers - concept, tool, orchestrator
+   Definition : Containerization is the TECHNIQUE. Docker is a TOOL that
+                helps you package and run containers using that technique.
+                Kubernetes is an ORCHESTRATOR that manages many
+                containerized applications across a cluster of machines.
+                Neither Docker nor Kubernetes IS containerization - they
+                are both things built to work WITH it.
+   Simple     : Containerization = the idea. Docker = how you build and
+                run one container. Kubernetes = how you manage many
+                containers across many servers.
+
+   Concept           | What problem it solves                  | Laravel example
+   -------------------+--------------------------------------------+---------------------------------
+   Containerization   | Keeps an app and its dependencies together | Package Laravel, PHP, PHP
+                      | so it runs in a CONSISTENT environment      | extensions, and Composer
+                      | everywhere. Containers share the Linux      | dependencies together in one
+                      | kernel of the machine they run on.          | container image.
+   Docker             | Gives developers the tools to BUILD an     | Build your Laravel image on
+                      | image and START a container from it.       | your laptop, then run the
+                      |                                              | same image on an Ubuntu EC2
+                      |                                              | instance - identical behaviour.
+   Kubernetes         | Keeps deployed applications running as     | Ask for three Laravel replicas.
+                      | requested - schedules workloads across      | If a node fails and another
+                      | cluster nodes, replaces failed Pods, and     | suitable node is available,
+                      | manages scaling and rolling updates.         | Kubernetes starts replacement
+                      |                                              | Pods there automatically.
+
+>> How Docker and Kubernetes actually work together
+   Step 1 - Build and test with Docker (from your Laravel project
+   directory, assuming a Dockerfile and an HTTP server listening on port
+   80 inside the image):
+
+    docker build -t laravel-app:v1 .
+    docker run --rm -p 8080:80 laravel-app:v1
+
+   Open http://localhost:8080 - Docker started ONE container from your
+   image, on your own machine.
+
+   Step 2 - Deploy the SAME image with Kubernetes. Tag and push the image
+   to a registry your cluster can reach, then ask Kubernetes to run three
+   replicas:
+
+    kubectl create deployment laravel --image=REGISTRY/laravel-app:v1 --replicas=3
+    kubectl get pods -o wide
+
+   Replace REGISTRY with your registry address. `kubectl get pods -o
+   wide` shows which NODE runs each Pod - a Pod is the unit Kubernetes
+   schedules, and it contains one or more containers.
+
+   Where the kernel fits : Kubernetes can use a runtime such as
+   containerd to run an image that was built with Docker - the image
+   format is shared, only the thing that STARTS it differs. Each
+   container shares the Linux kernel of its OWN node. If those nodes are
+   EC2 VMs (see Q4/FAQ C.8), each node has its own guest kernel, and
+   AWS's hypervisor manages the VMs underneath those nodes.
+
+   When to stop at Docker vs reach for Kubernetes : for a single Ubuntu
+   EC2 server running Laravel, a queue worker, and Redis together, Docker
+   Compose can run those services on that one machine. The moment you
+   need the SAME application spread across multiple servers, with
+   automatic replacement of failed copies and rolling updates, that
+   cross-machine coordination problem is exactly what Kubernetes solves.
+
+>> Containerization, defined simply
+   Definition : Containerization means packaging an app together with the
+                software it needs, so it runs in the SAME setup on your
+                laptop and on a server.
+   Example    : You package Laravel, PHP, and the required PHP extensions
+                into a container image. When Docker runs that image, the
+                running instance is called a container - it has its own
+                app files and libraries, but uses the Linux kernel of
+                whichever machine is running it.
+
+>> The class / object analogy (containerization through an OOP lens)
+   Definition : Containerization as a PARADIGM maps onto OOP as a
+                paradigm; a Docker image maps onto a CLASS (the
+                blueprint); a running container maps onto an OBJECT (one
+                instance created from that blueprint); and Docker itself
+                is the TOOL/runtime that lets you both define the
+                blueprint and instantiate objects from it - the same way
+                a programming language's compiler/runtime lets you define
+                a class and then create objects from it.
+   Simple     : Containerization is the idea of "define once, instantiate
+                many, each isolated." OOP is the same idea for code.
+                Docker image = class. Container = object. Docker = the
+                tool that compiles the class and runs `new`.
+
+   OOP concept                  | Containerization equivalent
+   -------------------------------+------------------------------------------
+   Class (blueprint, written      | Docker IMAGE (Dockerfile -> built,
+   once, e.g. `class LaravelApp`) | read-only template: app code + PHP +
+                                  | dependencies, built once)
+   `new LaravelApp()` (creates    | `docker run laravel-app:v1` (creates
+   one object from the class)    | one CONTAINER from the image)
+   Many objects from one class,  | Many containers from one image, each
+   each with its own state       | with its own filesystem layer and
+                                  | process, but identical starting code
+   The language runtime that     | DOCKER - the tool that builds images
+   compiles/loads classes and    | (defines the "class") and runs
+   runs `new` to create objects  | containers from them (does the "new")
+   Multiple objects sharing the  | Multiple containers sharing the HOST
+   same underlying process/heap  | machine's Linux kernel, even though
+   memory space (in some runtimes)| each has its own isolated view of
+                                  | files and processes
+
+   Where Kubernetes fits in this analogy : if Docker is "new" for one
+   object at a time, Kubernetes is the part of your program that decides
+   HOW MANY objects to keep alive at once, recreates one if it gets
+   garbage-collected unexpectedly (a crashed Pod), and spreads them across
+   several machines instead of one process's memory - a job no single
+   `new` call was ever meant to do by itself.
+
+   Interview one-liner: "Containerization is the general technique -
+   package an app with its dependencies so it runs the same everywhere.
+   Docker is the tool that implements it for one container: build an
+   image, run a container from it. Kubernetes is the orchestrator that
+   manages many of those containers across a cluster - scheduling them,
+   replacing failed ones, and scaling. If I think of it like OOP, a
+   Docker image is the class, a container is an object created from that
+   class, Docker is the runtime that builds classes and runs `new`, and
+   Kubernetes is the layer deciding how many objects to keep alive, where,
+   and what to do when one disappears unexpectedly."
 
 
 --------------------------------------------------------------------------------
