@@ -102,6 +102,14 @@ Q20. Explain user mode and kernel mode. What is the use of having two
    ====  =====================================================================================================================
 1.Explain processes and threads. Draw a process-state diagram showing  ready, running, and waiting states, with the events that cause each  transition.
 FAQ 12.6 - PRACTICAL ASSIGNMENT - Open an app, find its PID and  thread count, watch its CPU, memory, and network  usage, then end it and see what changes.
+ FAQ 12.1 - From a developer's perspective, in what scenarios do we  use processes and in what scenarios do we use threads .while coding? 
+ FAQ 12.2 - What are the considerations and precautions while   handling processes and threads?
+ FAQ 12.3 - While coding, how do process state transitions actually  happen?
+ FAQ 12.4 - How do training an ML model and image processing keep  the CPU busy all the time? (Why are they CPU-bound?)
+ FAQ 12.5 - How do you check what process is running using its PID  on a normal laptop? How do you check PIDs inside a container and inside a VM? Who actually assigns the  PID?
+ FAQ 12.6 - PRACTICAL ASSIGNMENT - Open an app, find its PID and  thread count, inspect individual threads (TIDs) with  Process Explorer, watch its CPU, memory, and network   usage, then end it and see what changes.
+
+FAQ 12.6 - PRACTICAL ASSIGNMENT - Open an app, find its PID and  thread count, watch its CPU, memory, and network  usage, then end it and see what changes.
 Open Task Manager and check PIDs
 Show the thread count
 Understand why Chrome has multiple PIDs
@@ -146,6 +154,12 @@ Q17. How do you check which process is PID 1 inside a container?
 Q18. How do you verify that host PID 28740 and container PID 1 identify the same running process?
 Q19. How do you check the thread count of a process on the Ubuntu host?
 
+5. CPU BOUND AND INPUT/OUTPUT BOUND
+Chrome on Windows 10 — Which is CPU-bound: a heavy JavaScript calculation or a slow download? How would Task Manager show the difference?
+holidayLandmark on Ubuntu EC2 — For a PHP-FPM worker(process PID 24111), which is CPU-bound and which is I/O-bound: calculating booking totals or waiting for MariaDB?
+
+
+
 OS Defination=what is-what manages,Example
 Practical assignment
 Open an app, find its PID and thread count, watch its CPU, memory, and network usage, then end it and see what changes.
@@ -156,7 +170,8 @@ Process-state diagram:
 Transitions and the events that cause them:
 Real-life analogy: patients in a clinic
 
-2.From a developer's perspective, in what scenarios do we use processes and in what scenarios do we use threads while coding?
+
+FAQ 12.1 - From a developer's perspective, in what scenarios do we  use processes and in what scenarios do we use threads .while coding? 
 Two kinds of work (decides the choice)==each one defination with example
 cpu bound work =defination and example
 input and output bound work==defination and example
@@ -166,6 +181,9 @@ Developer scenarios for threads:==downloading file and calling api
 python example
 I/O bound== sleep
 Cpu bound==for loop
+
+
+
 
 
 

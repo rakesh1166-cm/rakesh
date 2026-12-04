@@ -236,6 +236,21 @@ On your laptop, Windows assigns PIDs to its own processes, and Task Manager disp
 14.What is the difference between a host PID and a namespace-local PID, and why can the same process have both?
 A host PID is the process ID seen by the host operating system. A namespace-local PID is the process ID seen from inside a PID namespace, such as a Docker container.
 For example, the Linux kernel on your EC2 VM can assign the same HolidayLandmark PHP worker PID 24111 in the host namespace and PID 7 in the container’s namespace. Both are OS-assigned IDs for the same running process.
+15.Chrome on Windows 10 — Which is CPU-bound: a heavy JavaScript calculation or a slow download? How would Task Manager show the difference?
+. Google Chrome on Windows 10
+| Example | Type | What you may see in Task Manager |
+|---|---|---|
+| A tab runs a heavy JavaScript calculation. | **CPU-bound.** The browser has the data and spends most of its time doing calculations. | Chrome’s **CPU** usage rises, while **Network** usage can stay low. |
+| Chrome downloads a large file over a slow connection. | **I/O-bound.** The download’s speed depends on how quickly data arrives over the network. | Chrome’s **Network** column shows the transfer, while **CPU** usage can stay low. |
+16.HolidayLandmark on Ubuntu EC2 — For a PHP-FPM worker(process PID 24111), which is CPU-bound and which is I/O-bound: calculating booking totals or waiting for MariaDB?
+HolidayLandmark on Ubuntu AWS EC2
+Imagine PHP-FPM worker PID 24111 handles the organizer’s dashboard request.
+| Example | Type | What the PHP-FPM worker is doing |
+|---|---|---|
+| PHP already has the bookings and spends most of its time calculating totals. | **CPU-bound.** | The worker uses CPU time to complete the calculations. |
+| PHP sends a query to MariaDB and spends most of its time waiting for the results. | **I/O-bound from PHP’s perspective.** | The worker can use little CPU while it waits, but it remains occupied by that request. |
+
+
 4. Practical exercise on your Ubuntu Docker host
 Step 1. Find a running container.
 docker ps --format '{{.Names}}'
