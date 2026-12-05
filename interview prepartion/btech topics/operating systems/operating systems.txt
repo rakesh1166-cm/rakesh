@@ -242,6 +242,13 @@ For example, the Linux kernel on your EC2 VM can assign the same HolidayLandmark
 |---|---|---|
 | A tab runs a heavy JavaScript calculation. | **CPU-bound.** The browser has the data and spends most of its time doing calculations. | Chrome’s **CPU** usage rises, while **Network** usage can stay low. |
 | Chrome downloads a large file over a slow connection. | **I/O-bound.** The download’s speed depends on how quickly data arrives over the network. | Chrome’s **Network** column shows the transfer, while **CPU** usage can stay low. |
+  Example    : Image/video processing, training an ML model, finding primes, compressing a big file.
+
+| Type | What to try | What to watch in Task Manager |
+|---|---|---|
+| **CPU-bound** | Convert a large video to H.264 in VLC using software encoding. The CPU does the work of compressing the video. | VLC’s **CPU** usage rises. The conversion speed depends largely on how quickly the CPU can encode the video. |
+| **I/O-bound** | Play a video from a network folder over slow Wi-Fi. If data arrives too slowly, the video buffers. | VLC can use little **CPU** while it waits for video data. **Network** activity may come in bursts. |
+
 16.HolidayLandmark on Ubuntu EC2 — For a PHP-FPM worker(process PID 24111), which is CPU-bound and which is I/O-bound: calculating booking totals or waiting for MariaDB?
 HolidayLandmark on Ubuntu AWS EC2
 Imagine PHP-FPM worker PID 24111 handles the organizer’s dashboard request.
@@ -249,6 +256,31 @@ Imagine PHP-FPM worker PID 24111 handles the organizer’s dashboard request.
 |---|---|---|
 | PHP already has the bookings and spends most of its time calculating totals. | **CPU-bound.** | The worker uses CPU time to complete the calculations. |
 | PHP sends a query to MariaDB and spends most of its time waiting for the results. | **I/O-bound from PHP’s perspective.** | The worker can use little CPU while it waits, but it remains occupied by that request. |
+ Downloading 100 web pages, calling APIs, reading files,sending emails, database queries.
+17.HolidayLandmark — How can a race condition occur when two admins read the same pending booking and one confirms it while the other cancels it?
+ HolidayLandmark — Two admins update the same booking
+A booking is Pending. Admin A clicks Confirm while Admin B clicks Cancel.
+1. Both requests read the booking as Pending.
+2. Admin A’s request saves Confirmed.
+3. Admin B’s request uses its earlier read and saves Cancelled.
+4. Both admins see a success message, but the final status depends on which update saved last.
+Prevent it: If both actions are allowed only from Pending, make each database update conditional on the status still being Pending. The second request can then show “This booking was already updated.”
+18.Chrome shopping cart — How can adding different items to the same cart in two Chrome tabs at nearly the same time cause one item to disappear?
+A shopping cart contains one item. You add an item in each of two Chrome tabs at nearly the same time.
+1. Both tabs read the same cart with one item.
+2. Tab A adds a shirt and saves its copy.
+3. Tab B adds shoes and saves its copy, overwriting Tab A’s changes.
+Result: The cart has two items instead of three. The last save determines which item disappears. This is called a lost update.
+20.How can adding different items to the same cart from two Chrome tabs cause one item to disappear, and how can atomic database updates prevent it? (Solving a race condition and the lost update problem)
+How to fix it: Tab A sends “add a shirt” and tab B sends “add shoes.” The server applies each addition as one database operation. Whichever request goes first, the cart ends up with a hat, a shirt, and shoes.
+If adding an item requires multiple steps, the server can lock the cart row in the database while it reads and updates the cart. Both requests use that same database, so the second request waits even if a different PHP process handles it.
+21.HolidayLandmark: How can one admin’s update overwrite another’s when both try to confirm or cancel the same pending booking, and how can a database row lock prevent it? (Solving a race condition and the lost update problem)
+HolidayLandmark — Two admins update one booking
+Use a database transaction with a row lock. In Laravel, you can acquire the lock with lockForUpdate() inside DB::transaction().
+1. Admin A’s request locks the booking row, reads Pending, changes it to Confirmed, and commits.
+2. Admin B’s request waits for the lock, then reads the latest status, Confirmed.
+3. If cancellation is allowed only from Pending, the second request stops and shows “This booking was already updated.”
+For this simple status change, you can also use one atomic conditional update:
 
 
 4. Practical exercise on your Ubuntu Docker host

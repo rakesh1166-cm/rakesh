@@ -2,9 +2,78 @@
 QUANTUM COMPUTING - QUANTUM ALGORITHMS - QUESTIONS
 ================================================================================
 
+How each answer is written:
+  Definition -> 1 to 3 simple lines (the line you can say directly in interview)
+  Example    -> a real-life analogy that connects to the definition (quantum
+                analogies are always imperfect - noted where it matters)
+  Then a table / diagram / code wherever the question needs it.
+
+
+
 --------------------------------------------------------------------------------
-▾ Q10. What is quantum parallelism? Why does it NOT simply mean "trying every
-    possible answer at once for free"?
+▾ Q1. Why are quantum algorithms needed at all? What real advantage do they
+    offer over classical algorithms?
+--------------------------------------------------------------------------------
+
+>> Why classical algorithms genuinely struggle on some problems
+   Definition : A handful of important problems - integer factoring,
+                unstructured search over a huge space, simulating a
+                quantum-mechanical system (a molecule) - have a cost that
+                grows exponentially (or very steeply) with input size on
+                every known classical algorithm, so even the fastest
+                supercomputer becomes impractical past a modest size.
+   Example    : Factoring a 2048-bit RSA number with the best known
+                classical methods is estimated to take far longer than the
+                age of the universe. Simulating a modestly sized molecule
+                exactly would need more classical memory than there are
+                atoms in the observable universe.
+
+>> What a quantum algorithm actually changes
+   Definition : A quantum algorithm is a sequence of quantum gates applied
+                to qubits held in superposition, designed so that
+                INTERFERENCE boosts the probability of a useful answer and
+                cancels out wrong ones before you measure. For a SPECIFIC
+                set of problems that have the right hidden mathematical
+                structure (periodicity, hidden group structure, or a large
+                unstructured search space), this needs far fewer steps -
+                sometimes exponentially fewer - than the best known
+                classical algorithm.
+   Example    : Two water waves - where their peaks line up, they build a
+                bigger wave (constructive interference); where a peak meets
+                a trough, they cancel (destructive interference). A quantum
+                algorithm steers probabilities the same way, so the right
+                mathematical pattern "piles up" and becomes easy to measure.
+
+   Where the real advantage shows up:
+   Problem type                              | Best known classical cost | Best known quantum cost         | Speedup type
+   --------------------------------------------+------------------------------+-------------------------------------+----------------------
+   Integer factoring                          | sub-exponential (e.g. GNFS)| Shor's algorithm (Q7) - polynomial | Exponential
+   Unstructured search over N items           | O(N)                        | Grover's algorithm (Q8) - O(sqrt(N))| Quadratic
+   Hidden-structure "black box" problems       | Exponential queries        | Polynomial / O(1) queries          | Exponential (in
+   (Deutsch-Jozsa, Simon's - Q3, Q4)           | (worst case)                | (Q3, Q4)                            | QUERY complexity)
+   Simulating a quantum system (molecule)      | Exponential in particle    | Polynomial - the computer IS a     | Exponential
+                                               | count                        | quantum system itself              |
+
+>> The honest limit (important nuance, frequently asked)
+   Definition : This is NOT a general speedup for all computing. Everyday
+                software - web apps, databases, spreadsheets - gets ZERO
+                benefit from quantum hardware, because it has no hidden
+                mathematical structure for interference to exploit. The
+                advantage is real, but narrow and problem-specific.
+
+   Interview one-liner: "Quantum algorithms are needed because a small set
+   of problems - factoring, certain black-box/hidden-structure problems,
+   unstructured search, and quantum simulation - grow too fast for any
+   known classical algorithm to handle at scale. The advantage comes from
+   using superposition and interference to make the right answer's
+   probability dominate before measurement, giving speedups from quadratic
+   to exponential - but only for problems with the right hidden structure,
+   not computing in general."
+
+
+--------------------------------------------------------------------------------
+▾ Q2. What is quantum parallelism? How does interference turn it into a real
+    algorithmic advantage, rather than free parallel computation?
 --------------------------------------------------------------------------------
 
 >> Quantum parallelism
@@ -21,20 +90,27 @@ QUANTUM COMPUTING - QUANTUM ALGORITHMS - QUESTIONS
    Myth   : "A quantum computer evaluates all 2^N answers simultaneously,
             so you just read off the correct one, getting an exponential
             speedup on EVERY problem."
-   Reality: Measurement (Q5) only ever gives you ONE random outcome out of
-            that superposition, with probability based on its amplitude. If
-            all 2^N outcomes have roughly equal amplitude, you are just as
+   Reality: Measurement only ever gives you ONE random outcome out of that
+            superposition, with probability based on its amplitude. If all
+            2^N outcomes have roughly equal amplitude, you are just as
             likely to read out a USELESS answer as the useful one - you
             have gained NOTHING over picking one classical answer at
             random.
-   What actually gives the speedup: carefully designed gates that use
-   QUANTUM INTERFERENCE to make the amplitudes of WRONG answers cancel out
-   (destructive interference) and the amplitude of the RIGHT answer build
-   up (constructive interference), so that when you finally measure, the
-   correct answer is overwhelmingly likely. This is hard to engineer, and
-   only a handful of problems (factoring - Shor's, search - Grover's,
-   some simulation and optimization problems) are known to have an
-   algorithm that achieves this.
+
+>> Where interference comes in
+   Definition : The actual speedup comes from carefully designed gates that
+                use INTERFERENCE to make the amplitudes of WRONG answers
+                cancel out (destructive interference) and the amplitude of
+                the RIGHT answer build up (constructive interference), so
+                that when you finally measure, the correct answer is
+                overwhelmingly likely. This is hard to engineer, and only a
+                handful of problems (Q1's table: factoring, search, hidden-
+                structure problems, simulation) are known to have an
+                algorithm that achieves it.
+   Example    : Two water waves meeting - peaks lining up build a bigger
+                wave, a peak meeting a trough cancels out. Quantum gates
+                arrange for the "right answer" wave's peaks to line up and
+                every "wrong answer" wave to cancel, before you measure.
 
    Interview one-liner: "Quantum parallelism gives you a superposition over
    all possible answers, but a measurement only returns ONE random sample
@@ -45,57 +121,230 @@ QUANTUM COMPUTING - QUANTUM ALGORITHMS - QUESTIONS
 
 
 --------------------------------------------------------------------------------
-▾ Q13. Explain Grover's algorithm at a conceptual level. What speedup does it
-     give, and for what kind of problem?
+▾ Q3. What do the Deutsch and Deutsch-Jozsa algorithms show, and how do they
+    beat classical query complexity using interference?
 --------------------------------------------------------------------------------
 
->> Grover's algorithm
-   Definition : A quantum algorithm for searching an UNSTRUCTURED list of N
-                items (no sorting, no index, just a "checker" function that
-                tells you if an item is the one you want) in roughly
-                sqrt(N) steps, instead of the N/2 steps a classical search
-                would need on average.
-   Example    : Finding a specific contact in a phonebook sorted by PHONE
-                NUMBER when you only know the NAME - classically you must
-                check entries roughly one by one; Grover's gives a
-                quadratic speedup (e.g. searching 1,000,000 entries in
-                roughly 1,000 steps instead of ~500,000).
+>> The problem setup - the "black box" (oracle) model
+   Definition : You are given a hidden function f as a black box (an
+                "oracle") that you may only QUERY (give it an input, get an
+                output) - you can never inspect its inner workings. The
+                question is: how few queries does it take to learn some
+                property of f with certainty?
 
-   How (conceptual, no deep maths): it repeatedly applies two steps - (1)
-   an "oracle" that flips the sign (phase) of the amplitude of the
-   item(s) you're looking for, and (2) an "amplitude amplification" step
-   that uses interference to boost the probability of that marked item
-   while shrinking the others. After about sqrt(N) repetitions, measuring
-   gives the correct item with very high probability.
+>> Deutsch's algorithm (the single-bit case)
+   Definition : f: {0,1} -> {0,1} is promised to be either CONSTANT
+                (f(0) = f(1)) or BALANCED (f(0) != f(1)). Classically, you
+                need to query f TWICE (once at 0, once at 1) to be certain
+                which case holds. Deutsch's algorithm answers it with just
+                ONE quantum query, by putting the input qubit into
+                superposition and using "phase kickback" so the answer
+                (constant vs balanced) shows up directly as an interference
+                pattern on a separate qubit.
+   Example    : Instead of asking two separate yes/no questions, you ask
+                one cleverly phrased question whose ANSWER already reveals
+                the combined information both separate questions would
+                have given you.
 
-   Speedup   : Quadratic (sqrt(N) vs N) - a solid, provable speedup, but
-               NOT exponential. It does not break well-designed symmetric
-               cryptography outright, but it does mean a 128-bit symmetric
-               key only gets the equivalent of 64-bit classical security
-               against a quantum attacker - which is why key sizes are
-               being doubled for "quantum-safe" symmetric encryption (e.g.
-               moving to AES-256 instead of AES-128).
+>> Deutsch-Jozsa algorithm (the generalization)
+   Definition : f: {0,1}^n -> {0,1} is promised to be either CONSTANT (same
+                output for every input) or BALANCED (outputs 0 for exactly
+                half of all 2^n inputs). Classically, in the worst case you
+                may need up to 2^(n-1) + 1 queries to be certain which case
+                holds. The Deutsch-Jozsa algorithm solves it with EXACTLY
+                ONE quantum query, no matter how large n is - an
+                EXPONENTIAL gap in query complexity.
+   How (conceptual) : Put all n input qubits into equal superposition with
+                Hadamard gates, query the oracle ONCE (it writes a phase
+                depending on f(x) onto each term in the superposition - a
+                "phase oracle"), then apply Hadamards again. Interference
+                collapses all the amplitude onto the all-zero state |0...0>
+                if f is constant, or spreads it elsewhere if f is balanced
+                - so measuring the input register as "all zero" (or not)
+                tells you the answer directly.
 
-   Interview one-liner: "Grover's algorithm gives a quadratic (sqrt(N))
-   speedup for unstructured search by using interference to amplify the
-   probability of the correct item - it's a real, proven advantage, but
-   because it's quadratic rather than exponential, its main practical
-   impact is halving the effective key strength of symmetric cryptography,
-   not breaking it outright."
+   Table - query cost comparison:
+   Algorithm       | Promise on f                        | Classical worst-case queries | Quantum queries
+   -----------------+----------------------------------------+---------------------------------+-------------------
+   Deutsch          | constant vs balanced, 1-bit input     | 2                               | 1
+   Deutsch-Jozsa    | constant vs balanced, n-bit input     | 2^(n-1) + 1                     | 1
+
+>> Why this matters beyond the toy problem
+   Definition : Deutsch-Jozsa was the first clean, provable demonstration
+                that quantum query complexity can be exponentially lower
+                than classical query complexity. More importantly, the
+                "superposition -> oracle phase kickback -> Hadamards ->
+                interference -> measure" PATTERN it introduced is reused,
+                in more elaborate forms, inside Simon's algorithm (Q4) and
+                the period-finding step of Shor's algorithm (Q7).
+
+   Interview one-liner: "Deutsch's algorithm answers a constant-vs-balanced
+   question about a 1-bit function in 1 query instead of 2; Deutsch-Jozsa
+   generalizes this to n bits, answering in 1 query instead of up to
+   2^(n-1)+1 classically - an exponential gap. The trick - superposition,
+   a phase oracle, Hadamards, and interference - is the same basic pattern
+   that later, more powerful algorithms like Simon's and Shor's build on."
 
 
 --------------------------------------------------------------------------------
-▾ Q14. Explain Shor's algorithm at a conceptual level. Why does it threaten
-     RSA encryption?
+▾ Q4. What does Simon's algorithm solve, and why is it considered a stepping
+    stone to Shor's algorithm?
+--------------------------------------------------------------------------------
+
+>> The problem - hidden XOR-periodicity
+   Definition : You are given a black-box function f: {0,1}^n -> {0,1}^n,
+                promised to be either one-to-one, or exactly TWO-to-one with
+                a hidden, unknown nonzero string s such that
+                f(x) = f(y) if and only if y = x XOR s. The task is to find
+                the hidden string s using as few queries as possible.
+   Example    : Imagine a huge phonebook where every name maps to a number,
+                and you're told that EXACTLY one other name always maps to
+                the same number as yours, but which name that is depends on
+                XOR-ing your name with some secret, fixed pattern s - find s.
+
+>> Classical vs quantum cost
+   Definition : Classically, finding s requires roughly 2^(n/2) queries in
+                the worst case (a "birthday paradox" style bound - you must
+                keep querying until you get lucky and see a collision).
+                Simon's algorithm finds s with only O(n) QUANTUM queries -
+                an EXPONENTIAL speedup in query complexity.
+   How (conceptual) : Put the input register into equal superposition,
+                query the oracle once, then measure the OUTPUT register -
+                this collapses the input register into a superposition of
+                just two basis states, x and x XOR s (both produced the
+                same measured output). Applying Hadamards to the input
+                register and measuring again produces a random string y
+                that is guaranteed to satisfy y . s = 0 (mod 2) - a linear
+                equation in s. Repeating this ~n times gives enough
+                independent linear equations to solve for s using ordinary
+                linear algebra over GF(2).
+
+>> Why it is a stepping stone to Shor's algorithm (Q7)
+   Definition : Simon's problem is really the simplest case of the HIDDEN
+                SUBGROUP PROBLEM: find a hidden periodicity/structure
+                encoded in a function over a group - here the group is
+                (Z2)^n (bitstrings under XOR). Shor's factoring and
+                discrete-log algorithms solve the SAME kind of problem over
+                a different group (Z_N, ordinary integers under addition
+                mod N), where the "hidden structure" is a numeric PERIOD
+                instead of an XOR mask - and both are solved by the same
+                underlying idea: superposition + a Fourier-style transform
+                (Hadamards for Simon's over (Z2)^n, the full Quantum
+                Fourier Transform for Shor's over Z_N, Q5) to turn hidden
+                structure into a directly measurable pattern.
+
+   Interview one-liner: "Simon's algorithm finds a hidden XOR-periodicity
+   in a black-box function using only O(n) quantum queries, versus an
+   exponential number classically - and it matters beyond itself because
+   it's the simplest instance of the Hidden Subgroup Problem, the exact
+   same framework that Shor's algorithm later solves over a different
+   group to factor integers, just swapping Hadamards for the full Quantum
+   Fourier Transform."
+
+
+--------------------------------------------------------------------------------
+▾ Q5. What is the Quantum Fourier Transform (QFT), and why does it matter?
+--------------------------------------------------------------------------------
+
+>> Quantum Fourier Transform
+   Definition : The quantum version of the (discrete) Fourier Transform -
+                it converts a superposition encoding information in
+                AMPLITUDES into one where the same information is encoded
+                in a repeating PATTERN ("frequency") that can be read out
+                by measurement, and it does this exponentially faster than
+                the classical Fast Fourier Transform.
+   Example    : Like detecting the repeating beat/rhythm hidden inside a
+                complicated sound wave - the Fourier transform extracts
+                "how often does this pattern repeat" from raw amplitude
+                data.
+
+>> Why it matters
+   Definition : The QFT is the key subroutine inside quantum phase
+                estimation (Q6) and Shor's algorithm (Q7) - after Shor's
+                algorithm sets up a superposition whose structure secretly
+                encodes the PERIOD needed to factor a number, the QFT is
+                what actually extracts that period efficiently. It
+                generalizes the simpler Hadamard-based trick used in
+                Deutsch-Jozsa (Q3) and Simon's algorithm (Q4) from the
+                group (Z2)^n to the group Z_N.
+
+   Interview one-liner: "The QFT is a fast, quantum way to detect hidden
+   periodicity in a superposition - it's the engine inside quantum phase
+   estimation and Shor's algorithm that converts 'the number we want is
+   hidden in this repeating pattern' into a directly measurable answer."
+
+
+--------------------------------------------------------------------------------
+▾ Q6. What is quantum phase estimation, and how does it use the QFT to
+    extract useful information?
+--------------------------------------------------------------------------------
+
+>> The problem - reading out a hidden phase
+   Definition : Given a unitary operator U and one of its eigenvectors
+                |psi> (so U|psi> = e^(2*pi*i*theta)|psi> for some unknown
+                theta between 0 and 1), Quantum Phase Estimation (QPE)
+                estimates theta to a chosen precision, using an extra
+                "counting" register of qubits, controlled applications of
+                U (and its powers), and an INVERSE QFT (Q5) to read theta
+                out as an ordinary binary number.
+   Example    : Like tuning a radio dial - you don't see the exact
+                frequency directly, but a series of controlled checks lets
+                you narrow it down, digit by digit, until you can read off
+                an accurate numeric estimate.
+
+>> How it works (conceptual, step by step)
+   Steps:
+     1. Put the counting register into equal superposition (Hadamards).
+     2. Apply controlled-U, controlled-U^2, controlled-U^4, ... (each
+        counting qubit controls a different POWER of U) onto |psi> - each
+        controlled application "kicks back" one binary digit of theta into
+        the phase of that counting qubit's amplitude (phase kickback, the
+        same trick from Q3).
+     3. Apply the INVERSE QFT to the counting register - this converts the
+        phase-encoded information spread across the superposition into a
+        directly measurable bit-string, which IS the binary expansion of
+        theta.
+     4. Measuring the counting register gives theta to a precision set by
+        how many counting qubits were used.
+
+   Table - the two registers:
+   Register            | What it holds                                 | What happens to it
+   ----------------------+--------------------------------------------------+-----------------------------------------
+   Eigenvector register | |psi>, the eigenvector of U                   | Stays (almost) unchanged - it only
+                        |                                                 | "kicks back" phase information
+   Counting register    | Superposition that will encode theta's digits | Receives theta's binary digits via
+                        |                                                 | controlled-U^(2^k), then is read out
+                        |                                                 | by the inverse QFT
+
+>> Why it matters
+   Definition : QPE is arguably the single most reused quantum subroutine
+                after the QFT itself - Shor's algorithm (Q7) is really QPE
+                applied to a specific unitary whose eigenvalue phase
+                secretly encodes the period needed to factor a number;
+                quantum chemistry simulation uses QPE to estimate a
+                molecule's energy levels, which are eigenvalues of its
+                Hamiltonian; many other quantum algorithms reduce to "go
+                estimate this eigenvalue/phase."
+
+   Interview one-liner: "Quantum phase estimation uses controlled powers
+   of a unitary to kick an unknown phase theta into a counting register's
+   amplitudes, then an inverse QFT reads that phase out as an ordinary
+   binary number - it's the general-purpose engine that Shor's algorithm
+   and quantum chemistry simulation are both built on top of."
+
+
+--------------------------------------------------------------------------------
+▾ Q7. What is Shor's factoring algorithm, and why does it threaten RSA
+    encryption?
 --------------------------------------------------------------------------------
 
 >> Shor's algorithm
    Definition : A quantum algorithm that factors large integers into their
                 prime factors EXPONENTIALLY faster than the best known
-                classical algorithms, by cleverly reducing factoring to the
-                problem of finding the PERIOD of a certain repeating
-                sequence, which a Quantum Fourier Transform (Q15) can find
-                efficiently.
+                classical algorithms, by reducing factoring to the problem
+                of finding the PERIOD of a certain repeating sequence - a
+                task that quantum phase estimation (Q6), using the Quantum
+                Fourier Transform (Q5), can solve efficiently.
    Example    : Classically, factoring a 2048-bit number (hundreds of
                 digits) would take the best known classical algorithms and
                 computers an estimated LONGER than the age of the universe;
@@ -112,9 +361,9 @@ QUANTUM COMPUTING - QUANTUM ALGORITHMS - QUESTIONS
                 hard problems) can, in principle, be broken.
    Important nuance (frequently asked): this requires a LARGE, FAULT-
    TOLERANT, error-corrected quantum computer (likely thousands of clean
-   logical qubits) - today's NISQ devices (Q11) are nowhere close. This is
-   exactly why "post-quantum cryptography" (Q19) is being standardized NOW,
-   years in advance, because data encrypted today could be harvested and
+   logical qubits) - today's NISQ-era devices are nowhere close. This is
+   exactly why "post-quantum cryptography" is being standardized NOW, years
+   in advance, because data encrypted today could be harvested and
    decrypted later once such machines exist ("harvest now, decrypt later"
    risk).
 
@@ -127,43 +376,149 @@ QUANTUM COMPUTING - QUANTUM ALGORITHMS - QUESTIONS
 
 
 --------------------------------------------------------------------------------
-▾ Q15. Briefly explain the Quantum Fourier Transform (QFT) and why it matters.
+▾ Q8. What is Grover's search algorithm, and how does amplitude
+    amplification generalize it beyond simple search?
 --------------------------------------------------------------------------------
 
->> Quantum Fourier Transform
-   Definition : The quantum version of the (discrete) Fourier Transform -
-                it converts a superposition encoding information in
-                AMPLITUDES into one where the same information is encoded
-                in a repeating PATTERN ("frequency") that can be read out
-                by measurement, and it does this exponentially faster than
-                the classical Fast Fourier Transform.
-   Example    : Like detecting the repeating beat/rhythm hidden inside a
-                complicated sound wave - the Fourier transform extracts
-                "how often does this pattern repeat" from raw amplitude
-                data.
+>> Grover's algorithm
+   Definition : A quantum algorithm for searching an UNSTRUCTURED list of N
+                items (no sorting, no index, just a "checker" function that
+                tells you if an item is the one you want) in roughly
+                sqrt(N) steps, instead of the N/2 steps a classical search
+                would need on average.
+   Example    : Finding a specific contact in a phonebook sorted by PHONE
+                NUMBER when you only know the NAME - classically you must
+                check entries roughly one by one; Grover's gives a
+                quadratic speedup (e.g. searching 1,000,000 entries in
+                roughly 1,000 steps instead of ~500,000).
 
-   Why it matters: the QFT is the key subroutine inside Shor's algorithm
-   (Q14) - after Shor's algorithm sets up a superposition whose structure
-   secretly encodes the PERIOD needed to factor a number, the QFT is what
-   actually extracts that period efficiently. It is also used in several
-   other quantum algorithms for "phase estimation" problems (useful in
-   quantum chemistry simulation).
+   How (conceptual, no deep maths): it repeatedly applies two steps - (1)
+   an "oracle" that flips the sign (phase) of the amplitude of the
+   item(s) you're looking for, and (2) a "diffusion"/reflection step that
+   uses interference to boost the probability of that marked item while
+   shrinking the others. After about sqrt(N) repetitions, measuring gives
+   the correct item with very high probability.
 
-   Interview one-liner: "The QFT is a fast, quantum way to detect hidden
-   periodicity in a superposition - it's the engine inside Shor's algorithm
-   that converts 'the number we want is hidden in this repeating pattern'
-   into a directly measurable answer."
+>> Amplitude amplification - the general technique Grover's is one case of
+   Definition : Amplitude amplification is a general-purpose quantum
+                technique: given ANY algorithm that produces a "good"
+                outcome with some probability p (even a small, unknown p),
+                repeating two reflection operations (around the marked/good
+                states, and around the algorithm's initial state) boosts
+                that probability to near 1 using only O(1/sqrt(p))
+                repetitions - compared to the O(1/p) repetitions a
+                classical approach would need to become confident of
+                sampling a good outcome.
+   Example    : Grover's algorithm is the SPECIAL CASE where the starting
+                algorithm is just "pick a uniformly random item" (so
+                p = 1/N for N items), giving the familiar O(sqrt(N))
+                bound. But the same technique applies to ANY quantum
+                subroutine with a probabilistic "good"/"bad" outcome - not
+                only plain search.
+
+   Table - search vs the general technique:
+   Aspect                     | Grover's algorithm (specific case)      | Amplitude amplification (general technique)
+   -----------------------------+---------------------------------------------+--------------------------------------------------
+   Starting point               | Uniform superposition over N items      | Output of ANY algorithm with success prob. p
+   Success probability, p       | 1/N (one marked item among N)           | Any p, even unknown/small
+   Repetitions needed            | O(sqrt(N))                              | O(1/sqrt(p))
+   Classical repetitions needed  | O(N)                                    | O(1/p)
+   Use case                      | Unstructured search                     | Boosting ANY probabilistic quantum subroutine's
+                                 |                                           | success chance (search is just one example)
+
+   Speedup   : Quadratic (sqrt vs linear) - a solid, provable speedup, but
+               NOT exponential. It does not break well-designed symmetric
+               cryptography outright, but it does mean a 128-bit symmetric
+               key only gets the equivalent of 64-bit classical security
+               against a quantum attacker - which is why key sizes are
+               being doubled for "quantum-safe" symmetric encryption (e.g.
+               moving to AES-256 instead of AES-128).
+
+   Interview one-liner: "Grover's algorithm gives a quadratic (sqrt(N))
+   speedup for unstructured search using an oracle and interference-based
+   amplification; the underlying trick generalizes to amplitude
+   amplification, which boosts ANY quantum subroutine's success probability
+   p to near-1 in O(1/sqrt(p)) steps instead of O(1/p) - search is just the
+   most famous special case of a much more general technique."
 
 
 --------------------------------------------------------------------------------
-▾ Q16. Compare quantum annealing with gate-based (universal) quantum
-     computing. When is each used?
+▾ Q9. What are quantum walks, and how do they relate to query complexity?
+--------------------------------------------------------------------------------
+
+>> Quantum walks - the quantum analogue of a random walk
+   Definition : A quantum walk is the quantum version of a classical random
+                walk on a graph. Instead of being at one node with some
+                PROBABILITY (classical), a quantum walker's position is a
+                SUPERPOSITION over nodes that evolves by a UNITARY operator
+                (not random transition probabilities) - so interference
+                between different paths shapes how the "probability" spreads
+                across the graph.
+   Example    : A classical random walker on a line drifts outward
+                "diffusively" - after t steps, it has typically spread only
+                about sqrt(t) steps from the start (like a drop of dye
+                slowly spreading in water). A quantum walker spreads
+                "ballistically" - about t steps from the start in the same
+                time - a quadratically faster spread, because interference
+                lets amplitude reinforce in the outward direction instead
+                of cancelling randomly.
+
+>> The two main models
+   Discrete-time quantum walk : uses an extra "coin" qubit at each step to
+                decide which direction to move, followed by a conditional
+                shift operator - closely mirrors a classical random walk's
+                coin-flip-then-step structure, but keeps everything in
+                superposition instead of collapsing after each coin flip.
+   Continuous-time quantum walk : generated directly from the graph's
+                adjacency matrix (or Hamiltonian) evolving the walker's
+                state continuously in time - no separate "coin" needed.
+
+>> Why this matters for query complexity
+   Definition : Several black-box search problems can be reformulated as
+                "search via a quantum walk" on a carefully constructed
+                graph, and this often gives a BETTER query complexity than
+                applying Grover's algorithm (Q8) directly. The best-known
+                example is ELEMENT DISTINCTNESS (given a list, find two
+                equal elements, or report there are none) - classically
+                needs Theta(N) queries; naive Grover's search gives
+                O(sqrt(N)) only for a simpler "is there a marked item"
+                version, but the actual element-distinctness problem is
+                solved optimally using a quantum walk in O(N^(2/3)) queries
+                - better than what plain Grover's achieves on this
+                structured problem.
+
+   Table - classical vs quantum walk:
+   Aspect                          | Classical random walk        | Quantum walk
+   -----------------------------------+---------------------------------+---------------------------------------
+   State                              | Probability distribution       | Superposition (amplitudes) over nodes
+                                      | over nodes                      |
+   Evolution rule                     | Stochastic transition matrix   | Unitary operator
+   Spreading on a line after t steps  | O(sqrt(t)) - diffusive          | O(t) - ballistic (quadratically faster)
+   Typical use                        | Sampling, Markov-chain          | Search-type algorithms on graphs (e.g.
+                                      | algorithms                      | element distinctness), extra query speedups
+
+   Interview one-liner: "Quantum walks are the unitary, interference-driven
+   analogue of random walks - they spread ballistically (O(t)) instead of
+   diffusively (O(sqrt(t))), a quadratic improvement that, when used as a
+   search primitive on a cleverly built graph, gives better query
+   complexity than plain Grover's search on certain structured problems
+   like element distinctness, making quantum walks a more general and
+   sometimes more powerful search tool than amplitude amplification alone."
+
+
+  ............................................................................
+  BONUS (outside Module 5's list, kept for reference)
+  ............................................................................
+
+--------------------------------------------------------------------------------
+▾ Q10. What is the difference between quantum annealing and gate-based
+     (universal) quantum computing? When is each used?
 --------------------------------------------------------------------------------
 
 >> Gate-based (universal) quantum computing
    Definition : Builds computations from a sequence of individual quantum
-                gates (Q7) applied to qubits, capable in principle of
-                running ANY quantum algorithm (Shor's, Grover's, chemistry
+                gates applied to qubits, capable in principle of running
+                ANY quantum algorithm (Shor's, Grover's, chemistry
                 simulation, etc.) - this is what IBM, Google, and most
                 "general-purpose" quantum computers are.
    Example    : IBM Quantum, Google Sycamore - programmable like a general

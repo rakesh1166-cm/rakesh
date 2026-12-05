@@ -155,10 +155,19 @@ Q18. How do you verify that host PID 28740 and container PID 1 identify the same
 Q19. How do you check the thread count of a process on the Ubuntu host?
 
 5. CPU BOUND AND INPUT/OUTPUT BOUND
-Chrome on Windows 10 — Which is CPU-bound: a heavy JavaScript calculation or a slow download? How would Task Manager show the difference?
-holidayLandmark on Ubuntu EC2 — For a PHP-FPM worker(process PID 24111), which is CPU-bound and which is I/O-bound: calculating booking totals or waiting for MariaDB?
-
-
+20.Chrome on Windows 10 — Which is CPU-bound: a heavy JavaScript calculation or a slow download? How would Task Manager show the difference?
+21.holidayLandmark on Ubuntu EC2 — For a PHP-FPM worker(process PID 24111), which is CPU-bound and which is I/O-bound: calculating booking totals or waiting for MariaDB?
+6. how race condition and lost update problem happen
+22 HolidayLandmark — How can a race condition occur when two admins read the same pending booking and one confirms it while the other cancels it?
+ HolidayLandmark — Two admins update the same booking
+23.Chrome shopping cart — How can adding different items to the same cart in two Chrome tabs at nearly the same time cause one item to disappear?
+7. solve race condition using critical section
+23.Chrome shopping cart: How can adding different items to the same cart from two Chrome tabs cause one item to disappear, and how can atomic database updates prevent it? (Solving a race condition and the lost update problem)
+24.HolidayLandmark: How can one admin’s update overwrite another’s when both try to confirm or cancel the same pending booking, and how can a database row lock prevent it? (Solving a race condition and the lost update problem)
+8. daeadlock and starvation
+HolidayLandmark — Booking confirmation email
+1. How can a booking request and an email worker cause a deadlock in HolidayLandmark?
+2. How can urgent booking jobs cause a confirmation email to experience starvation in HolidayLandmark?
 
 OS Defination=what is-what manages,Example
 Practical assignment
@@ -181,6 +190,13 @@ Developer scenarios for threads:==downloading file and calling api
 python example
 I/O bound== sleep
 Cpu bound==for loop
+FAQ 12.2  What are the considerations and precautions while handling  processes and threads?
+Race condition
+resolve using critical section
+Deadlock
+starvation
+
+
 
 
 

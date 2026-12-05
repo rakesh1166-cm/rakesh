@@ -1555,6 +1555,188 @@ Q14. Explain Shor's algorithm at a conceptual level. Why does it threaten
    cryptography to protect data that needs to stay secret for decades."
 
 
+  ............................................................................
+  Q14 - FREQUENTLY ASKED FOLLOW-UP QUESTIONS (with answers)
+  ............................................................................
+
+FAQ Q.17  Why is it easy to create an RSA-2048 public number (multiply two
+          large primes together) but hard to work backwards and find its
+          secret prime factors? How could a quantum computer make that
+          easier?
+
+>> Going forward (multiplying) is easy - this is how the public key is made
+   Definition : Multiplying two numbers together, even very large ones,
+                takes a classical computer almost no time at all - it is a
+                simple, direct arithmetic operation whose cost grows only
+                mildly with the size of the numbers.
+   Example    : A school receives 17 cartons, each holding 19 notebooks.
+                Working out the total is immediate:
+                  17 x 19 = 323 notebooks.
+                In RSA, the computer does exactly this kind of
+                multiplication with two secret, randomly chosen large prime
+                numbers (p and q). The result, N = p x q, is published as
+                the RSA public modulus - everyone can see N, but not p or q.
+
+>> Going backwards (factoring) is hard - this is what protects the secret
+   Definition : Factoring means starting ONLY from the product N and
+                recovering the two primes that were multiplied to make it -
+                with no shortcut, the only classical approach is to search
+                through candidate divisors, and the amount of searching
+                explodes as N gets larger.
+   Example    : You are the stock manager. The delivery slip says 323
+                notebooks, but not how many cartons or how many notebooks
+                per carton - only that both numbers were prime.
+                What you try          | What you find
+                ------------------------+---------------------------------
+                Divide 323 by 2        | Remainder - not a factor
+                Divide 323 by 3        | Remainder - not a factor
+                Divide 323 by 17       | Divides exactly - gives 19
+                323 is small enough to factor by hand in seconds. RSA-2048's
+                public modulus has about 617 decimal digits - classical
+                computers use far smarter methods than trying divisors one
+                by one (Q14's "best known classical algorithms"), but even
+                so, no one has published a verified factorization of the
+                RSA-2048 challenge number.
+
+>> Why this asymmetry is exactly what RSA relies on
+   Definition : RSA's entire security rests on a one-way "trapdoor"
+                function - computing N = p x q is cheap in one direction,
+                and inverting it (recovering p and q from N alone) is
+                believed to be computationally infeasible classically, even
+                though both are the SAME multiplication fact viewed from
+                opposite ends (Q14's "security rests entirely on the
+                assumption that factoring is infeasible").
+   Direction                       | Who can do it             | Why
+   -----------------------------------+------------------------------+-------------------------------------------
+   p, q -> N (multiply)              | Anyone, instantly          | Ordinary multiplication - no search needed
+   N -> p, q (factor)                 | No known fast classical way| You must search a space that grows
+                                      |                             | exponentially with N's number of digits
+
+>> How a quantum computer makes going backwards easier
+   Definition : A quantum computer does not "try divisors faster" one by
+                one - it changes the STRUCTURE of the problem. Shor's
+                algorithm (Q14) reduces factoring N to finding the PERIOD of
+                a hidden repeating pattern in a related sequence of
+                numbers, and the Quantum Fourier Transform (Q15) can extract
+                that period efficiently using superposition and
+                interference (FAQ Q.5), instead of brute-force search.
+   Example    : Imagine the delivery records contain a hidden repeating
+                pattern that hints at the carton size, buried in a giant
+                pile of numbers. A quantum computer puts many candidate
+                numbers into superposition at once, uses interference to
+                make the TRUE repeating pattern's probability stand out and
+                the wrong patterns cancel out, then a measurement reads off
+                that pattern - which classical maths then converts into the
+                two prime factors.
+   Important nuance (ties to Q14): this still requires a large,
+   fault-tolerant, error-corrected quantum computer (likely thousands of
+   clean logical qubits) to do reliably for RSA-2048 - today's NISQ devices
+   (Q11) cannot do it. That gap is exactly why "harvest now, decrypt later"
+   (Q19) is a real concern: someone could record RSA-protected traffic
+   today and simply wait for a quantum computer capable of running Shor's
+   algorithm at that scale.
+
+   Interview one-liner: "Multiplying two primes to get N is easy because
+   you already know both numbers going in; factoring N back into those
+   primes is hard because you start with only the product and classically
+   must search an exponentially large space of candidates. A quantum
+   computer changes that by using Shor's algorithm to turn factoring into a
+   period-finding problem - superposition and interference reveal the
+   hidden pattern directly, instead of searching for it divisor by divisor
+   - though doing this for RSA-2048 still needs a large, error-corrected
+   quantum computer that does not exist yet."
+
+   Reference: https://www.instagram.com/reels/Dgeb1llgy1n/
+
+
+FAQ Q.18  How exactly is a quantum computer "more" than a classical
+          computer when it comes to reading and analyzing encrypted
+          traffic? Walk through what actually happens, end to end, with a
+          hospital-upload example.
+
+>> What a quantum computer actually recovers (and what it does NOT do)
+   Definition : A quantum computer does not "read" encrypted traffic
+                directly - it attacks the MATHS that protected the secret
+                key during the original key exchange. Once that key is
+                recovered, decrypting the traffic is ordinary, ANY
+                classical computer can do it - the quantum advantage is
+                entirely in cracking the key-exchange maths, not in reading
+                ciphertext.
+   Simple     : It's like a locksmith who can't pick a vault's lock faster,
+                but CAN work out the combination from the way the vault was
+                manufactured - once they have the combination, opening the
+                vault itself takes no special skill at all.
+
+>> The specific "speciality" a quantum computer has over a classical one
+   Definition : A classical bit is always definitely 0 or 1 (Q3); a
+                quantum algorithm puts qubits into SUPERPOSITION, holding
+                many candidate answers at once (FAQ Q.7), then uses
+                INTERFERENCE to make the mathematically useful answers more
+                likely and the useless ones cancel out, before measuring
+                (FAQ Q.5). This lets Shor's algorithm (Q14) find a hidden
+                repeating PATTERN inside the key-exchange maths that no
+                known classical shortcut can find as fast.
+   Example    : Think of two water waves. Where their peaks line up, they
+                make a bigger wave (constructive interference); where a
+                peak meets a trough, they cancel out (destructive
+                interference). A quantum algorithm steers the probabilities
+                of its candidate answers the same way, so the correct
+                mathematical pattern "piles up" and becomes easy to measure,
+                while wrong candidates cancel out - instead of a classical
+                computer having to check candidates one by one.
+
+   Classical vs quantum, on THIS specific job:
+   Aspect                        | Classical computer                        | Quantum computer
+   --------------------------------+----------------------------------------------+--------------------------------------------
+   Reads the ciphertext itself     | Same either way - ordinary decryption once  | Same either way - ordinary decryption once
+                                   | the key is known                            | the key is known
+   Finds the secret key from the  | No known fast method at large key sizes     | Shor's algorithm (Q14) can, in principle,
+   recorded key-exchange maths     | (factoring / elliptic-curve discrete log)   | solve it efficiently via superposition +
+                                   |                                              | interference (FAQ Q.5)
+   What it needs to pull this off | Just time - but infeasibly large amounts    | A large, fault-tolerant, error-corrected
+                                   | of it (longer than the age of the universe) | quantum computer (Q11) - does not exist yet
+
+>> Worked example - a hospital-portal file upload
+   Step-by-step flow:
+     1. A patient uploads a lab report. The browser and server run an
+        HTTPS handshake to agree a temporary shared secret, then derive
+        encryption keys from it to protect the upload.
+     2. An eavesdropper records BOTH the handshake and the encrypted
+        upload - today, this is just an unreadable blob of ciphertext to
+        them.
+     3. Suppose that handshake used elliptic-curve key exchange (common in
+        HTTPS). Later, a quantum computer large enough to run Shor's
+        algorithm against elliptic-curve maths could process the recorded
+        handshake and recover the shared secret.
+     4. With that secret recovered, deriving the session keys and
+        decrypting the recorded upload is ordinary classical work - no
+        quantum computer is needed for this last step.
+   One detail worth knowing: an HTTPS connection commonly uses RSA to prove
+   the SERVER'S IDENTITY (a signature check) and a SEPARATE elliptic-curve
+   key exchange to establish the session secret. Recovering an old,
+   recorded upload is about breaking that key-exchange step, not the
+   identity signature - which is exactly the piece that post-quantum key-
+   exchange schemes like ML-KEM (the standardized lattice-based scheme
+   from Q19) are designed to protect going forward.
+   Why this matters today: this is the "harvest now, decrypt later" risk
+   from Q19 in concrete form - recorded traffic sitting in storage today
+   is only as safe as the key-exchange maths that protected it, for as
+   long as that data needs to stay confidential.
+
+   Interview one-liner: "A quantum computer's speciality here isn't
+   reading ciphertext - it's cracking the key-exchange maths using
+   superposition and interference to find a hidden pattern, the way
+   interfering water waves make some outcomes pile up and others cancel.
+   Once Shor's algorithm recovers the shared secret from a recorded
+   handshake, decrypting the traffic itself is ordinary classical work -
+   which is why recorded HTTPS traffic protected only by RSA or elliptic-
+   curve key exchange today is exactly what 'harvest now, decrypt later'
+   and the move to ML-KEM/post-quantum crypto (Q19) are meant to guard
+   against."
+
+   Reference: https://www.instagram.com/reels/Dgeb1llgy1n/
+
+
 --------------------------------------------------------------------------------
 Q15. Briefly explain the Quantum Fourier Transform (QFT) and why it matters.
 --------------------------------------------------------------------------------
