@@ -52,6 +52,18 @@ Q22. Explain how a B-tree index can speed up a database lookup. For a
      composite index on (city, booking_date), discuss which queries can
      benefit and what the index costs on writes.
 
+Q23. What is indexing? What are the types of indexes? Why do we need
+     clustered and non-clustered indexing if we already have "normal"
+     indexing? Explain simply with a real-life example, and compare
+     normal / clustered / non-clustered indexing.
+
+Q24. Practically, step by step, how do you CREATE a normal index, then a
+     clustered index, then a non-clustered index - and how do you CHECK,
+     with a query, whether each one was actually applied? (MySQL/MariaDB +
+     InnoDB, the engine used throughout)
+
+Q25. What is the difference between DELETE, TRUNCATE, and DROP?
+
 
 --------------------------------------------------------------------------------
 Q17. Draw an ER diagram for a college course-registration system with
@@ -1475,3 +1487,78 @@ Q24. Practically, step by step, how do you CREATE a normal index, then a
                    Use EXPLAIN ANALYZE SELECT ... to see Index Scan vs Seq
                    Scan vs Index Only Scan (Postgres's equivalent of a
                    covering-index hit).
+
+
+--------------------------------------------------------------------------------
+Q25. What is the difference between DELETE, TRUNCATE, and DROP?
+--------------------------------------------------------------------------------
+
+--- DELETE ----------------------------------------------------------------
+
+Definition: A DML (data-manipulation) statement that removes rows from a
+table one at a time, logging each removed row so the operation can be
+rolled back; an optional WHERE clause lets you remove only some rows.
+Simple: Erase specific lines from a notebook page, crossing each one out
+individually - slow, but you can still undo it before you close the
+notebook.
+
+Example:
+  DELETE FROM bookings WHERE status = 'cancelled';
+Only the cancelled bookings disappear; confirmed ones stay untouched, and
+the deletion can still be undone with ROLLBACK if it's inside a
+transaction that hasn't committed yet.
+
+--- TRUNCATE ----------------------------------------------------------------
+
+Definition: A statement that removes ALL rows from a table at once by
+deallocating the data pages rather than deleting row by row - much faster
+than DELETE, but it cannot take a WHERE clause and, in MySQL/InnoDB,
+auto-commits immediately (cannot be rolled back) and resets the
+AUTO_INCREMENT counter back to its start.
+Simple: Rip out and throw away the whole notebook page at once instead of
+crossing out lines one by one - much faster, but it's gone the instant
+you do it, and the page numbering restarts from 1.
+
+Example:
+  TRUNCATE TABLE bookings;
+Every booking is gone instantly, the table itself still exists and keeps
+its columns/indexes, and the very next inserted row gets id = 1 again -
+there is no way to roll this back afterward.
+
+--- DROP ----------------------------------------------------------------
+
+Definition: A DDL (data-definition) statement that removes the entire
+table - its structure, data, indexes, constraints, and triggers - as if
+it never existed; like TRUNCATE, it auto-commits and cannot be rolled
+back.
+Simple: Tear the whole notebook page out AND burn the page itself, not
+just what was written on it - the page (table) no longer exists at all.
+
+Example:
+  DROP TABLE bookings;
+The bookings table is gone completely - querying it afterward gives
+"table doesn't exist," not zero rows.
+
+Comparison table:
+   Aspect               | DELETE                   | TRUNCATE                 | DROP
+   ----------------------+---------------------------+---------------------------+-----------------------------
+   Command type           | DML                       | DDL (but affects rows,   | DDL
+                          |                           | not structure)           |
+   What disappears        | Only the matched rows     | All rows                 | The table itself (structure
+                          |                           |                           | + data)
+   WHERE allowed?         | Yes                       | No                       | N/A
+   Table structure after  | Unchanged, still exists   | Unchanged, still exists  | Gone - table no longer exists
+   Speed                  | Slow - logged row by row  | Fast - deallocates pages | Fast - removes the whole
+                          |                           | at once                  | object
+   Rollback possible?     | Yes, inside a transaction | No (auto-commits in     | No (auto-commits)
+                          |                           | MySQL/InnoDB)            |
+   Fires triggers?        | Yes                       | No                       | N/A (nothing left to trigger
+                          |                           |                           | on)
+   AUTO_INCREMENT counter | Unaffected                | Reset back to the start | Removed along with the table
+
+Interview one-liner: "DELETE removes chosen rows, can be filtered with
+WHERE, and can be rolled back because it's DML; TRUNCATE wipes every row
+instantly by deallocating pages, resets AUTO_INCREMENT, and auto-commits
+so it can't be undone; DROP goes one step further and removes the table
+itself - structure, data, indexes, and all - leaving nothing behind to
+query."

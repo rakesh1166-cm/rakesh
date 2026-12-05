@@ -24,6 +24,11 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
 - **Q23.** What is indexing? What are the types of indexes? Why do we need clustered and non-clustered indexing if we already have "normal" indexing? Explain simply with a real-life example, and compare normal / clustered / non-clustered indexing.
 
 - **Q24.** Practically, step by step, how do you CREATE a normal index, then a clustered index, then a non-clustered index - and how do you CHECK, with a query, whether each one was actually applied? (MySQL/MariaDB + InnoDB, the engine used throughout)
+  - **FAQ 24.1** -- When creating a clustered index in InnoDB, can you use a column other than id as the primary key? What conditions must that column's values satisfy?
+  - **FAQ 24.2** -- When creating a normal index on the bookings table, should I choose id, city, or another column? How do I decide?
+  - **FAQ 24.3** -- When creating a non-clustered index, what criteria should I use to choose the column or columns?
+
+- **Q25.** What is the difference between DELETE, TRUNCATE, and DROP?
 
 ### Q17. Draw an ER diagram for a college course-registration system with students, courses, and enrollments. Identify cardinalities and map the relationships to relational tables.
 
@@ -456,8 +461,14 @@ OLTP system."
 #### 1. Normalization - simple definition
 
 **Definition:** The process of organising a table's columns into smaller, well-structured tables so that each fact is stored in only ONE place, which removes insertion, update, and deletion anomalies.
+**Simple:** means splitting a large table into smaller, related tables so each fact is stored once. For example, store instructor details in the instructors table and reference them from enrollments using instructor_id as a foreign key.
 **Simple:** Split one messy, repeating table into clean small tables so nothing has to be written twice.
 **Example:** Instead of writing the instructor's name in every row of an enrollment table, store it once in an INSTRUCTOR table and just point to it - like saving a contact once in your phone instead of retyping the number every time you message them.
+
+Advantage of normal forms:
+- Greater data integrity - a fact lives in one place, so it can't disagree with itself across rows.
+- Further reduces redundancy - the same value is not stored over and over on every repeating row.
+- Prevents anomalies - insertion, update, and deletion anomalies (section 2 below) become structurally impossible, not just unlikely.
 
 #### 2. Insertion, update, and deletion anomalies - simple definition + example
 
@@ -497,7 +508,36 @@ Deletion anomaly
 
 2NF (remove partial dependency on part of a composite key)
 **Helps with:** Update / insertion anomaly from repeating whole-key- independent data on every line.
-**Example:** item_name and price repeat on every ORDER_ITEM line (depend only on item_id, not the full key); moving them to their own ITEM table means a price change updates 1 row, not every past order line, and a new item can be added with no order yet.
+
+**Partial dependency - simple definition:** If a table's primary key is made of two or more columns, say (A, B), and a non-key column C can be determined by only A or only B, then C is partially dependent on the key.
+**Formally:** if (A, B) -> C but also A -> C (or B -> C), then C is partially dependent on (A, B).
+
+**Example:** Consider an Enrollment table with composite primary key (StudentID, CourseID):
+```text
+     StudentID | CourseID | StudentName | CourseFee | Grade
+     ----------+----------+-------------+-----------+------
+     S1        | C10      | Riya        | 5000      | A
+     S1        | C20      | Riya        | 3000      | B
+     S2        | C10      | Arjun       | 5000      | A
+```
+- `Grade` depends on BOTH `StudentID` and `CourseID` - full dependency.
+- `StudentName` depends only on `StudentID` - partial dependency.
+- `CourseFee` depends only on `CourseID` - partial dependency.
+
+So this table is NOT in 2NF.
+
+**How to fix it:** split the table so each non-key attribute depends on the full key of its own table:
+```text
+     STUDENT                       COURSE                     ENROLL
+     StudentID | StudentName       CourseID | CourseFee       StudentID | CourseID | Grade
+     ----------+-------------      ---------+---------        ----------+----------+------
+     S1        | Riya              C10      | 5000            S1        | C10      | A
+     S2        | Arjun             C20      | 3000            S1        | C20      | B
+                                                                S2        | C10      | A
+```
+Now every non-key column depends on the complete primary key of its own table, so the design is in 2NF - renaming Riya touches one row in STUDENT, and a course fee change touches one row in COURSE, instead of every enrollment line.
+
+A second example with the same idea: item_name and price repeat on every ORDER_ITEM line (depend only on item_id, not the full order_id + item_id key); moving them to their own ITEM table means a price change updates 1 row, not every past order line, and a new item can be added with no order yet.
 
 ```text
      NOT in 2NF (key = order_id + item_id):
@@ -515,6 +555,7 @@ I2 | Coke    | 40                     1 | I2 | 1 2 | I1 | 1
 
 3NF (remove transitive dependency between non-key columns)
 **Helps with:** Update / deletion anomaly from one non-key column deciding another.
+**Simple definition:** 3NF removes transitive dependencies, where one non-key column depends on another non-key column instead of directly on the primary key.
 **Example:** instructor_name depends on instructor_id, not directly on the enrollment key; moving it to INSTRUCTOR means renaming Rao touches 1 row, and deleting the last enrollment in CS101 no longer deletes the fact that Rao teaches it.
 
 Interview one-liner: "Normalization means storing each fact once so insert,
@@ -668,6 +709,7 @@ Common mistakes:
 #### Transaction
 
 **Definition:** A group of database operations that must be treated as one single unit of work.
+**Alternative definition:** A transaction in a Database Management System (DBMS) is a single logical unit of work made up of one or more database operations (such as read, write, insert, update, or delete) that must execute completely or not at all.
 **Example:** Booking a movie seat = mark seat booked + record payment + create ticket.
 
 #### Atomicity
@@ -710,6 +752,141 @@ Other safe options:
 - UNIQUE constraint on (show_id, seat_no) in the tickets table - the second insert fails.
 - Optimistic update:  UPDATE seats SET status='BOOKED', customer_id=102 WHERE seat_no='12A' AND status='FREE'; If 0 rows were updated, someone else got the seat first.
 
+#### Concurrency control techniques - locks vs timestamp ordering vs versioning
+
+```text
+   Technique           | Simple rule                                          | What happens to the second request?
+   ---------------------+-------------------------------------------------------+---------------------------------------------------------
+   Locks                | Give one transaction exclusive access to update the  | It waits for the lock, then checks the updated seat
+                        | row.                                                  | count.
+   Timestamp ordering    | Assign transactions an order and reject operations    | A conflicting transaction may be rolled back and
+                        | that would violate it.                                | retried.
+   Versioning           | Update the row only if its version still matches the | The update fails if another request already changed
+                        | version you read.                                     | the row.
+```
+
+**1. Locks - "Wait until I finish"**
+1. Anjali's transaction locks the trip row using `SELECT ... FOR UPDATE` and sees 1 seat.
+2. Ravi's transaction tries to lock the same row and waits.
+3. Anjali's transaction saves the booking, sets the seat count to 0, and commits. The lock is released.
+4. Ravi's transaction acquires the lock, sees 0 seats, and returns "Sold out."
+
+The seat check and booking happen inside the same transaction.
+
+**Query example (Laravel - pessimistic row locking with `lockForUpdate()`):**
+```php
+use Illuminate\Support\Facades\DB;
+
+$booking = [
+    'departure_id' => $departureId,
+    'user_id' => $userId,
+];
+
+$result = DB::transaction(function () use ($departureId, $booking) {
+    $departure = DB::table('trip_departures')
+        ->where('id', $departureId)
+        ->lockForUpdate()
+        ->first();
+
+    if ($departure === null || $departure->available_seats < 1) {
+        return 'unavailable';
+    }
+
+    DB::table('trip_departures')
+        ->where('id', $departureId)
+        ->decrement('available_seats');
+
+    DB::table('bookings')->insert($booking);
+
+    return 'booked';
+});
+```
+What happens: Anjali locks the row and sees one seat. Ravi's request waits for that lock. After Anjali commits, Ravi reads the updated row, sees zero seats, and returns `unavailable`.
+
+**2. Timestamp ordering - "Follow the assigned order"**
+1. Anjali's transaction gets timestamp 100. Ravi's gets 101. These numbers represent the database's assigned transaction order.
+2. Both read 1 seat, but Ravi's transaction reaches the write first and commits the booking.
+3. Anjali's older transaction then tries to write. Under basic timestamp ordering, the database rejects the write because a newer transaction has already written that row.
+4. If Anjali's transaction retries, it reads 0 seats and returns "Sold out."
+
+An earlier timestamp establishes the ordering rule. It gives no guarantee that the earlier request gets the seat.
+
+**Query example (Laravel - reject an older request after a newer write):** For this single-row booking example, use an increasing database-generated number as a logical timestamp. Create a `booking_attempts` table with an auto-increment `id` and a `departure_id`, and add `last_write_ts` to `trip_departures` with a default of 0.
+```php
+// Allocate the request's logical timestamp before the booking transaction.
+$attemptTs = DB::table('booking_attempts')->insertGetId([
+    'departure_id' => $departureId,
+]);
+
+$result = DB::transaction(function () use ($departureId, $attemptTs, $booking) {
+    $updated = DB::table('trip_departures')
+        ->where('id', $departureId)
+        ->where('available_seats', '>', 0)
+        ->where('last_write_ts', '<', $attemptTs)
+        ->decrement('available_seats', 1, [
+            'last_write_ts' => $attemptTs,
+        ]);
+
+    if ($updated === 0) {
+        return 'recheck_availability';
+    }
+
+    DB::table('bookings')->insert($booking);
+
+    return 'booked';
+});
+```
+What happens: Anjali gets timestamp 100 and Ravi gets 101. If Ravi's update succeeds first, the row records `last_write_ts = 101`. Anjali's older request fails the timestamp check even if another seat is still available. If you retry an older request, allocate a fresh timestamp and recheck availability.
+
+This example enforces write ordering for one departure row. A full timestamp-ordering protocol also tracks reads and checks conflicts across all records the transaction touches.
+
+**3. Versioning - "Has the row changed since I read it?"**
+1. Both requests read 1 seat, version 5.
+2. Anjali's request updates the row only if the version is still 5. It succeeds and sets the row to 0 seats, version 6.
+3. Ravi's request also expects version 5. The database updates zero rows because the current version is 6.
+4. Ravi's request reads the latest row and returns "Sold out."
+
+This is optimistic locking with a version column. The version check and update happen in one database statement, so both requests cannot succeed with the same version.
+
+**Query example (Laravel - optimistic locking with a `version` column):** Add a `version` column to `trip_departures` with a default of 0. Read the version, then save only if the row still has that version.
+```php
+$departure = DB::table('trip_departures')
+    ->where('id', $departureId)
+    ->first(['available_seats', 'version']);
+
+if ($departure === null || $departure->available_seats < 1) {
+    $result = 'unavailable';
+} else {
+    $result = DB::transaction(function () use ($departureId, $departure, $booking) {
+        $updated = DB::table('trip_departures')
+            ->where('id', $departureId)
+            ->where('available_seats', '>', 0)
+            ->where('version', $departure->version)
+            ->decrement('available_seats', 1, [
+                'version' => $departure->version + 1,
+            ]);
+
+        if ($updated === 0) {
+            return 'recheck_availability';
+        }
+
+        DB::table('bookings')->insert($booking);
+
+        return 'booked';
+    });
+}
+```
+What happens: Both requests read version 5. Anjali's update deducts the seat and advances the row to version 6. Ravi's update affects zero rows because it still expects version 5. Ravi's request then reloads the departure to check whether any seats remain.
+
+**Quick reference - the Laravel code that does the real work, per method:**
+```text
+   Method                         | Main Laravel code
+   --------------------------------+---------------------------------------------------------------
+   1. Pessimistic locking          | ->lockForUpdate()->first()
+   2. Timestamp ordering            | ->where('last_write_ts', '<', $attemptTs)->decrement('available_seats', 1, ['last_write_ts' => $attemptTs])
+   3. Optimistic locking (versioning) | ->where('version', $oldVersion)->decrement('available_seats', 1, ['version' => $oldVersion + 1])
+```
+
 ### Q21. Explain dirty reads, non-repeatable reads, and phantom reads using transaction timelines. Discuss how isolation levels address them.
 
 #### Dirty read
@@ -727,6 +904,16 @@ Other safe options:
         |                                | officially existed
 ```
 
+**Real-life example (HolidayLandmark trip booking):** The trip starts with 1 available seat.
+
+| Step | Transaction T1 | Transaction T2 |
+|---|---|---|
+| 1 | | Updates available seats to 0. The transaction is still open. |
+| 2 | Reads 0 seats and sees the trip as sold out. | |
+| 3 | | Rolls back. Available seats return to 1. |
+
+T1 read a temporary change that T2 later rolled back. Read Committed prevents this by allowing T1 to read only committed data.
+
 #### Non-repeatable read
 
 **Definition:** A transaction reads the SAME row twice and gets different values, because another transaction updated and committed in between.
@@ -739,6 +926,16 @@ Other safe options:
     t2  |                                | UPDATE balance = 500; COMMIT
     t3  | SELECT balance -> 500 (changed)|
 ```
+
+**Real-life example (HolidayLandmark trip booking):** Booking 501 starts with status `pending`.
+
+| Step | Transaction T1 | Transaction T2 |
+|---|---|---|
+| 1 | Reads booking 501 -> `pending`. | |
+| 2 | | Updates booking 501 to `confirmed` and commits. |
+| 3 | Reads booking 501 again -> `confirmed`. | |
+
+T1 read the same row twice in one transaction and got different values. Repeatable Read prevents this - for example, with InnoDB, repeated plain `SELECT` queries in the same transaction can keep reading the same snapshot.
 
 #### Phantom read
 
@@ -753,6 +950,16 @@ Other safe options:
         |                                      | COMMIT
     t3  | SELECT COUNT(*) WHERE city='Hyd' -> 6|  <- a new "phantom" row
 ```
+
+**Real-life example (HolidayLandmark trip booking):** Trip 42 starts with two confirmed bookings, 501 and 502.
+
+| Step | Transaction T1 | Transaction T2 |
+|---|---|---|
+| 1 | Reads all confirmed bookings for trip 42 -> 501, 502. | |
+| 2 | | Inserts confirmed booking 503 for trip 42 and commits. |
+| 3 | Runs the same query again -> 501, 502, 503. | |
+
+T1 ran the same filtered query twice in one transaction and got an extra row the second time - a new row "appeared" that matched the same `WHERE` condition, without T1 changing anything itself.
 
 #### Isolation level
 
@@ -1120,3 +1327,129 @@ Two more all-purpose checks worth knowing:
 - `EXPLAIN FORMAT=JSON SELECT ...;` - same information as plain `EXPLAIN`, but spells out `"key"`, `"used_key_parts"`, and `"rows_examined_per_scan"` explicitly, useful when a composite index is only partially used.
 
 **Interview one-liner:** "In InnoDB, `CREATE INDEX` only ever builds a non-clustered (secondary) index - whether you call it 'normal' or explicitly composite is just a naming choice, not a different statement. The clustered index is never requested directly; it's whatever the primary key is, and you prove it's really clustered - not just unique - by reading rows back with no ORDER BY and seeing them come out in key order. For all of them, `SHOW INDEX` proves the structure exists, and `EXPLAIN`'s `key` / `type` / `Extra` columns prove a given query is actually using it."
+
+#### FAQ 24.1 -- When creating a clustered index in InnoDB, can you use a column other than id as the primary key? What conditions must that column's values satisfy?
+
+**Definition:** Yes. In MariaDB/MySQL with InnoDB, any column can be the primary key, as long as its values are UNIQUE and never NULL. InnoDB then uses that column as the clustered index - `id` is just the usual convention, not a requirement.
+**Simple way to say it:** InnoDB doesn't care what the key is called - it only checks that every row has a value there, and no two rows have the same one.
+
+**Example:** In HolidayLandmark, `PRIMARY KEY (booking_reference)` works if every booking has a distinct reference such as `HL-815`:
+```sql
+CREATE TABLE bookings (
+    booking_reference VARCHAR(20) NOT NULL,
+    customer_id       INT NOT NULL,
+    city              VARCHAR(50) NOT NULL,
+    booking_date      DATE NOT NULL,
+    PRIMARY KEY (booking_reference)
+) ENGINE=InnoDB;
+```
+`city` would fail this requirement - several bookings can share `Hyderabad`, so it is not unique and cannot be the clustered key by itself (it could still be the leading column of a non-clustered composite index, as in Q23's `(city, booking_date)` example, just not the primary key).
+
+**Interview one-liner:** "The clustered key can be any column, or combination of columns, that is unique and NOT NULL for every row - `id` is just the common default; a natural key like a booking reference works exactly the same way, while a repeating column like `city` is disqualified by the uniqueness requirement alone."
+
+#### FAQ 24.2 -- When creating a normal index on the bookings table, should I choose id, city, or another column? How do I decide?
+
+**Definition:** Choose the column your queries actually filter, join, or sort on most often - not the primary key, and not a column just because it looks important. If queries frequently run `WHERE city = 'Hyderabad'`, index `city`:
+```sql
+CREATE INDEX idx_city ON bookings (city);
+```
+**Simple way to say it:** Index whatever shows up after `WHERE`, `JOIN ... ON`, or `ORDER BY` in the queries that actually run - not a column just because it's unique or looks important.
+
+**Example:** `city` is a good fit here even though it repeats - a normal (non-unique) index is built exactly for that case, so the index on `city` happily holds all three Hyderabad bookings side by side, letting the engine jump straight to them instead of scanning every row. `id` does not need a separate normal index for lookups like `WHERE id = 9`, because it is already the primary key - that query already has the clustered index to use, and adding another index on the same column would just be wasted write cost for no benefit.
+
+**Interview one-liner:** "Pick the index column by looking at the query, not the table - whatever column shows up in `WHERE`/`JOIN`/`ORDER BY` most often is the one worth indexing; a normal index is fine with duplicate values, and there's no point indexing a column that's already covered by the primary key."
+
+#### FAQ 24.3 -- When creating a non-clustered index, what criteria should I use to choose the column or columns?
+
+**Definition:** Start with a query the application actually runs often, then look at which columns it uses to filter (`WHERE`), join (`JOIN`), or sort (`ORDER BY`). Pick an index that lets the database find a small set of matching rows, or read them in the order the query already needs - rather than indexing a column just because it exists.
+**Simple way to say it:** Follow the query, not the table - the columns that show up in `WHERE`/`JOIN`/`ORDER BY` tell you exactly what to index.
+
+**Example:**
+```text
+   HolidayLandmark query                                      | Index to consider           | Why
+   -------------------------------------------------------------+-------------------------------+---------------------------------------------------------
+   WHERE city = 'Hyderabad'                                      | (city)                        | Helps find bookings for that city; duplicate city values
+                                                                   |                                | are allowed.
+   WHERE customer_id = 101 ORDER BY booking_date DESC LIMIT 10    | (customer_id, booking_date)   | Finds the customer's bookings first, then can read the
+                                                                   |                                | latest 10 in date order, with no extra sort step.
+   WHERE id = 9                                                    | existing PRIMARY KEY (id)     | The primary key already handles this lookup - no new
+                                                                   |                                | index needed.
+```
+
+Before adding one, check what already exists:
+```sql
+SHOW INDEX FROM bookings;
+```
+Then confirm the engine actually picks the new index for that real query:
+```sql
+EXPLAIN SELECT * FROM bookings WHERE customer_id = 101 ORDER BY booking_date DESC LIMIT 10;
+```
+and check the `key` column of the output - it should name the index just created, not come back `NULL`.
+
+**Interview one-liner:** "Design a non-clustered index around a real query's `WHERE`/`JOIN`/`ORDER BY` columns, in that order of priority - check `SHOW INDEX` first so you don't duplicate one that already exists, and confirm with `EXPLAIN` that the query's `key` column actually names the index afterward."
+
+### Q25. What is the difference between DELETE, TRUNCATE, and DROP?
+
+#### DELETE
+
+**Definition:** A DML (data-manipulation) statement that removes rows from a table one at a time, logging each removed row so the operation can be rolled back; an optional `WHERE` clause lets you remove only some rows.
+**Simple way to say it:** Erase specific lines from a notebook page, crossing each one out individually - slow, but you can still undo it before you close the notebook.
+**Example:**
+```sql
+DELETE FROM bookings WHERE status = 'cancelled';
+```
+Only the cancelled bookings disappear; confirmed ones stay untouched, and the deletion can still be undone with `ROLLBACK` if it's inside a transaction that hasn't committed yet.
+
+**Command to roll back a DELETE:** wrap it in a transaction, then say `ROLLBACK` instead of `COMMIT` before closing it:
+```sql
+START TRANSACTION;
+
+DELETE FROM bookings WHERE id = 9;
+
+-- Returns no rows because the booking is deleted in this transaction.
+SELECT * FROM bookings WHERE id = 9;
+
+ROLLBACK;
+
+-- Booking 9 is back, because ROLLBACK undid the DELETE above.
+SELECT * FROM bookings WHERE id = 9;
+```
+`ROLLBACK` only works here because `DELETE` is DML and the change was never `COMMIT`-ted; the same `ROLLBACK` would do nothing for `TRUNCATE` or `DROP`, since both auto-commit the instant they run.
+
+#### TRUNCATE
+
+**Definition:** A statement that removes ALL rows from a table at once by deallocating the data pages rather than deleting row by row - much faster than `DELETE`, but it cannot take a `WHERE` clause and, in MySQL/InnoDB, auto-commits immediately (cannot be rolled back) and resets the `AUTO_INCREMENT` counter back to its start.
+**Simple way to say it:** Rip out and throw away the whole notebook page at once instead of crossing out lines one by one - much faster, but it's gone the instant you do it, and the page numbering restarts from 1.
+**Example:**
+```sql
+TRUNCATE TABLE bookings;
+```
+Every booking is gone instantly, the table itself still exists and keeps its columns/indexes, and the very next inserted row gets `id = 1` again - there is no way to roll this back afterward.
+
+#### DROP
+
+**Definition:** A DDL (data-definition) statement that removes the entire table - its structure, data, indexes, constraints, and triggers - as if it never existed; like `TRUNCATE`, it auto-commits and cannot be rolled back.
+**Simple way to say it:** Tear the whole notebook page out AND burn the page itself, not just what was written on it - the page (table) no longer exists at all.
+**Example:**
+```sql
+DROP TABLE bookings;
+```
+The `bookings` table is gone completely - querying it afterward gives "table doesn't exist," not zero rows.
+
+#### Comparison table
+
+```text
+   Aspect                | DELETE                        | TRUNCATE                         | DROP
+   -----------------------+--------------------------------+-----------------------------------+--------------------------------------
+   Command type            | DML                            | DDL (but affects rows, not        | DDL
+                           |                                | structure)                        |
+   What disappears         | Only the matched rows          | All rows                          | The table itself (structure + data)
+   WHERE clause allowed?   | Yes                            | No                                | N/A
+   Table structure after   | Unchanged, still exists        | Unchanged, still exists           | Gone - table no longer exists
+   Speed                   | Slow - logged row by row       | Fast - deallocates pages at once  | Fast - removes the whole object
+   Rollback possible?      | Yes, inside a transaction      | No (auto-commits in MySQL/InnoDB) | No (auto-commits)
+   Fires triggers?         | Yes                            | No                                | N/A (nothing left to trigger on)
+   AUTO_INCREMENT counter  | Unaffected                     | Reset back to the start           | Removed along with the table
+```
+
+**Interview one-liner:** "`DELETE` removes chosen rows, can be filtered with `WHERE`, and can be rolled back because it's DML; `TRUNCATE` wipes every row instantly by deallocating pages, resets `AUTO_INCREMENT`, and auto-commits so it can't be undone; `DROP` goes one step further and removes the table itself - structure, data, indexes, and all - leaving nothing behind to query."

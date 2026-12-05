@@ -30,6 +30,47 @@ Q4-FAQ In simple words, what exactly does the hypervisor GIVE to a   VM (CPU, me
 Q4-FAQ How do Docker and Kubernetes BOTH fit under the   "containerization" concept? Define containerization in  simple terms, and explain it using the class/object  analogy.
 
 R:\rakesh_interview\interview prepartion\btech topics\cloud computing\Virtualization and containers\questions.txt
-Q1.  In simple terms, what is the difference between a VM, a container, a  PID, and a port? Explain with one real-life building/flat/room/door  analogy, and tie it to a real application. 
+Q1.  In simple terms, what is the difference between a VM, a container, a  PID, and a port? Explain with one real-life building/flat/room/door  analogy, and tie it to a real application.
   FAQ 1.1 - In one container, how many ports or PIDs can there   actually be - just one of each, or more?
   FAQ 1.2 - Why is PID 1 often "supervisord", and what does  Supervisor actually DO once it IS PID 1?
+
+
+ Q.What is cloud computing? Explain its essential characteristics (as per NIST) with real-life examples.
+ Defination=Delivering computing resources (servers, storage, databases, networking, software) over the internet, on demand,
+ instead of buying and running your own hardware (aws,data center)
+ NIST's 5 essential characteristics:
+ On-demand self-service=get service in minutes no human call needed
+ Broad network access==Available over the internet f
+ Resource pooling:==provider's hardware is shared across many customers (multi-tenancy) using virtualization
+ Rapid elasticity== can be scaled up or down quickly,
+ Measured service==Usage is metered and billed - electricity-meter style ("pay only for what you use")
+ QExplain the three cloud service models - IaaS, PaaS, and SaaS - with    examples. Who manages what in each model?
+ IAAS(renting an empty flat) bring ur furniture =AWS EC2, Azure VMs, Google Compute Engine
+ provider gives raw virtual machines, storage, and networking;install and manage the OS, runtime, and application
+ PaaS( renting a furnished flat) bring ur clothes and
+ Install and manage the OS, runtime, and application  you only bring your application code.eroku, AWS Elastic Beanstalk, Google App Engine, Azure App Service
+ SaaS (staying in a hotel room; everything is ready)
+ manages everything, including the application==gmail,google,docs
+ steps in aws ec2 and azure=how to choose os
+ steps in aws elastic benstalk=how to choose os and mange os
+ ===FAQ==========================
+ is gmail has won data center like aws has own data center===yes
+ Question: When using Amazon EC2 as an IaaS service, who is responsible for installing, configuring, and updating PHP on the server?==user
+ Q When using AWS Elastic Beanstalk (PaaS), who is responsible for installing, configuring, and updating PHP?=cloud provider
+-
+--- One-line objective FAQs (interview rapid-fire) ----
+ Q: Is Gmail SaaS or IaaS?                                                    A: SaaS.
+ Q: Are EC2 and Google Compute Engine IaaS or SaaS?                           A: IaaS.
+ Q: Does Gmail run on Google's own data centers, same as AWS runs on its own? A: Yes - both own/operate their own data centers.
+ Q: On EC2, who installs, configures, and updates PHP on the server?         A: The user (you).
+ Q: On Elastic Beanstalk, who installs, configures, and updates PHP?         A: The cloud provider (AWS) - via the chosen platform branch + managed updates.
+ Q: On EC2, who chooses the instance's starting OS image?                   A: The user, via the AMI.
+ Q: On EC2, who patches the guest OS after launch?                          A: The user.
+ Q: On Elastic Beanstalk, who patches the OS/runtime?                        A: AWS, when managed updates are enabled.
+ Q: On Azure App Service, who patches the host OS?                           A: Microsoft (Azure), automatically.
+ Q: Where do you pick the OS in Elastic Beanstalk?                           A: Platform -> Managed platform -> Platform branch.
+ Q: Where do you pick the OS in Azure App Service?                           A: Create Web App -> Operating System (Linux/Windows).
+ Q: Is choosing an AMI on EC2 a sign that EC2 isn't "really" IaaS?           A: No - IaaS can hand you a preinstalled OS; what makes it IaaS is that YOU still maintain that OS afterward.
+
+Q Explain the cloud deployment models - public, private, hybrid, and  community cloud - with when to use each.
+

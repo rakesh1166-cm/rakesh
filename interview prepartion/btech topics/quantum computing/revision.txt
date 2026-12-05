@@ -1,0 +1,12 @@
+
+1.What is the basic execution chain of a quantum computer compared with  a classical computer, and how do compilers, machine code, qubits, and
+    control pulses differ between the two systems?
+2.What is quantum computing? Why is it needed, what advantage does it   bring over classical computing, and how does it work at a high level?   
+2.Explain Shor's algorithm at a conceptual level. Why does it threaten RSA encryption?
+3.why is it easy to create an RSA-2048 public number (multiply two   large primes together) but hard to work backwards and find its
+          secret prime factors? How could a quantum computer make that   easier?
+3.How exactly is a quantum computer "more" than a classical  computer when it comes to reading and analyzing encrypted
+          traffic? Walk through what actually happens, end to end, with a  hospital-upload example.
+4. is AI  is able to generate more quantum state through qbits to give many possibilities to give accurate result
+Five ways to ask a common question about AI and quantum computing  
+5.Difference between superposition, entanglement, and interference, in respect of quantum computing - give a simple comparison with real-life examples for each, so they don't blend together.       

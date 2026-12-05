@@ -8,6 +8,10 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ C.5** -- Compare the 5 NIST characteristics - on-demand self-service, broad network access, resource pooling, rapid elasticity, and measured service - with a simple example for each.
 
 - **Q2.** Explain the three cloud service models - IaaS, PaaS, and SaaS - with examples. Who manages what in each model?
+  - **FAQ C.10** -- Does Gmail have its own data center, like AWS has its own data center?
+  - **FAQ C.11** -- How do AWS Elastic Beanstalk and Azure App Service give and manage the OS, step by step?
+  - **FAQ C.12** -- What does AWS EC2 give, step by step, and why does that make it IaaS? How does that compare with Elastic Beanstalk?
+  - **FAQ C.13** -- One-line objective FAQs on who manages the OS/PHP in EC2 vs Elastic Beanstalk vs Azure App Service (rapid-fire).
 
 - **Q3.** Explain the cloud deployment models - public, private, hybrid, and community cloud - with when to use each.
 
@@ -300,6 +304,126 @@ just configure and use an app the provider already built.
 Interview one-liner: "As you move from IaaS to PaaS to SaaS, the provider
 takes over more of the stack and you get less control but less
 operational work."
+
+##### Q2 - FREQUENTLY ASKED FOLLOW-UP QUESTIONS (with answers)
+
+**FAQ C.10** -- Does Gmail have its own data center, like AWS has its own data center?
+
+#### Short answer
+
+**Definition:** Yes. Gmail runs on Google's infrastructure, which includes data centers that Google owns and operates - AWS also owns and operates data centers for its cloud services. The difference is only in what a customer actually touches.
+**Simple:** Gmail is the app; Google's data centers are just the physical facilities that help run it.
+
+```text
+   Company | Data center infrastructure | What you use
+   --------+------------------------------+-----------------------------------------
+   Google  | Google data centers         | Gmail is a ready-to-use email app (SaaS);
+           |                              | Google Cloud Compute Engine lets you rent
+           |                              | virtual servers (IaaS)
+   Amazon  | AWS data centers            | Amazon EC2 lets you rent virtual servers
+           |                              | (IaaS)
+```
+
+**Interview one-liner:** "Gmail and EC2 can sit on the SAME company's data centers and still land in different service models - Gmail is SaaS because Google also manages the application, while EC2 is IaaS because AWS stops at the virtual machine and you manage everything above it."
+
+**FAQ C.11** -- How do AWS Elastic Beanstalk and Azure App Service give and manage the OS, step by step?
+
+#### Why this matters
+
+**Definition:** Both are PaaS, so BOTH provide AND maintain the OS - the difference from IaaS (Q2 above) is that you never pick a bare AMI/image yourself; you pick a platform branch (or a runtime stack) that already bundles an OS with a language runtime, and the provider keeps patching that OS for you.
+
+**AWS Elastic Beanstalk - choosing the OS:**
+1. AWS Console -> search "Elastic Beanstalk".
+2. Applications -> select/create an application -> Actions -> Create environment.
+3. Choose "Web server environment".
+4. Platform -> Managed platform -> PHP.
+5. Platform branch -> pick the branch matching your PHP version, e.g. "PHP 8.4 running on 64bit Amazon Linux 2023" - the branch name tells you which OS AWS provides.
+6. Keep the recommended platform version, finish the wizard - Beanstalk provisions the EC2 instances with that platform.
+
+**AWS Elastic Beanstalk - managing OS/platform updates:** Environments -> your environment -> Configuration -> Monitoring and updates -> Edit -> under Managed updates, enable updates, choose a Weekly update window, select Patch only or Minor and patch -> Save changes -> Apply changes. (Switching to a different OS/PHP branch entirely is a separate platform migration, not a managed update.)
+
+**Azure App Service - choosing the OS:**
+1. Azure portal -> search "App Services" -> Create -> Web App.
+2. Basics tab -> set Publish to Code.
+3. Runtime stack -> pick the PHP version matching your app.
+4. Operating System -> select Linux (Azure's built-in PHP stack runs on Linux).
+5. Choose Region + App Service Plan -> Review + create -> Create.
+
+**Azure App Service - managing OS updates:** Nothing to click - Microsoft patches the host OS automatically. You only manage the PHP runtime version and app configuration in the portal.
+
+**For a HolidayLandmark Laravel app:**
+```text
+   Aspect                | AWS Elastic Beanstalk                 | Azure App Service
+   -----------------------+------------------------------------------+-------------------------------------------
+   Where you choose OS   | Platform branch -> PHP on Amazon Linux | Basics -> Operating System -> Linux
+   Who applies OS patches| AWS publishes updates; Beanstalk       | Microsoft patches the host OS
+                          | applies them when managed updates are  | automatically
+                          | enabled                                 |
+   What you still manage | Laravel code, app configuration,       | Laravel code, app configuration, PHP
+                          | platform branch upgrades               | runtime selection
+```
+
+**Interview one-liner:** "Both Elastic Beanstalk and Azure App Service give you an OS AND keep patching it - you only pick the platform branch or runtime stack, never a bare image, and the heaviest thing you still manage is your own application code."
+
+**FAQ C.12** -- What does AWS EC2 give, step by step, and why does that make it IaaS? How does that compare with Elastic Beanstalk?
+
+#### Why EC2 is IaaS even though it also "gives" an OS
+
+**Definition:** Amazon EC2 gives you a virtual server - AWS runs the physical hardware, networking, and virtualization; you choose the server's CPU, RAM, disk, network settings, and its STARTING OS image. After it boots, YOU manage the OS and everything installed inside it. That split of responsibility - AWS hands you a preinstalled OS but stops maintaining it there - is exactly why EC2 is IaaS, not PaaS.
+
+**Step by step - create an EC2 server for HolidayLandmark** (AWS Console -> pick a Region -> EC2 -> Instances -> Launch instances):
+```text
+   Step                  | Where to click                     | What AWS provides / you choose
+   -----------------------+---------------------------------------+-------------------------------------------
+   1. Name the server    | Name and tags                      | e.g. holidaylandmark-web
+   2. Choose the OS      | Application and OS Images (AMI)    | e.g. Ubuntu Server 24.04 LTS - AWS boots
+                          |                                     | the VM with this OS pre-installed
+   3. Choose CPU/RAM     | Instance type                      | picks vCPUs + RAM
+   4. Set up login       | Key pair (login)                   | select/create an SSH key pair
+   5. Set up networking  | Network settings -> Edit           | VPC, subnet, public IP, security group
+                          |                                     | (allow port 22 from My IP for SSH;
+                          |                                     | 80/443 if hosting a public site)
+   6. Choose the disk    | Configure storage                  | size/type of the EBS volume
+   7. Start the server   | Launch instance                    | AWS creates/boots the VM; Instances ->
+                          |                                     | Connect to log in
+```
+**What happens after launch:** you SSH in, apply Ubuntu updates, install Nginx/Apache, PHP, and Composer, deploy HolidayLandmark, and configure its database connection - and you keep maintaining OS security patches and every service you installed.
+
+**EC2 vs Elastic Beanstalk - both can "give" an OS, the difference is who maintains it afterward:**
+```text
+   Question               | Amazon EC2 (IaaS)                              | Elastic Beanstalk (PaaS)
+   ------------------------+---------------------------------------------------+---------------------------------------------------
+   How do I get the OS?   | Choose an AMI, e.g. Ubuntu - EC2 boots a VM    | Choose a platform branch, e.g. PHP on
+                           | with it already installed                       | Amazon Linux - Beanstalk sets up EC2
+                           |                                                  | instances with OS + PHP ready
+   Who maintains it?      | You manage the guest OS, including security    | AWS publishes OS/runtime updates as
+                           | patches, and install/maintain PHP + the web     | part of the platform; Beanstalk can
+                           | server yourself                                 | apply them automatically (managed
+                           |                                                  | updates)
+```
+
+**Interview one-liner:** "IaaS can still hand you a preinstalled OS - what makes EC2 IaaS is that I still maintain that OS afterward; PaaS gives me a managed application platform on top of it, and keeps patching that platform for me."
+
+**FAQ C.13** -- One-line objective FAQs on who manages the OS/PHP in EC2 vs Elastic Beanstalk vs Azure App Service (rapid-fire).
+
+```text
+Question                                                                      | Answer
+--------------------------------------------------------------------------------+----------------------------------------------------------
+Is Gmail SaaS or IaaS?                                                          | SaaS
+Are EC2 and Google Compute Engine IaaS or SaaS?                                 | IaaS
+Does Gmail run on Google's own data centers, same as AWS runs on its own?       | Yes - both own/operate their own data centers
+On EC2, who installs, configures, and updates PHP on the server?               | The user (you)
+On Elastic Beanstalk, who installs, configures, and updates PHP?               | The cloud provider (AWS), via the platform branch +
+                                                                                 | managed updates
+On EC2, who chooses the instance's starting OS image?                          | The user, via the AMI
+On EC2, who patches the guest OS after launch?                                  | The user
+On Elastic Beanstalk, who patches the OS/runtime?                              | AWS, when managed updates are enabled
+On Azure App Service, who patches the host OS?                                  | Microsoft (Azure), automatically
+Where do you pick the OS in Elastic Beanstalk?                                 | Platform -> Managed platform -> Platform branch
+Where do you pick the OS in Azure App Service?                                 | Create Web App -> Operating System (Linux/Windows)
+Does choosing an AMI on EC2 mean EC2 isn't "really" IaaS?                      | No - IaaS can hand you a preinstalled OS; what makes it
+                                                                                 | IaaS is that YOU still maintain that OS afterward
+```
 
 ### Q3. Explain the cloud deployment models - public, private, hybrid, and community cloud - with when to use each.
 

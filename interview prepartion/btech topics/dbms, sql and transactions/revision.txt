@@ -20,7 +20,7 @@ Q22 what is indexing ? difference between clusterd indexing and non clustred ind
 
 Q22 What is indexing? What are the types of indexes? Why do we need clustered and non-clustered indexing if we already have "normal" indexing? Explain simply with a real-life example, and compare normal / clustered / non-clustered indexing.
 Defination 
-example=text book
+example=text book index,library book arrangement
 types of indexing
 clusterd and non clusterd indexing==defination
 why u need different indexing scheme
@@ -30,3 +30,96 @@ Difference b/w clusterd indexing and non clusterd indexing
 data storage structure,keycolunm,index size,memory operation,maintainance, best for
 interview in one liner 
 when to use clusterd indexing and non clustered indexing in real lefe analogy
+clusterd indexing= particular booking id,some orderd range like( where between)
+where and and Or condition , or greater and less  than, student exam,report card, temperature
+hike,check stock
+nonclusted examples= when sequence not matter, some clue or hint
+doctor appointments time, latest bike rental
+Q23 how do you CREATE a normal index, then a clustered index, then a non-clustered index - and how do you CHECK, with a query, whether each one was actually applied?
+how to indexing is there or not
+how to create normal indexing syntax
+syntax= after creating indexg check wheather created
+syntax= how to CREATE the clustered index using Alter
+syntax= after creating clustered how to check using explain and show
+syntax==how to create non clusterd indexing 
+syntax==how to create non clusterd indexing 
+
+q1 When creating a clustered index in InnoDB, can you use a column other than id as the primary key? What conditions must that column’s values satisfy?
+q2 When creating a normal index on the bookings table, should I choose id, city, or another column? How do I decide?
+q3 When creating a non-clustered index, what criteria should I use to choose the column or columns?
+
+Q23 What is normalization in a simple way? Define insertion, update, and deletion anomalies with an example in a simple way. How does  normalization handle these anomalies, and how do 1NF, 2NF, and 3NF  each help remove them?
+normalization=defination=splitting large table into smaller table and reference them using fk
+ process of organising a table's columns into smaller, well-structured tables
+Advantage of normalization=
+Reduces duplicate data,update anamolies
+insertion anamoly=forced to add unrelated/unknown data
+update anamoly=inconsistent data b/w table
+deletion anamoly=Removing one thing wrongly wipes out another thing
+How normalization handles these anomalies =split table connecterd by key
+How 1NF, 2NF, 3NF each help remove these anomalies
+1NF=single value in eac cell like phone no
+2NF= remove partial dependency on part of a composite key ==A partial dependency is when a non-key column depends on only part of a composite key
+3NF=remove transitive dependency ==  removes transitive dependencies, where one non-key column depends on another non-key column instead of directly on the primary key
+advantage of having NORMAL FORM=Greater data integrity,Further reduces redundancy,Prevents anomalies
+meaning of data integrity, data redundancy and prevent anamolies
+24.Explain 1NF, 2NF, and 3NF using an enrollment table that initially stores student, course, and instructor details together. State the functional dependencies you assume and show the decomposition.
+Normalization defination
+ process of organising a table's columns into smaller, well-structured tables
+functional dependency
+Anomalies in this design:
+1NF ,2NF,3NF 
+2NF===student_id and course_id ||order_id and item_id
+3NF=customer_id-->pincode-->city
+FAQ 18.2 -- When do we actually need normalization, and when do we NOT normalize? How do I quickly check which normal form is broken
+When normalization is needed
+When we do NOT normalize (denormalization) - frequently asked
+FAQ 18.3 - Give real-life examples of OLTP and OLAP. Why is OLAP  needed in today's era?
+OLTP (Online Transaction Processing)=Definition
+small, fast, day-to-day transactions - insert, update, delete one record at a time
+OLAP (Online Analytical Processing)
+atm,irctc,swiggy
+LARGE amounts of historical data to answer business questions - summaries, trends, comparisons using big data
+Flipkart ,bank,youtube,college,retail
+25.What is normalization in a simple way? Define insertion, update, and deletion anomalies with an example in a simple way. How does normalization handle these anomalies, and how do 1NF, 2NF, and 3NF each help remove them?
+Normalization - simple definition
+process of organising a table's columns into smaller, well-structured tables 
+How normalization handles these anomalies=connect tables(having independent facts) by keys
+1NF (atomic cells, no repeating groups)
+2NF (remove partial dependency on part of a composite key)
+3NF (remove transitive dependency between non-key columns)
+FAQ 18.5 - What are super keys, primary keys, candidate keys, and  foreign keys in a database? Use a real-life example to   explain a composite key and what "depends on the whole   key" means in 2NF.
+Super key=ANY column, or any set of columns, that can uniquely identify
+Candidate key==Any column, or smallest group of columns(unlimited combination)
+Super key vs candidate key: a candidate key is a super key with NO extra, unnecessary columns(minimal super key)
+Composite key = A primary key made of TWO OR MORE columns together,can be either pk or candidate key
+Q19What is the difference between DELETE, TRUNCATE, and DROP?
+DELETE=can  be rollback
+command to rollback
+TRUNCATE- no rollback and no where statement
+DROP= cannot rollback (removes the entire table - its structure, data, indexes, constraints, and triggers)
+Q is  DELETE removes indexes, constraints, and trigger .
+answer =no only delete table
+Q Explain ACID using a seat-booking transaction. Show how rollback and  concurrency control help when two customers attempt to book the  same seat.
+define transaction=single logical unit of work made up of one or more database operations (such as read, write, insert, update, or delete)
+Atomicity=All steps happen, or none happen(commit or released transaction in atm case)
+Consistency= obeying all rules and constraints(seat not belong 2 customer,no negative balance)
+Isolation==not see half finished work(2 people booking same seat)
+Durability==survives crashes and power failures after transaction commit(a server restart does not lose the ticket after booking confirm)
+Rollback==Undoing all changes made by a transaction that has not committed(payment gateway timeout money should comeback)
+Concurrency control===define==make simultaneous transactions behave correctly.
+Concurrency control technique==
+Locks==Wait until I finish”
+->lockForUpdate()->first()
+Timestamp ordering==“Follow the assigned order”==Anjali’s transaction gets timestamp 100. Ravi’s gets 101.
+Assign transactions an order and reject operations that would violate it.
+->where('last_write_ts', '<', $attemptTs)->decrement('available_seats', 1, ['last_write_ts' => $attemptTs])
+Versioning==“Has the row changed since I read it?”==“Has the row changed since I read it?” =version5,6
+Update the row only if its version still matches
+->where('version', $oldVersion)->decrement('available_seats', 1, ['version' => $oldVersion + 1])
+Versioning, the third method in the example, is called optimistic locking.
+Q.Explain dirty reads, non-repeatable reads, and phantom reads using transaction timelines. Discuss how isolation levels address them.
+Dirty read — -Reading a change that hasn’t been committed
+Non-repeatable read — The same row gives a different value
+Phantom read — The same filter returns a different set of rows
+Remember: Dirty, non-repeatable, and phantom reads describe what a transaction sees. A lost update describes what a transaction overwrites.
