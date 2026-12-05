@@ -23,6 +23,8 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
 
 - **Q23.** What is indexing? What are the types of indexes? Why do we need clustered and non-clustered indexing if we already have "normal" indexing? Explain simply with a real-life example, and compare normal / clustered / non-clustered indexing.
 
+- **Q24.** Practically, step by step, how do you CREATE a normal index, then a clustered index, then a non-clustered index - and how do you CHECK, with a query, whether each one was actually applied? (MySQL/MariaDB + InnoDB, the engine used throughout)
+
 ### Q17. Draw an ER diagram for a college course-registration system with students, courses, and enrollments. Identify cardinalities and map the relationships to relational tables.
 
 #### ER (Entity-Relationship) diagram
@@ -830,6 +832,7 @@ indexing write-heavy tables unnecessarily.
 
 **Definition:** Indexing means building a separate, sorted lookup structure on one or more columns so the database can jump straight to the matching rows, instead of scanning the entire table row by row (a "full table scan").
 **Simple way to say it:** Indexing means keeping an extra, ordered copy of just a few columns, with a note on each one saying where to find the full row - so the database can go straight to what it wants instead of checking every row one by one.
+**Simple way to say it:** Indexing means organizing or classifying information, data, or values so they  can be found quickly, compared easily, or tracked accurately. 
 **Example:** The index pages at the back of a textbook - to find "Mitochondria" you don't read every page, you look it up in the index and go straight to page 245.
 
 **Important nuance (frequently asked):** "normal index" isn't a separate, third kind of index - it's just the everyday word people use for "an index" in general. Under the hood, EVERY index in a relational database is actually built as either CLUSTERED or NON-CLUSTERED (or a specialised variant of one of these, like bitmap or full-text). So the real question is not "why do we need clustered/non-clustered instead of normal indexing" - it is "why does an index need two different physical designs (clustered vs non-clustered) instead of just one."
@@ -988,3 +991,132 @@ CREATE INDEX idx_city ON bookings(city);
 ```
 
 **Interview one-liner:** "A clustered index earns its keep whenever the query wants the FULL row(s) for a key or a key range, in key order - a direct lookup by primary key, a BETWEEN range scan, or a composite key where the leading columns group related rows together - because the data you want is already sitting right there at the index, with no extra pointer chase needed."
+
+### Q24. Practically, step by step, how do you CREATE a normal index, then a clustered index, then a non-clustered index - and how do you CHECK, with a query, whether each one was actually applied? (MySQL/MariaDB + InnoDB, the engine used throughout)
+
+#### The key fact first
+
+**Definition:** In InnoDB there is only ONE kind of index you build directly with the `CREATE INDEX` statement - a secondary (non-clustered) B-tree. The clustered index is never created with that statement; InnoDB builds it automatically from whatever you declare as the table's `PRIMARY KEY` (or, if there is no primary key, the first `UNIQUE NOT NULL` column it finds, or - if neither exists - a hidden, invisible 6-byte row ID called `GEN_CLUST_INDEX`). So "create a normal index" and "create a non-clustered index" end up being the SAME SQL statement; the only index that needs a different step is the clustered one, and that step is "define a primary key," not `CREATE INDEX`.
+**Simple way to say it:** You never ask MySQL for a clustered index by name - you get one for free the moment the table has a primary key. Every `CREATE INDEX` you write after that is automatically non-clustered.
+
+#### Setup - a table with no primary key yet (on purpose)
+
+```sql
+CREATE TABLE bookings (
+    id            INT NOT NULL,
+    customer_id   INT NOT NULL,
+    city          VARCHAR(50) NOT NULL,
+    booking_date  DATE NOT NULL,
+    amount        DECIMAL(10,2) NOT NULL,
+    status        VARCHAR(20) NOT NULL
+) ENGINE=InnoDB;
+
+INSERT INTO bookings (id, customer_id, city, booking_date, amount, status) VALUES
+  (5, 101, 'Hyderabad', '2026-01-10', 4200.00, 'confirmed'),
+  (2, 102, 'Pune',      '2026-01-12', 3100.00, 'confirmed'),
+  (9, 103, 'Hyderabad', '2026-02-01', 2800.00, 'pending'),
+  (1, 104, 'Mumbai',    '2026-02-05', 5600.00, 'confirmed'),
+  (7, 105, 'Hyderabad', '2026-02-20', 1200.00, 'cancelled');
+```
+`id` is inserted out of order (5, 2, 9, 1, 7) on purpose - that is needed later to prove clustering actually happened. Since no `PRIMARY KEY` and no `UNIQUE NOT NULL` column exists yet, InnoDB is silently using its own hidden `GEN_CLUST_INDEX` as the clustered index right now.
+
+Confirm there is no index of our own yet:
+```sql
+SHOW INDEX FROM bookings;            -- returns an empty result set
+```
+
+#### Step 1 - CREATE a "normal" index
+
+**Definition:** A plain `CREATE INDEX` - no `UNIQUE`, single column, added after the table already exists. This is what most people mean by "a normal index," and in InnoDB it is physically a non-clustered (secondary) B-tree.
+
+```sql
+CREATE INDEX idx_city ON bookings (city);
+```
+
+**Check it was created (structure exists):**
+```sql
+SHOW INDEX FROM bookings WHERE Key_name = 'idx_city';
+```
+Expect one row: `Key_name = idx_city`, `Column_name = city`, `Non_unique = 1`, `Index_type = BTREE`.
+
+Equivalent check via the catalog:
+```sql
+SELECT index_name, column_name, seq_in_index, non_unique
+FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = 'bookings' AND index_name = 'idx_city';
+```
+
+**Check it was actually USED by a query (not just that it exists):**
+```sql
+EXPLAIN SELECT * FROM bookings WHERE city = 'Hyderabad';
+```
+Look at the `key` column - it should read `idx_city` (not `NULL`), and `type` should read `ref` (not `ALL`, which would mean InnoDB ignored the index and did a full table scan).
+
+#### Step 2 - CREATE the clustered index
+
+**Definition:** You don't call `CREATE INDEX` for this one - you add (or declare) the `PRIMARY KEY`, and InnoDB rebuilds the table so its rows are physically stored in that key's order.
+
+```sql
+ALTER TABLE bookings ADD PRIMARY KEY (id);
+```
+
+**Check it was created:**
+```sql
+SHOW INDEX FROM bookings WHERE Key_name = 'PRIMARY';
+```
+Expect `Key_name = PRIMARY`, `Column_name = id`, `Non_unique = 0`.
+
+**Check it is really CLUSTERED (physically sorted), not just a unique index:** rows were inserted out of id order (5, 2, 9, 1, 7). Ask for them back with no `ORDER BY` and no `WHERE`:
+```sql
+SELECT id FROM bookings;
+```
+Result comes back `1, 2, 5, 7, 9` - sorted by `id` - even though nothing asked for sorting and they were inserted out of order. That is only possible because the rows themselves are physically stored in primary-key order; a plain secondary index could never produce that for free.
+
+A second, more direct check - look up one row by the primary key and confirm there is no extra pointer chase:
+```sql
+EXPLAIN SELECT * FROM bookings WHERE id = 7;
+```
+`key = PRIMARY`, `type = const` (single-row, direct hit) - the row data comes back from the same structure the key was found in, with no second lookup.
+
+#### Step 3 - CREATE a non-clustered (secondary) index, explicitly, on a composite key
+
+**Definition:** Same statement as Step 1, just naming two columns - this makes the point that "normal index" and "non-clustered index" are not two different CREATE statements, only a difference in how many/which columns you list.
+
+```sql
+CREATE INDEX idx_city_date ON bookings (city, booking_date);
+```
+
+**Check it was created:**
+```sql
+SHOW INDEX FROM bookings WHERE Key_name = 'idx_city_date';
+```
+Expect TWO rows for this one index: `Seq_in_index = 1, Column_name = city` and `Seq_in_index = 2, Column_name = booking_date`.
+
+**Check it was actually USED:**
+```sql
+EXPLAIN SELECT city, booking_date FROM bookings
+WHERE city = 'Hyderabad'
+ORDER BY booking_date;
+```
+`key = idx_city_date`. Since the query only asks for the two columns the index itself holds, `Extra` should also show `Using index` - proof the engine answered the whole query straight from the secondary index, without visiting the clustered rows at all (a "covering index").
+
+#### Everything in one glance - what proves each kind was applied
+
+```text
+   Index type          | Statement that creates it         | Query that proves it exists        | Query that proves it is being USED
+   --------------------+------------------------------------+--------------------------------------+---------------------------------------------
+   Normal / secondary   | CREATE INDEX idx_city              | SHOW INDEX FROM bookings             | EXPLAIN ... WHERE city = 'Hyderabad';
+                        | ON bookings (city);                | WHERE Key_name = 'idx_city';         | key = idx_city, type = ref
+   Clustered            | ALTER TABLE bookings               | SHOW INDEX FROM bookings             | SELECT id FROM bookings; (no ORDER BY)
+                        | ADD PRIMARY KEY (id);               | WHERE Key_name = 'PRIMARY';          | comes back id-sorted -> rows are physically
+                        |                                      |                                       | ordered, not just indexed
+   Non-clustered        | CREATE INDEX idx_city_date          | SHOW INDEX FROM bookings             | EXPLAIN ... WHERE city='Hyderabad'
+   (composite/covering) | ON bookings (city, booking_date);   | WHERE Key_name = 'idx_city_date';    | ORDER BY booking_date;
+                        |                                      |                                       | key = idx_city_date, Extra = Using index
+```
+
+Two more all-purpose checks worth knowing:
+- `SHOW CREATE TABLE bookings;` - prints the full `CREATE TABLE` statement with every index listed at the bottom, in one shot.
+- `EXPLAIN FORMAT=JSON SELECT ...;` - same information as plain `EXPLAIN`, but spells out `"key"`, `"used_key_parts"`, and `"rows_examined_per_scan"` explicitly, useful when a composite index is only partially used.
+
+**Interview one-liner:** "In InnoDB, `CREATE INDEX` only ever builds a non-clustered (secondary) index - whether you call it 'normal' or explicitly composite is just a naming choice, not a different statement. The clustered index is never requested directly; it's whatever the primary key is, and you prove it's really clustered - not just unique - by reading rows back with no ORDER BY and seeing them come out in key order. For all of them, `SHOW INDEX` proves the structure exists, and `EXPLAIN`'s `key` / `type` / `Extra` columns prove a given query is actually using it."

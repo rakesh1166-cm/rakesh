@@ -1107,6 +1107,8 @@ Q23. What is indexing? What are the types of indexes? Why do we need clustered
                 on one or more columns so the database can jump straight to
                 the matching rows, instead of scanning the entire table row
                 by row (a "full table scan").
+   Defination:Indexing means organizing or classifying information, data, or values so they 
+   can be found quickly, compared easily, or tracked accurately.              
    Simple way to say it : Indexing means keeping an extra, ordered copy of
                 just a few columns, with a note on each one saying where to
                 find the full row - so the database can go straight to what

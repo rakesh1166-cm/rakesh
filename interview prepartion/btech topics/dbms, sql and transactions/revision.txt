@@ -13,3 +13,20 @@ Q19 What is the difference between DELETE, TRUNCATE, and DROP?
 Q20 Explain ACID using a seat-booking transaction. Show how rollback and  concurrency control help when two customers attempt to book the  same seat.
 Q21.Explain dirty reads, non-repeatable reads, and phantom reads using  transaction timelines. Discuss how isolation levels address them.
 Q22 what is indexing ? difference between clusterd indexing and non clustred indexing ?
+
+
+
+
+
+Q22 What is indexing? What are the types of indexes? Why do we need clustered and non-clustered indexing if we already have "normal" indexing? Explain simply with a real-life example, and compare normal / clustered / non-clustered indexing.
+Defination 
+example=text book
+types of indexing
+clusterd and non clusterd indexing==defination
+why u need different indexing scheme
+clustered indexing=books in library
+non clusterd indexing= computer catalog sorted by author name
+Difference b/w clusterd indexing and non clusterd indexing
+data storage structure,keycolunm,index size,memory operation,maintainance, best for
+interview in one liner 
+when to use clusterd indexing and non clustered indexing in real lefe analogy
