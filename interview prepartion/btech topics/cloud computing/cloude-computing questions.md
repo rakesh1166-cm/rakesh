@@ -1259,6 +1259,9 @@ Bookings should return 200 again. When you finish the lab, run `docker compose d
 
 **FAQ C.15** -- What is the difference between a container and containerization?
 
+**Alternative definition (Container):** A container is a lightweight, standalone package of software that bundles an application's code along with everything it needs to run - such as libraries, dependencies, runtimes, and configuration files. Because everything is packed together, the app runs the same way on a developer's laptop, a test server, or in the cloud.
+**Alternative definition (Containerization):** Containerization is a way to package an application along with its code, libraries, and dependencies into a single, isolated unit called a container so it runs consistently across any environment.
+
 | Term | Simple meaning | HolidayLandmark example |
 |---|---|---|
 | Container | An instance of a container image. When started, it runs the app in an isolated environment. | The Bookings container runs your PHP booking service. |
