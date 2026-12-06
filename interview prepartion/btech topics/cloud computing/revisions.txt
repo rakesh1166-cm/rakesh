@@ -10,7 +10,7 @@ Q3. Explain the cloud deployment models - public, private, hybrid, and
 Q4. Explain virtualization and hypervisors (Type 1 vs Type 2). How does a
     virtual machine differ from a container?
 Q5 How do AWS and the operating system (OS) share responsibility for managing physical hardware, CPU, memory, and storage on an EC2 instance?
-Q6. Compare Docker and Kubernetes. What problem does each one solve?
+Q6.Compare Docker and Kubernetes. What problem does each one solve?
 Q7.How can a DevOps engineer configure and manage memory and storage on an Ubuntu AWS EC2 instance without logging in over SSH? Use a Laravel server as the example. Explain what you configure in the AWS Console, what you configure inside Ubuntu through AWS Systems Manager, and what Linux manages automatically.
 
 Cover these areas:
@@ -96,7 +96,15 @@ container==virtualize os=separate apartment sharing the building's plumbing (ker
 comparision table=what virtualize,size,boot time,isolation,typical use,density
 real use of vm and container
 
+What are virtual machines and virtualization, and how are they related?
+virtualization=TECHNOLOGY that create vm
+vm=software-defined computer running on a physical server(gets virtual CPUs, memory, storage, and a network interface)
+Flat analogy
+physical server == the apartment building
+Virtualization ==how the building is divided into separate flats 
+VM is ==one flat you rent.
+hypervisor GIVE to a VM (CPU, memory, storage)
+you -> EC2 -> hypervisor -> the 4 resources 
+FAQ C.14Assignment — Run three microservices in Docker from scratch
 
-
-
-Assignment — Run three microservices in Docker from scratch
+Q5 Compare Docker and Kubernetes. What problem does each one solve?

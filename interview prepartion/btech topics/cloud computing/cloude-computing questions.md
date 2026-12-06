@@ -20,6 +20,8 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ C.7** -- How does a VM differ from a container - with a simple real-life analogy, and how do you define a container technically?
   - **FAQ C.8** -- In simple words, what exactly does the hypervisor GIVE to a VM (CPU, memory, storage)? How are virtualization and the hypervisor related? And what are the actual steps to create a VM on AWS using it?
   - **FAQ C.14** -- Assignment: install Docker from scratch, run your first container, then build and run three HolidayLandmark microservices (Trips, Bookings, Payments) as separate containers that talk to each other.
+  - **FAQ C.15** -- What is the difference between a container and containerization?
+  - **FAQ C.16** -- What is the difference between containerization and container orchestration?
 
 - **Q5.** Compare Docker and Kubernetes. What problem does each one solve?
   - **FAQ C.9** -- How do Docker and Kubernetes BOTH fit under the "containerization" concept? Define containerization in simple terms, and explain it using the class/object analogy.
@@ -1254,6 +1256,26 @@ docker compose start payments
 curl.exe -i http://localhost:8082
 ```
 Bookings should return 200 again. When you finish the lab, run `docker compose down` to remove the lab containers and their network.
+
+**FAQ C.15** -- What is the difference between a container and containerization?
+
+| Term | Simple meaning | HolidayLandmark example |
+|---|---|---|
+| Container | An instance of a container image. When started, it runs the app in an isolated environment. | The Bookings container runs your PHP booking service. |
+| Containerization | The process of packaging an app and its dependencies into an image so it can run in containers. | Writing a `Dockerfile` and building an image for the Bookings service. |
+
+**Easy to remember:** Containerization is the packaging process. The image is the package. The container is the instance created from that package.
+
+**FAQ C.16** -- What is the difference between containerization and container orchestration?
+
+| Term | Simple meaning | HolidayLandmark example |
+|---|---|---|
+| Containerization | Packaging an app and its dependencies into an image so it can run in a container. | Use a `Dockerfile` to build separate images for Trips, Bookings, and Payments. |
+| Container orchestration | Automating how containers are deployed, scaled, and kept running. | Use Kubernetes to run three copies of Bookings and replace a failed copy automatically. |
+
+**In your Docker lab:** The `Dockerfile` describes how to package each service. `compose.yaml` describes how to run the three services together on one machine. Kubernetes can manage them across a cluster of machines.
+
+**Easy to remember:** Containerization asks "How do I package this app?" Orchestration asks "How do I run and manage these containers together?"
 
 ### Q5. Compare Docker and Kubernetes. What problem does each one solve?
 
