@@ -664,11 +664,13 @@ C. Public cloud with private networking
 #### Virtualization
 
 **Definition:** Creating a software-based (virtual) version of hardware - CPU, RAM, disk, network - so one physical machine can run several isolated "computers" at once.
+**Alternative definition:** Virtualization is the process of using software to create virtual machines (VMs) that run on a physical computer, each with its own operating system and a share of the computer's hardware resources.
 **Example:** Running Windows and Ubuntu at the same time on one laptop using VirtualBox.
 
 #### Hypervisor
 
 **Definition:** The software layer that creates and manages virtual machines, sharing the physical host's resources among them.
+**Alternative definition:** A hypervisor is a software layer that creates and runs virtual machines (VMs) by allocating physical resources such as CPU, RAM, storage, and networking to them. Each VM runs its own operating system, which can be preinstalled from an image or installed separately.
 
 Type 1 (bare-metal) hypervisor : Runs directly on the hardware, no host
 OS underneath - faster, used in data centres. Example: VMware ESXi, Microsoft Hyper-V, Xen (what AWS/Azure/GCP use).
