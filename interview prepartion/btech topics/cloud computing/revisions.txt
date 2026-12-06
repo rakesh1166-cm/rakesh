@@ -35,7 +35,7 @@ Q1.  In simple terms, what is the difference between a VM, a container, a  PID, 
   FAQ 1.2 - Why is PID 1 often "supervisord", and what does  Supervisor actually DO once it IS PID 1?
 
 
- Q.What is cloud computing? Explain its essential characteristics (as per NIST) with real-life examples.
+ Q 1.What is cloud computing? Explain its essential characteristics (as per NIST) with real-life examples.
  Defination=Delivering computing resources (servers, storage, databases, networking, software) over the internet, on demand,
  instead of buying and running your own hardware (aws,data center)
  NIST's 5 essential characteristics:
@@ -44,21 +44,27 @@ Q1.  In simple terms, what is the difference between a VM, a container, a  PID, 
  Resource pooling:==provider's hardware is shared across many customers (multi-tenancy) using virtualization
  Rapid elasticity== can be scaled up or down quickly,
  Measured service==Usage is metered and billed - electricity-meter style ("pay only for what you use")
- QExplain the three cloud service models - IaaS, PaaS, and SaaS - with    examples. Who manages what in each model?
- IAAS(renting an empty flat) bring ur furniture =AWS EC2, Azure VMs, Google Compute Engine
+ Q 2 Explain the three cloud service models - IaaS, PaaS, and SaaS - with    examples. Who manages what in each model?
+ IAAS==(renting an empty flat) bring ur furniture =AWS EC2, Azure VMs, Google Compute Engine
  provider gives raw virtual machines, storage, and networking;install and manage the OS, runtime, and application
- PaaS( renting a furnished flat) bring ur clothes and
+ PaaS==( renting a furnished flat) bring ur clothes and
  Install and manage the OS, runtime, and application  you only bring your application code.eroku, AWS Elastic Beanstalk, Google App Engine, Azure App Service
- SaaS (staying in a hotel room; everything is ready)
+ SaaS== (staying in a hotel room; everything is ready)
  manages everything, including the application==gmail,google,docs
  steps in aws ec2 and azure=how to choose os
  steps in aws elastic benstalk=how to choose os and mange os
+ FAQ who manges application,data,runtime,os,middleware,virtulization,server storage,networking
+ aws ec2 gives os but mange and update patches by user
+ steps=How do AWS Elastic Beanstalk and Azure App Service give and manage the OS, step by step?
+ steps create an EC2 server for HolidayLandmark (AWS Console -> pick a Region -> EC2 -> Instances -> Launch instances):
+ EC2 vs Elastic Beanstalk - both can "give" an OS, the difference is who maintains it afterward:=give os and mangeos as well
  ===FAQ==========================
  is gmail has won data center like aws has own data center===yes
  Question: When using Amazon EC2 as an IaaS service, who is responsible for installing, configuring, and updating PHP on the server?==user
  Q When using AWS Elastic Beanstalk (PaaS), who is responsible for installing, configuring, and updating PHP?=cloud provider
 -
 --- One-line objective FAQs (interview rapid-fire) ----
+ Q is gmail has won data center like aws has own data center
  Q: Is Gmail SaaS or IaaS?                                                    A: SaaS.
  Q: Are EC2 and Google Compute Engine IaaS or SaaS?                           A: IaaS.
  Q: Does Gmail run on Google's own data centers, same as AWS runs on its own? A: Yes - both own/operate their own data centers.
@@ -72,5 +78,9 @@ Q1.  In simple terms, what is the difference between a VM, a container, a  PID, 
  Q: Where do you pick the OS in Azure App Service?                           A: Create Web App -> Operating System (Linux/Windows).
  Q: Is choosing an AMI on EC2 a sign that EC2 isn't "really" IaaS?           A: No - IaaS can hand you a preinstalled OS; what makes it IaaS is that YOU still maintain that OS afterward.
 
-Q Explain the cloud deployment models - public, private, hybrid, and  community cloud - with when to use each.
+Q 3 Explain the cloud deployment models - public, private, hybrid, and  community cloud - with when to use each.
+Public cloud==shared across many organisations over the public internet. like cotocus all product
+Private cloud=Infrastructure dedicated to a single organisation==bank keeping core-banking systems
+Hybrid cloud==A mix of private (or on-prem) and public cloud, connected so workloads=hospital
+Community cloud=h common requirements (compliance, industry), e.g. several government departments =State government departments sharing a common e-governance cloud.
 

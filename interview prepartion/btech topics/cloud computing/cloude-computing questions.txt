@@ -564,6 +564,21 @@ Q3. Explain the cloud deployment models - public, private, hybrid, and
     community cloud - with when to use each.
 --------------------------------------------------------------------------------
 
+>> 1. Cloud deployment models and when to use them
+   Model           | When to use it                                   | Example
+   -----------------+-----------------------------------------------------+---------------------------------------------------
+   Public cloud     | When you want to rent resources from a provider   | Host HolidayLandmark on AWS. The website is
+                    | and scale without running your own data center.   | internet-facing, while the database is
+                    |                                                     | reachable privately.
+   Private cloud    | When one organization needs cloud infrastructure  | A hospital group operates its own private
+                    | reserved for its exclusive use.                    | cloud for internal applications.
+   Hybrid cloud     | When you need workloads or data to move between   | Run the public booking app on AWS and
+                    | two distinct cloud environments.                   | connect it to a private cloud that hosts
+                    |                                                     | internal systems.
+   Community cloud  | When several organizations with shared security,  | Several universities share a cloud for
+                    | compliance, or operational needs want to share    | research that only their member institutions
+                    | dedicated cloud infrastructure.                    | can use.
+
 >> Public cloud
    Definition : Infrastructure owned by a third-party provider and shared
                 across many organisations over the public internet.

@@ -427,6 +427,24 @@ Does choosing an AMI on EC2 mean EC2 isn't "really" IaaS?                      |
 
 ### Q3. Explain the cloud deployment models - public, private, hybrid, and community cloud - with when to use each.
 
+#### Cloud deployment models and when to use them
+
+```text
+   Model           | When to use it                                   | Example
+   -----------------+-----------------------------------------------------+---------------------------------------------------
+   Public cloud     | When you want to rent resources from a provider   | Host HolidayLandmark on AWS. The website is
+                    | and scale without running your own data center.   | internet-facing, while the database is
+                    |                                                     | reachable privately.
+   Private cloud    | When one organization needs cloud infrastructure  | A hospital group operates its own private
+                    | reserved for its exclusive use.                    | cloud for internal applications.
+   Hybrid cloud     | When you need workloads or data to move between   | Run the public booking app on AWS and
+                    | two distinct cloud environments.                   | connect it to a private cloud that hosts
+                    |                                                     | internal systems.
+   Community cloud  | When several organizations with shared security,  | Several universities share a cloud for
+                    | compliance, or operational needs want to share    | research that only their member institutions
+                    | dedicated cloud infrastructure.                    | can use.
+```
+
 #### Public cloud
 
 **Definition:** Infrastructure owned by a third-party provider and shared across many organisations over the public internet.
@@ -561,6 +579,85 @@ share one internal network - a single hop. In the hybrid example
 Laravel uses the SAME kind of private database IP, but every query
 now leaves AWS, crosses the VPN, and arrives at the private network -
 an extra hop whose latency and reliability you now own.
+
+#### Where to assign IP addresses in AWS EC2 - quick steps
+
+**A. Public IPv4 for a web server**
+1. Open AWS Console -> EC2 -> Instances -> Launch instances.
+2. Under Network settings, click Edit.
+3. Select your VPC and a public subnet. The subnet's route table should have `0.0.0.0/0` pointing to an Internet Gateway.
+4. Set Auto-assign public IP -> Enable.
+5. For a directly hosted website, allow inbound HTTPS (443) in the security group, then click Launch instance.
+6. Open Instances -> select the instance -> Networking and check Public IPv4 address.
+
+**B. Private IPv4 for an internal server**
+1. Go to EC2 -> Instances -> Launch instances -> Network settings -> Edit.
+2. Select your VPC and a private subnet.
+3. Set Auto-assign public IP -> Disable. EC2 still assigns a private IPv4 address from that subnet.
+4. To choose the private IP yourself, expand Advanced network configuration -> Primary IP and enter an available address from the subnet - for example, use `10.0.2.20` if the subnet is `10.0.2.0/24` and that address is available.
+5. Launch the instance and check Instances -> select the instance -> Networking -> Private IPv4 addresses.
+
+**C. Fixed public IPv4 for an existing EC2 instance**
+1. Go to EC2 -> Network & Security -> Elastic IPs.
+2. Click Allocate Elastic IP address -> Allocate.
+3. Select the new address, then click Actions -> Associate Elastic IP address.
+4. Choose Instance, select your EC2 instance, and click Associate.
+
+Reference: https://medium.com/@achuthancareers/launch-an-amazon-ec2-instance-step-by-step-screenshots-b1ce4a7705f2
+
+#### AWS EC2 IP Addresses - 10 Practical MCQs
+
+1. Which setting gives a new EC2 instance a public IPv4 address automatically?
+A. Primary IP
+B. Auto-assign public IP -> Enable
+C. Security group -> Add HTTPS
+
+2. Which route makes an AWS subnet public in a standard IPv4 setup?
+A. 0.0.0.0/0 -> NAT Gateway
+B. 10.0.0.0/16 -> Local
+C. 0.0.0.0/0 -> Internet Gateway
+
+3. HolidayLandmark runs HTTPS on port 443. Which inbound security group rule allows visitors from any IPv4 address?
+A. TCP 443 from 0.0.0.0/0
+B. TCP 22 from 0.0.0.0/0
+C. TCP 3306 from 0.0.0.0/0
+
+4. You launch a database server in an IPv4 subnet with Auto-assign public IP disabled. What address does EC2 assign?
+A. A public IPv4 address
+B. A private IPv4 address from the subnet
+C. No IPv4 address
+
+5. Where do you enter 10.0.2.20 to assign it as the primary private IP during launch?
+A. Elastic IPs -> Allocate
+B. Security group -> Source
+C. Network settings -> Advanced network configuration -> Primary IP
+
+6. In the AWS subnet 10.0.0.0/24, which address can you assign to an EC2 instance if it's unused?
+A. 10.0.0.3
+B. 10.0.0.20
+C. 10.0.1.20
+
+7. How many IPv4 addresses are available for resources in a standard AWS /24 subnet after AWS reservations?
+A. 256
+B. 254
+C. 251
+
+8. Where can you check the public and private IPv4 addresses of an existing instance?
+A. EC2 -> Instances -> Select instance -> Networking
+B. EC2 -> AMIs -> Details
+C. EC2 -> Key Pairs
+
+9. You want a fixed public IPv4 address for an existing EC2 web server. What should you do?
+A. Add a secondary private IP
+B. Allocate an Elastic IP and associate it with the instance
+C. Add an inbound HTTPS rule
+
+10. HolidayLandmark's database runs on AWS EC2 and uses only a private IP. Which deployment model does this example use?
+A. Private cloud
+B. Hybrid cloud
+C. Public cloud with private networking
+
+**Answer key:** 1. B · 2. C · 3. A · 4. B · 5. C · 6. B · 7. C · 8. A · 9. B · 10. C
 
 ### Q4. Explain virtualization and hypervisors (Type 1 vs Type 2). How does a virtual machine differ from a container?
 
