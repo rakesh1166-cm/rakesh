@@ -1409,6 +1409,18 @@ You should see two running containers returning the same response. Both use port
 
 ### Q5. Compare Docker and Kubernetes. What problem does each one solve?
 
+#### Quick summary
+
+Docker and Kubernetes are tools. Containerization and orchestration are processes. A container is an instance created from an image.
+
+| Term | What it means | HolidayLandmark example |
+|---|---|---|
+| Docker | A tool that can build images and create and run containers. | Run `docker build` to build the Trips image, then `docker run` to start a container from it. |
+| Container | An isolated instance created from an image. When started, it runs the application. | The running Trips container serves the `/trips` endpoint. |
+| Containerization | The process of packaging an application and its dependencies into a container image. | Package the Trips code, Python runtime, Flask library, and configuration into one image. |
+| Kubernetes | A platform that manages containerized applications across a cluster. | Configure Kubernetes to run three copies of Trips. If a Pod is deleted, Kubernetes creates a replacement to restore the desired count. |
+| Orchestration | The process of automating deployment, scaling, networking, and recovery for containerized applications. | Keep the desired number of Trips, Bookings, and Payments instances running as demand changes or failures occur. |
+
 #### Docker
 
 **Definition:** A platform to package an application with all its dependencies into a portable image, and run it as a lightweight, isolated container.

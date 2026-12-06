@@ -119,6 +119,18 @@ FAQ Do you need a Docker image to create and run a new container? What if the im
 FAQ To create and start a Docker container, do you need an image or a Dockerfile?
 Remember: Dockerfile → build → image → run → container.
 Remember: image==is class || container == running instance of image or object we can create multiple object for single class same way for single image can run multiple container
+Assignment: build a Docker image and identify what goes inside it (a HolidayLandmark Trips API, with the Dockerfile commented to show where the code, runtime, libraries, dependencies, and configuration come from).
 Q6 What is the difference between containerization and container orchestration?
 Containerization==Packaging an app and its dependencies into an image using dockerfile
+Use a Dockerfile to build separate images for Trips, Bookings, and Payments
+orchestration==Automating how containers are deployed, scaled, and kept running.
+Use Kubernetes to run three copies of Bookings and replace a failed copy automatically
 Q7 Compare Docker and Kubernetes. What problem does each one solve?
+docker=tool/platform== to package an application with all its dependencies into a portable image
+Key pieces: Dockerfile (recipe to build an image) -> Image (built, read-only template) -> Container (a running instance of an image).
+Kubernetes ==tool/platform==automatically deploys, scales, heals, and manages many containers across a cluster of machines
+Problem Docker alone does NOT solve==
+How Kubernetes solves it=solve container crashes, run multiple container across many server,update downtime, schedular places pod
+The three layers - concept, tool, orchestrator
+Containerization is the TECHNIQUE. Docker is a TOOL and  Kubernetes is an ORCHESTRATOR
+Simple: Containerization = the idea. Docker = how you build and run one container. Kubernetes = how you manage many containers across many servers.
