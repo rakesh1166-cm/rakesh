@@ -19,6 +19,7 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ C.6** -- What are virtual machines and virtualization, and how are they related?
   - **FAQ C.7** -- How does a VM differ from a container - with a simple real-life analogy, and how do you define a container technically?
   - **FAQ C.8** -- In simple words, what exactly does the hypervisor GIVE to a VM (CPU, memory, storage)? How are virtualization and the hypervisor related? And what are the actual steps to create a VM on AWS using it?
+  - **FAQ C.14** -- Assignment: install Docker from scratch, run your first container, then build and run three HolidayLandmark microservices (Trips, Bookings, Payments) as separate containers that talk to each other.
 
 - **Q5.** Compare Docker and Kubernetes. What problem does each one solve?
   - **FAQ C.9** -- How do Docker and Kubernetes BOTH fit under the "containerization" concept? Define containerization in simple terms, and explain it using the class/object analogy.
@@ -1036,6 +1037,223 @@ hypervisor directly - launching a Nitro-based EC2 instance type is how
 I ask AWS to use its Nitro Hypervisor (CPU/RAM) and Nitro Cards
 (EBS/VPC) on my behalf, and commands like lscpu, free -h, and lsblk
 inside the VM show me exactly what it was given."
+
+**FAQ C.14** -- Assignment: install Docker from scratch, run your first container, then build and run three HolidayLandmark microservices (Trips, Bookings, Payments) as separate containers that talk to each other.
+
+#### Assignment - Run three microservices in Docker from scratch
+
+**Task:** Install Docker on your Windows laptop, run your first container, then build three small HolidayLandmark microservices: Trips, Bookings, and Payments. Run each service in its own container. Finally, open the Bookings endpoint and verify that it can call both other services over Docker's internal network.
+
+**Success criteria:**
+- `docker compose ps` shows three running containers.
+- You can open each service individually from Windows.
+- The Bookings endpoint returns trip details and a payment estimate fetched from the other containers.
+
+#### Answer - step-by-step solution
+
+This lab uses plain PHP so you can learn Docker with three small files. PHP runs inside the containers - you can do the entire assignment without starting XAMPP or creating a database.
+
+**Step 1 - Install Docker Desktop on Windows**
+
+Open PowerShell and check WSL:
+```powershell
+wsl --status
+```
+If WSL is missing, open PowerShell as Administrator, run `wsl --install`, and restart Windows if prompted.
+
+Follow the Docker Desktop for Windows installation guide. Start Docker Desktop with the WSL 2 backend and wait for the engine to start - Docker Desktop includes Docker Compose.
+
+Verify from PowerShell:
+```powershell
+docker version
+docker compose version
+```
+`docker version` should show both Client and Server information - the Server section confirms the Docker engine is reachable.
+
+**Step 2 - Run your first container**
+```powershell
+docker run --rm hello-world
+```
+Expected output includes `Hello from Docker!`. Docker downloads the image, starts a container from it, and removes the container when it exits because you passed `--rm`.
+
+Now run a container that stays running:
+```powershell
+docker run -d --name first-web -p 127.0.0.1:8080:80 nginx:alpine
+docker ps
+```
+Open `http://localhost:8080` - you should see the Nginx welcome page.
+
+The port mapping means Windows port 8080 -> container port 80. When you finish the test, remove the demo container:
+```powershell
+docker stop first-web
+docker rm first-web
+```
+
+**Step 3 - Create the microservice folders**
+```powershell
+mkdir holidaylandmark-docker-lab
+cd holidaylandmark-docker-lab
+mkdir trips, bookings, payments
+```
+Create these five files in VS Code, keeping the exact names:
+```text
+holidaylandmark-docker-lab/
+├── Dockerfile
+├── compose.yaml
+├── trips/
+│   └── index.php
+├── bookings/
+│   └── index.php
+└── payments/
+    └── index.php
+```
+
+**Step 4 - Write the three microservices**
+
+`trips/index.php` returns sample trip details:
+```php
+<?php
+
+header('Content-Type: application/json');
+
+echo json_encode([
+    'trip_id' => 42,
+    'destination' => 'Jaipur',
+    'available_seats' => 3,
+]);
+```
+
+`payments/index.php` returns a sample price estimate:
+```php
+<?php
+
+header('Content-Type: application/json');
+
+echo json_encode([
+    'amount' => 1500,
+    'currency' => 'INR',
+]);
+```
+
+`bookings/index.php` calls both services and combines their responses into a booking preview:
+```php
+<?php
+
+header('Content-Type: application/json');
+
+function getJson(string $url): array
+{
+    $context = stream_context_create(['http' => ['timeout' => 3]]);
+    $body = @file_get_contents($url, false, $context);
+
+    if ($body === false) {
+        throw new RuntimeException('Could not reach ' . $url);
+    }
+
+    return json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+}
+
+try {
+    echo json_encode([
+        'service' => 'bookings',
+        'trip' => getJson('http://trips:8000'),
+        'payment_estimate' => getJson('http://payments:8000'),
+    ]);
+} catch (RuntimeException | JsonException $exception) {
+    http_response_code(502);
+    echo json_encode(['error' => 'Trip or payment service unavailable']);
+}
+```
+
+**Step 5 - Create the Dockerfile**
+
+Paste this into `Dockerfile`. All three builds use the same PHP base image, and each build copies in its own service code:
+```dockerfile
+FROM php:8.4-cli
+
+WORKDIR /app
+
+ARG SERVICE
+COPY ${SERVICE}/index.php /app/index.php
+
+CMD ["php", "-S", "0.0.0.0:8000", "-t", "/app"]
+```
+
+**Step 6 - Create compose.yaml**
+```yaml
+services:
+  trips:
+    build:
+      context: .
+      args:
+        SERVICE: trips
+    ports:
+      - "127.0.0.1:8081:8000"
+
+  bookings:
+    build:
+      context: .
+      args:
+        SERVICE: bookings
+    ports:
+      - "127.0.0.1:8082:8000"
+
+  payments:
+    build:
+      context: .
+      args:
+        SERVICE: payments
+    ports:
+      - "127.0.0.1:8083:8000"
+```
+
+**Step 7 - Build, run, and verify**
+
+Run these from the folder containing `compose.yaml`:
+```powershell
+docker compose config
+docker compose up -d --build
+docker compose ps
+```
+Then test all three endpoints from PowerShell:
+```powershell
+curl.exe http://localhost:8081
+curl.exe http://localhost:8082
+curl.exe http://localhost:8083
+```
+Bookings on `localhost:8082` should return JSON with this content:
+```json
+{
+  "service": "bookings",
+  "trip": {
+    "trip_id": 42,
+    "destination": "Jaipur",
+    "available_seats": 3
+  },
+  "payment_estimate": {
+    "amount": 1500,
+    "currency": "INR"
+  }
+}
+```
+Notice the two addresses. From Windows, you call Trips using `localhost:8081`. From the Bookings container, PHP calls Trips using `trips:8000`. Docker Compose makes each service reachable by its name on the shared network.
+
+**Step 8 - Prove that the containers run independently**
+
+Stop Payments and try Bookings again:
+```powershell
+docker compose stop payments
+curl.exe -i http://localhost:8082
+curl.exe -i http://localhost:8081
+```
+Expected result: Bookings returns 502 because Payments is unavailable. Trips still returns 200 because its container is running.
+
+Start Payments again and verify recovery:
+```powershell
+docker compose start payments
+curl.exe -i http://localhost:8082
+```
+Bookings should return 200 again. When you finish the lab, run `docker compose down` to remove the lab containers and their network.
 
 ### Q5. Compare Docker and Kubernetes. What problem does each one solve?
 

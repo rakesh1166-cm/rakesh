@@ -88,3 +88,15 @@ AWS EC2 IP Addresses - 10 Practical MCQs
 Q 4 Explain virtualization and hypervisors (Type 1 vs Type 2). How does a virtual machine differ from a container?
 virtulization=process of using/creating software to create virtual machines (VMs) that run on a physical computer,(own os and share computer hardware resource)
 hypervisor=software layer=create and run vm=allocating hysical resources such as CPU, RAM, storage, and networking to them
+see diagram==virtualization(hypervisor)=it sits or interface b/w physical hardware and vm machine
+Faq single hypervisor can create how many vms----multiple
+vm vs container
+vm-virtulize hardaware=separate house with its own kitchen and plumbing
+container==virtualize os=separate apartment sharing the building's plumbing (kernel) but with its own furniture
+comparision table=what virtualize,size,boot time,isolation,typical use,density
+real use of vm and container
+
+
+
+
+Assignment — Run three microservices in Docker from scratch
