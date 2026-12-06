@@ -1659,9 +1659,39 @@ Where it sits (typical web architecture):
                         Health checks (removes unhealthy servers automatically)
 ```
 
-Types in the cloud: Layer 4 (transport, routes by IP/port - fast, e.g.
-AWS Network Load Balancer) vs Layer 7 (application, reads HTTP path/
-headers - smarter routing, e.g. AWS Application Load Balancer / NGINX).
+#### Types of load balancers
+
+```text
+   Type                    | What it routes on                          | Example
+   -------------------------+-----------------------------------------------+------------------------------------------
+   Layer 4 (transport)     | IP address and port only - no visibility     | AWS Network Load Balancer (NLB) - very
+                            | into HTTP content                            | fast, ultra-low latency, millions of
+                            |                                               | requests/sec (payments, gaming, TCP/UDP)
+   Layer 7 (application)   | HTTP method, path, headers, cookies -        | AWS Application Load Balancer (ALB),
+                            | "smart" content-based routing                | NGINX - route /api to one service and
+                            |                                               | /images to another
+   DNS-based               | Resolves a domain name to different IPs,     | AWS Route 53 - sends users to the
+                            | often per region/health                       | nearest healthy Region/data center
+   Global server load      | Balances traffic across multiple data        | Azure Traffic Manager, Google Cloud
+   balancing (GSLB)        | centers/regions, not just servers in one      | Load Balancing - disaster recovery,
+                            | location                                      | multi-region failover
+   Hardware load balancer  | A dedicated physical appliance                | F5 BIG-IP - on-prem data centers,
+                            |                                               | before cloud-native options existed
+   Software/cloud-native   | Runs as software, scales elastically with     | AWS ELB family, NGINX, HAProxy,
+   load balancer           | no physical appliance to manage               | Kubernetes Service/Ingress
+```
+
+**Simple way to remember:** Layer 4 looks only at the "envelope" (IP/port); Layer 7 opens the "letter" and reads what's inside (path/headers) to route smarter. DNS-based and GSLB operate one level up - choosing WHICH data center/region to send a client to, before that region's own L4/L7 load balancer takes over.
+
+#### Advantages of load balancing
+
+- **High availability** - traffic is automatically routed away from unhealthy/failed servers via health checks, so one server crashing doesn't take the whole app down.
+- **Horizontal scalability** - new servers can be added behind the load balancer and start receiving traffic immediately, with no change needed on the client side.
+- **No single point of failure** - clients never talk to one fixed server directly; load balancers themselves are typically deployed in a redundant/highly-available pair.
+- **Better performance and lower latency** - algorithms like least connections or least response time send each request to whichever server can serve it fastest right now.
+- **Efficient resource utilization** - work is spread evenly so no single server is overloaded while others sit idle.
+- **Seamless maintenance/deployments** - a server can be drained of traffic and taken out for patching/updates without users noticing, then added back.
+- **Security** - a load balancer (especially Layer 7) can absorb/filter some malicious traffic (e.g. basic DDoS mitigation, SSL termination) before it reaches backend servers.
 
 Interview one-liner: "A load balancer spreads traffic across healthy
 backend instances using an algorithm like round robin or least

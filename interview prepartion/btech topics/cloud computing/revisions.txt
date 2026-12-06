@@ -12,8 +12,13 @@ Q4. Explain virtualization and hypervisors (Type 1 vs Type 2). How does a
 Q5 How do AWS and the operating system (OS) share responsibility for managing physical hardware, CPU, memory, and storage on an EC2 instance?
 Q6 What is the difference between a container and containerization?
 Q7 What is the difference between containerization and container orchestration?
+FAQ C.18 -- Assignment: build a Docker image and identify what goes inside it (a HolidayLandmark Trips API, with the Dockerfile commented to show where the code, runtime, libraries, dependencies, and configuration come from).
+FAQ C.17 -- Do you need a Docker image to create and run a new container? What if the image isn't available locally? And do you need an image or a Dockerfile to create and start a container?
 Q8.Compare Docker and Kubernetes. What problem does each one solve?
 Q7.How can a DevOps engineer configure and manage memory and storage on an Ubuntu AWS EC2 instance without logging in over SSH? Use a Laravel server as the example. Explain what you configure in the AWS Console, what you configure inside Ubuntu through AWS Systems Manager, and what Linux manages automatically.
+Q8 Explain horizontal vs vertical scaling, and elasticity vs scalability.
+Q9 Explain load balancing - what it does, common algorithms, and where it sits in a cloud architecture
+
 
 Cover these areas:
 1. EC2 and EBS — How do you choose an EC2 instance type for CPU and RAM, then create and attach an EBS volume with suitable capacity, IOPS, and throughput?
@@ -134,3 +139,19 @@ How Kubernetes solves it=solve container crashes, run multiple container across 
 The three layers - concept, tool, orchestrator
 Containerization is the TECHNIQUE. Docker is a TOOL and  Kubernetes is an ORCHESTRATOR
 Simple: Containerization = the idea. Docker = how you build and run one container. Kubernetes = how you manage many containers across many servers.
+Q 8 Explain horizontal vs vertical scaling, and elasticity vs scalability.
+Vertical scaling (scale up)==Adding more power (CPU, RAM) to the SAME existing machine(Bigger machine)
+pgrading a database server from 8 GB to 64 GB RAM.
+Horizontal scaling (scale out)==Adding MORE machines/instances and distributing load across them (more machine)
+Comparision=how,limit,downtime,cost pattern,cloud fit
+
+Scalability vs Elasticity
+Scalability ==SYSTEM's ability to handle growing load by adding resources(whether the system CAN grow)
+Elasticity==QUICKLY and AUTOMATICALLY resources are added or removed to match demand ( grows and shrinks AUTOMATICALLY and quickly)
+
+Q 9 Explain load balancing - what it does, common algorithms, and where it sits in a cloud architecture
+distributes incoming traffic across multiple backend servers
+advantage==ensure consistent and optimal resource utilization
+round robin,
+A load balancer spreads traffic across healthy backend instances using an algorithm like round robin or least connections
+https://medium.com/@sayalishewale12/setting-up-an-application-load-balancer-with-aws-ec2-39f7a74d89a
