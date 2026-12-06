@@ -155,3 +155,5 @@ advantage==ensure consistent and optimal resource utilization
 round robin,
 A load balancer spreads traffic across healthy backend instances using an algorithm like round robin or least connections
 https://medium.com/@sayalishewale12/setting-up-an-application-load-balancer-with-aws-ec2-39f7a74d89a
+
+REMEMBER=OS manages what happens inside the flat. CN explains how traffic gets to and from the flat.
