@@ -109,7 +109,12 @@ hypervisor GIVE to a VM (CPU, memory, storage)
 you -> EC2 -> hypervisor -> the 4 resources 
 FAQ C.14Assignment — Run three microservices in Docker from scratch
 Q5 What is the difference between a container and containerization?
-
+container==lightweight software pacakage -bundles an application's code along with everything it needs to run - such as libraries, dependencies, runtimes, and configuration files
+containerization===procees/technology--> way to package an application along with its code, libraries, and dependencies into a single image, to run a container
+ FAQ-can single image run multiple container ==yes
+FAQ Do you need a Docker image to create and run a new container? What if the image isn’t available locally?
+FAQ To create and start a Docker container, do you need an image or a Dockerfile?
+Remember: Dockerfile → build → image → run → container.
 Q6 What is the difference between containerization and container orchestration?
 
 Q7 Compare Docker and Kubernetes. What problem does each one solve?

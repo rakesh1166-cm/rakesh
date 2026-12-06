@@ -21,6 +21,7 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ C.8** -- In simple words, what exactly does the hypervisor GIVE to a VM (CPU, memory, storage)? How are virtualization and the hypervisor related? And what are the actual steps to create a VM on AWS using it?
   - **FAQ C.14** -- Assignment: install Docker from scratch, run your first container, then build and run three HolidayLandmark microservices (Trips, Bookings, Payments) as separate containers that talk to each other.
   - **FAQ C.15** -- What is the difference between a container and containerization?
+  - **FAQ C.17** -- Do you need a Docker image to create and run a new container? What if the image isn't available locally? And do you need an image or a Dockerfile to create and start a container?
   - **FAQ C.16** -- What is the difference between containerization and container orchestration?
 
 - **Q5.** Compare Docker and Kubernetes. What problem does each one solve?
@@ -1268,6 +1269,15 @@ Bookings should return 200 again. When you finish the lab, run `docker compose d
 | Containerization | The process of packaging an app and its dependencies into an image so it can run in containers. | Writing a `Dockerfile` and building an image for the Bookings service. |
 
 **Easy to remember:** Containerization is the packaging process. The image is the package. The container is the instance created from that package.
+
+**FAQ C.17** -- Do you need a Docker image to create and run a new container? What if the image isn't available locally? And do you need an image or a Dockerfile to create and start a container?
+
+1. **Do you need a Docker image to create and run a new container? What if the image isn't available locally?**
+   Yes. By default, `docker run nginx:alpine` checks for the image locally. If it's missing, Docker tries to download it from a registry. If the download succeeds, Docker creates and starts the container.
+2. **To create and start a Docker container, do you need an image or a Dockerfile?**
+   You need an image. A Dockerfile is the recipe you use to build a custom image. If you already have the image or can download it, you can run it without a Dockerfile.
+
+**Remember:** Dockerfile -> build -> image -> run -> container.
 
 **FAQ C.16** -- What is the difference between containerization and container orchestration?
 
