@@ -21,6 +21,7 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ C.8** -- In simple words, what exactly does the hypervisor GIVE to a VM (CPU, memory, storage)? How are virtualization and the hypervisor related? And what are the actual steps to create a VM on AWS using it?
   - **FAQ C.14** -- Assignment: install Docker from scratch, run your first container, then build and run three HolidayLandmark microservices (Trips, Bookings, Payments) as separate containers that talk to each other.
   - **FAQ C.15** -- What is the difference between a container and containerization?
+  - **FAQ C.18** -- Assignment: build a Docker image and identify what goes inside it (a HolidayLandmark Trips API, with the Dockerfile commented to show where the code, runtime, libraries, dependencies, and configuration come from).
   - **FAQ C.17** -- Do you need a Docker image to create and run a new container? What if the image isn't available locally? And do you need an image or a Dockerfile to create and start a container?
   - **FAQ C.16** -- What is the difference between containerization and container orchestration?
 
@@ -1269,6 +1270,122 @@ Bookings should return 200 again. When you finish the lab, run `docker compose d
 | Containerization | The process of packaging an app and its dependencies into an image so it can run in containers. | Writing a `Dockerfile` and building an image for the Bookings service. |
 
 **Easy to remember:** Containerization is the packaging process. The image is the package. The container is the instance created from that package.
+
+**FAQ C.18** -- Assignment: build a Docker image and identify what goes inside it (a HolidayLandmark Trips API, with the Dockerfile commented to show where the code, runtime, libraries, dependencies, and configuration come from).
+
+#### Assignment - Build a Docker image and identify what goes inside it
+
+**Assignment question:** Create a small HolidayLandmark Trips API. Write a Dockerfile that shows, in comments, where the application code, libraries, dependencies, runtime, and configuration come from. Build the image, start a container, and verify that the API works.
+
+**Definition:** Containerization is the process of packaging an application's code, runtime, libraries, and dependencies into a container image so it can run consistently in compatible environments. The container is the instance you create and start from that image.
+
+#### Answer - step-by-step solution
+
+This lab uses Python and Flask so you can see each piece in a small project.
+
+**Step 1 - Create the project files**
+
+Create a folder named `holidaylandmark-trips`. Inside it, create these four files:
+```text
+holidaylandmark-trips/
+├── Dockerfile
+├── app.py
+├── requirements.txt
+└── config.json
+```
+
+`app.py` - application code:
+```python
+import json
+from flask import Flask
+
+app = Flask(__name__)
+
+
+@app.get("/trips")
+def list_trips():
+    with open("config.json", encoding="utf-8") as config_file:
+        config = json.load(config_file)
+    return {
+        "service": config["service_name"],
+        "trips": ["Jaipur City Tour"],
+    }
+```
+
+`requirements.txt` - dependency list:
+```text
+Flask==3.1.2
+```
+
+`config.json` - application configuration:
+```json
+{
+  "service_name": "HolidayLandmark Trips"
+}
+```
+
+**Step 2 - Write the Dockerfile**
+```dockerfile
+# RUNTIME: The base image provides Python 3.12 to execute app.py.
+# STANDARD LIBRARY: Python includes json, which app.py uses to read config.json.
+FROM python:3.12-slim
+
+# APPLICATION DIRECTORY: The app will run from /app inside the container.
+WORKDIR /app
+
+# DEPENDENCY LIST: requirements.txt declares the external packages the app needs.
+COPY requirements.txt .
+
+# EXTERNAL LIBRARY: pip installs Flask into the image.
+# Flask is both a library the code imports and a dependency the app requires.
+# pip also installs the packages that Flask itself depends on.
+RUN pip install --no-cache-dir -r requirements.txt
+
+# APPLICATION CODE: Copy the Trips API endpoint into the image.
+COPY app.py .
+
+# CONFIGURATION FILE: Copy the default service name used by the API.
+COPY config.json .
+
+# START COMMAND: When a container starts, Python runs Flask using app.py.
+# Flask listens on port 8000 inside the container. This server is for the lab.
+CMD ["python", "-m", "flask", "--app", "app:app", "run", "--host=0.0.0.0", "--port=8000"]
+```
+
+**Step 3 - Build the image**
+
+From the project folder, run:
+```powershell
+docker build -t holidaylandmark-trips:1.0 .
+docker image ls holidaylandmark-trips
+```
+Docker reads the Dockerfile and creates an image named `holidaylandmark-trips:1.0`. The image now contains Python, the installed packages, `app.py`, and `config.json`.
+
+**Step 4 - Create and start a container from the image**
+```powershell
+docker run -d --name trips-demo -p 127.0.0.1:8081:8000 holidaylandmark-trips:1.0
+docker ps
+curl.exe http://127.0.0.1:8081/trips
+```
+Expected response:
+```json
+{
+  "service": "HolidayLandmark Trips",
+  "trips": ["Jaipur City Tour"]
+}
+```
+
+**Step 5 - Prove that one image can run two containers**
+
+Start another container from the same image, using a different port on your laptop:
+```powershell
+docker run -d --name trips-demo-2 -p 127.0.0.1:8082:8000 holidaylandmark-trips:1.0
+docker ps
+curl.exe http://127.0.0.1:8082/trips
+```
+You should see two running containers returning the same response. Both use port 8000 internally. You reach them from your laptop on ports 8081 and 8082.
+
+**What you demonstrated:** The Dockerfile is the recipe. `docker build` packages the app into an image. Each `docker run` creates and starts a separate container from that image.
 
 **FAQ C.17** -- Do you need a Docker image to create and run a new container? What if the image isn't available locally? And do you need an image or a Dockerfile to create and start a container?
 
