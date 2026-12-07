@@ -17,8 +17,11 @@ Application ==reads the URL and builds an HTTP GET==https://holidaylandmark.com/
 Presentation=TLS encrypts the request(GET or json data) so it is unreadable using vhost=by SSLEngine on,SSLCertificateFile, SSLCertificateKeyFile     
 like 	GET /api/trips?city=Jaipur
 Content-Type header=decides=pplication/json or text/html
-
-
+Session layer - every Laravel setting that controls the cookie like when login ,logout
+Transport layer - the two places 443 has to be opened(i) Make Apache listen on TCP port 443 (ii) Allow inbound TCP port 443 to reach
+Network layer - what you actually set in the AWS VPC console=VPC IP range,  Web subnet ,EC2 private IP,  EC2 public IP 
+Data Link layer - one local hop at a time =join local network=Identify the local router's MAC=Identify the EC2 network interface
+physical layer=Wi-Fi,ethernet
 Q2.What is the transport layer, and what does it do? What are the two main transport-layer protocols, and how do they work
 
 Q3. Why do you add an HTTPS (TCP port 443) inbound rule to an AWS EC2 security group when hosting HolidayLandmark, and what does Apache do after AWS allows the connection?
