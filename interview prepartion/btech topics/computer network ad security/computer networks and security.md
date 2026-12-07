@@ -26,6 +26,8 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
 
 - **Q31.** Explain Public Key Infrastructure (PKI) and certificates in the TLS handshake. Compare TLS with IPsec/VPN tunneling and Kerberos as security protocols.
 
+- **Q32.** What is the transport layer, and what does it do? What are the two main transport-layer protocols, and how do they work?
+
 ### Q23. Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
 
 #### DNS (Domain Name System)
@@ -912,3 +914,33 @@ two network endpoints at a lower layer, regardless of which application is
 talking; and Kerberos isn't about encrypting a channel at all - it's a
 ticket-based way to authenticate once inside a trusted network and reuse
 that proof across many internal services."
+
+### Q32. What is the transport layer, and what does it do? What are the two main transport-layer protocols, and how do they work?
+
+#### Transport layer
+
+**Definition:** The transport layer is Layer 4 of the OSI model (Q28). It carries data between applications running on different devices. The IP address helps data reach the right device, and the port number helps deliver it to the right application or service.
+**Example:** The IP address is like a building's street address; the port number is like the flat number inside that building - a courier needs both to reach the right person, not just the building.
+
+#### The two main transport-layer protocols
+
+**Definition:** TCP and UDP are the two transport-layer protocols. TCP trades speed for reliability and order; UDP trades reliability for speed and low overhead. (Full comparison and real-life use cases in Q24.)
+
+```text
+   Protocol | How it works                                         | Example
+   ---------+-------------------------------------------------------+---------------------------------------
+   TCP      | Connection-oriented. It establishes a connection       | Chrome opens a website using HTTPS
+            | before exchanging application data, retransmits        | over TCP port 443 with HTTP/1.1 or
+            | missing data, and delivers bytes in order.             | HTTP/2.
+   UDP      | Connectionless. It sends individual messages called    | A live voice call can use UDP to
+            | datagrams without a transport-layer handshake. UDP      | send audio as it is recorded.
+            | itself does not guarantee delivery or order.           |
+```
+
+Interview one-liner: "The transport layer is Layer 4 - it uses the IP
+address to reach the right device and the port number to reach the right
+application on it. TCP is connection-oriented and reliable, setting up a
+handshake and retransmitting lost data, which is why HTTPS traffic runs
+over TCP; UDP is connectionless and just sends datagrams with no
+guarantee of delivery or order, which is why live voice and video use it
+- a late, retransmitted packet would be useless anyway."

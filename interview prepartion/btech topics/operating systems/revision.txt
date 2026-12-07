@@ -45,6 +45,7 @@ Q12. Explain processes and threads. Draw a process-state diagram showing
                   happen?
        FAQ 12.4 - How do training an ML model and image processing keep
                   the CPU busy all the time? (Why are they CPU-bound?)
+       FAQ 12.7 - What is a socket? Define the types of sockets and explain the role of a socket - with PID lookup on Windows XAMPP vs a remote Ubuntu server, and the commands to identify Unix sockets vs TCP sockets.
 
 Q13. Explain the four necessary conditions for deadlock using two
      transactions that acquire locks in opposite order. Compare
@@ -132,12 +133,18 @@ A Unix socket lets processes communicate on the same machine. A TCP socket can c
 REMEMBER:The PID identifies the process. The socket is where data is sent and received.
 command=sudo ss -xlpn | grep -i php
 output=u_str LISTEN ... /run/php/php8.4-fpm.sock ... users:(("php-fpm8.4",pid=24112,fd=8))
+for more about socket see==- in md file=FAQ 12.7 --What is a socket? Define the types of sockets and explain the role of a socket - with PID lookup on Windows XAMPP vs a remote Ubuntu server, and the commands to identify Unix sockets vs TCP sockets.
 =========How Does Each Thread Keep Its Own Local Variables, Stack, and CPU Registers?=========
-==========HolidayLandmark processes and PIDs==============
-=========File uploads and email notifications================
+Local variable = A value or reference used within a function or block.
+Stack = Stores active function call frames, which can hold local variables and return addresses.
+CPU register = A tiny, fast storage location inside the CPU used while executing instructions.
+PC (Program Counter) = A CPU register that tracks the address of the next instruction to execute.
+==========================HolidayLandmark processes and PIDs=========================================
+===============================File uploads and email notifications============================
 ===========Slow queries and heavy calculations==============
 ==========Threads and shared memory===============
 ========Running and Idle states==================
+open dashbaord then query booking request
 1. Processes and PIDs
 Q1 In computer organization, what are the stack, CPU registers, and the program counter? Where is each located, and what role does it play during program execution?
 Q2. Why does Google Chrome have multiple PIDs?

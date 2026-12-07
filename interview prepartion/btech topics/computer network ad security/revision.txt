@@ -3,3 +3,4 @@ Q2.Compare TCP and UDP. Explain the TCP three-way handshake and choose a transpo
 Q3  Divide 192.168.10.0/24 into four equal subnets. Give the subnet mask, network address, usable host range, and broadcast address for each.
 Q4 Explain SQL injection in the context of a login form. Show how a parameterized query handles user input safely and explain why string concatenation is risky.
 Q5 Differentiate encryption, hashing, and digital signatures. Give one use case for each and explain why passwords should be stored with a salted password-hashing algorithm.
+
