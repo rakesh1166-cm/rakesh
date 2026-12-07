@@ -1,0 +1,67 @@
+================================================================================
+COMPUTER NETWORKS AND SECURITY - SYLLABUS
+================================================================================
+
+Module 1: Networking fundamentals
+  - OSI model versus TCP/IP model, and how the layers map to each other
+  - Network types: LAN, WAN, MAN; topologies
+  - Protocols, ports, and sockets
+
+Module 2: Addressing and subnetting
+  - IPv4 addressing, classes, and CIDR notation
+  - Subnetting: subnet mask, network address, broadcast address, usable host
+    range
+  - IPv6 basics and why it was introduced
+
+Module 3: Transport layer protocols
+  - TCP: connection-oriented, reliable, ordered delivery
+  - The TCP three-way handshake; flow control and congestion control
+  - UDP: connectionless, "fire and forget" delivery
+  - Choosing TCP versus UDP for a given application
+
+Module 4: Application layer protocols
+  - DNS: how domain names resolve to IP addresses
+  - HTTP/HTTPS: requests, responses, status codes
+  - TLS/SSL: encryption and server identity verification
+  - How DNS, IP, TCP, TLS, and HTTP work together for a browser request
+  - Other application protocols: FTP, SMTP/IMAP/POP3, DHCP
+
+Module 5: Routing and switching
+  - How routers forward packets hop by hop
+  - Switching versus routing; MAC addresses versus IP addresses
+  - Common routing concepts (static versus dynamic routing)
+
+Module 6: Wireless and mobile networks
+  - Wi-Fi basics and common security standards (WEP, WPA, WPA2/3)
+  - Mobile network generations at a conceptual level
+  - Common wireless network risks
+
+Module 7: Network security fundamentals
+  - CIA triad: confidentiality, integrity, availability
+  - Common threats and attacks: sniffing, spoofing, man-in-the-middle, DoS/
+    DDoS
+  - Network security devices: firewalls, IDS/IPS, VPNs, proxies
+
+Module 8: Cryptography basics
+  - Symmetric versus asymmetric encryption
+  - Hashing: purpose, properties, and common algorithms
+  - Digital signatures: how they prove authenticity and integrity
+  - Differentiating encryption, hashing, and digital signatures with use
+    cases
+
+Module 9: Authentication and access control
+  - Password storage: salted password-hashing algorithms
+  - Multi-factor authentication
+  - Access control models (discretionary, role-based)
+
+Module 10: Web application security
+  - OWASP Top 10 at a conceptual level
+  - SQL injection: how it happens, and how parameterized queries prevent it
+  - Other injection points: URLs, headers, cookies, and API requests
+  - Cross-site scripting (XSS) and cross-site request forgery (CSRF)
+
+Module 11: Security protocols and PKI
+  - SSL/TLS handshake in more depth
+  - Public Key Infrastructure (PKI) and certificates
+  - IPsec and VPN tunneling
+  - Kerberos and other authentication protocols

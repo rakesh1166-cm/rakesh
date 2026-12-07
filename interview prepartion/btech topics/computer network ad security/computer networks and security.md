@@ -18,6 +18,14 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
 - **Q27.** Differentiate encryption, hashing, and digital signatures. Give one use case for each and explain why passwords should be stored with a salted password-hashing algorithm.
   - **FAQ 27.1** -- What is the difference between encryption and a digital signature, and how do they work differently? (tabular)
 
+- **Q28.** Explain the OSI model and the TCP/IP model, layer by layer. How do routers and switches move a packet from source to destination, and where does IPv6 fit in?
+
+- **Q29.** Explain the CIA triad and common network/web attacks - sniffing, spoofing, man-in-the-middle, DoS/DDoS, XSS, and CSRF. How do firewalls, IDS/IPS, VPNs, and proxies defend against them?
+
+- **Q30.** Explain Wi-Fi security standards (WEP, WPA, WPA2, WPA3) and common wireless network risks. Then explain multi-factor authentication and the difference between DAC and RBAC access control models.
+
+- **Q31.** Explain Public Key Infrastructure (PKI) and certificates in the TLS handshake. Compare TLS with IPsec/VPN tunneling and Kerberos as security protocols.
+
 ### Q23. Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
 
 #### DNS (Domain Name System)
@@ -662,3 +670,245 @@ sender encrypts the message's hash with their own private key, and anyone
 can verify it with the sender's public key. Encryption hides the message;
 a signature proves who sent it and that it was not changed, and the two
 are often used together, as in HTTPS."
+
+### Q28. Explain the OSI model and the TCP/IP model, layer by layer. How do routers and switches move a packet from source to destination, and where does IPv6 fit in?
+
+#### OSI model
+
+**Definition:** A 7-layer reference model describing how data moves from one application, across a network, to another application - each layer has one job and talks only to the layer directly above/below it.
+**Example:** A courier company split into 7 specialist departments - packing, addressing, routing, and delivery each handled by a different team, instead of one person doing everything.
+
+```text
+   Layer            | Job                                        | Example protocol/unit
+   -------------------+---------------------------------------------+---------------------------
+   7. Application    | What the user's app actually wants to say   | HTTP, DNS, SMTP (data)
+   6. Presentation    | Formats/encrypts/compresses the data         | TLS, JPEG, ASCII (data)
+   5. Session         | Opens/manages/closes a conversation          | Sessions, sockets (data)
+   4. Transport       | End-to-end delivery, reliable or fast        | TCP, UDP (segment)
+   3. Network         | Logical addressing and routing between      | IP, routers (packet)
+                      | networks                                     |
+   2. Data link       | Framing and addressing on one physical link  | Ethernet, Wi-Fi, switches
+                      |                                               | (frame)
+   1. Physical        | Raw bits over a wire/radio signal            | Cables, radio (bits)
+```
+
+#### TCP/IP model
+
+**Definition:** A simpler, 4-layer model that groups OSI's 7 layers into 4 practical ones - this is the model the actual internet runs on.
+**Simple:** OSI is the teaching diagram; TCP/IP is what's really implemented.
+
+```text
+   TCP/IP layer          | Combines OSI layers           | Example
+   ------------------------+----------------------------------+---------------------------
+   Application            | Application + Presentation +      | HTTP, DNS, TLS
+                          | Session                            |
+   Transport              | Transport                         | TCP, UDP
+   Internet                | Network                           | IP, routing
+   Network access/Link     | Data link + Physical               | Ethernet, Wi-Fi
+```
+
+**Why TCP/IP won out in practice:** it was simpler, already running on the real internet before OSI was finished as a standard, and vendors built working TCP/IP products while OSI was still being designed by committee - so the industry adopted what already worked.
+
+#### How a router and a switch move a packet - MAC vs IP
+
+**Definition:** A switch moves frames WITHIN one local network using MAC addresses (Layer 2); a router moves packets BETWEEN different networks using IP addresses (Layer 3), decrementing the hop count and picking the next hop each time.
+**Example:** A switch is like an office receptionist directing visitors to the right room by name (MAC = the person's name, valid only inside this one building). A router is like the postal service moving the same parcel between different cities using the PIN code (IP = the address, valid across the whole country).
+
+```text
+   Step                                      | What happens
+   --------------------------------------------+------------------------------------------------
+   1. Host checks the destination IP           | Same subnet? -> send directly (switch handles it
+                                                | using MAC addresses). Different subnet? -> send
+                                                | to the default gateway (router).
+   2. Switch (same LAN)                        | Looks up the destination MAC in its MAC address
+                                                | table, forwards the frame out the matching port
+                                                | only - does not look at IP addresses at all.
+   3. Router (different networks)              | Looks up the destination IP in its routing table,
+                                                | picks the best next hop, rewrites the frame's
+                                                | MAC addresses for the next link, and forwards it.
+   4. Repeat hop by hop                        | Each router along the path repeats step 3 until
+                                                | the packet reaches the destination network, where
+                                                | a switch delivers the final frame to the host.
+```
+
+**Static vs dynamic routing:** Static routes are entered manually by an admin and never change by themselves - simple and predictable, but doesn't adapt if a link fails. Dynamic routing uses a routing protocol (e.g. OSPF, BGP) so routers automatically learn and update routes as the network changes - more complex, but self-healing.
+
+#### Where IPv6 fits in
+
+**Definition:** IPv6 is the newer addressing scheme (128-bit addresses, e.g. `2001:0db8::1`) that replaces IPv4's 32-bit addresses (e.g. `192.168.10.5`), introduced because the world ran out of available IPv4 addresses.
+**Example:** IPv4 is like a town that ran out of 4-digit house numbers as it grew; IPv6 is switching to a much longer numbering scheme so every single device on Earth can get its own unique address, with room to spare.
+IPv6 still sits at the same OSI Layer 3 / TCP/IP Internet layer as IPv4 - it is a direct replacement for IP addressing, not a new layer.
+
+Interview one-liner: "OSI is the 7-layer teaching model, TCP/IP is the
+4-layer model the real internet runs on; a switch forwards frames inside
+one network using MAC addresses, while a router forwards packets between
+networks using IP addresses and a routing table, built either manually
+(static) or learned automatically (dynamic) - and IPv6 is simply a newer,
+much larger address space at that same IP layer, created because IPv4
+addresses ran out."
+
+### Q29. Explain the CIA triad and common network/web attacks - sniffing, spoofing, man-in-the-middle, DoS/DDoS, XSS, and CSRF. How do firewalls, IDS/IPS, VPNs, and proxies defend against them?
+
+#### CIA triad
+
+**Definition:** The three goals every security control is trying to protect - Confidentiality (only the right people can read data), Integrity (data isn't changed without authorization), and Availability (the system stays usable when needed).
+**Example:** A bank locker: Confidentiality = only you can open it; Integrity = nobody can swap what's inside without your knowledge; Availability = the bank is open when you actually need to access it.
+
+#### Common attacks
+
+```text
+   Attack                | Definition                                    | Example
+   ------------------------+--------------------------------------------------+------------------------------------------
+   Sniffing               | Passively capturing traffic on a network to    | Reading unencrypted Wi-Fi traffic at a
+                          | read data in transit                           | cafe with a packet capture tool
+   Spoofing               | Forging a source address/identity to          | Sending email that looks like it's from
+                          | impersonate someone else                       | your bank (sender address faked)
+   Man-in-the-middle (MITM)| Secretly sitting between two parties and      | Intercepting login traffic on an open
+                          | reading/altering their traffic                 | Wi-Fi hotspot before it reaches HTTPS
+   DoS / DDoS             | Flooding a system with traffic/requests so    | Thousands of fake requests overwhelm a
+                          | real users can't use it (hits Availability)   | website until it goes down
+   XSS (Cross-Site         | Injecting malicious script into a page so it  | A comment box that doesn't escape input
+   Scripting)              | runs in OTHER users' browsers                  | lets an attacker steal other visitors'
+                          |                                                 | session cookies
+   CSRF (Cross-Site        | Tricking a logged-in user's browser into      | A hidden form on a malicious site submits
+   Request Forgery)        | submitting a request they didn't intend        | "transfer money" using the victim's own
+                          |                                                 | already-logged-in session
+```
+
+**XSS vs CSRF vs SQL injection (Q26), quickly told apart:** SQL injection attacks the DATABASE through unsafe input. XSS attacks OTHER USERS' BROWSERS by injecting script that the server stores/reflects back. CSRF attacks the SERVER by abusing a victim's already-authenticated session, without needing to inject anything into the page at all.
+
+**Preventing XSS:** escape/encode all user input before rendering it in HTML, and use a Content-Security-Policy header.
+**Preventing CSRF:** require a unique, unpredictable CSRF token on every state-changing request (form submit), and check the `SameSite` cookie attribute.
+
+#### Defenses
+
+```text
+   Defense       | Definition                                       | What it mainly protects against
+   ----------------+-----------------------------------------------------+----------------------------------------
+   Firewall       | Filters traffic in/out of a network based on rules   | Blocks unwanted ports/IPs - a first
+                  | (allow/deny by IP, port, protocol)                   | line against scanning and unwanted access
+   IDS/IPS        | IDS detects and alerts on suspicious traffic; IPS    | Spots known attack patterns (signatures/
+                  | detects AND actively blocks it                       | anomalies) - sniffing, scans, exploits
+   VPN            | Encrypts traffic through a tunnel between two        | Protects data in transit over untrusted
+                  | points, hiding it from anyone on the path            | networks - defeats sniffing/MITM on public
+                  |                                                       | Wi-Fi
+   Proxy          | Sits between client and server, can filter, cache,   | Hides internal clients, can block
+                  | or inspect traffic on their behalf                   | malicious sites, adds a layer before
+                  |                                                       | requests reach internal servers
+```
+
+Interview one-liner: "Every attack targets one leg of the CIA triad -
+sniffing and MITM break confidentiality, spoofing and CSRF break
+integrity/trust, and DoS/DDoS breaks availability; XSS and CSRF are web-
+layer attacks that abuse a user's browser or session rather than the
+database directly. Firewalls filter by rule, IDS/IPS detect and (for IPS)
+block known attack patterns, VPNs encrypt traffic in transit, and proxies
+add a controlled layer between clients and servers - together they cover
+the network, not just one point."
+
+### Q30. Explain Wi-Fi security standards (WEP, WPA, WPA2, WPA3) and common wireless network risks. Then explain multi-factor authentication and the difference between DAC and RBAC access control models.
+
+#### Wi-Fi security standards
+
+**Definition:** A sequence of wireless encryption standards, each replacing the previous one because it was broken or became too weak.
+**Example:** Upgrading a house's front-door lock generation after generation, each time the old lock type became easy to pick.
+
+```text
+   Standard | Definition                                          | Status
+   ----------+--------------------------------------------------------+-------------------------------------
+   WEP      | Original Wi-Fi encryption; uses a weak, static key     | Broken - crackable in minutes, must
+            | and a flawed algorithm (RC4)                           | not be used today
+   WPA      | Stop-gap fix for WEP; added TKIP (per-packet key        | Deprecated - also has known
+            | mixing) without new hardware                            | weaknesses
+   WPA2     | Uses AES-CCMP encryption, much stronger; still the     | Widely used, but vulnerable to the
+            | most common standard in practice                       | KRACK attack and weak-password
+            |                                                          | cracking (offline dictionary attack)
+   WPA3     | Adds Simultaneous Authentication of Equals (SAE),      | Current recommended standard
+            | resisting offline password-guessing even with a        |
+            | weak password; forward secrecy per session              |
+```
+
+**Common wireless risks:** rogue/evil-twin access points impersonating a legitimate network, weak/shared pre-shared keys that are easy to guess, open (unencrypted) public Wi-Fi exposing traffic to sniffing, and devices auto-connecting to known SSID names that an attacker can spoof.
+
+#### Multi-factor authentication (MFA)
+
+**Definition:** Proving identity using two or more independent factors - something you KNOW (password), something you HAVE (OTP/device/token), and something you ARE (fingerprint/face) - so a stolen password alone isn't enough to log in.
+**Example:** Your bank asks for your password AND an OTP sent to your phone before letting you transfer money - stealing just the password isn't enough.
+
+#### Access control models - DAC vs RBAC
+
+**Definition:** DAC (Discretionary Access Control) lets the resource's OWNER decide who else can access it; RBAC (Role-Based Access Control) grants access based on a user's assigned ROLE in the organization, not who owns the resource.
+**Example:** DAC = you personally share a Google Doc with specific people you choose. RBAC = a company's HR system automatically gives every "Manager" role access to salary reports, regardless of who created the report.
+
+```text
+   Aspect              | DAC                                   | RBAC
+   ----------------------+------------------------------------------+-----------------------------------------
+   Who decides access   | The resource's owner, per resource       | An admin, by assigning roles company-wide
+   Flexibility          | Very flexible, but hard to audit at      | Easier to audit and manage at scale -
+                        | scale (every file has its own owner)      | change the role, access changes everywhere
+   Typical use          | Personal file sharing (Google Drive,     | Enterprise systems (HR, banking, admin
+                        | shared folders)                           | panels) with well-defined job functions
+```
+
+Interview one-liner: "Wi-Fi security moved WEP -> WPA -> WPA2 -> WPA3,
+each fixing the previous standard's weak encryption, and WPA3 is the only
+one that should be used today. MFA stops a stolen password alone from
+being enough by requiring a second independent factor. DAC lets each
+resource's owner choose who gets access, which is flexible but hard to
+audit at scale; RBAC instead grants access by job role, which is what
+large organizations use because changing one role instantly updates
+everyone who holds it."
+
+### Q31. Explain Public Key Infrastructure (PKI) and certificates in the TLS handshake. Compare TLS with IPsec/VPN tunneling and Kerberos as security protocols.
+
+#### Public Key Infrastructure (PKI)
+
+**Definition:** The system of Certificate Authorities (CAs), digital certificates, and trust chains that lets a browser verify a server's public key really belongs to the claimed domain, without ever having met that server before.
+**Example:** A passport office (CA) issues passports (certificates) that other countries trust, because they trust the ISSUING office, not the traveler personally - you don't need to personally know everyone whose passport you accept.
+
+#### Certificates in the TLS handshake
+
+**Definition:** During the TLS handshake (briefly shown in Q23), the server presents an X.509 certificate containing its public key, domain name, and the CA's digital signature over that certificate; the browser verifies the signature using the CA's own public key, which it already trusts.
+**Example:** Checking a passport's hologram/seal against what you know a genuine government seal looks like, instead of calling the passport holder's government to confirm every single time.
+
+```text
+   Step                                  | What happens
+   -----------------------------------------+---------------------------------------------------
+   1. Server sends its certificate         | Contains server's public key + domain + CA's
+                                            | signature over all of that
+   2. Browser checks the chain of trust    | Is this certificate signed by a CA the browser's
+                                            | OS/browser already trusts (root CA store)?
+   3. Browser checks validity               | Not expired, not revoked, domain name matches
+   4. If valid                              | Browser trusts the server's public key and proceeds
+                                            | to establish the encrypted session (Q23)
+```
+
+**Why this matters:** without PKI, you'd have no way to tell a genuine `bank.com` server's public key from an attacker's fake one during a man-in-the-middle attempt (Q29) - the CA's signature is what lets the browser trust a key it has never seen before.
+
+#### TLS vs IPsec/VPN vs Kerberos
+
+```text
+   Protocol             | What it secures                                 | Typical use
+   -----------------------+-----------------------------------------------------+-----------------------------------------
+   TLS                   | One application connection (e.g. browser <-> one    | HTTPS websites, APIs - secures a single
+                          | web server), using certificates for trust            | TCP connection at a time
+   IPsec / VPN tunneling  | ALL IP traffic between two points, at the network    | Site-to-site VPNs, "road warrior" remote
+                          | layer - the applications above don't even know it's  | access - makes a remote network feel local
+                          | encrypted                                            |
+   Kerberos               | Authentication within a trusted network/domain,     | Windows Active Directory logins - proves
+                          | using a trusted third party (Key Distribution       | identity once, then issues tickets for
+                          | Center) issuing time-limited "tickets"                | other services without re-entering a
+                          |                                                       | password each time
+```
+
+**Simple way to tell them apart:** TLS protects ONE connection to ONE server (per-app). IPsec/VPN protects ALL traffic between two network endpoints (network-wide, app-unaware). Kerberos isn't about encrypting traffic at all - it's about PROVING WHO YOU ARE once, inside a trusted network, so you don't have to re-authenticate to every internal service separately.
+
+Interview one-liner: "PKI is the trust system of CAs and certificates that
+lets a browser verify a server's public key belongs to the claimed domain
+without having met it before, and that's exactly what happens during the
+TLS handshake in Q23. TLS secures a single application connection using
+that certificate trust; IPsec/VPN instead encrypts all traffic between
+two network endpoints at a lower layer, regardless of which application is
+talking; and Kerberos isn't about encrypting a channel at all - it's a
+ticket-based way to authenticate once inside a trusted network and reuse
+that proof across many internal services."

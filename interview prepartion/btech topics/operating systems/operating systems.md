@@ -11,6 +11,7 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ 12.4** -- How do training an ML model and image processing keep the CPU busy all the time? (Why are they CPU-bound?)
   - **FAQ 12.5** -- How do you check what process is running using its PID on a normal laptop? How do you check PIDs inside a container and inside a VM? Who actually assigns the PID?
   - **FAQ 12.6** -- PRACTICAL ASSIGNMENT - Open an app, find its PID and thread count, inspect individual threads (TIDs) with Process Explorer, watch its CPU, memory, and network usage, then end it and see what changes.
+  - **FAQ 12.7** -- What is a socket? Define the types of sockets and explain the role of a socket - with PID lookup on Windows XAMPP vs a remote Ubuntu server, and the commands to identify Unix sockets vs TCP sockets.
 
 - **Q13.** Explain the four necessary conditions for deadlock using two transactions that acquire locks in opposite order. Compare prevention, avoidance, and detection.
   - **FAQ 13.1** -- To prevent deadlock, must we break all 4 conditions, or is breaking just one condition enough?
@@ -963,6 +964,119 @@ exist, while per-thread CPU shows which ones are actually working.
 Ending the task removes that exact PID and every thread inside it
 immediately, while every other process on the machine is completely
 unaffected."
+
+**FAQ 12.7** -- What is a socket? Define the types of sockets and explain the role of a socket - with PID lookup on Windows XAMPP vs a remote Ubuntu server, and the commands to identify Unix sockets vs TCP sockets.
+
+#### Socket
+
+**Definition:** A socket is a communication endpoint that lets two processes send and receive data - think of it as a doorway for messages between programs.
+**Simple:** The PID identifies the process. The socket is where that process sends and receives data.
+**Example:** Apache and PHP-FPM run as separate processes on the same Ubuntu server. A browser asks Apache for the bookings page; Apache connects to PHP-FPM through a Unix socket, such as `/run/php/php8.4-fpm.sock`, and passes the request. PHP-FPM runs Laravel and sends the response back to Apache over that same connection, and Apache returns it to the browser.
+
+#### Types of sockets
+
+**Definition:** A Unix (domain) socket lets processes communicate only on the SAME machine, identified by a file path; a TCP socket can connect processes on the same machine OR across a network, identified by an IP address and port.
+
+```text
+   Type         | Identified by                      | Can cross a network? | Example
+   --------------+---------------------------------------+-------------------------+----------------------------------
+   Unix socket   | A file path, e.g.                      | No - same machine only | /run/php/php8.4-fpm.sock
+                 | /run/php/php8.4-fpm.sock                |                        | (Apache -> PHP-FPM)
+   TCP socket    | An IP address + port, e.g.              | Yes                     | 127.0.0.1:3306 (MariaDB),
+                 | 127.0.0.1:3306                           |                        | 0.0.0.0:80 (Apache)
+```
+
+Common Unix socket paths on a typical Ubuntu LAMP/Laravel server:
+
+```text
+   Unix socket path                   | Who uses it                        | What it does
+   --------------------------------------+---------------------------------------+------------------------------------------
+   /run/php/php8.4-fpm.sock            | Apache or Nginx -> PHP-FPM           | Sends PHP requests to PHP-FPM and
+                                        |                                       | receives responses.
+   /run/mysqld/mysqld.sock             | Laravel or the mysql client ->       | Sends database queries and receives
+                                        | MariaDB/MySQL                        | results on the same machine.
+   /run/redis/redis-server.sock        | Laravel -> Redis                     | Reads and writes cache or session data
+                                        |                                       | when Redis is configured to use a Unix
+                                        |                                       | socket.
+   /run/postgresql/.s.PGSQL.5432       | psql or an app -> PostgreSQL         | Connects to the local PostgreSQL server.
+   /var/run/docker.sock                | Docker CLI -> Docker daemon          | Sends commands such as listing,
+                                        |                                       | starting, or stopping containers.
+   /run/dbus/system_bus_socket         | Local applications -> D-Bus          | Lets local programs exchange messages
+                                        |                                       | through the system bus.
+```
+
+To see which Unix sockets are listening on your Ubuntu machine, run:
+```bash
+sudo ss -xlpn
+```
+
+#### Finding the PID: Windows XAMPP vs a remote Ubuntu server
+
+It depends on where the processes are running.
+
+- **On your Windows laptop with XAMPP:** Open Task Manager -> Details. Look for `httpd.exe` (Apache) and `mysqld.exe` (MariaDB), and check the PID column. A standard XAMPP setup runs PHP through Apache, so you typically won't see a separate PHP-FPM process.
+- **On a remote Ubuntu server:** Your Windows Task Manager only shows your local SSH client, while Apache, PHP-FPM, and MariaDB each have their own PIDs on Ubuntu. Connect over SSH and run this on the server:
+```bash
+ps -eo pid,comm | grep -E 'apache2|httpd|php-fpm|mariadbd|mysqld'
+```
+So if HolidayLandmark runs on a remote Ubuntu server, check its process IDs on THAT server, not on your laptop.
+
+**Extension/naming of the PHP-FPM executable:** On Ubuntu, the PHP-FPM executable typically has no file extension - for PHP 8.4 it's commonly named `php-fpm8.4`:
+```text
+   Process        | php-fpm8.4
+   Configuration   | php-fpm.conf
+   Socket file     | php8.4-fpm.sock
+```
+On Windows XAMPP, PHP usually runs inside Apache's `httpd.exe`, so you typically won't see a separate PHP-FPM process in Task Manager at all.
+
+**Do Apache and PHP-FPM show the same way in Task Manager?** No:
+- On Windows XAMPP, Apache appears in Task Manager as `httpd.exe`; PHP normally runs inside Apache as a module, so there's no separate PHP-FPM entry.
+- On Ubuntu, Apache (`apache2`) and PHP-FPM (e.g. `php-fpm8.4`) run as SEPARATE processes, and their executable names typically have no `.exe` extension (there is no such extension on Linux at all).
+
+#### Identifying Unix sockets and TCP sockets with a command
+
+**On Ubuntu**, use `ss` to see both Unix and TCP sockets:
+
+1. Find the PHP-FPM Unix socket:
+```bash
+sudo ss -xlpn | grep -i php
+```
+Example output:
+```text
+u_str LISTEN ... /run/php/php8.4-fpm.sock ... users:(("php-fpm8.4",pid=24112,fd=8))
+```
+The `/run/php/php8.4-fpm.sock` path identifies the Unix socket; `24112` is an example PID. Apache can use this socket to communicate with PHP-FPM on the same server.
+
+2. Find Apache or MariaDB TCP sockets:
+```bash
+sudo ss -ltnp
+```
+Example output:
+```text
+LISTEN ... 0.0.0.0:80     ... users:(("apache2",pid=24111,fd=4))
+LISTEN ... 127.0.0.1:3306 ... users:(("mariadbd",pid=24113,fd=19))
+```
+The IP address and port identify the TCP listening endpoint - here Apache listens on port 80, and MariaDB listens on `127.0.0.1:3306`, which accepts local TCP connections only.
+
+**On Windows XAMPP**, start Apache and MySQL in XAMPP, then run this in PowerShell:
+```powershell
+Get-NetTCPConnection -State Listen -LocalPort 80,443,3306 |
+    Select-Object LocalAddress, LocalPort, OwningProcess
+```
+`OwningProcess` is the PID - look it up in Task Manager -> Details to see whether it belongs to `httpd.exe` or `mysqld.exe`. If XAMPP uses custom ports, substitute those in the command.
+
+**What to look for:** a Linux Unix socket appears as a path such as `/run/php/php8.4-fpm.sock`; a TCP socket appears as an IP address and port such as `127.0.0.1:3306`. If PHP-FPM runs inside WSL, run the Ubuntu commands inside your WSL terminal, not plain PowerShell.
+
+Interview one-liner: "A socket is the endpoint a process actually sends
+and receives data through, while the PID just identifies the process
+itself - they answer two different questions. A Unix socket is a file
+path and only works between processes on the SAME machine (e.g. Apache
+talking to PHP-FPM over /run/php/php8.4-fpm.sock); a TCP socket is an
+IP:port pair and works locally or across a network (e.g. MariaDB on
+127.0.0.1:3306). On Ubuntu, `ss -xlpn` lists Unix sockets and `ss -ltnp`
+lists TCP sockets, each showing the owning process's PID; on Windows,
+Get-NetTCPConnection shows TCP listeners, and the OwningProcess PID is
+then matched back to httpd.exe or mysqld.exe in Task Manager."
 
 ### Q13. Explain the four necessary conditions for deadlock using two transactions that acquire locks in opposite order. Compare prevention, avoidance, and detection.
 

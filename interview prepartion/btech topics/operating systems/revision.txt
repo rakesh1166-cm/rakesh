@@ -110,17 +110,34 @@ FAQ 12.6 - PRACTICAL ASSIGNMENT - Open an app, find its PID and  thread count, w
  FAQ 12.6 - PRACTICAL ASSIGNMENT - Open an app, find its PID and  thread count, inspect individual threads (TIDs) with  Process Explorer, watch its CPU, memory, and network   usage, then end it and see what changes.
 
 FAQ 12.6 - PRACTICAL ASSIGNMENT - Open an app, find its PID and  thread count, watch its CPU, memory, and network  usage, then end it and see what changes.
-Open Task Manager and check PIDs
-Show the thread count
-Understand why Chrome has multiple PIDs
-Understand how multiple threads work
-Understand what threads share
-How Does Each Thread Keep Its Own Local Variables, Stack, and CPU Registers?
-HolidayLandmark processes and PIDs
-File uploads and email notifications
-Slow queries and heavy calculations
-Threads and shared memory
-Running and Idle states
+=======Open Task Manager and check PIDs==practical task
+=====Show the thread count===practical task
+=====Understand why Chrome has multiple PIDs=======
+multiple pid=(webpage content in tabs, graphics, network requests, and extensions.)
+network request examples=Search,login,watch,upload and download=calling api and database=full flow of network request==Chrome → Laravel API → MariaDB → Laravel API → Chrome.
+when network request happen=when databse or api calling
+filter=if request happen in browser then no network request or filter happen in api or database calling network request happen
+extension==AdBlock,Grammarly,Bitwarden
+Grammarly — Checks spelling and grammar while you draft an email in a Gmail tab
+Bitwarden — Fills in saved usernames and passwords when you open a login page.
+=====Understand how multiple threads work======
+downloading pdf while booking,play music while searching trip,upload photo while compose email, keep vodeo call while serch docs
+cpu core or worker  run thread paralley
+=======Understand what threads share==========
+all thread(several task) share memory like all task share google chrome memory
+each thread has its own stack, CPU register state, and program counter. 
+thread exchange info using ipc=Apache(httpd.exe), PHP-FPM, and MariaDB(mysqld.exe) run in ubuntu or task mgr.they exchange information as we get info from db 
+REMEMBER:A PID tells you which process is doing the work. A socket is one way those processes can send information to each other.
+A Unix socket lets processes communicate on the same machine. A TCP socket can connect processes on the same machine or across a network.
+REMEMBER:The PID identifies the process. The socket is where data is sent and received.
+command=sudo ss -xlpn | grep -i php
+output=u_str LISTEN ... /run/php/php8.4-fpm.sock ... users:(("php-fpm8.4",pid=24112,fd=8))
+=========How Does Each Thread Keep Its Own Local Variables, Stack, and CPU Registers?=========
+==========HolidayLandmark processes and PIDs==============
+=========File uploads and email notifications================
+===========Slow queries and heavy calculations==============
+==========Threads and shared memory===============
+========Running and Idle states==================
 1. Processes and PIDs
 Q1 In computer organization, what are the stack, CPU registers, and the program counter? Where is each located, and what role does it play during program execution?
 Q2. Why does Google Chrome have multiple PIDs?
