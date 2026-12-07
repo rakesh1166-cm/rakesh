@@ -30,6 +30,10 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
 
 - **Q33.** What is the OSI model, and how does a HolidayLandmark request travel from Layer 7 down to Layer 1 on the sender, then from Layer 1 up to Layer 7 on the receiver? How can you observe each layer in practice?
 
+- **Q34.** Why do you add an HTTPS (TCP port 443) inbound rule to an AWS EC2 security group when hosting HolidayLandmark, and what does Apache do after AWS allows the connection?
+  - **FAQ 34.1** -- When should you block or restrict incoming TCP traffic in an AWS EC2 security group?
+  - **FAQ 34.2** -- Should TCP 443 always stay open for a public website like HolidayLandmark?
+
 ### Q23. Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
 
 #### DNS (Domain Name System)
@@ -1056,3 +1060,96 @@ driver and cookie are Session, `Listen 443` plus the security group rule
 are Transport, the Elastic IP and route table are Network, and Wi-Fi/
 Ethernet framing and signals are Data Link and Physical - so OSI isn't
 just a diagram, it's literally where each config setting lives."
+
+### Q34. Why do you add an HTTPS (TCP port 443) inbound rule to an AWS EC2 security group when hosting HolidayLandmark, and what does Apache do after AWS allows the connection?
+
+#### Security group vs Apache (two separate jobs)
+
+**Definition:** An AWS security group is a stateful firewall attached to the EC2 instance, at the network/transport boundary (Q28's Layers 3-4, Q29's firewall) - it decides which connections are even allowed to REACH the server. Apache is the application sitting inside the server - it decides what to DO with a connection once it arrives. The two are independent: AWS lets a connection in, Apache serves the site.
+**Example:** HolidayLandmark runs inside a rented flat. The security group is the building's gate guard; TCP port 443 is the entrance for HTTPS visitors; Apache is the person inside who actually answers the door and hands over the booking page.
+
+```text
+   Step                                   | Who does it                         | What it means
+   ------------------------------------------+-----------------------------------------+-------------------------------------------
+   1. Customer opens https://holiday-        | Browser tries to connect to TCP 443   | A connection attempt is made to the
+      landmark.com                           | on the server's public IP               | server's public IP, port 443.
+   2. Gate check                             | AWS security group (inbound rules)    | Checks whether an inbound rule allows
+                                              |                                          | TCP, port 443, from this source IP.
+   3. Door answered                          | Apache on the EC2 instance              | Must be LISTENING on 443 and configured
+                                              |                                          | with a virtual host for HTTPS to actually
+                                              |                                          | serve the site (Q33's Transport vs
+                                              |                                          | Presentation distinction).
+```
+
+#### Configuring the inbound rule in AWS
+
+EC2 -> Security Groups -> select the group attached to the instance -> Inbound rules -> Edit inbound rules -> Add rule.
+
+```text
+   Field        | What to select                         | What it means
+   --------------+------------------------------------------+----------------------------------------
+   Type          | HTTPS                                    | AWS auto-fills protocol TCP and port 443
+   Protocol      | TCP                                       | Allows traffic using TCP
+   Port range    | 443                                       | Allows traffic to the HTTPS entrance
+   Source        | 0.0.0.0/0 for a public website             | Allows visitors from any IPv4 address;
+                 |                                           | use "My IP" instead if testing only from
+                 |                                           | your own laptop
+```
+
+#### What happens when you open the website - three combinations
+
+```text
+   Situation                                            | Result
+   --------------------------------------------------------+-----------------------------------------
+   Apache is ready, but AWS blocks TCP 443                | Browser times out - the gate guard
+                                                           | never let the connection through.
+   AWS allows TCP 443, but Apache isn't listening          | The connection reaches the server, but
+                                                           | nothing answers on that port.
+   AWS allows TCP 443 AND Apache is configured for HTTPS   | Chrome connects and gets the
+                                                           | HolidayLandmark page.
+```
+
+**Remember:** the AWS security group only lets the connection IN; Apache is the one that LISTENS on the port and SERVES the site - neither one alone is enough.
+
+##### Q34 - FREQUENTLY ASKED FOLLOW-UP QUESTIONS (with answers)
+
+**FAQ 34.1** -- When should you block or restrict incoming TCP traffic in an AWS EC2 security group?
+
+#### Restrict by who actually needs that port
+
+**Definition:** Only open a port to the public when the public genuinely needs it. Every other port should be restricted to the specific IP or security group that legitimately needs it - the same principle as least-privilege (Q26's least-privilege DB user).
+
+```text
+   Scenario                                          | TCP port | Who should be allowed in?
+   -----------------------------------------------------+----------+--------------------------------------------
+   Public HolidayLandmark website served directly       | 443      | Public visitors - keep HTTPS open to
+   from EC2                                              |          | everyone (0.0.0.0/0).
+   Developer logs in to Ubuntu using SSH                | 22       | Only your trusted IP / office network -
+                                                          |          | use "My IP", never 0.0.0.0/0.
+   Laravel connects to MariaDB on another EC2 instance   | 3306     | Only the Laravel server's security group
+                                                          |          | as the source on the database server.
+   HolidayLandmark runs behind an AWS load balancer      | 80/443   | Only the load balancer's security group
+                                                          |          | as the source on the EC2 instances -
+                                                          |          | visitors connect to the load balancer,
+                                                          |          | not directly to EC2.
+```
+
+**Flat analogy:** customers can enter the public reception (443); only staff can enter the maintenance room (22); only the application itself needs access to the records room (3306).
+
+**Where to change it:** EC2 -> Security Groups -> Inbound rules -> Edit inbound rules. Security groups only contain ALLOW rules, so to "block" access you remove the broad rule or narrow its source - and check every OTHER security group attached to the same instance too, since any one of them allowing the connection is enough to let it through.
+
+**FAQ 34.2** -- Should TCP 443 always stay open for a public website like HolidayLandmark?
+
+**Answer:** Yes - for a public site served over standard Apache HTTPS, inbound TCP 443 normally stays open to everyone (HTTPS -> TCP 443 -> Source 0.0.0.0/0), because any visitor's browser needs to reach it. That does not mean every port should be open: SSH (22) stays restricted to your own IP, and the database (3306) stays restricted to the application server's security group - only the port the public actually uses is public.
+
+If a load balancer sits in front, the public TCP 443 rule moves to the LOAD BALANCER's security group instead; the EC2 instances behind it are then restricted to accept web traffic only from the load balancer, not directly from the internet.
+
+Interview one-liner: "AWS and Apache do two separate jobs - the security
+group is a gate that decides whether a connection is allowed to reach the
+server at all, and Apache is what actually listens on the port and serves
+the site once it arrives; both have to be correct, or the site either
+times out or has nothing answering. Only ports the public genuinely needs,
+like 443 for a public website, should be open to 0.0.0.0/0 - everything
+else, like SSH or the database port, should be restricted to the specific
+IP or security group that legitimately needs it, and that restriction
+moves to the load balancer's security group once one is introduced."
