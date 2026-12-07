@@ -4,3 +4,5 @@ Q3  Divide 192.168.10.0/24 into four equal subnets. Give the subnet mask, networ
 Q4 Explain SQL injection in the context of a login form. Show how a parameterized query handles user input safely and explain why string concatenation is risky.
 Q5 Differentiate encryption, hashing, and digital signatures. Give one use case for each and explain why passwords should be stored with a salted password-hashing algorithm.
 
+Q1 What is the transport layer, and what does it do? What are the two main transport-layer protocols, and how do they work
+

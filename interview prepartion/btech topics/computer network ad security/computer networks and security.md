@@ -28,6 +28,8 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
 
 - **Q32.** What is the transport layer, and what does it do? What are the two main transport-layer protocols, and how do they work?
 
+- **Q33.** What is the OSI model, and how does a HolidayLandmark request travel from Layer 7 down to Layer 1 on the sender, then from Layer 1 up to Layer 7 on the receiver? How can you observe each layer in practice?
+
 ### Q23. Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
 
 #### DNS (Domain Name System)
@@ -944,3 +946,113 @@ handshake and retransmitting lost data, which is why HTTPS traffic runs
 over TCP; UDP is connectionless and just sends datagrams with no
 guarantee of delivery or order, which is why live voice and video use it
 - a late, retransmitted packet would be useless anyway."
+
+### Q33. What is the OSI model, and how does a HolidayLandmark request travel from Layer 7 down to Layer 1 on the sender, then from Layer 1 up to Layer 7 on the receiver? How can you observe each layer in practice?
+
+#### OSI model (quick recap - full definition and 7-layer table in Q28)
+
+**Definition:** The OSI model is a 7-layer reference model describing how data moves from one application, across a network, to another application. When a request is SENT, data moves DOWN the stack, layer 7 -> layer 1. When it is RECEIVED, data moves UP the stack, layer 1 -> layer 7. A response simply reverses the direction.
+**Example:** You open `https://holidaylandmark.com/bookings` in Chrome on a Windows laptop. Chrome connects straight to Apache on an Ubuntu EC2 instance over HTTPS on TCP port 443 (no load balancer in front).
+
+#### Step 1 - Sender (Chrome): Layer 7 down to Layer 1
+
+```text
+   Layer            | What happens for this request                     | How to observe it in practice
+   -------------------+-------------------------------------------------------+---------------------------------------------
+   7. Application     | Chrome reads the URL and builds an HTTP GET          | Chrome DevTools -> Network tab: reload and
+                      | /bookings request.                                    | select the /bookings request; check Request
+                      |                                                        | Method and Status Code.
+   6. Presentation    | TLS encrypts the request so it is unreadable in      | Chrome's address bar padlock -> Certificate;
+                      | transit; the response may be HTML or JSON.           | DevTools -> Security tab shows the TLS
+                      |                                                        | version and cipher used.
+   5. Session        | Chrome attaches the session cookie so the server      | DevTools -> Application -> Cookies: look
+                      | recognises you are already logged in.                 | for the site's session cookie after login.
+   4. Transport      | Chrome opens a TCP connection to port 443; TCP       | On the server (Ubuntu): `sudo ss -ltnp
+                      | delivers bytes in order and retransmits losses.      | 'sport = :443'` shows which process is
+                      |                                                        | listening on that port.
+   3. Network        | Packets are addressed with the laptop's and the      | Windows: `ipconfig` shows the Default
+                      | server's IP, routed hop by hop via the gateway.       | Gateway. Ubuntu: `ip route` shows the
+                      |                                                        | server's routing table.
+   2. Data Link      | The laptop sends a Wi-Fi frame to the local router;   | Windows: `arp -a` shows the gateway's IPv4
+                      | each hop re-frames the packet for its own link.      | address paired with its MAC address.
+   1. Physical       | The laptop transmits bits as Wi-Fi radio signals;     | Windows: `netsh wlan show interfaces` shows
+                      | later hops may carry the same bits as light in       | the Wi-Fi connection and signal strength.
+                      | fiber.                                                |
+```
+
+A fresh connection also needs the TCP handshake, then the TLS handshake, before Chrome's HTTP request actually leaves (full sequence diagram in Q23).
+
+#### Step 2 - Receiver (server): Layer 1 up to Layer 7
+
+```text
+   Order  | What happens on the receiving side
+   -------+-----------------------------------------------------------------------
+   1 -> 2 | The server's network card turns radio/electrical/light signals back
+         | into bits, and the link layer reassembles the frame.
+   3 -> 4 | IP delivers the packet to the server; Ubuntu's TCP stack reassembles
+         | the byte stream and hands it to the socket listening on port 443.
+   5 -> 6 | Apache's TLS stack decrypts the bytes so the HTTP request becomes
+         | readable; the session cookie travels inside this decrypted request.
+   7      | Apache parses the HTTP request and passes it to PHP/Laravel; Laravel
+         | matches the `/bookings` route, checks the session, and returns the
+         | bookings page or a sign-in redirect.
+```
+
+#### Step 3 - The response reverses direction
+
+```text
+   Message                          | Sender               | Receiver
+   -----------------------------------+------------------------+------------------------
+   Request  GET /bookings            | Chrome:      7 -> 1    | HolidayLandmark: 1 -> 7
+   Response (bookings page)          | HolidayLandmark: 7 -> 1| Chrome:          1 -> 7
+```
+
+**Remember:** the sender starts with an application-level message and ends by sending raw signals; the receiver starts with raw signals and ends by reconstructing the application-level message.
+
+#### What you actually configure, Layers 1-6, when deploying HolidayLandmark
+
+**Definition:** Each OSI layer maps to a real, concrete setting when you deploy an app on Apache + Laravel + AWS EC2 - the layer is not just a diagram, it is a specific config file or AWS setting.
+
+```text
+   Layer            | Practical HolidayLandmark scenario                    | What you actually configure
+   -------------------+-----------------------------------------------------------+----------------------------------------------
+   6. Presentation    | A customer submits booking details; TLS must protect  | In Apache's
+                      | the request between Chrome and Apache.                 | /etc/apache2/sites-available/holidaylandmark.conf,
+                      |                                                         | inside <VirtualHost *:443>: SSLEngine on,
+                      |                                                         | SSLCertificateFile, SSLCertificateKeyFile.
+   5. Session        | A customer logs in, opens Bookings, then Profile,      | In Laravel's .env, SESSION_DRIVER (e.g.
+                      | and stays signed in across pages.                      | database) picks where session data lives;
+                      |                                                         | the browser resends the session cookie on
+                      |                                                         | every later request. This is application-
+                      |                                                         | layer session management, not a separate
+                      |                                                         | OSI "session protocol".
+   4. Transport      | Chrome must be able to reach Apache on TCP port 443.   | /etc/apache2/ports.conf must have
+                      |                                                         | `Listen 443`; the EC2 security group must
+                      |                                                         | allow inbound TCP 443 - Listen opens the
+                      |                                                         | socket, the security group lets traffic
+                      |                                                         | reach it.
+   3. Network        | Internet traffic needs an IP address and a route to   | Give the EC2 instance a public IPv4 / an
+                      | reach your instance.                                   | Elastic IP; the subnet's route table sends
+                      |                                                         | 0.0.0.0/0 to an Internet Gateway.
+   2. Data Link      | Your laptop must first put a frame onto the local     | Join the Wi-Fi network; the network
+                      | Wi-Fi link before it ever reaches the internet.        | adapter handles framing automatically - on
+                      |                                                         | EC2, `ip link` shows the virtual interface
+                      |                                                         | and its MAC address. No vhost setting exists
+                      |                                                         | for this layer.
+   1. Physical       | Bits must physically leave your laptop and arrive at  | Connect over Wi-Fi/Ethernet on your side;
+                      | AWS's hardware somewhere.                              | AWS owns and operates the physical servers
+                      |                                                         | and network gear on its side - nothing you
+                      |                                                         | configure directly.
+```
+
+**The Apache distinction worth remembering:** `Listen 443` is the TRANSPORT setting - it makes Apache accept connections on that port at all. `<VirtualHost *:443>` is what SELECTS which website handles those connections. The `SSLEngine`/`SSLCertificateFile` directives inside that vhost are the PRESENTATION-layer setting - they configure the encryption for that selected site.
+
+Interview one-liner: "The OSI model is 7 layers; a request goes down the
+sender's stack from application to physical, and up the receiver's stack
+from physical to application, and the response just reverses direction.
+In a real deployment every layer maps to something concrete: TLS
+certificates in the Apache vhost are Presentation, the Laravel session
+driver and cookie are Session, `Listen 443` plus the security group rule
+are Transport, the Elastic IP and route table are Network, and Wi-Fi/
+Ethernet framing and signals are Data Link and Physical - so OSI isn't
+just a diagram, it's literally where each config setting lives."
