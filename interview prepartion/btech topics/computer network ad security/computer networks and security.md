@@ -1376,6 +1376,7 @@ moves to the load balancer's security group once one is introduced."
 These assume the service is already installed; apply only the sections you actually need.
 
 **1. TCP 80 - Apache HTTP**
+**Theory:** Port 80 is the plain, unlocked reception entrance for the web service - anyone typing a bare `http://` address is routed here first. `Listen 80` is what actually opens that door on the building; `ServerName` and `DocumentRoot` then decide WHICH website, and whose files, answer once a visitor walks through it.
 Add `Listen 80` only if it isn't already present, then add a vhost:
 ```text
 Listen 80
@@ -1394,6 +1395,7 @@ Listen 80
 `Listen 80` opens the TCP port; `ServerName` selects the website; `DocumentRoot` points Apache to Laravel's `public` folder. Check loaded vhosts with `sudo /opt/lampp/bin/apachectl -S`.
 
 **2. TCP 443 - Apache HTTPS**
+**Theory:** 443 is the same reception door as 80, but behind a locked, ID-checked entrance - TLS (the certificate + private key) lets a visitor's browser confirm it has really reached `holidaylandmark.com`, and encrypts everything exchanged after that, before any booking or card detail crosses the threshold.
 Ensure `Listen 443` is present, then add the SSL vhost with real certificate paths:
 ```text
 <VirtualHost *:443>
@@ -1414,6 +1416,7 @@ Ensure `Listen 443` is present, then add the SSL vhost with real certificate pat
 Check with `sudo /opt/lampp/bin/apachectl -t`, then test with `curl -I https://holidaylandmark.com/`.
 
 **3. UDP 443 - HTTP/3 with Caddy** (Caddy as public web server, Apache listening locally on `127.0.0.1:8080`)
+**Theory:** This reuses the SAME door number (443) but swaps the knock from TCP to UDP - QUIC builds its own reliability and encryption directly into the UDP exchange, skipping TCP's separate handshake plus TLS handshake. Caddy is the one actually answering this UDP door and quietly handing the finished request to Apache behind the scenes.
 ```text
 {
     servers {
@@ -1428,6 +1431,7 @@ holidaylandmark.com {
 `h3` enables HTTP/3 over UDP; Caddy still serves the TCP versions via `h1`/`h2`. Check with `sudo ss -lunp 'sport = :443'`.
 
 **4. TCP 8080 - Alternate Apache HTTP port** (Apache serving locally only)
+**Theory:** Binding to `127.0.0.1:8080` instead of `*:80` makes this a private side door that only processes running on the SAME machine can knock on - nothing outside the server can reach it directly. It lets Apache keep serving the app while a different public-facing server (like the Caddy example above) sits in front and forwards traffic to it.
 ```text
 Listen 127.0.0.1:8080
 
@@ -1443,6 +1447,7 @@ Listen 127.0.0.1:8080
 Test locally: `curl -H 'Host: holidaylandmark.com' http://127.0.0.1:8080/` - this is the kind of backend the Caddy example above could proxy to.
 
 **5. TCP 9000 - PHP-FPM**
+**Theory:** Apache cannot execute PHP by itself. Port 9000 is an INTERNAL door between the web server and the pool of PHP workers - whenever a request is for a `.php` file, Apache forwards it through this FastCGI door instead of answering it directly; PHP-FPM does the real work and hands the rendered result back.
 Pool file (e.g. `/etc/php/8.4/fpm/pool.d/www.conf`):
 ```text
 listen = 127.0.0.1:9000
@@ -1456,6 +1461,7 @@ Apache vhost, using `mod_proxy`/`mod_proxy_fcgi`:
 Check with `sudo ss -ltnp 'sport = :9000'`, then open a PHP page through Apache.
 
 **6. TCP 3306 - MariaDB / MySQL**
+**Theory:** If 443 is the public reception, 3306 is the staff-only door to the records room. Customers never connect here directly - only Laravel does, to read and write bookings - which is why `bind-address = 127.0.0.1` keeps it reachable only from the same server, not from the internet.
 Server config (e.g. `/etc/mysql/mariadb.conf.d/50-server.cnf`):
 ```text
 [mysqld]
@@ -1473,6 +1479,7 @@ DB_USERNAME=hl_user
 Test: `mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u hl_user -p hl_booking`.
 
 **7. TCP 5432 - PostgreSQL**
+**Theory:** Same records-room idea as MariaDB (port 3306), just a different filing system - the application connects to its own local database door, and `pg_hba.conf` is the guest-list deciding exactly which user/host combination is even allowed to knock.
 `postgresql.conf`:
 ```text
 listen_addresses = 'localhost'
@@ -1482,6 +1489,7 @@ port = 5432
 Test: `psql -h 127.0.0.1 -p 5432 -U app_user -d app_db`.
 
 **8. TCP 6379 - Redis**
+**Theory:** This is a quick-access drawer sitting beside the records room, not the records room itself - Laravel keeps sessions or cached results here for speed, but Redis is never the permanent source of truth the way MariaDB/PostgreSQL is.
 `/etc/redis/redis.conf`:
 ```text
 bind 127.0.0.1
@@ -1491,6 +1499,7 @@ Laravel `.env`: `REDIS_HOST=127.0.0.1` / `REDIS_PORT=6379`.
 Test: `redis-cli -h 127.0.0.1 -p 6379 PING` -> replies `PONG`.
 
 **9. TCP 27017 - MongoDB**
+**Theory:** Another staff-only records door, this time for an application that stores documents (JSON-like records) instead of rows and tables - the "only the app talks to this port" principle is identical to MariaDB and PostgreSQL above.
 `/etc/mongod.conf`:
 ```text
 net:
@@ -1500,15 +1509,18 @@ net:
 Test: `mongosh "mongodb://127.0.0.1:27017"`.
 
 **10. TCP 1433 - Microsoft SQL Server** (Windows, SQL Server Configuration Manager)
+**Theory:** The Windows-world equivalent of the MariaDB door above - a fixed, known port number so client tools and applications always know exactly which address to knock on, instead of a different port being assigned every time the service restarts.
 1. SQL Server Network Configuration -> Protocols for your instance -> TCP/IP -> enable, set Listen All = Yes.
 2. IP Addresses -> IPAll: TCP Dynamic Ports = empty, TCP Port = 1433.
 3. Restart the instance. Test: `sqlcmd -S tcp:DB_HOST,1433 -U db_user`.
 
 **11. TCP 22 - SSH / SFTP**
+**Theory:** This is a separate staff entrance for the people who maintain the building itself, not for customers - a developer uses it to get a terminal (or move files) on the server, which is exactly why it should be locked down to trusted IPs rather than left open the way port 443 is (Q34's least-privilege idea).
 `/etc/ssh/sshd_config` (or a file under `sshd_config.d/`): `Port 22`
 Validate with `sudo sshd -t` (check `ssh.socket` too if using socket activation). Test: `ssh -p 22 ubuntu@SERVER_IP`.
 
 **12. TCP 20/21 - Active FTP** (isolated local lab)
+**Theory:** Think of this as the building's loading dock for bulk file drop-offs - 21 is where the courier first announces themselves (commands), and in older "active mode" FTP, 20 was traditionally the dock's OWN door for pushing the actual data back out, rather than the visitor opening that door themselves.
 `/etc/vsftpd.conf`:
 ```text
 listen=YES
@@ -1520,6 +1532,7 @@ connect_from_port_20=YES
 Test: `ftp 127.0.0.1 21`. Port 21 handles commands; port 20 is traditionally the server's data-connection source port in active mode.
 
 **13. TCP 23 - Telnet** (isolated lab only - unencrypted)
+**Theory:** This is the building's OLD, unlocked front door - still useful for talking to legacy devices in a closed lab, but it carries every keystroke, including passwords, in plain text, so it should never face a real network (same weakness as WEP in Q30).
 Systemd socket unit:
 ```text
 [Socket]
@@ -1532,6 +1545,7 @@ WantedBy=sockets.target
 Needs a matching `telnet@.service` to launch the Telnet server per connection. Test: `telnet 127.0.0.1 23`.
 
 **14. TCP 445 - SMB file sharing**
+**Theory:** This is the door to a shared storage room inside the same building/local network - a colleague's Windows laptop opens it to browse a shared folder; it is a LAN-facing service and is not meant to be exposed to the public internet.
 `/etc/samba/smb.conf`:
 ```text
 [global]
@@ -1545,11 +1559,13 @@ Needs a matching `telnet@.service` to launch the Telnet server per connection. T
 Check with `testparm`, then open `\\SERVER\Shared` in Windows Explorer.
 
 **15. TCP/UDP 3389 - Windows Remote Desktop**
+**Theory:** Unlike SSH's text-only terminal, this door hands over the ENTIRE desk - a full graphical desktop session - so it is one of the most sensitive ports a server can expose; it must be scoped to a trusted network only, exactly the way FAQ 34.1 restricts SSH.
 1. Settings -> System -> Remote Desktop -> enable; pick allowed users.
 2. In Windows Defender Firewall with Advanced Security, scope the Remote Desktop inbound rules to a trusted network.
 Default port is 3389. Test: `mstsc /v:WINDOWS_SERVER:3389`.
 
 **16. TCP 25, 465, 587 - Postfix SMTP**
+**Theory:** Mail uses different doors for different senders - port 25 is where OTHER mail servers hand off letters building-to-building (server-to-server), while 587/465 are the doors a building's OWN residents (an authenticated app or mail client) use to post outgoing mail; that is why 587/465 require authentication and 25 does not.
 `/etc/postfix/master.cf` (keep your existing cert / auth backend / relay policy):
 ```text
 smtp         inet  n  -  y  -  -  smtpd
@@ -1565,6 +1581,7 @@ submissions  inet  n  -  y  -  -  smtpd
 25 = server-to-server mail transfer; 587 = authenticated submission with STARTTLS (test: `openssl s_client -starttls smtp -connect MAIL_HOST:587`); 465 = authenticated submission with TLS from the start (test: `openssl s_client -connect MAIL_HOST:465`).
 
 **17. TCP 110, 995, 143, 993 - Dovecot POP3/IMAP**
+**Theory:** These are the doors where a resident COLLECTS their mail rather than sends it - POP3 (110/995) takes the mail away to one device, while IMAP (143/993) leaves it on the shelf and keeps it synced across every device that checks in; the `s` ports (995/993) are simply the same doors behind a TLS lock.
 `/etc/dovecot/conf.d/10-master.conf`:
 ```text
 service pop3-login {
@@ -1579,6 +1596,7 @@ service imap-login {
 Test: `openssl s_client -connect MAIL_HOST:995` (POP3S) or `:993` (IMAPS). Set an unused listener's port to 0 if only TLS access is needed.
 
 **18. TCP/UDP 53 - DNS with BIND**
+**Theory:** This isn't really a door into HolidayLandmark at all - it's the building's reception DIRECTORY (Q23), telling a visitor which street address to walk to before they ever knock on port 80/443. UDP is used for the normal, tiny question-and-answer; DNS falls back to TCP only for larger replies.
 `/etc/bind/named.conf.options` (inside the existing `options` block):
 ```text
 listen-on port 53 { 127.0.0.1; };
@@ -1587,6 +1605,7 @@ allow-query { localhost; };
 Validate with `sudo named-checkconf`. Test UDP: `dig @127.0.0.1 holidaylandmark.com A`; test TCP: `dig +tcp @127.0.0.1 holidaylandmark.com A`.
 
 **19. UDP 67/68 - DHCPv4 with Kea** (separate lab network, DHCP server's `eth1` = 192.168.50.1/24)
+**Theory:** Before a new tenant (device) even HAS a street address, it can't use TCP to ask for one - DHCP is the intercom a device shouts into over UDP broadcast ("anyone give me an IP?"), and the server on port 67 answers while the device listens on port 68 (same reason DHCP needs UDP, not TCP - Q24's FAQ 24.2).
 `/etc/kea/kea-dhcp4.conf`:
 ```text
 {
@@ -1603,15 +1622,18 @@ Validate with `sudo named-checkconf`. Test UDP: `dig @127.0.0.1 holidaylandmark.
 Server uses UDP 67, client uses UDP 68 automatically. Observe with `sudo tcpdump -ni eth1 'udp port 67 or udp port 68'` while a client joins.
 
 **20. UDP 123 - NTP with Chrony**
+**Theory:** The building's shared wall clock - every device checks this door periodically to stay in sync, which matters for HolidayLandmark because mismatched clocks can break TLS certificate validation and make log timestamps across servers impossible to correlate.
 `/etc/chrony/chrony.conf`: `allow 192.168.50.0/24`
 After reload/restart, check with `sudo ss -lunp 'sport = :123'`.
 
 **21. UDP 161/162 - SNMP**
+**Theory:** Two one-way maintenance lines - 161 is where a monitoring station politely POLLS a device ("how are you doing?"), and 162 is the alarm line a device uses to proactively SHOUT a trap ("something just broke") without being asked first.
 `/etc/snmp/snmpd.conf`: `agentAddress udp:127.0.0.1:161`
 `/etc/snmp/snmptrapd.conf`: `snmpTrapdAddr udp:127.0.0.1:162`
 Authentication/authorisation is configured separately. Check both: `sudo ss -lunp 'sport = :161 or sport = :162'`.
 
 **22. TCP 389/636 - OpenLDAP**
+**Theory:** This is the building's HR directory door - it answers "which room/department is this person assigned to" so other systems can check who an employee is and what they're allowed to access, rather than each service keeping its own separate user list; 636 is the same directory behind a locked, encrypted door.
 `/etc/default/slapd` (where this file is used): `SLAPD_SERVICES="ldap:/// ldaps:/// ldapi:///"`
 `ldap:///` listens on TCP 389; `ldaps:///` listens on TCP 636 (needs a working TLS config); `ldapi:///` is a local Unix socket. Test: `openssl s_client -connect LDAP_HOST:636`.
 
