@@ -34,6 +34,8 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ 34.1** -- When should you block or restrict incoming TCP traffic in an AWS EC2 security group?
   - **FAQ 34.2** -- Should TCP 443 always stay open for a public website like HolidayLandmark?
 
+- **Q35.** Why does one server with a single IP address use multiple ports? What does each common port do, where do you configure it, and how can you test it?
+
 ### Q23. Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
 
 #### DNS (Domain Name System)
@@ -1299,3 +1301,328 @@ like 443 for a public website, should be open to 0.0.0.0/0 - everything
 else, like SSH or the database port, should be restricted to the specific
 IP or security group that legitimately needs it, and that restriction
 moves to the load balancer's security group once one is introduced."
+
+### Q35. Why does one server with a single IP address use multiple ports? What does each common port do, where do you configure it, and how can you test it?
+
+#### Why one IP address needs multiple ports
+
+**Definition:** The IP address is a building's street address; a port is a numbered entrance for one particular service at that address. One server can run Apache, SSH, and MariaDB at the same time - traffic lands on the same IP, and the operating system uses the protocol + destination port to deliver it to the right service (this is the Transport layer's job - Q28, Q33).
+**Example:** For HolidayLandmark, the browser connects to TCP 443 for the website, a developer connects to TCP 22 for SSH, and Laravel connects to TCP 3306 for MariaDB - three different doors into the same building. Apache can even serve MULTIPLE websites on the same port 443; the domain name (via TLS SNI / the `Host` header) is what lets Apache pick the right vhost (Q33's `<VirtualHost *:443>`).
+
+#### Common ports - what each does, where to configure it, how to test it
+
+(Examples assume a service is already installed; replace placeholders like `SERVER_IP` and `MAIL_HOST` with real values.)
+
+```text
+   Port / protocol | Service            | What it does                               | Where to configure                        | Test command
+   -----------------+----------------------+----------------------------------------------+----------------------------------------------+------------------------------------------------
+   20, 21 TCP       | FTP                 | Transfers files; 21 = commands, 20 =         | vsftpd.conf: listen_port=21,              | ftp FTP_HOST 21
+                    |                     | traditional active-mode data source port.    | connect_from_port_20=YES                   |
+   22 TCP           | SSH / SFTP          | Developer login / file transfer to Ubuntu.   | sshd_config: Port 22 (check ssh.socket     | ssh -p 22 ubuntu@SERVER_IP
+                    |                     |                                                | too if using socket activation)             |
+   23 TCP           | Telnet              | Remote text terminal, legacy devices only.   | Isolated lab Telnet socket unit:           | telnet 127.0.0.1 23
+                    |                     |                                                | ListenStream=127.0.0.1:23                  |
+   25 TCP           | SMTP relay          | Delivers mail between mail servers.          | Postfix master.cf: the smtp inet service   | openssl s_client -starttls smtp -connect
+                    |                     |                                                | runs smtpd                                 | MAIL_HOST:25
+   53 UDP/TCP       | DNS                 | Resolves a domain to an IP address.          | BIND named.conf.options: listen-on port    | dig @127.0.0.1 holidaylandmark.com A
+                    |                     |                                                | 53 { 127.0.0.1; };                         |
+   67, 68 UDP       | DHCPv4              | Gives a device its IP settings (67=server,   | Kea kea-dhcp4.conf: interfaces-config +    | sudo tcpdump -ni eth1 'udp port 67 or
+                    |                     | 68=client).                                   | subnet4 pool                               | udp port 68'
+   80 TCP           | HTTP                | Lets a browser open an http:// URL.          | Apache: Listen 80 + <VirtualHost *:80>     | curl -I http://holidaylandmark.com/
+   110, 995 TCP     | POP3 / POP3S        | Downloads email to a mail client.            | Dovecot 10-master.conf: pop3-login         | openssl s_client -connect MAIL_HOST:995
+                    |                     |                                                | service, pop3s with ssl = yes              |
+   123 UDP          | NTP                 | Synchronises device clocks.                  | chrony.conf: allow 192.168.50.0/24         | sudo ss -lunp 'sport = :123'
+   143, 993 TCP     | IMAP / IMAPS        | Lets a mail client read/sync folders.        | Dovecot 10-master.conf: imap-login         | openssl s_client -connect MAIL_HOST:993
+                    |                     |                                                | service, imaps with ssl = yes              |
+   161, 162 UDP     | SNMP                | Queries devices (161), receives alerts (162).| snmpd.conf: agentAddress; snmptrapd.conf:  | sudo ss -lunp 'sport = :161 or
+                    |                     |                                                | snmpTrapdAddr                              | sport = :162'
+   389, 636 TCP     | LDAP / LDAPS        | Looks up users/groups in a directory.        | /etc/default/slapd: SLAPD_SERVICES=        | openssl s_client -connect
+                    |                     |                                                | "ldap:/// ldaps:/// ldapi:///"             | LDAP_HOST:636
+   443 TCP          | HTTPS               | Opens the site over encrypted HTTP/1.1 or    | Apache: Listen 443 + <VirtualHost *:443>   | curl --http1.1 -I
+                    |                     | HTTP/2.                                       | with SSLEngine on + cert/key               | https://holidaylandmark.com/
+   443 UDP          | HTTP/3              | Opens the site over QUIC, if both sides      | Caddyfile: protocols h1 h2 h3 in the       | sudo ss -lunp 'sport = :443'; curl
+                    |                     | support it.                                   | global servers block                       | --http3-only -I https://...
+   445 TCP          | SMB                 | Opens a shared folder on the network.        | Samba smb.conf: [global] smb ports = 445   | open \\SERVER\Shared in Explorer
+   465, 587 TCP     | SMTP submission     | Lets an app/mail client submit outgoing      | Postfix master.cf: submissions (465,       | openssl s_client -starttls smtp -connect
+                    |                     | mail.                                         | TLS from start) / submission (587,         | MAIL_HOST:587
+                    |                     |                                                | STARTTLS), both authenticated               |
+   1433 TCP         | SQL Server          | Connects a client to Microsoft SQL Server.   | SQL Server Config Manager: TCP/IP ->       | sqlcmd -S tcp:DB_HOST,1433 -U db_user
+                    |                     |                                                | IPAll -> TCP Port 1433                     |
+   3306 TCP         | MariaDB / MySQL     | Lets Laravel query the bookings database.    | my.cnf [mysqld]: port=3306, bind-address=  | mysql --protocol=TCP -h 127.0.0.1 -P
+                    |                     |                                                | 127.0.0.1; Laravel .env: DB_HOST/DB_PORT   | 3306 -u hl_user -p hl_booking
+   3389 TCP/UDP     | RDP                 | Opens a remote Windows desktop.              | Windows: Settings -> System -> Remote      | mstsc /v:WINDOWS_SERVER:3389
+                    |                     |                                                | Desktop -> enable                          |
+   5432 TCP         | PostgreSQL          | Connects an application to PostgreSQL.       | postgresql.conf: listen_addresses,         | psql -h localhost -p 5432 -U app_user
+                    |                     |                                                | port=5432; pg_hba.conf for auth            | -d app_db
+   6379 TCP         | Redis               | Lets Laravel read/write cache or session     | redis.conf: bind 127.0.0.1, port 6379;     | redis-cli -h 127.0.0.1 -p 6379 PING
+                    |                     | data.                                         | Laravel .env: REDIS_HOST/REDIS_PORT        |
+   8080 TCP         | Alternate HTTP      | Opens a local demo (e.g. Docker web app).    | compose.yaml: ports:                       | curl http://localhost:8080/
+                    |                     |                                                | ["127.0.0.1:8080:80"]                      |
+   9000 TCP         | PHP-FPM             | Apache passes PHP work to a PHP-FPM worker   | PHP-FPM pool: listen = 127.0.0.1:9000;     | sudo ss -ltnp 'sport = :9000'; load a
+                    |                     | via FastCGI.                                  | Apache: SetHandler proxy:fcgi://...        | Laravel page through Apache
+   27017 TCP        | MongoDB             | Connects a client to MongoDB.                | mongod.conf net: bindIp: 127.0.0.1,        | mongosh "mongodb://127.0.0.1:27017"
+                    |                     |                                                | port: 27017                                |
+```
+
+#### The order to follow when configuring ANY port
+
+1. **Set the listener in the service** - e.g. Apache uses `Listen 443`, MariaDB uses `port=3306`.
+2. **Configure the client to connect** - Chrome uses 443 by default for an `https://` URL; Laravel reads `DB_HOST`/`DB_PORT` for its database connection.
+3. **Allow traffic through the firewall / AWS security group, only if it crosses the network** (Q34). A public EC2 site needs TCP 443 open to visitors; a MariaDB connection to `127.0.0.1:3306` stays inside the server and needs no AWS inbound rule at all.
+4. **Verify the listener and test the service** - on Ubuntu, `sudo ss -ltunp` shows every TCP/UDP socket that is ready to receive traffic and which process owns it, then run the matching client command from the table above.
+
+#### Configuration walkthroughs, port by port (no table - exact settings)
+
+These assume the service is already installed; apply only the sections you actually need.
+
+**1. TCP 80 - Apache HTTP**
+Add `Listen 80` only if it isn't already present, then add a vhost:
+```text
+Listen 80
+
+<VirtualHost *:80>
+    ServerName holidaylandmark.com
+    DocumentRoot "/opt/lampp/htdocs/holida-new/hl-home/public"
+
+    <Directory "/opt/lampp/htdocs/holida-new/hl-home/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+    # Keep the PHP handler your LAMPP setup already uses.
+</VirtualHost>
+```
+`Listen 80` opens the TCP port; `ServerName` selects the website; `DocumentRoot` points Apache to Laravel's `public` folder. Check loaded vhosts with `sudo /opt/lampp/bin/apachectl -S`.
+
+**2. TCP 443 - Apache HTTPS**
+Ensure `Listen 443` is present, then add the SSL vhost with real certificate paths:
+```text
+<VirtualHost *:443>
+    ServerName holidaylandmark.com
+    DocumentRoot "/opt/lampp/htdocs/holida-new/hl-home/public"
+
+    SSLEngine on
+    SSLCertificateFile "/path/to/fullchain.pem"
+    SSLCertificateKeyFile "/path/to/privkey.pem"
+
+    <Directory "/opt/lampp/htdocs/holida-new/hl-home/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+    # Keep the PHP handler your LAMPP setup already uses.
+</VirtualHost>
+```
+Check with `sudo /opt/lampp/bin/apachectl -t`, then test with `curl -I https://holidaylandmark.com/`.
+
+**3. UDP 443 - HTTP/3 with Caddy** (Caddy as public web server, Apache listening locally on `127.0.0.1:8080`)
+```text
+{
+    servers {
+        protocols h1 h2 h3
+    }
+}
+
+holidaylandmark.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+`h3` enables HTTP/3 over UDP; Caddy still serves the TCP versions via `h1`/`h2`. Check with `sudo ss -lunp 'sport = :443'`.
+
+**4. TCP 8080 - Alternate Apache HTTP port** (Apache serving locally only)
+```text
+Listen 127.0.0.1:8080
+
+<VirtualHost 127.0.0.1:8080>
+    ServerName holidaylandmark.com
+    DocumentRoot "/opt/lampp/htdocs/holida-new/hl-home/public"
+    <Directory "/opt/lampp/htdocs/holida-new/hl-home/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+Test locally: `curl -H 'Host: holidaylandmark.com' http://127.0.0.1:8080/` - this is the kind of backend the Caddy example above could proxy to.
+
+**5. TCP 9000 - PHP-FPM**
+Pool file (e.g. `/etc/php/8.4/fpm/pool.d/www.conf`):
+```text
+listen = 127.0.0.1:9000
+```
+Apache vhost, using `mod_proxy`/`mod_proxy_fcgi`:
+```text
+<FilesMatch "\.php$">
+    SetHandler "proxy:fcgi://127.0.0.1:9000"
+</FilesMatch>
+```
+Check with `sudo ss -ltnp 'sport = :9000'`, then open a PHP page through Apache.
+
+**6. TCP 3306 - MariaDB / MySQL**
+Server config (e.g. `/etc/mysql/mariadb.conf.d/50-server.cnf`):
+```text
+[mysqld]
+bind-address = 127.0.0.1
+port = 3306
+```
+Laravel `.env`:
+```text
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=hl_booking
+DB_USERNAME=hl_user
+```
+Test: `mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u hl_user -p hl_booking`.
+
+**7. TCP 5432 - PostgreSQL**
+`postgresql.conf`:
+```text
+listen_addresses = 'localhost'
+port = 5432
+```
+`pg_hba.conf` (example local rule): `host app_db app_user 127.0.0.1/32 scram-sha-256`
+Test: `psql -h 127.0.0.1 -p 5432 -U app_user -d app_db`.
+
+**8. TCP 6379 - Redis**
+`/etc/redis/redis.conf`:
+```text
+bind 127.0.0.1
+port 6379
+```
+Laravel `.env`: `REDIS_HOST=127.0.0.1` / `REDIS_PORT=6379`.
+Test: `redis-cli -h 127.0.0.1 -p 6379 PING` -> replies `PONG`.
+
+**9. TCP 27017 - MongoDB**
+`/etc/mongod.conf`:
+```text
+net:
+  bindIp: 127.0.0.1
+  port: 27017
+```
+Test: `mongosh "mongodb://127.0.0.1:27017"`.
+
+**10. TCP 1433 - Microsoft SQL Server** (Windows, SQL Server Configuration Manager)
+1. SQL Server Network Configuration -> Protocols for your instance -> TCP/IP -> enable, set Listen All = Yes.
+2. IP Addresses -> IPAll: TCP Dynamic Ports = empty, TCP Port = 1433.
+3. Restart the instance. Test: `sqlcmd -S tcp:DB_HOST,1433 -U db_user`.
+
+**11. TCP 22 - SSH / SFTP**
+`/etc/ssh/sshd_config` (or a file under `sshd_config.d/`): `Port 22`
+Validate with `sudo sshd -t` (check `ssh.socket` too if using socket activation). Test: `ssh -p 22 ubuntu@SERVER_IP`.
+
+**12. TCP 20/21 - Active FTP** (isolated local lab)
+`/etc/vsftpd.conf`:
+```text
+listen=YES
+listen_ipv6=NO
+listen_address=127.0.0.1
+listen_port=21
+connect_from_port_20=YES
+```
+Test: `ftp 127.0.0.1 21`. Port 21 handles commands; port 20 is traditionally the server's data-connection source port in active mode.
+
+**13. TCP 23 - Telnet** (isolated lab only - unencrypted)
+Systemd socket unit:
+```text
+[Socket]
+ListenStream=127.0.0.1:23
+Accept=yes
+
+[Install]
+WantedBy=sockets.target
+```
+Needs a matching `telnet@.service` to launch the Telnet server per connection. Test: `telnet 127.0.0.1 23`.
+
+**14. TCP 445 - SMB file sharing**
+`/etc/samba/smb.conf`:
+```text
+[global]
+    smb ports = 445
+
+[Shared]
+    path = /srv/samba/shared
+    read only = yes
+    guest ok = no
+```
+Check with `testparm`, then open `\\SERVER\Shared` in Windows Explorer.
+
+**15. TCP/UDP 3389 - Windows Remote Desktop**
+1. Settings -> System -> Remote Desktop -> enable; pick allowed users.
+2. In Windows Defender Firewall with Advanced Security, scope the Remote Desktop inbound rules to a trusted network.
+Default port is 3389. Test: `mstsc /v:WINDOWS_SERVER:3389`.
+
+**16. TCP 25, 465, 587 - Postfix SMTP**
+`/etc/postfix/master.cf` (keep your existing cert / auth backend / relay policy):
+```text
+smtp         inet  n  -  y  -  -  smtpd
+submission   inet  n  -  y  -  -  smtpd
+  -o smtpd_tls_security_level=encrypt
+  -o smtpd_sasl_auth_enable=yes
+  -o smtpd_relay_restrictions=permit_sasl_authenticated,reject
+submissions  inet  n  -  y  -  -  smtpd
+  -o smtpd_tls_wrappermode=yes
+  -o smtpd_sasl_auth_enable=yes
+  -o smtpd_relay_restrictions=permit_sasl_authenticated,reject
+```
+25 = server-to-server mail transfer; 587 = authenticated submission with STARTTLS (test: `openssl s_client -starttls smtp -connect MAIL_HOST:587`); 465 = authenticated submission with TLS from the start (test: `openssl s_client -connect MAIL_HOST:465`).
+
+**17. TCP 110, 995, 143, 993 - Dovecot POP3/IMAP**
+`/etc/dovecot/conf.d/10-master.conf`:
+```text
+service pop3-login {
+  inet_listener pop3  { port = 110 }
+  inet_listener pop3s { port = 995; ssl = yes }
+}
+service imap-login {
+  inet_listener imap  { port = 143 }
+  inet_listener imaps { port = 993; ssl = yes }
+}
+```
+Test: `openssl s_client -connect MAIL_HOST:995` (POP3S) or `:993` (IMAPS). Set an unused listener's port to 0 if only TLS access is needed.
+
+**18. TCP/UDP 53 - DNS with BIND**
+`/etc/bind/named.conf.options` (inside the existing `options` block):
+```text
+listen-on port 53 { 127.0.0.1; };
+allow-query { localhost; };
+```
+Validate with `sudo named-checkconf`. Test UDP: `dig @127.0.0.1 holidaylandmark.com A`; test TCP: `dig +tcp @127.0.0.1 holidaylandmark.com A`.
+
+**19. UDP 67/68 - DHCPv4 with Kea** (separate lab network, DHCP server's `eth1` = 192.168.50.1/24)
+`/etc/kea/kea-dhcp4.conf`:
+```text
+{
+  "Dhcp4": {
+    "interfaces-config": { "interfaces": ["eth1"] },
+    "lease-database": { "type": "memfile" },
+    "subnet4": [
+      { "id": 1, "subnet": "192.168.50.0/24",
+        "pools": [ {"pool": "192.168.50.100 - 192.168.50.150"} ] }
+    ]
+  }
+}
+```
+Server uses UDP 67, client uses UDP 68 automatically. Observe with `sudo tcpdump -ni eth1 'udp port 67 or udp port 68'` while a client joins.
+
+**20. UDP 123 - NTP with Chrony**
+`/etc/chrony/chrony.conf`: `allow 192.168.50.0/24`
+After reload/restart, check with `sudo ss -lunp 'sport = :123'`.
+
+**21. UDP 161/162 - SNMP**
+`/etc/snmp/snmpd.conf`: `agentAddress udp:127.0.0.1:161`
+`/etc/snmp/snmptrapd.conf`: `snmpTrapdAddr udp:127.0.0.1:162`
+Authentication/authorisation is configured separately. Check both: `sudo ss -lunp 'sport = :161 or sport = :162'`.
+
+**22. TCP 389/636 - OpenLDAP**
+`/etc/default/slapd` (where this file is used): `SLAPD_SERVICES="ldap:/// ldaps:/// ldapi:///"`
+`ldap:///` listens on TCP 389; `ldaps:///` listens on TCP 636 (needs a working TLS config); `ldapi:///` is a local Unix socket. Test: `openssl s_client -connect LDAP_HOST:636`.
+
+**The pattern across all of these:** in Apache, `Listen` opens a port and the vhost selects a website; in PHP-FPM, `listen` opens the FastCGI endpoint; in MariaDB/PostgreSQL/Redis/MongoDB, a `port`/`bind` setting defines the database endpoint. After configuring any service, run `sudo ss -ltunp` to confirm what is actually listening, then test with the matching client command.
+
+Interview one-liner: "One IP address is one building; each port is a
+numbered entrance for one service, and the OS uses protocol + destination
+port to route incoming traffic to the right one - that's why the same EC2
+instance can run Apache on 443, SSH on 22, and MariaDB on 3306 at the same
+time. Configuring a port always follows the same four steps: set the
+listener in the service config, point the client at that host/port, open
+the firewall or AWS security group only if the traffic actually crosses
+the network, and verify with `ss -ltunp` plus a matching client command
+before calling it done."
