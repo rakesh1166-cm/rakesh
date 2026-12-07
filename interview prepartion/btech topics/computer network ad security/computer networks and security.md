@@ -1051,6 +1051,117 @@ A fresh connection also needs the TCP handshake, then the TLS handshake, before 
 
 **The Apache distinction worth remembering:** `Listen 443` is the TRANSPORT setting - it makes Apache accept connections on that port at all. `<VirtualHost *:443>` is what SELECTS which website handles those connections. The `SSLEngine`/`SSLCertificateFile` directives inside that vhost are the PRESENTATION-layer setting - they configure the encryption for that selected site.
 
+#### What the actual bytes look like at Application and Presentation layer
+
+**Definition:** Application layer is the raw HTTP request/response text itself - method, path, headers, body. Presentation layer is what wraps that text so it survives the trip unreadable to anyone else - here, TLS.
+
+```text
+GET /api/trips/availability?trip_id=42&seats=2 HTTP/1.1
+Host: holidaylandmark.com
+Accept: application/json
+
+POST /api/bookings HTTP/1.1
+Host: holidaylandmark.com
+Content-Type: application/json
+Content-Length: 24
+
+{"trip_id":42,"seats":2}
+```
+
+That plain text above is exactly what Layer 7 (Application) hands down. Before it leaves the laptop, Layer 6 (Presentation) encrypts it using the certificate Apache was configured with (`SSLEngine on`, `SSLCertificateFile`, `SSLCertificateKeyFile`) - so what actually travels on the wire is unreadable ciphertext, and Apache's TLS stack is what turns it back into the readable request above on arrival.
+
+#### Session layer - every Laravel setting that controls the cookie
+
+**Definition:** `SESSION_DRIVER` in Laravel's `.env` (e.g. `database`) decides WHERE session data is stored; the rest of the session settings, read from `config/session.php`, decide how the cookie itself behaves - its lifetime, its name, and when the browser sends it back.
+
+```text
+   Setting                    | Example                 | What it does
+   ----------------------------+--------------------------+-------------------------------------------------
+   SESSION_LIFETIME            | 120                      | Session's idle lifetime in minutes - after
+                               |                          | about two hours of inactivity, the user may
+                               |                          | need to sign in again.
+   SESSION_EXPIRE_ON_CLOSE     | false                    | Lets the session cookie persist across browser
+                               |                          | restarts until it expires. With `true`, Laravel
+                               |                          | issues a browser-session cookie instead.
+   SESSION_COOKIE              | holidaylandmark_session  | Sets the name of the cookie the browser sends
+                               |                          | back to Laravel.
+   SESSION_SECURE_COOKIE       | true                     | Tells the browser to send the cookie only over
+                               |                          | HTTPS.
+   SESSION_HTTP_ONLY           | true                     | Prevents JavaScript from reading the cookie;
+                               |                          | the browser can still attach it to requests.
+   SESSION_SAME_SITE           | lax                      | Limits when the browser sends the cookie on
+                               |                          | requests that originate from another site.
+   SESSION_DOMAIN              | leave unset for one host | Keeps the cookie scoped to the hostname that
+                               |                          | set it, unless you need it shared across
+                               |                          | subdomains.
+```
+
+#### Transport layer - the two places 443 has to be opened
+
+**Definition:** TCP port 443 has to be allowed in TWO independent places before a connection can complete - Apache's own listening socket, and the AWS security group in front of it (full walkthrough in Q34).
+
+```text
+   OSI layer          | What you set                          | Where you set it
+   --------------------+----------------------------------------+--------------------------------------------
+   Transport (Layer 4) | Make Apache listen on TCP port 443.    | Ubuntu: set `Listen 443` in
+                       |                                          | /etc/apache2/ports.conf.
+   Transport (Layer 4) | Allow inbound TCP port 443 to reach     | AWS: EC2 -> Security Groups -> Inbound
+                       | Apache.                                  | rules -> add HTTPS (TCP 443).
+```
+
+For HolidayLandmark: `Listen 443` opens the listening socket; the AWS rule allows traffic to reach it - miss either one and the site is unreachable (see the three failure combinations in Q34).
+
+#### Network layer - what you actually set in the AWS VPC console
+
+**Definition:** At Layer 3 you configure IP addresses, subnets, and routes. For an EC2 server hosting `holidaylandmark.com` directly, these are set mainly in the AWS VPC and EC2 consoles, not in Apache or Laravel at all.
+
+```text
+   Setting            | Example                  | Where you set it                         | What it does
+   --------------------+---------------------------+--------------------------------------------+---------------------------------------------
+   VPC IP range        | 10.0.0.0/16               | VPC -> Your VPCs -> Create VPC             | Defines the private IPv4 address range for
+                       |                           |                                            | your AWS network.
+   Web subnet          | 10.0.1.0/24               | VPC -> Subnets -> Create subnet            | Gives your web server a smaller address
+                       |                           |                                            | range within the VPC.
+   EC2 private IP      | 10.0.1.20                 | EC2 -> Launch instances -> Network         | Gives the server an internal address; pick
+                       |                           | settings -> Advanced network                | one in the subnet or let AWS assign one.
+                       |                           | configuration -> Primary IP                 |
+   EC2 public IP       | an Elastic IP for a fixed | EC2 -> Elastic IPs -> Allocate ->           | Gives visitors a public IPv4 destination
+                       | address                   | Associate                                   | for reaching the web server.
+   Internet Gateway    | an IGW attached to your   | VPC -> Internet gateways -> Attach to a    | Connects the VPC to the internet.
+                       | VPC                       | VPC                                         |
+   Internet route      | 0.0.0.0/0 -> the IGW      | VPC -> Route tables -> Select the web      | Sends IPv4 traffic to the Internet Gateway.
+                       |                           | subnet's route table -> Add route          |
+```
+
+#### Data Link layer - one local hop at a time
+
+**Definition:** Layer 2 moves data across only ONE local link at a time - your laptop sends a Wi-Fi frame to your router; the router then forwards the IP packet using a NEW frame on the next link. The original Wi-Fi frame only ever needs to reach your router, never the whole way to the server.
+
+```text
+   Setting or check                  | Example                        | Where you do it                              | What it does
+   ------------------------------------+---------------------------------+-------------------------------------------------+---------------------------------------------
+   Join a local network               | Connect to your home Wi-Fi     | Windows -> Settings -> Network & Internet ->   | Lets your laptop exchange frames with the
+                                       |                                 | Wi-Fi                                            | Wi-Fi access point.
+   Identify the local router's MAC    | Find the Default Gateway, e.g. | Windows: `ipconfig` for the gateway IP, then     | Shows the local IP-to-MAC mapping your
+   address                             | 192.168.1.1                    | look it up with `arp -a`                         | laptop uses to reach the router.
+   Identify the EC2 network interface | Find an interface such as      | Ubuntu EC2: run `ip link`                        | Shows the virtual network interface and its
+                                       | `ens5` and its `link/ether`     |                                                   | MAC address - AWS provides the interface,
+                                       | address                         |                                                   | Ubuntu handles local frame processing.
+```
+
+**HolidayLandmark example:** your laptop uses the ROUTER's MAC address for the first local hop; the router then re-frames the same IP packet with a DIFFERENT MAC for its own next hop toward the internet - the MAC address only ever tells you who gets the parcel at the NEXT handoff, not the final destination.
+
+#### Physical layer - the two common cases
+
+```text
+   Medium   | What you do                                                              | What it means
+   ----------+----------------------------------------------------------------------------+-----------------------------------------
+   Wi-Fi    | Connect to the access point; Windows: `netsh wlan show interfaces`          | Bits travel as radio signals between
+            |                                                                             | laptop and access point.
+   Ethernet | Plug the cable into your laptop and router, then check the Ethernet         | Bits travel as electrical signals (or
+            | connection status / link light, if available.                              | light, over fiber further along the path).
+```
+
 Interview one-liner: "The OSI model is 7 layers; a request goes down the
 sender's stack from application to physical, and up the receiver's stack
 from physical to application, and the response just reverses direction.
