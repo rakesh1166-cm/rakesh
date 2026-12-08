@@ -44,6 +44,15 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ 35.7** -- What five rules can go in HolidayLandmark's `public/.htaccess`, and when would you use each one?
   - **FAQ 35.8** -- What do Apache's `ProxyPass` and `ProxyPassReverse` directives do, and can you use them to put two apps on different ports behind the same port-443 Apache?
 
+- **Q36.** What is network security, and what is the CIA triad? Explain confidentiality, integrity, and availability with a HolidayLandmark example for each.
+
+- **Q37.** Explain common network threats and attacks - sniffing, spoofing, man-in-the-middle, DoS, and DDoS - with a HolidayLandmark example and a safe command to observe or check each one.
+
+- **Q38.** Explain how firewalls, IDS, IPS, VPNs, and reverse proxies defend a network, with a real-life analogy and a HolidayLandmark example for each.
+
+- **Q39.** Compare symmetric encryption, asymmetric encryption, and hashing - how does each work, with a practical example and a parcel analogy for each?
+  - **FAQ 39.1** -- How do symmetric and asymmetric keys both fit into a single HTTPS/TLS connection? What are the key properties of hashing, and which hashing algorithms should you use for checksums versus passwords?
+
 ### Q23. Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
 
 #### DNS (Domain Name System)
@@ -2168,3 +2177,153 @@ listener in the service config, point the client at that host/port, open
 the firewall or AWS security group only if the traffic actually crosses
 the network, and verify with `ss -ltunp` plus a matching client command
 before calling it done."
+
+### Q36. What is network security, and what is the CIA triad? Explain confidentiality, integrity, and availability with a HolidayLandmark example for each.
+
+**Definition:** Network security protects data as it travels between devices and keeps network services available to the people who need them. The CIA triad describes three goals of network security.
+
+```text
+Term             | Simple meaning                              | HolidayLandmark example
+-----------------+----------------------------------------------+-------------------------------------------------
+Confidentiality  | Only authorized people or systems can read    | HTTPS encrypts your login details and session
+                 | the data.                                     | cookie while they travel between Chrome and the
+                 |                                                | server. Someone watching the network traffic
+                 |                                                | cannot read those details.
+Integrity        | Data stays accurate and unchanged unless an   | If someone modifies the encrypted booking
+                 | authorized change is made.                    | response in transit, TLS detects the tampering
+                 |                                                | and rejects the altered data.
+Availability     | Authorized users can reach and use the        | If one HolidayLandmark web server fails, a load
+                 | service when they need it.                    | balancer can send new requests to a healthy
+                 |                                                | server so users can still open My Bookings.
+```
+
+**Example (real-life analogy):** Think of a parcel delivery. Confidentiality means only the intended recipient can read the letter inside. Integrity means the recipient can tell if the letter was changed. Availability means the delivery service is operating when you need to send or receive the parcel.
+
+### Q37. Explain common network threats and attacks - sniffing, spoofing, man-in-the-middle, DoS, and DDoS - with a HolidayLandmark example and a safe command to observe or check each one.
+
+**Definition:** These are the common ways network traffic or identity can be abused - by reading it, faking it, sitting in the middle of it, or overwhelming it so legitimate users cannot get through.
+
+```text
+Threat/attack    | Simple meaning                | HolidayLandmark example         | Courier analogy              | Safe command or example
+-----------------+--------------------------------+-----------------------------------+--------------------------------+---------------------------------------------
+Sniffing         | Capturing and observing        | Someone who can observe a plain   | Someone reads the note inside | Run `curl -v https://holidaylandmark.com/`
+                 | network traffic.                | HTTP login request could read     | an unsealed parcel.            | to see the TLS connection details from
+                 |                                  | the credentials. HTTPS encrypts   |                                 | your own client.
+                 |                                  | the request contents.             |                                 |
+Spoofing         | Faking an identity or source    | A fake booking email displays     | Someone puts HolidayLandmark's | Open a suspicious email's "Show original"
+                 | to appear trustworthy.          | "HolidayLandmark Support" as      | name on a parcel they sent     | view and check its `Authentication-Results`
+                 |                                  | the sender.                       | themselves.                    | for SPF, DKIM, and DMARC.
+Man-in-the-middle| Getting between two parties     | Someone in the network path       | Someone intercepts the parcel, | Run `curl -v https://holidaylandmark.com/`
+(MITM)           | and relaying their messages,    | changes a booking confirmation    | replaces the note, and         | and look for successful certificate
+                 | with the potential to read or   | sent over plain HTTP.             | delivers it.                   | verification. This shows that your client
+                 | change them.                     |                                    |                                 | accepted the server's certificate for the
+                 |                                  |                                    |                                 | hostname.
+DoS              | Disrupting a service so         | Excessive requests from one       | One sender floods the courier  | Run `curl -I --max-time 5
+(Denial of       | legitimate users cannot use     | source exhaust the booking        | office with parcels.           | https://holidaylandmark.com/` for a SINGLE
+Service)         | it.                              | service's capacity, and visitors  |                                 | status check. A timeout or `503` is a
+                 |                                  | see timeouts.                     |                                 | symptom to investigate alongside server
+                 |                                  |                                    |                                 | metrics.
+DDoS             | Disrupting a service with       | Many devices send traffic at      | Many senders flood the same    | Check load balancer or CDN logs for a
+(Distributed     | traffic from many sources.      | once, and customers cannot open   | courier office at once.         | sudden traffic spike across many client
+DoS)             |                                  | My Bookings.                      |                                 | IPs, alongside rising latency or error
+                 |                                  |                                    |                                 | rates.
+```
+
+### Q38. Explain how firewalls, IDS, IPS, VPNs, and reverse proxies defend a network, with a real-life analogy and a HolidayLandmark example for each.
+
+**Definition:** These are the common defensive controls that sit in front of or inside a network - filtering connections, watching for and reacting to suspicious traffic, encrypting remote access, and hiding backend services behind a single trusted entry point.
+
+```text
+Control          | What it does                    | Real-life analogy              | HolidayLandmark example
+-----------------+-----------------------------------+-----------------------------------+------------------------------------
+Firewall         | Allows or blocks connections     | A gate guard checks who can       | Allow customers to reach Apache on
+                 | based on rules such as source    | enter and which entrance they     | TCP 443. Allow only Apache to
+                 | IP, protocol, and port.           | can use.                           | reach Flask on TCP 5000.
+IDS              | Inspects traffic and raises      | A security camera alerts the      | Suricata watches traffic and logs
+(Intrusion       | alerts when it matches           | guard about suspicious activity.  | a detection alert for an
+Detection        | detection rules.                  |                                     | administrator to review.
+System)          |                                   |                                     |
+IPS              | Inspects traffic inline and      | A guard stands in the doorway     | Suricata drops traffic that
+(Intrusion       | can drop packets that match       | and can stop someone from          | matches an enabled `drop` rule.
+Prevention       | blocking rules.                    | entering.                           |
+System)          |                                   |                                     |
+VPN              | Creates an encrypted tunnel      | A private passage that staff      | An administrator connects to
+(Virtual         | between approved devices or       | can use with a key.                | WireGuard before opening a
+Private Network) | networks.                          |                                     | private dashboard or using SSH.
+Reverse proxy    | Receives requests on behalf of   | A receptionist sends each         | Apache forwards `/flask-app/` to
+                 | backend applications and           | visitor to the appropriate        | Flask on a private server.
+                 | forwards them.                     | department.                        |
+```
+
+### Q39. Compare symmetric encryption, asymmetric encryption, and hashing - how does each work, with a practical example and a parcel analogy for each?
+
+**Definition:** Symmetric and asymmetric encryption both scramble data so it can be reversed back to the original, but they differ in which key does the decrypting. Hashing does not encrypt at all - it is one-way, used to prove data has not changed rather than to hide it.
+
+```text
+Concept               | How it works                     | Practical example                 | Parcel analogy
+-----------------------+-----------------------------------+-------------------------------------+-----------------------------------
+Symmetric encryption  | The SAME secret key encrypts and | Once Chrome and HolidayLandmark    | You and the recipient have
+                       | decrypts the data. Examples:      | establish TLS traffic keys, they   | copies of the same key to a
+                       | AES, ChaCha20.                     | use symmetric encryption to        | locked parcel box.
+                       |                                    | protect requests and responses.    |
+                       |                                    | Each direction uses its own        |
+                       |                                    | traffic key.                        |
+Asymmetric encryption | For public-key encryption, the   | To send a short secret to a        | Your colleague hands out open
+                       | sender encrypts with the          | colleague, you encrypt it using    | padlocks that anyone can snap
+                       | recipient's PUBLIC key, and the   | their public key. They open it     | shut, while keeping the only
+                       | recipient decrypts with their      | using their private key.           | key that opens them.
+                       | PRIVATE key. Example: RSA-OAEP.    |                                      |
+Hashing                | A hash function turns data into  | You calculate the SHA-256 hash of  | You compare the parcel's
+                       | a FIXED-LENGTH value. It is       | a HolidayLandmark backup and       | fingerprint with the expected
+                       | designed to be one-way.            | compare it with a checksum         | fingerprint.
+                       |                                    | obtained from a trusted source to  |
+                       |                                    | check whether the file changed.    |
+```
+
+##### FAQ 39.1
+
+**How do symmetric and asymmetric keys both fit into a single HTTPS/TLS connection? What are the key properties of hashing, and which hashing algorithms should you use for checksums versus passwords?**
+
+**How both key types fit into HTTPS:** In a typical TLS 1.3 connection, Apache uses its PRIVATE key to sign part of the handshake, and Chrome verifies that signature with the PUBLIC key in the certificate (asymmetric). Chrome and Apache also perform a key exchange to derive symmetric traffic keys. Those symmetric keys protect the actual HTTP request, such as `GET /my-bookings` - so one connection uses asymmetric keys to prove identity and agree on a secret, then switches to much faster symmetric keys for the bulk of the traffic.
+
+**Hashing properties:**
+
+```text
+Property               | Simple meaning
+------------------------+-----------------------------------------------------------------
+Deterministic           | The same input always gives the same hash when you use the same
+                        | algorithm.
+Fixed-length output     | SHA-256 produces 256 bits whether the input is a single word or
+                        | a large backup.
+One-way                 | Recovering an input from its hash is designed to be
+                        | computationally impractical. For a predictable input like a weak
+                        | password, someone can still hash guesses and compare the results.
+Sensitive to changes    | Even changing one character typically produces a very different
+                        | hash.
+Collision resistance    | Two different inputs can have the same hash, but a secure
+                        | algorithm makes such a pair impractical to find.
+```
+
+**Try it on Ubuntu** - these two inputs differ only in the last digit, so you will see two completely different SHA-256 hashes:
+```text
+printf '%s' 'Booking ID: 101' | sha256sum
+printf '%s' 'Booking ID: 102' | sha256sum
+```
+
+**Common hashing algorithms and when to use them:**
+
+```text
+Algorithm                         | Typical use
+------------------------------------+------------------------------------------------------
+SHA-256, SHA-512, SHA3-256          | General-purpose cryptographic hashing, such as
+                                    | calculating a file checksum.
+Argon2id, bcrypt, scrypt, PBKDF2    | Password hashing. These use a salt and are designed
+                                    | to make repeated guesses more expensive. In Laravel,
+                                    | `Hash::make($password)` stores a password hash, and
+                                    | `Hash::check($password, $storedHash)` verifies a
+                                    | login attempt.
+MD5, SHA-1                          | Legacy checksums and compatibility. Their collision
+                                    | resistance is broken, so avoid them for
+                                    | security-sensitive integrity checks.
+```
+**Example (real-life analogy):** Think of a parcel delivery. Confidentiality means only the intended recipient can read the letter inside. Integrity means the recipient can tell if the letter was changed. Availability means the delivery service is operating when you need to send or receive the parcel.

@@ -120,3 +120,11 @@ Route by URL path
 Route by hostname
 Balance requests across two Java servers 
 Q5 Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
+DNS (Domain Name System)=domain name to ip==company street address using name
+Ip=routes packets from the source to the destination across networks, hop by hop using router =send parcel by sorting hub==PIN code + address on a courier parcel
+TCP= delivers data reliably and in order, using a handshake, acknowledgements, and retransmission=reliable connection to ip and port =securitygurad=track each numbeedbox
+TLS = security layer that encrypts data between browser and server and proves the server's identity using a certificate. HTTPS= sealed, tamper-proof envelope plus an ID card
+HTTP= browser sends a request (GET/POST) and the server returns a response (status code + HTML/JSON)=reading conetnt inside parcel and give responce= giverorder getback response
+Q6 Compare TCP and UDP. Explain the TCP three-way handshake and choose a transport for file transfer and live voice traffic, with reason
+connection,reliability,order,speed/overhead,flow congestion
+TCP three-way handshake =fin syn,acknowledgements
