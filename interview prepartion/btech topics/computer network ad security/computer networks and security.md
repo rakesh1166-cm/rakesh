@@ -35,6 +35,12 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ 34.2** -- Should TCP 443 always stay open for a public website like HolidayLandmark?
 
 - **Q35.** Why does one server with a single IP address use multiple ports? What does each common port do, where do you configure it, and how can you test it?
+  - **FAQ 35.1** -- When Chrome opens `http://holidaylandmark.com`, how does Apache's `Listen 80` directive allow it to receive the TCP connection? How does the OS use destination port 80 to deliver it to Apache's listening socket? And once Apache has the request, how does it use `ServerName` and `DocumentRoot` to pick the right site and files?
+  - **FAQ 35.2** -- How does `Require all granted` allow requests from any client to pass Apache's authorization check?
+  - **FAQ 35.3** -- Why do we use `AllowOverride All` in Apache for Laravel's `public` folder? How do the rules in `public/.htaccess` send a request for `/my-bookings` to `public/index.php`?
+  - **FAQ 35.4** -- What are the common Apache `Require` rules used inside a `<Directory>` block (`Require all granted`, `Require all denied`, `Require ip`, and `Require valid-user`), what does each rule allow or deny, and when should you use each one?
+  - **FAQ 35.5** -- How can you use Apache's `<FilesMatch>` to block browser access to sensitive files such as `.env`, `.sql` backups, and `.log` files? How can you use `<FilesMatch>` to set browser cache rules for static CSS, JavaScript, and image files?
+  - **FAQ 35.6** -- Why does Chrome use port 443 while Laravel uses port 3306? What does `bind-address = 127.0.0.1` do?
 
 ### Q23. Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
 
@@ -1423,6 +1429,217 @@ Listen 80
 ```
 `Listen 80` opens the TCP port; `ServerName` selects the website; `DocumentRoot` points Apache to Laravel's `public` folder. Check loaded vhosts with `sudo /opt/lampp/bin/apachectl -S`.
 
+##### FAQ 35.1 -- Chrome opens `http://holidaylandmark.com`: how does the request actually get from the TCP port into the right files?
+
+**1. How does Apache's `Listen 80` directive allow it to receive the TCP connection?**
+`Listen 80` tells Apache's master process to create a listening socket bound to port 80 (on all or on a chosen IP) and ask the operating system to hand it any incoming TCP connection addressed to that port. Without this directive, nothing on the server is listening on port 80 at all, so the OS would simply refuse the connection (`connection refused`) - Apache has to explicitly ask for that door before it can ever open it.
+
+**2. How does the server's OS use TCP destination port 80 to deliver the connection to Apache's listening socket?**
+Every TCP segment carries a destination port in its header (Q28's Transport layer). The OS kernel keeps a table of which process owns which listening socket; when a SYN packet arrives addressed to port 80, the kernel matches that destination port against the table, finds Apache's listening socket, and completes the 3-way handshake (Q24) on Apache's behalf - handing the now-established connection to Apache to read the HTTP request from. This lookup is exactly why one IP can run many services (Q35): the port number is the only thing that tells the OS which process should get this particular connection.
+
+**3. Once Apache has the HTTP request, how does it use `ServerName` and `DocumentRoot` to select the vhost and find Laravel's `public` folder?**
+Apache reads the `Host:` header inside the plain-text HTTP request (e.g. `Host: holidaylandmark.com`) and compares it against the `ServerName` of every `<VirtualHost *:80>` block it has loaded - this is how ONE port-80 listening socket can still serve many different websites (Q35's "Apache can serve multiple websites on the same port" point). Once it finds the matching vhost, that block's `DocumentRoot` tells Apache exactly which folder on disk holds the application's public files - here, Laravel's `public/` directory - so it knows where to look for `index.php` and serve the request from.
+
+**In one line:** `Listen 80` opens the door, the OS's port-to-socket lookup gets the connection to the right process, and `ServerName`/`DocumentRoot` are what let that one process still pick the right website and the right files once the request is actually in its hands.
+
+#### Quick comparison: the two `<Directory>` directives in every vhost above
+
+```text
+   Directive              | Type                        | Simple meaning
+   ------------------------+------------------------------+--------------------------------------------------
+   AllowOverride All       | .htaccess configuration      | Controls which rules Apache can read FROM
+                           |                              | .htaccess. All allows all directive types
+                           |                              | supported in .htaccess.
+   Require all granted     | Access control               | Controls WHO can access the folder through
+                           | (authorization)               | Apache. "all granted" allows any client to pass
+                           |                              | this check.
+```
+
+##### FAQ 35.2 -- How does `Require all granted` allow requests from any client to pass Apache's authorization check?
+
+**Definition:** `Require all granted` is an Apache 2.4 authorization directive (from `mod_authz_core`), placed inside a `<Directory>` block. It replaces the old Apache 2.2 `Order allow,deny` / `Allow from all` style of access control.
+**What it actually does:** for every request Apache matches to that `<Directory>` block, Apache evaluates the `Require` directives there to decide whether the request is AUTHORIZED to be served at all - independent of whether the file itself exists. `Require all granted` is the unconditional form: it says "no IP check, no user/password check, no condition of any kind - authorize this request, always." Because the condition is unconditionally true, Apache never returns `403 Forbidden` for this directory; it simply moves on to actually locating and serving the requested file.
+**Why it matters for Laravel's `public` folder:** without some `Require` rule, Apache 2.4 defaults to denying access, and every request would get a 403 before Laravel even runs. `Require all granted` is what makes the folder reachable by any visitor in the first place - access control for WHO can reach the site at all is meant to happen earlier, at the AWS security group (Q34), not inside this directive.
+
+##### FAQ 35.3 -- Why do we use `AllowOverride All` in Apache for Laravel's `public` folder? How do the rules in `public/.htaccess` send a request for `/my-bookings` to `public/index.php`?
+
+**Why `AllowOverride All` is needed**
+
+**Definition:** `AllowOverride` controls whether Apache is even willing to READ a `.htaccess` file sitting inside a directory. The default, `AllowOverride None`, makes Apache ignore `.htaccess` completely (faster, since it doesn't check the filesystem for one on every request). `AllowOverride All` tells Apache: "read and apply whatever `.htaccess` file you find in this directory."
+**Why Laravel needs it:** Laravel ships a `public/.htaccess` containing `mod_rewrite` rules that are what give the app its clean URLs (`/my-bookings` instead of `/index.php?route=my-bookings`). If `AllowOverride` were `None`, that `.htaccess` would simply never run, and only requests for files that physically exist in `public/` (like `/index.php` itself) would work - every clean Laravel route would 404.
+
+**How `public/.htaccess` turns `/my-bookings` into `public/index.php`**
+
+Laravel's default `public/.htaccess` (simplified):
+```text
+RewriteEngine On
+
+# Redirect trailing slashes if not a folder
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} (.+)/$
+RewriteRule ^ %1 [L,R=301]
+
+# Send requests to the front controller
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
+```
+
+```text
+   Step | What happens for a request to /my-bookings
+   ------+------------------------------------------------------------------
+   1    | `RewriteEngine On` turns on mod_rewrite for this directory - this
+        | only runs at all because AllowOverride All let Apache read the
+        | file.
+   2    | The trailing-slash rule is checked first and does not match
+        | (there's no trailing slash to strip).
+   3    | The front-controller rule checks two conditions: is
+        | REQUEST_FILENAME a directory (`!-d`)? No - there's no physical
+        | `public/my-bookings/` folder. Is it a file (`!-f`)? No - there's
+        | no physical `public/my-bookings` file either.
+   4    | Both conditions are true, so `RewriteRule ^ index.php [L]` fires:
+        | Apache internally rewrites the request to `index.php` and `[L]`
+        | stops processing further rules - the browser's address bar still
+        | shows `/my-bookings`, only the file Apache actually executes
+        | changes.
+   5    | Apache hands `index.php` to PHP-FPM (Q35's port 9000 walkthrough).
+        | Laravel's front controller boots and reads the ORIGINAL request
+        | path from `REQUEST_URI` (mod_rewrite preserves it), then its own
+        | router - not Apache - matches `/my-bookings` to the right
+        | `Route::get()` and runs that controller.
+```
+
+**Remember:** `.htaccess` only decides WHICH PHP FILE Apache executes (always `index.php`); it is Laravel's OWN router, reading the untouched original URL, that decides WHICH CONTROLLER actually handles `/my-bookings`.
+
+##### FAQ 35.4 -- What are the common Apache `Require` rules inside a `<Directory>` block, and when should you use each one?
+
+**Definition:** `Require` is the Apache 2.4 authorization directive family (`mod_authz_core` / `mod_authz_host` / `mod_authz_user`) that decides WHO is allowed past this `<Directory>` block, before Apache even looks at whether the requested file exists. `Require all granted` (FAQ 35.2) is only ONE of several `Require` rules available - which one you pick depends on who the directory is actually meant for.
+
+```text
+   Apache 2.4 rule                | What it does                                | When to use it
+   ----------------------------------+--------------------------------------------+-------------------------------------------
+   Require all granted               | Allows every client through this Apache     | HolidayLandmark's Laravel public folder -
+                                      | access check.                               | Laravel itself can still require login for
+                                      |                                              | My Bookings at the application layer.
+   Require all denied                | Blocks every client at this Apache access   | A directory you want to block from web
+                                      | check.                                      | access entirely (e.g. a storage/ or .env
+                                      |                                              | folder that should never be served).
+   Require ip 192.168.1.0/24         | Allows only clients from the specified IP   | An internal admin dashboard that should be
+                                      | address or range.                           | reachable only from a known office/VPN
+                                      |                                              | network.
+   Require valid-user                | Allows anyone who successfully signs in     | A staging site protected by an Apache
+                                      | through the authentication configured in    | login prompt (HTTP Basic Auth), before any
+                                      | Apache (e.g. HTTP Basic Auth).              | code even runs.
+```
+
+**Where each one fits for HolidayLandmark:**
+- The `public/` folder uses `Require all granted` so every visitor can reach the site at all - "who can see a booking" is then Laravel's OWN job (Q29's auth, Q27's sessions), not Apache's.
+- A folder that should never be reachable over HTTP at all (like Laravel's `storage/` or `.env`) should use `Require all denied`, as a second line of defense even if it is accidentally placed under the web root.
+- An internal tool meant only for the office network uses `Require ip`, so even a correct password doesn't help an outside attacker who isn't on that network.
+- A pre-launch staging copy of the site can sit behind `Require valid-user` + Apache's own `AuthType`/`AuthUserFile`, so nobody even reaches Laravel without first passing a server-level login prompt.
+
+**Remember:** these `Require` rules all run at the Apache/network boundary (Q29's defense-in-depth), one layer OUTSIDE of whatever authentication/authorization Laravel itself does afterward - they decide if the request is even allowed to reach the application, not which user is logged in once it does.
+
+##### FAQ 35.5 -- Using `<FilesMatch>` to block sensitive files, and to set cache rules for static assets
+
+**Definition:** `<FilesMatch>` lets you apply Apache directives to every file whose NAME matches a regular expression, regardless of which folder it happens to sit in - useful whenever you want a rule to cover a whole CLASS of filenames (every `.env*`, every `.log`, every `.css`/`.js`) instead of listing each file one by one.
+
+**1. Blocking sensitive files (`.env`, SQL backups, logs) from ever being served over HTTP**
+
+```text
+<FilesMatch "(?i)(^\.env(?:\..*)?$|\.(sql|bak|log)$)">
+    Require all denied
+</FilesMatch>
+```
+
+```text
+   Regex piece            | What it matches
+   -------------------------+--------------------------------------------------------
+   (?i)                    | Case-insensitive, so .ENV or .Env is caught too.
+   ^\.env(?:\..*)?$        | .env itself, and any variant with a suffix - .env.backup,
+                           | .env.production, .env.old, etc.
+   \.(sql|bak|log)$        | Any filename ENDING in .sql, .bak, or .log, wherever it
+                           | is (a DB dump, a backup copy, an app/error log).
+```
+
+**Why it matters:** these files can leak database credentials, API keys, or raw customer data if a visitor simply requests them by URL (e.g. `https://holidaylandmark.com/.env`). `Require all denied` here overrides the folder's own `Require all granted` (FAQ 35.2/35.4) for ONLY filenames matching this pattern - so the rest of `public/` stays reachable, but these specific files return `403 Forbidden` even if one is ever accidentally placed inside the web root.
+**Where to put it:** inside the `<Directory>` block for `public/` (or a parent directory covering it), so it applies no matter how deep the matching file is nested.
+**Test:** `curl -I https://holidaylandmark.com/.env` -> should return `403`, never the file's contents.
+
+**2. Setting browser cache rules for static CSS/JS/image files**
+
+```text
+<Directory "/opt/lampp/htdocs/holida-new/hl-home/public/assets">
+    <FilesMatch "\.(css|js|png|webp|svg|woff2)$">
+        Header set Cache-Control "public, max-age=3600"
+    </FilesMatch>
+</Directory>
+```
+
+**What it does:** for any file ending in `.css`, `.js`, `.png`, `.webp`, `.svg`, or `.woff2` inside `assets/`, Apache adds a `Cache-Control: public, max-age=3600` response header. `public` allows shared caches (browsers AND any CDN/proxy in front) to store a copy; `max-age=3600` tells them it's safe to reuse that copy for one hour without asking the server again.
+**Why it matters for HolidayLandmark:** a repeat visitor's browser stops re-downloading the same unchanged logo, stylesheet, and script on every page load - pages feel faster, and Apache/PHP-FPM handle fewer redundant requests for files that rarely change.
+**Needs:** `mod_headers` enabled (`Header set` comes from that module).
+**Watch out for:** if an asset's CONTENT changes but its FILENAME doesn't, cached browsers will keep serving the stale 1-hour-old copy - the usual fix is cache-busting (versioned filenames like `app.a1b2c3.css`, or a query string like `app.css?v=2`) so a changed file gets a new URL and is never confused with the old cached one.
+
+#### Quick objective check - Apache HTTPS vhost for HolidayLandmark (MCQs)
+
+```text
+   # | Question                                                      | Options
+   ---+------------------------------------------------------------------+------------------------------------------------
+   1 | Which TCP destination port does Chrome use by default for      | A. 80  B. 443  C. 3306
+     | https://holidaylandmark.com?                                   |
+   2 | Does <VirtualHost *:443> itself make Apache listen on port     | A. Yes  B. No, a matching Listen directive is
+     | 443?                                                            | needed  C. Yes, if ServerName is set
+   3 | Which directive identifies the hostname this virtual host      | A. DocumentRoot  B. SSLEngine  C. ServerName
+     | serves?                                                         |
+   4 | Which directive enables TLS for this virtual host?             | A. SSLEngine on  B. AllowOverride All
+     |                                                                  | C. Require all granted
+   5 | Which file typically contains the site certificate and the     | A. privkey.pem  B. fullchain.pem  C. .htaccess
+     | intermediate certificates?                                      |
+   6 | Which file contains the server's private key?                  | A. fullchain.pem  B. public/index.php
+     |                                                                  | C. privkey.pem
+   7 | If two HTTPS websites share the same IP and port 443, what      | A. The URL path  B. The hostname sent via TLS
+     | lets Apache choose the right certificate during the TLS         | SNI  C. The Laravel session cookie
+     | handshake?                                                      |
+   8 | Which directive points Apache to Laravel's public folder?      | A. ServerName  B. DocumentRoot
+     |                                                                  | C. SSLCertificateFile
+   9 | What does the <Directory> block do?                            | A. Applies settings to the specified
+     |                                                                  | filesystem directory and its subdirectories
+     |                                                                  | B. Opens a TCP port  C. Chooses the TLS
+     |                                                                  | certificate
+   10| Which directive lets Apache apply the rewrite rules in         | A. SSLEngine on  B. Require all granted
+     | Laravel's public/.htaccess?                                     | C. AllowOverride All
+   11| With Require all granted, can Laravel still require a login    | A. Yes  B. No
+     | for My Bookings?                                                |
+   12| Does this HTTPS virtual host automatically redirect            | A. Yes  B. No, HTTP needs its own redirect rule
+     | http://holidaylandmark.com to HTTPS?                            |
+```
+
+**Answers:**
+
+```text
+   # | Answer | Why
+   ---+--------+---------------------------------------------------------------------------
+   1 | B      | HTTPS uses port 443 by default.
+   2 | B      | Listen 443 tells Apache to accept connections on that port. If it's
+     |        | already configured, reuse it.
+   3 | C      | ServerName holidaylandmark.com identifies the website's hostname.
+   4 | A      | SSLEngine on enables TLS for the virtual host.
+   5 | B      | SSLCertificateFile points to the certificate chain file.
+   6 | C      | SSLCertificateKeyFile points to the private key that matches the site
+     |        | certificate.
+   7 | B      | Chrome sends the hostname via SNI during the TLS handshake, before
+     |        | sending the HTTP request.
+   8 | B      | DocumentRoot sets the filesystem directory Apache serves for the site.
+   9 | A      | <Directory> applies Apache settings to that filesystem path.
+   10| C      | AllowOverride All permits supported .htaccess directives, including
+     |        | Laravel's rewrite rules when mod_rewrite is loaded.
+   11| A      | Apache allows the request through its access check. Laravel applies its
+     |        | own login rules.
+   12| B      | The *:443 block handles HTTPS. A redirect on the HTTP side, commonly in
+     |        | a *:80 virtual host, sends visitors to HTTPS.
+```
+
 **2. TCP 443 - Apache HTTPS**
 **Theory:** 443 is the same reception door as 80, but behind a locked, ID-checked entrance - TLS (the certificate + private key) lets a visitor's browser confirm it has really reached `holidaylandmark.com`, and encrypts everything exchanged after that, before any booking or card detail crosses the threshold.
 Ensure `Listen 443` is present, then add the SSL vhost with real certificate paths:
@@ -1506,6 +1723,23 @@ DB_DATABASE=hl_booking
 DB_USERNAME=hl_user
 ```
 Test: `mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u hl_user -p hl_booking`.
+
+##### FAQ 35.6 -- Why does Chrome use port 443 while Laravel uses port 3306? What does `bind-address = 127.0.0.1` do?
+
+**In simple words - why different ports:** every port is just a different numbered door on the same building (Q35's intro). Chrome is a VISITOR - it only ever needs the public reception door, 443, to reach the website over HTTPS. Laravel is STAFF, working inside the building - it needs a completely different door, 3306, to reach the records room (MariaDB) and fetch booking data. They use different ports simply because they are talking to two different services for two different reasons - a browser never talks to MariaDB directly, and MariaDB never serves web pages.
+
+```text
+   Who            | Talks to    | Port | Why
+   -----------------+--------------+------+--------------------------------------------
+   Chrome (visitor) | Apache       | 443  | Fetching the HolidayLandmark website over
+                    |              |      | HTTPS.
+   Laravel (staff)  | MariaDB      | 3306 | Reading/writing bookings - a completely
+                    |              |      | separate, internal service.
+```
+
+**Definition - local loopback address:** `127.0.0.1` is the local loopback address - it's called "loopback" because the traffic LOOPS BACK to the same computer that sent it, instead of going out onto a real network (Q33's Data Link/Physical layers, Wi-Fi/Ethernet, never get involved at all). For example, when Laravel connects to `127.0.0.1:3306`, the operating system delivers the connection straight to MariaDB on that same machine - the traffic never goes out through Wi-Fi or Ethernet.
+
+**What `bind-address = 127.0.0.1` does:** it makes MariaDB listen for TCP connections ONLY on the local loopback address - the server talking to itself - instead of on every network interface. Use it when Laravel and MariaDB run on the same server: Laravel can still connect locally (`127.0.0.1:3306`), but no other machine on the network or the internet can reach that listener at all, no matter what the AWS security group allows. It's the config-file equivalent of the "staff-only door" theory from item 6 above - even if someone got the right credentials, they can't even knock on this door from outside the building.
 
 **7. TCP 5432 - PostgreSQL**
 **Theory:** Same records-room idea as MariaDB (port 3306), just a different filing system - the application connects to its own local database door, and `pg_hba.conf` is the guest-list deciding exactly which user/host combination is even allowed to knock.
