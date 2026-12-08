@@ -103,6 +103,107 @@ Sequence diagram (fresh connection, nothing cached):
 
 Layer view:  HTTP (application) -> TLS (security) -> TCP (transport) -> IP (network) -> Ethernet/Wi-Fi (link).
 
+#### Practical example - opening https://holidaylandmark.com/my-bookings
+
+When you open `https://holidaylandmark.com/my-bookings`, Chrome uses DNS to find the server's IP address, IP to route packets, TCP to connect to port 443, TLS to secure the connection, and HTTP to request `/my-bookings`. Assume Chrome is opening a NEW connection using HTTP/1.1 over TCP (nothing cached).
+
+```text
+Step      | What it does                              | HolidayLandmark example
+----------+--------------------------------------------+--------------------------------------------------
+1. DNS    | Resolves the hostname to an IP address.     | Look up holidaylandmark.com. DNS only needs
+          |                                              | the hostname.
+2. IP     | Routes packets toward the destination IP    | The OS puts the resolved address into the
+          | address.                                    | outgoing IP packets. IP carries the TCP
+          |                                              | handshake and the later TLS traffic.
+3. TCP    | Establishes a reliable connection to the     | Chrome connects to port 443, the default port
+          | destination IP and port.                     | for HTTPS. If Apache handles HTTPS directly,
+          |                                              | the server's OS delivers the connection to
+          |                                              | Apache's listening socket.
+4. TLS    | Verifies the server's identity and encrypts  | Chrome sends holidaylandmark.com via SNI,
+          | the connection.                              | which helps Apache select the certificate,
+          |                                              | and checks the certificate is valid for that
+          |                                              | hostname.
+5. HTTP   | Sends the request and receives the response  | Chrome sends `GET /my-bookings` with
+          | over TLS.                                    | `Host: holidaylandmark.com`. Apache can pass
+          |                                              | the request to Laravel, which handles the
+          |                                              | route and checks the login session.
+```
+
+**Coding example (Python)** - the same request, using only the standard library, showing exactly where each step happens:
+
+```python
+import socket
+import ssl
+
+host = "holidaylandmark.com"
+port = 443
+path = "/my-bookings"
+
+# 1. DNS. Resolve the hostname and choose the first address returned.
+family, sock_type, protocol, _, address = socket.getaddrinfo(
+    host, port, type=socket.SOCK_STREAM
+)[0]
+print("DNS resolved to:", address[0])
+
+with socket.socket(family, sock_type, protocol) as tcp:
+    tcp.settimeout(10)
+
+    # 2. IP. The OS routes packets to address[0].
+    # 3. TCP. connect() establishes the connection to that IP on port 443.
+    tcp.connect(address)
+    print("TCP connected to:", address)
+
+    # 4. TLS. Use the hostname for SNI and certificate verification.
+    context = ssl.create_default_context()
+    with context.wrap_socket(tcp, server_hostname=host) as https:
+        print("TLS version:", https.version())
+
+        # 5. HTTP. Send the method, path, and Host header inside TLS.
+        request = (
+            f"GET {path} HTTP/1.1\r\n"
+            f"Host: {host}\r\n"
+            "Connection: close\r\n"
+            "\r\n"
+        )
+        https.sendall(request.encode("ascii"))
+
+        # Read the first line of the HTTP response.
+```
+
+The hostname appears three times for three different jobs: DNS uses it to find an IP address, TLS uses it to select and verify the certificate, and HTTP uses it to identify the website. The path `/my-bookings` first appears only in the HTTP request. The script sends no Laravel session cookie, so if `/my-bookings` requires sign-in, you may see a response like `HTTP/1.1 302 Found` when Laravel redirects to login.
+
+**Same table, with a courier/parcel analogy added:**
+
+```text
+Step      | What it does                | HolidayLandmark example        | Courier or parcel analogy
+----------+------------------------------+---------------------------------+------------------------------------
+1. DNS    | Finds the IP address for a   | Chrome looks up                 | You look up a company's street
+          | hostname.                    | holidaylandmark.com.             | address using its name.
+2. IP     | Routes packets toward the    | Routers forward packets         | The courier sends the parcel
+          | destination IP address.      | toward the IP address Chrome    | through sorting hubs toward the
+          |                               | found.                           | street address on its label.
+3. TCP    | Connects to the destination   | Chrome connects to port 443,    | The courier checks in at
+          | port and delivers data        | where Apache is listening in    | receiving desk 443, tracks each
+          | reliably and in order.        | this example.                   | numbered box, and resends any
+          |                               |                                  | missing box so the desk can
+          |                               |                                  | assemble them in order.
+4. TLS    | Verifies the server's         | Chrome checks the certificate   | You verify the recipient's ID
+          | identity and encrypts the     | for holidaylandmark.com before  | and use a locked container that
+          | connection.                   | sending the request.             | only the verified recipient can
+          |                               |                                  | open.
+5. HTTP   | Specifies what the browser    | Chrome sends                    | The note inside the parcel says
+          | wants and carries the         | `GET /my-bookings`, and         | "Please send me my bookings,"
+          | server's reply.               | Laravel handles that request.   | and the recipient sends back a
+          |                               |                                  | reply.
+```
+
+**Pointwise, in plain words:**
+- **DNS finds the IP address.** It looks up `holidaylandmark.com` to find the address Chrome should connect to.
+- **IP routes the packets.** Routers use the destination IP address to forward packets toward the server.
+- **TCP connects to port 443.** Chrome establishes a reliable connection to the HTTPS service at that IP address. If Apache handles HTTPS directly, it accepts the connection on port 443.
+- **TLS secures the connection.** Chrome verifies the certificate for `holidaylandmark.com` and establishes encryption with the server.
+- **HTTP requests the page.** Chrome sends `GET /my-bookings` through the encrypted connection. Laravel can then check your login session and return your bookings or redirect you to sign in.
+
 ### Q24. Compare TCP and UDP. Explain the TCP three-way handshake and choose a transport for file transfer and live voice traffic, with reasons.
 
 #### TCP

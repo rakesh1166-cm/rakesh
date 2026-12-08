@@ -113,4 +113,10 @@ FAQ What do ProxyPass and ProxyPassReverse do, and can they put two apps on diff
 ProxyPass==when two apps run on the same server but listen on different ports =visitors to reach BOTH through Apache on HTTPS port 443 =app share  ipaddress
 https://www.debug.school/rakeshdevcotocus_468/how-to-redirect-and-manage-incoming-traffic-using-proxy-in-virtual-host-1dh6
 ProxyPassReverse===
+same server, different port
+Different server, backend still on port 5000
+Different server, different backend port - f
+Route by URL path 
+Route by hostname
+Balance requests across two Java servers 
 Q5 Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
