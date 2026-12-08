@@ -83,4 +83,9 @@ Apache can even serve MULTIPLE websites on the same port 443;
 TCP 443 - Apache HTTPS Theory: 443 is the same reception door as 80,==encrypts everything exchanged after
 any booking or card details
 smtp,dns,dhcp,ftp
+
+FAQ1.Chrome opens http://holidaylandmark.com: how does the request actually get from the TCP port into the right files
+using listen 80 open door==
+OS's port-to-socket lookup==get connection and right process
+
 Q5 Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.

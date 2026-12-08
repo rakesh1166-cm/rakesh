@@ -1431,7 +1431,9 @@ Listen 80
 ```
 `Listen 80` opens the TCP port; `ServerName` selects the website; `DocumentRoot` points Apache to Laravel's `public` folder. Check loaded vhosts with `sudo /opt/lampp/bin/apachectl -S`.
 
-##### FAQ 35.1 -- Chrome opens `http://holidaylandmark.com`: how does the request actually get from the TCP port into the right files?
+##### FAQ 35.1
+
+**Chrome opens `http://holidaylandmark.com`: how does the request actually get from the TCP port into the right files?**
 
 **1. How does Apache's `Listen 80` directive allow it to receive the TCP connection?**
 `Listen 80` tells Apache's master process to create a listening socket bound to port 80 (on all or on a chosen IP) and ask the operating system to hand it any incoming TCP connection addressed to that port. Without this directive, nothing on the server is listening on port 80 at all, so the OS would simply refuse the connection (`connection refused`) - Apache has to explicitly ask for that door before it can ever open it.
@@ -1457,13 +1459,17 @@ Apache reads the `Host:` header inside the plain-text HTTP request (e.g. `Host: 
                            |                              | this check.
 ```
 
-##### FAQ 35.2 -- How does `Require all granted` allow requests from any client to pass Apache's authorization check?
+##### FAQ 35.2
+
+**How does `Require all granted` allow requests from any client to pass Apache's authorization check?**
 
 **Definition:** `Require all granted` is an Apache 2.4 authorization directive (from `mod_authz_core`), placed inside a `<Directory>` block. It replaces the old Apache 2.2 `Order allow,deny` / `Allow from all` style of access control.
 **What it actually does:** for every request Apache matches to that `<Directory>` block, Apache evaluates the `Require` directives there to decide whether the request is AUTHORIZED to be served at all - independent of whether the file itself exists. `Require all granted` is the unconditional form: it says "no IP check, no user/password check, no condition of any kind - authorize this request, always." Because the condition is unconditionally true, Apache never returns `403 Forbidden` for this directory; it simply moves on to actually locating and serving the requested file.
 **Why it matters for Laravel's `public` folder:** without some `Require` rule, Apache 2.4 defaults to denying access, and every request would get a 403 before Laravel even runs. `Require all granted` is what makes the folder reachable by any visitor in the first place - access control for WHO can reach the site at all is meant to happen earlier, at the AWS security group (Q34), not inside this directive.
 
-##### FAQ 35.3 -- Why do we use `AllowOverride All` in Apache for Laravel's `public` folder? How do the rules in `public/.htaccess` send a request for `/my-bookings` to `public/index.php`?
+##### FAQ 35.3
+
+**Why do we use `AllowOverride All` in Apache for Laravel's `public` folder? How do the rules in `public/.htaccess` send a request for `/my-bookings` to `public/index.php`?**
 
 **Why `AllowOverride All` is needed**
 
@@ -1513,7 +1519,9 @@ RewriteRule ^ index.php [L]
 
 **Remember:** `.htaccess` only decides WHICH PHP FILE Apache executes (always `index.php`); it is Laravel's OWN router, reading the untouched original URL, that decides WHICH CONTROLLER actually handles `/my-bookings`.
 
-##### FAQ 35.4 -- What are the common Apache `Require` rules inside a `<Directory>` block, and when should you use each one?
+##### FAQ 35.4
+
+**What are the common Apache `Require` rules inside a `<Directory>` block, and when should you use each one?**
 
 **Definition:** `Require` is the Apache 2.4 authorization directive family (`mod_authz_core` / `mod_authz_host` / `mod_authz_user`) that decides WHO is allowed past this `<Directory>` block, before Apache even looks at whether the requested file exists. `Require all granted` (FAQ 35.2) is only ONE of several `Require` rules available - which one you pick depends on who the directory is actually meant for.
 
@@ -1542,7 +1550,9 @@ RewriteRule ^ index.php [L]
 
 **Remember:** these `Require` rules all run at the Apache/network boundary (Q29's defense-in-depth), one layer OUTSIDE of whatever authentication/authorization Laravel itself does afterward - they decide if the request is even allowed to reach the application, not which user is logged in once it does.
 
-##### FAQ 35.5 -- Using `<FilesMatch>` to block sensitive files, and to set cache rules for static assets
+##### FAQ 35.5
+
+**Using `<FilesMatch>` to block sensitive files, and to set cache rules for static assets**
 
 **Definition:** `<FilesMatch>` lets you apply Apache directives to every file whose NAME matches a regular expression, regardless of which folder it happens to sit in - useful whenever you want a rule to cover a whole CLASS of filenames (every `.env*`, every `.log`, every `.css`/`.js`) instead of listing each file one by one.
 
@@ -1726,7 +1736,9 @@ DB_USERNAME=hl_user
 ```
 Test: `mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u hl_user -p hl_booking`.
 
-##### FAQ 35.6 -- Why does Chrome use port 443 while Laravel uses port 3306? What does `bind-address = 127.0.0.1` do?
+##### FAQ 35.6
+
+**Why does Chrome use port 443 while Laravel uses port 3306? What does `bind-address = 127.0.0.1` do?**
 
 **In simple words - why different ports:** every port is just a different numbered door on the same building (Q35's intro). Chrome is a VISITOR - it only ever needs the public reception door, 443, to reach the website over HTTPS. Laravel is STAFF, working inside the building - it needs a completely different door, 3306, to reach the records room (MariaDB) and fetch booking data. They use different ports simply because they are talking to two different services for two different reasons - a browser never talks to MariaDB directly, and MariaDB never serves web pages.
 
@@ -1743,7 +1755,9 @@ Test: `mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u hl_user -p hl_booking`.
 
 **What `bind-address = 127.0.0.1` does:** it makes MariaDB listen for TCP connections ONLY on the local loopback address - the server talking to itself - instead of on every network interface. Use it when Laravel and MariaDB run on the same server: Laravel can still connect locally (`127.0.0.1:3306`), but no other machine on the network or the internet can reach that listener at all, no matter what the AWS security group allows. It's the config-file equivalent of the "staff-only door" theory from item 6 above - even if someone got the right credentials, they can't even knock on this door from outside the building.
 
-##### FAQ 35.7 -- Five rules for HolidayLandmark's `public/.htaccess`, and when to use each one
+##### FAQ 35.7
+
+**Five rules for HolidayLandmark's `public/.htaccess`, and when to use each one**
 
 **Definition:** `public/.htaccess` is read per-request because `AllowOverride All` tells Apache to do so (FAQ 35.3). Laravel may already ship some of these rules - check the file before adding anything, and make sure Apache has permitted the relevant override.
 
@@ -1785,7 +1799,9 @@ Options -Indexes
 ```
 **When to use:** a visitor opens `/images/` directly and that folder has no `index.html`/`index.php` of its own - without this rule, Apache's default behaviour is to show a plain listing of every filename in the folder. `Options -Indexes` hides that listing while leaving individual files still reachable by their exact URL: `/images/logo.webp` still loads fine, but `/images/` alone shows a 403 instead of a file list. If the FILES themselves need protecting (not just the listing), use access rules (`Require all denied`, #3) or keep them outside `public/` entirely - hiding the listing does not stop someone who already knows or guesses the exact filename.
 
-##### FAQ 35.8 -- What do `ProxyPass` and `ProxyPassReverse` do, and can they put two apps on different ports behind the same port-443 Apache?
+##### FAQ 35.8
+
+**What do `ProxyPass` and `ProxyPassReverse` do, and can they put two apps on different ports behind the same port-443 Apache?**
 
 **Proxy:** an intermediary that receives a request and forwards it to another server. When Apache receives requests from visitors and forwards them to a backend, Apache is acting as a REVERSE PROXY (the backend's own identity stays hidden behind Apache's).
 
