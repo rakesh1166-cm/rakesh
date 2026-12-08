@@ -41,6 +41,8 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
   - **FAQ 35.4** -- What are the common Apache `Require` rules used inside a `<Directory>` block (`Require all granted`, `Require all denied`, `Require ip`, and `Require valid-user`), what does each rule allow or deny, and when should you use each one?
   - **FAQ 35.5** -- How can you use Apache's `<FilesMatch>` to block browser access to sensitive files such as `.env`, `.sql` backups, and `.log` files? How can you use `<FilesMatch>` to set browser cache rules for static CSS, JavaScript, and image files?
   - **FAQ 35.6** -- Why does Chrome use port 443 while Laravel uses port 3306? What does `bind-address = 127.0.0.1` do?
+  - **FAQ 35.7** -- What five rules can go in HolidayLandmark's `public/.htaccess`, and when would you use each one?
+  - **FAQ 35.8** -- What do Apache's `ProxyPass` and `ProxyPassReverse` directives do, and can you use them to put two apps on different ports behind the same port-443 Apache?
 
 ### Q23. Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
 
@@ -1740,6 +1742,76 @@ Test: `mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u hl_user -p hl_booking`.
 **Definition - local loopback address:** `127.0.0.1` is the local loopback address - it's called "loopback" because the traffic LOOPS BACK to the same computer that sent it, instead of going out onto a real network (Q33's Data Link/Physical layers, Wi-Fi/Ethernet, never get involved at all). For example, when Laravel connects to `127.0.0.1:3306`, the operating system delivers the connection straight to MariaDB on that same machine - the traffic never goes out through Wi-Fi or Ethernet.
 
 **What `bind-address = 127.0.0.1` does:** it makes MariaDB listen for TCP connections ONLY on the local loopback address - the server talking to itself - instead of on every network interface. Use it when Laravel and MariaDB run on the same server: Laravel can still connect locally (`127.0.0.1:3306`), but no other machine on the network or the internet can reach that listener at all, no matter what the AWS security group allows. It's the config-file equivalent of the "staff-only door" theory from item 6 above - even if someone got the right credentials, they can't even knock on this door from outside the building.
+
+##### FAQ 35.7 -- Five rules for HolidayLandmark's `public/.htaccess`, and when to use each one
+
+**Definition:** `public/.htaccess` is read per-request because `AllowOverride All` tells Apache to do so (FAQ 35.3). Laravel may already ship some of these rules - check the file before adding anything, and make sure Apache has permitted the relevant override.
+
+**1. Send Laravel routes to `index.php`** (already covered in full in FAQ 35.3)
+```text
+RewriteEngine On
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+```
+**When to use:** `/bookings` is a Laravel route, while `/css/app.css` is an actual file - Apache should pass `/bookings` to `index.php` and serve the CSS file directly. The two conditions mean "no file exists at this path" and "no directory exists at this path." This is usually already present in Laravel's own `.htaccess`, and uses `mod_rewrite`.
+
+**2. Redirect an old URL to a new page**
+```text
+RewriteRule ^my-bookings/?$ /bookings [R=301,L]
+```
+**When to use:** you renamed `/my-bookings` to `/bookings`, and people still click old links (bookmarks, old emails, search results). Place this rule ABOVE the catch-all rule from #1, since rules are evaluated top to bottom and `[L]` stops at the first match. The browser's address bar actually changes to `/bookings` (a real redirect, not an internal rewrite like #1). Use `R=302` instead of `R=301` while still testing, since a `301` gets cached by browsers and search engines as "permanent."
+
+**3. Block access to sensitive files** (already covered in full in FAQ 35.5)
+```text
+<FilesMatch "(?i)(^\.env(?:\..*)?$|\.(sql|bak|log)$)">
+    Require all denied
+</FilesMatch>
+```
+**When to use:** as a BACKUP measure, in case someone accidentally drops a file like `.env`, `backup.sql`, or `debug.log` inside `public/`. Apache returns `403 Forbidden` for a matching filename - but the real fix is still to keep these files OUTSIDE Laravel's public directory in the first place; this rule is a safety net, not a substitute for that.
+
+**4. Cache public CSS, JavaScript, and images** (already covered in full in FAQ 35.5)
+```text
+<FilesMatch "\.(css|js|png|jpe?g|webp|svg)$">
+    Header set Cache-Control "public, max-age=3600"
+</FilesMatch>
+```
+**When to use:** the homepage and the Bookings page share the same stylesheet, script, and logo - let the browser reuse them for an hour instead of re-downloading on every page. Needs `mod_headers`. If the rule should only apply to one asset folder, place it in THAT folder's own `.htaccess` instead of the top-level one.
+
+**5. Turn off directory listings**
+```text
+Options -Indexes
+```
+**When to use:** a visitor opens `/images/` directly and that folder has no `index.html`/`index.php` of its own - without this rule, Apache's default behaviour is to show a plain listing of every filename in the folder. `Options -Indexes` hides that listing while leaving individual files still reachable by their exact URL: `/images/logo.webp` still loads fine, but `/images/` alone shows a 403 instead of a file list. If the FILES themselves need protecting (not just the listing), use access rules (`Require all denied`, #3) or keep them outside `public/` entirely - hiding the listing does not stop someone who already knows or guesses the exact filename.
+
+##### FAQ 35.8 -- What do `ProxyPass` and `ProxyPassReverse` do, and can they put two apps on different ports behind the same port-443 Apache?
+
+**Proxy:** an intermediary that receives a request and forwards it to another server. When Apache receives requests from visitors and forwards them to a backend, Apache is acting as a REVERSE PROXY (the backend's own identity stays hidden behind Apache's).
+
+**`ProxyPass`:** an Apache configuration directive that tells the reverse proxy which URL path to forward, and where to send it. It answers: **"Where should this request go?"**
+
+**`ProxyPassReverse`:** rewrites any redirect or `Location`/cookie-path header that the BACKEND sends back, so it points at the PUBLIC URL instead of the backend's own internal address. It answers: **"Which public URL should the client follow if the backend returns a redirect?"** Without it, a redirect from the backend could leak its internal host/port (e.g. `127.0.0.1:5000`) straight into the visitor's browser.
+
+**Can you use `ProxyPass` to put two apps on different ports behind the same Apache on 443?** Yes. Use `ProxyPass` when two apps run on the same server but listen on different ports, and you want visitors to reach BOTH through Apache on HTTPS port 443 - the apps can share the same IP address, since Apache alone is what's actually exposed to the internet; it inspects the path and forwards each request to whichever backend port owns it.
+
+```text
+<VirtualHost *:443>
+    ServerName holidaylandmark.com
+    SSLEngine on
+    SSLCertificateFile "/path/to/fullchain.pem"
+    SSLCertificateKeyFile "/path/to/privkey.pem"
+
+    # Laravel stays on Apache's own DocumentRoot/PHP-FPM handling (Q35 item 5)
+
+    ProxyPass        /flask-app  http://127.0.0.1:5000/
+    ProxyPassReverse /flask-app  http://127.0.0.1:5000/
+</VirtualHost>
+```
+
+A visitor requesting `https://holidaylandmark.com/flask-app` never sees port 5000 at all - Apache alone answers on 443, then quietly forwards that one path to the Flask app listening locally, and `ProxyPassReverse` makes sure anything Flask redirects to comes back rewritten under `/flask-app`, not `127.0.0.1:5000`.
+
+For full worked walkthroughs: [How I integrated Flask and Laravel on one server using Apache reverse proxy](https://www.debug.school/rakeshdevcotocus_468/how-i-integrated-flask-and-laravel-on-one-server-using-apache-reverse-proxy-222l) and [How to redirect and manage incoming traffic using proxy in virtual host](https://www.debug.school/rakeshdevcotocus_468/how-to-redirect-and-manage-incoming-traffic-using-proxy-in-virtual-host-1dh6).
 
 **7. TCP 5432 - PostgreSQL**
 **Theory:** Same records-room idea as MariaDB (port 3306), just a different filing system - the application connects to its own local database door, and `pg_hba.conf` is the guest-list deciding exactly which user/host combination is even allowed to knock.
