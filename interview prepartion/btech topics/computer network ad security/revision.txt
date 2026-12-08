@@ -17,21 +17,70 @@ Step 1 - Sender (Chrome): Layer 7 down to Layer 1
 Step 2 - Receiver (server): Layer 1 up to Layer 7
 What you actually configure, Layers 1-6, when deploying HolidayLandmark
 Application ==reads the URL and builds an HTTP GET==https://holidaylandmark.com/bookings
+DEFINE== the requests and responses that programs use to communicate (Chrome sends GET /bookings, and HolidayLandmark returns an HTML page).
 Presentation=TLS encrypts the request(GET or json data) so it is unreadable using vhost=by SSLEngine on,SSLCertificateFile, SSLCertificateKeyFile     
 like 	GET /api/trips?city=Jaipur
 Content-Type header=decides=pplication/json or text/html
-Session layer - every Laravel setting that controls the cookie like when login ,logout
+DEFINE==handles how data is represented and protected (an API sends booking details as JSON, and TLS encrypts the HTTP request and response in transit)
+Session layer - every Laravel setting that controls the cookie like when login ,logout (check flow diagram)
+DEFINE==describes how a conversation between applications is started, maintained, and ended (a familiar example is Laravel keeping you signed in across Bookings and Profile using an application-layer session cookie).
 Transport layer - the two places 443 has to be opened(i) Make Apache listen on TCP port 443 (ii) Allow inbound TCP port 443 to reach
+DEFINE==The transport layer handles end-to-end communication between applications (programs or network services such as Chrome, Apache, Laravel, MariaDB, DHCP, or SSH). It uses port numbers to deliver data to the correct program or service on the receiving device.
 Network layer - what you actually set in the AWS VPC console=VPC IP range,  Web subnet ,EC2 private IP,  EC2 public IP 
+DEFINE==uses IP addresses and routing to move packets between networks (your router forwards packets toward HolidayLandmark’s public IP on AWS).
 Data Link layer - one local hop at a time =join local network=Identify the local router's MAC=Identify the EC2 network interface
+DEFINE==delivers frames across a single local link (your laptop uses your router’s MAC address to hand off the packet on your home network).
 physical layer=Wi-Fi,ethernet
-
+DEFINE==carries bits as signals (radio waves over Wi‑Fi, electrical signals over copper Ethernet, or pulses of light through fiber).
 Q2.What is the transport layer, and what does it do? What are the two main transport-layer protocols, and how do they work
 carries data between applications running on different devices. 
 ip address= building's street address;
 port=flat number
-
+DEFINE==The transport layer handles end-to-end communication between applications (programs or network services such as Chrome, Apache, Laravel, MariaDB, DHCP, or SSH). It uses port numbers to deliver data to the correct program or service on the receiving device.
+deliver it to the right application or service
+ IP address =right device
+ port=right application or service
+ tcp=connection-oriented and reliable, setting up a handshake and retransmitting lost data,
+ tcp=chrome open website using https over tcp port 443 with http 1/1 
+ udp=connectionles voice
 Q3. Why do you add an HTTPS (TCP port 443) inbound rule to an AWS EC2 security group when hosting HolidayLandmark, and what does Apache do after AWS allows the connection?
+AWS security group=which connections are even allowed to REACH the server like security guard decides who can enter building
+AWS lets a connection in
+Apache =application sitting inside the server
+Apache serves the site  TCP port 443 is the entrance for HTTPS visitors;
+Apache is the one that LISTENS on the port and SERVES the site
+AWS blocks TCP port 443?= browser connection timeout
 FAQ 34.1 -- When should you block or restrict incoming TCP traffic in an AWS EC2 security group?
+Restrict by who actually needs that port
 FAQ 34.2 -- Should TCP 443 always stay open for a public website like HolidayLandmark?
+public site served over standard Apache HTTPS,= Yes always open -= HTTPS -> TCP 443 -> Source 0.0.0.0/0)
+SSH (22) stays restricted to your own IP
+database (3306) stays restricted to the application server's security group 
 Q4 Why does one server with a single IP address use multiple ports? What does each common port do, where do you configure it, and how can you test it?
+Ip address=building's street address;
+port== entrance for one particular service at that address.
+singler server or ip= multiple service like Apache, SSH, and MariaDB at the same time - traffic lands on the same IP,
+3 different door for same building
+(1)he browser ==connects to TCP 443 for the website, 
+(ii)a developer= connects to TCP 22 for SSH, and
+(iii)Laravel ==connects to TCP 3306 for MariaDB
+Apache can even serve MULTIPLE websites on the same port 443;
+
+ Port / protocol===Service====What it does====Where to configure  
+ FTP                 | Transfers files; 
+ SSH / SFTP          | Developer login / file transfer to Ubuntu
+ https= 443=<VirtualHost *:443>
+ TCP 3306 - MariaDB / MySQL Theory: 
+ TCP 5432 - PostgreSQL Theory:
+ 3306 TCP --MariaDB / MySQL
+===========in laravel env set============
+ 3306 TCP         | MariaDB / MySQL
+ DB_HOST=127.0.0.1
+ DB_PORT=3306==
+ v-host configuration==
+ Listen 80 is what actually opens that door on the building
+ ServerName and DocumentRoot then decide WHICH website, and whose files, answer once a visitor walks through it. 
+TCP 443 - Apache HTTPS Theory: 443 is the same reception door as 80,==encrypts everything exchanged after
+any booking or card details
+smtp,dns,dhcp,ftp
+Q5 Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.

@@ -1133,6 +1133,35 @@ That plain text above is exactly what Layer 7 (Application) hands down. Before i
                                |                          | subdomains.
 ```
 
+#### Session layer - the cookie's life, step by step
+
+**Definition:** The flow below is what the SESSION_* settings above actually produce in practice - a visitor pass that is issued once at login, stored by the browser, and replayed automatically on every later request so Laravel recognises the same visitor without asking for a password again.
+
+```text
+You sign in to HolidayLandmark
+            |
+            v
+Laravel saves your user ID in a server-side session
+            |
+            v
+Laravel sends a session cookie to Chrome
+            |
+            v
+Chrome stores the cookie (your visitor pass)
+            |
+            v
+You open My Bookings
+            |
+            v
+Chrome automatically sends the cookie with the request
+            |
+            v
+Laravel uses the cookie to find your session
+            |
+            v
+Laravel reads your user ID and shows your bookings
+```
+
 #### Transport layer - the two places 443 has to be opened
 
 **Definition:** TCP port 443 has to be allowed in TWO independent places before a connection can complete - Apache's own listening socket, and the AWS security group in front of it (full walkthrough in Q34).
