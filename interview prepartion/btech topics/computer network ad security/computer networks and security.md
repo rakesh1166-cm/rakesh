@@ -1811,21 +1811,89 @@ Options -Indexes
 
 **Can you use `ProxyPass` to put two apps on different ports behind the same Apache on 443?** Yes. Use `ProxyPass` when two apps run on the same server but listen on different ports, and you want visitors to reach BOTH through Apache on HTTPS port 443 - the apps can share the same IP address, since Apache alone is what's actually exposed to the internet; it inspects the path and forwards each request to whichever backend port owns it.
 
+Each point below is a separate, independent example. Drop a snippet inside the existing `<VirtualHost *:443>` unless it shows its own virtual host. The IPs and certificate paths are examples. HTTP reverse proxying needs `mod_proxy` and `mod_proxy_http` enabled (Apache HTTP Server 2.4).
+
+**1. Same server, different port** - Apache receives the request on 443 and forwards `/flask-app/health` to Flask on `127.0.0.1:5000/health`.
+```text
+ProxyPass        "/flask-app/" "http://127.0.0.1:5000/"
+ProxyPassReverse "/flask-app/" "http://127.0.0.1:5000/"
+```
+
+**2. Different server, backend still on port 5000** - move Flask to a second server and change only the backend address, from `127.0.0.1` to its private IP `10.0.2.25`.
+```text
+ProxyPass        "/flask-app/" "http://10.0.2.25:5000/"
+ProxyPassReverse "/flask-app/" "http://10.0.2.25:5000/"
+```
+
+**3. Different server, different backend port** - forward `/java-api/health` to a Java application at `10.0.2.30:8080/health`.
+```text
+ProxyPass        "/java-api/" "http://10.0.2.30:8080/"
+ProxyPassReverse "/java-api/" "http://10.0.2.30:8080/"
+```
+
+**4. Route by URL path** - under `holidaylandmark.com`, Apache serves Laravel locally and forwards the two matching path prefixes to their own backends.
+```text
+DocumentRoot "/opt/lampp/htdocs/holida-new/hl-home/public"
+
+ProxyPass        "/flask-app/" "http://127.0.0.1:5000/"
+ProxyPassReverse "/flask-app/" "http://127.0.0.1:5000/"
+
+ProxyPass        "/java-api/" "http://10.0.2.30:8080/"
+ProxyPassReverse "/java-api/" "http://10.0.2.30:8080/"
+```
+
+**5. Route by hostname** - add a separate virtual host for `api.holidaylandmark.com` instead of splitting by path. Its DNS record must point to Apache, and its certificate must cover that hostname.
+```text
+<VirtualHost *:443>
+    ServerName api.holidaylandmark.com
+
+    SSLEngine on
+    SSLCertificateFile "/path/to/api/fullchain.pem"
+    SSLCertificateKeyFile "/path/to/api/privkey.pem"
+
+    ProxyPass        "/" "http://10.0.2.30:8080/"
+    ProxyPassReverse "/" "http://10.0.2.30:8080/"
+</VirtualHost>
+```
+
+**6. Handle public HTTPS in Apache** - Chrome connects to Apache over HTTPS on 443; Apache terminates TLS and forwards `/flask-app/` to Flask over plain HTTP on port 5000. The existing Laravel `<Directory>` and PHP handler settings stay in the same virtual host.
 ```text
 <VirtualHost *:443>
     ServerName holidaylandmark.com
+    DocumentRoot "/opt/lampp/htdocs/holida-new/hl-home/public"
+
     SSLEngine on
     SSLCertificateFile "/path/to/fullchain.pem"
     SSLCertificateKeyFile "/path/to/privkey.pem"
 
-    # Laravel stays on Apache's own DocumentRoot/PHP-FPM handling (Q35 item 5)
-
-    ProxyPass        /flask-app  http://127.0.0.1:5000/
-    ProxyPassReverse /flask-app  http://127.0.0.1:5000/
+    ProxyPass        "/flask-app/" "http://127.0.0.1:5000/"
+    ProxyPassReverse "/flask-app/" "http://127.0.0.1:5000/"
 </VirtualHost>
 ```
 
-A visitor requesting `https://holidaylandmark.com/flask-app` never sees port 5000 at all - Apache alone answers on 443, then quietly forwards that one path to the Flask app listening locally, and `ProxyPassReverse` makes sure anything Flask redirects to comes back rewritten under `/flask-app`, not `127.0.0.1:5000`.
+**7. Balance requests across two Java servers** - Apache spreads requests for `/java-api/` across two backends. Needs `mod_proxy_balancer`, `mod_lbmethod_byrequests`, and `mod_slotmem_shm` as well.
+```text
+<Proxy "balancer://java-backends">
+    BalancerMember "http://10.0.2.30:8080"
+    BalancerMember "http://10.0.2.31:8080"
+    ProxySet lbmethod=byrequests
+</Proxy>
+
+ProxyPass        "/java-api/" "balancer://java-backends/"
+ProxyPassReverse "/java-api/" "balancer://java-backends/"
+```
+
+**8. Rewrite a backend redirect** - `ProxyPassReverse` rewrites an absolute backend `Location` header that matches the configured backend URL, so the browser follows the public HolidayLandmark URL instead of the backend's own address.
+```text
+ProxyPass        "/flask-app/" "http://10.0.2.25:5000/"
+ProxyPassReverse "/flask-app/" "http://10.0.2.25:5000/"
+```
+| Who sends the redirect? | `Location` header |
+|---|---|
+| Flask -> Apache | `http://10.0.2.25:5000/login` |
+| Apache -> Chrome | `https://holidaylandmark.com/flask-app/login` |
+
+Check the LAMPP config before reloading Apache: `sudo /opt/lampp/bin/apachectl -t`.
 
 For full worked walkthroughs: [How I integrated Flask and Laravel on one server using Apache reverse proxy](https://www.debug.school/rakeshdevcotocus_468/how-i-integrated-flask-and-laravel-on-one-server-using-apache-reverse-proxy-222l) and [How to redirect and manage incoming traffic using proxy in virtual host](https://www.debug.school/rakeshdevcotocus_468/how-to-redirect-and-manage-incoming-traffic-using-proxy-in-virtual-host-1dh6).
 

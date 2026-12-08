@@ -108,4 +108,9 @@ Laravel is STAFF, working inside the building  to reach the records room (MariaD
 local loopback address:because the traffic LOOPS BACK to the same computer that sent it, instead of going out onto a real network
 bind-address = 127.0.0.1=makes MariaDB listen for TCP connections ONLY on the local loopback address=server talking to itself -
 Five rules for HolidayLandmark's public/.htaccess, and when to use each one
+
+FAQ What do ProxyPass and ProxyPassReverse do, and can they put two apps on different ports behind the same port-443 Apache?
+ProxyPass==when two apps run on the same server but listen on different ports =visitors to reach BOTH through Apache on HTTPS port 443 =app share  ipaddress
+https://www.debug.school/rakeshdevcotocus_468/how-to-redirect-and-manage-incoming-traffic-using-proxy-in-virtual-host-1dh6
+ProxyPassReverse===
 Q5 Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
