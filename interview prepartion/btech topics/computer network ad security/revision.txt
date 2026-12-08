@@ -87,5 +87,25 @@ smtp,dns,dhcp,ftp
 FAQ1.Chrome opens http://holidaylandmark.com: how does the request actually get from the TCP port into the right files
 using listen 80 open door==
 OS's port-to-socket lookup==get connection and right process
-
+ServerName/DocumentRoot=right website and right files
+ServerName/DocumentRoot=.htaccess configuration 
+ Require all granted =Access control(authorization)
+FAQ2 How does Require all granted allow requests from any client to pass Apache's authorization check
+unconditionally true=no IP check, no user/password check, no condition of any kind - authorize this request, always.
+FAQ3Why do we use AllowOverride All in Apache for Laravel's public folder? How do the rules in public/.htaccess send a request for /my-bookings to public/index.php? 
+AllowOverride All =ells Apache: "read and apply whatever .htaccess file
+htaccess==it containing mod_rewrite rules that are what give the app its clean URLs
+default=AllowOverride none
+FAQ4What are the common Apache Require rules inside a <Directory> block, and when should you use each one?
+ Require all granted||Require all denied||   Require ip 192.168.1.0/24  ||Require valid-user 
+FAQ5Using <FilesMatch> to block sensitive files, and to set cache rules for static assets
+like env file sql backuplog=Any filename ENDING in .sql, .bak, or .log,
+setting browser cache rules for static CSS/JS/image files
+Quick objective check - Apache HTTPS vhost for HolidayLandmark (MCQs)
+FAQ6Why does Chrome use port 443 while Laravel uses port 3306? What does bind-address = 127.0.0.1 do?
+Chrome is a VISITOR - it only ever needs the public reception door 443
+Laravel is STAFF, working inside the building  to reach the records room (MariaDB) and fetch booking data
+local loopback address:because the traffic LOOPS BACK to the same computer that sent it, instead of going out onto a real network
+bind-address = 127.0.0.1=makes MariaDB listen for TCP connections ONLY on the local loopback address=server talking to itself -
+Five rules for HolidayLandmark's public/.htaccess, and when to use each one
 Q5 Explain how DNS, IP, TCP, TLS, and HTTP work together when a browser opens an HTTPS URL. Draw a sequence diagram for a fresh connection.
