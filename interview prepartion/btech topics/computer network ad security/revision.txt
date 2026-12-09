@@ -18,18 +18,24 @@ Step 2 - Receiver (server): Layer 1 up to Layer 7
 What you actually configure, Layers 1-6, when deploying HolidayLandmark
 Application ==reads the URL and builds an HTTP GET==https://holidaylandmark.com/bookings
 DEFINE== the requests and responses that programs use to communicate (Chrome sends GET /bookings, and HolidayLandmark returns an HTML page).
+ealing it with your personal stamp =HTTP, DNS, SMTP (data)=What the user's app actually wants to say
 Presentation=TLS encrypts the request(GET or json data) so it is unreadable using vhost=by SSLEngine on,SSLCertificateFile, SSLCertificateKeyFile     
 like 	GET /api/trips?city=Jaipur
 Content-Type header=decides=pplication/json or text/html
 DEFINE==handles how data is represented and protected (an API sends booking details as JSON, and TLS encrypts the HTTP request and response in transit)
+Formats/encrypts/compresses the data=TLS, JPEG, ASCII (data)
 Session layer - every Laravel setting that controls the cookie like when login ,logout (check flow diagram)
 DEFINE==describes how a conversation between applications is started, maintained, and ended (a familiar example is Laravel keeping you signed in across Bookings and Profile using an application-layer session cookie).
+Opens/manages/closes a conversation =Sessions, sockets (data)
 Transport layer - the two places 443 has to be opened(i) Make Apache listen on TCP port 443 (ii) Allow inbound TCP port 443 to reach
 DEFINE==The transport layer handles end-to-end communication between applications (programs or network services such as Chrome, Apache, Laravel, MariaDB, DHCP, or SSH). It uses port numbers to deliver data to the correct program or service on the receiving device.
+End-to-end delivery, reliable or fast ==TCP, UDP (segment)
 Network layer - what you actually set in the AWS VPC console=VPC IP range,  Web subnet ,EC2 private IP,  EC2 public IP 
 DEFINE==uses IP addresses and routing to move packets between networks (your router forwards packets toward HolidayLandmark’s public IP on AWS).
+logical addressing=routing b/w network==IP, routers (packet)
 Data Link layer - one local hop at a time =join local network=Identify the local router's MAC=Identify the EC2 network interface
 DEFINE==delivers frames across a single local link (your laptop uses your router’s MAC address to hand off the packet on your home network).
+Framing and addressing on one physical link=Ethernet, Wi-Fi, switches
 physical layer=Wi-Fi,ethernet
 DEFINE==carries bits as signals (radio waves over Wi‑Fi, electrical signals over copper Ethernet, or pulses of light through fiber).
 Q2.What is the transport layer, and what does it do? What are the two main transport-layer protocols, and how do they work
@@ -128,3 +134,39 @@ HTTP= browser sends a request (GET/POST) and the server returns a response (stat
 Q6 Compare TCP and UDP. Explain the TCP three-way handshake and choose a transport for file transfer and live voice traffic, with reason
 connection,reliability,order,speed/overhead,flow congestion
 TCP three-way handshake =fin syn,acknowledgements
+Q6.What is network security, and what is the CIA triad? Explain confidentiality, integrity, and availability with a HolidayLandmark example for each.
+network securrity=protect data travels b/w device
+Confidentiality  ===authorized people read data=TLS encrypts your password and session cookie
+Integrity ===Data stays accurate and unchanged unless autorize =TLS detects the tampering       
+Availability=Authorized users reach  service and use it =loadbancer  and health check
+if Server A stops responding to /health and Server B stays healthy, the AWS Application Load Balancer sends new requests to Server B. Customers can still open My Bookings.
+Q7  Explain common network threats and attacks - sniffing, spoofing, man-in-the-middle, DoS, and DDoS - with a HolidayLandmark example and a safe command to observe or check each one.
+Sniffing==capturing and observing network traffic= HTTP login request
+Spoofing=Faking an identity or source=fake email
+mtm=alter msg in network path= alter booking confirmation
+dos=disrupting service=excessive request from one service =exhaust booking capacity=sender floods corier parcel
+Q8Explain how firewalls, IDS, IPS, VPNs, and reverse proxies defend a network, with a real-life analogy and a HolidayLandmark example for each.
+Firelwall=allow or block connection based on source rule ip,port=gate guard
+Ids=inspect traffic and raises alert=security camera and security guard
+IPs=inspect traffic line and drop packets that match blocking rules
+Vpn=create encrypt tunnel so some person can use approved device or n/w
+Q8.Compare symmetric encryption, asymmetric encryption, and hashing - how does each work, with a practical example and a parcel analogy for each?
+Symmetric encryption=SAME secret key encrypts and decrypts ==SAME secret key encrypts and establish traffic key
+TLS handshake establishes traffic keys, and symmetric encryption u
+Asymmetric encryptio=sender encrypts with the recipient's PUBLIC key, and the recipient's PUBLIC key, and their private key
+Encrypted email,sending short secreat,The deployment server encrypts the ZIP with a fresh symmetric key=holidaylandmark-backup.zip
+hashing=hash function turns data in fixed length=recipient's PUBLIC key, and the of recipient's PUBLIC key, and the =fingerprint 
+holidaylandmark-release.zip,finger print,password
+Q 9 Differentiate encryption, hashing, and digital signatures. Give one use case for each and explain why passwords should be stored with a salted password-hashing algorithm.
+encryption(CONFIDENTIALITY )=readable data into unreadable form using a key =2 types=symmetric and asymmetric=HTTPS encrypts your card details between browser and bank; WhatsApp end-to-end encrypted chats.
+hashing=Converting data of any size into a fixed-size value=fingerprint ,password=Checking a downloaded file 
+digital signature( AUTHENTICITY + INTEGRITY)=A hash of a message encrypted with the sender's PRIVATE key=erify it with the sender's PUBLIC key.
+Digitally signed income-tax returns / e-documents, software updates signed by the vendor, SSL certificates.
+
+FAQ=What is the difference between encryption and a digital signature, and how do they work differently? 
+encryption=CONFIDENTIALITY=hides data= right person can READ it=locking the conten
+digital signature==authenticity+integrity=WHO sent the message and that it was NOT changed=ealing it with your personal stamp
+FAQ=How a router and a switch move a packet - MAC vs IP
+A switch =moves frames WITHIN one local network using MAC addresses (Layer 2)= switch is like an office receptionist
+router=moves packets BETWEEN different networks using IP addresses (Layer 3)=postal service moving the same parcel between different cities
+

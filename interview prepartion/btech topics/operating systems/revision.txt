@@ -140,53 +140,108 @@ Stack = Stores active function call frames, which can hold local variables and r
 CPU register = A tiny, fast storage location inside the CPU used while executing instructions.
 PC (Program Counter) = A CPU register that tracks the address of the next instruction to execute.
 ==========================HolidayLandmark processes and PIDs=========================================
+HolidayLandmark=use multiple PHP-FPM worker processes(PIDs 24110, 24111, and 24112)=load trip listing,dashboard,mybooking for each task seprate pid
+same pid/worker=handle multiple task based on nextrequeat and should be in ideal state
 ===============================File uploads and email notifications============================
+for 2 task assigns 2 pid to perform both task(File uploads and email notifications) at same time
 ===========Slow queries and heavy calculations==============
+one pid is busy to load api data or heavy query other pid continue thrie tasks
+one slow PID can slow down other PIDs if they compete for the same resources=The waiting PHP worker uses little CPU
+If the server runs low on RAM and starts swapping
 ==========Threads and shared memory===============
+Music app example==play and browse||video app=play and browse||messaging app=download and continue chat
+google chrome,vs,slack,claude,whatsap,mcfee all are process they have multiple pid
 ========Running and Idle states==================
+same pid can perform 2 task if he perform first task instantly and goes idele state then he choose next task no need other pid
 open dashbaord then query booking request
 1. Processes and PIDs
 Q1 In computer organization, what are the stack, CPU registers, and the program counter? Where is each located, and what role does it play during program execution?
+Local variable = A value or reference used within a function or block.
+Stack = Stores active function call frames, which can hold local variables and return addresses.
+CPU register = A tiny, fast storage location inside the CPU used while executing instructions(hold value and address).
+PC (Program Counter) = A CPU register that tracks the address of the next instruction to execute.
+Call a function. renderDashboard() calls calculateBookingTotal().
 Q2. Why does Google Chrome have multiple PIDs?
+managing the browser interface, rendering pages, drawing graphics, and handling network requests
+Ctrl + Shift + Esc → Details and look for the different PIDs
 Q3. Does a PID change when a process becomes idle?
+if he is idele then selct next request for task
 Q4. What is the difference between PID and PPID?
+PID identifies a process. PPID identifies its parent process.
 Q5. Can a PHP-FPM worker be busy even when its CPU usage is low?
-
+can be busy handling a dashboard request while it waits for MariaDB to return query result
+ Linux can show the process sleeping
 2. Threads
-
 Q5. If Chrome process PID 4200 shows 23 threads in Task Manager, what does that mean?
+ go to Details → right-click a column heading → Select columns → Threads.
 Q6. What do threads inside the same process share, and what does each thread have of its own?
+share their process’s memory space. Each thread has its own stack and CPU execution state, i
 Q7. Can two threads execute at the same time on one CPU core?
+perating system switches between runnable threads,With multiple logical CPUs, two threads can execute in parallel.
+how to check logical cpu==Ctrl + Shift + Esc → Performance → CPU.
+how to decrease or increse logical cpu==Press Windows + R, type msconfig, and press Enter.=Open Boot → Advanced options.=Check Number of processors and select 8.
+by AWs= u can incresae or decrese logical cpu of vm(virtal computer or virtual computer os)=Open Actions → Instance settings, then choose Change instance type or Change CPU options.
 Q8. Does a slow HolidayLandmark request block every other request?
-
+ can slow several workers at once
 3. Containers and PIDs
 
 Q9. Does a Docker container have a PID?
+no=he container has a container ID. Its running processes have PIDs. but
+Is the first process always PID 1? Yes==nside the container’s default private PID namespace
 Q10. Why can two containers on the same Linux host both show PID 1?
+Yes. With Docker’s default settings, each container has its own PID namespace
 Q11. What happens when PID 1 exits inside a container?
+Yes. With Docker’s default settings, each container has its own PID namespace =holidaylnadmark not runs
 Q12. Can one container run multiple processes and threads?
+Yes. A container running PHP-FPM can have a master process and several worker processes
 Q13. What is the relationship between a Container ID and the host PID of its main process?
+
 Q14. How can you explain the difference between a Container ID and a PID using a restaurant kitchen example?
 15.How are process IDs (PIDs) assigned in an AWS virtual machine and its Docker containers?
+AWS provides the EC2 virtual machine. The operating system inside the VM assigns and manages PIDs. On a Linux VM, Docker typically gives a container its own PID namespace
 How does this compare with how Windows assigns PIDs and displays them in Task Manager?
 16.What is the difference between a host PID and a namespace-local PID, and why can the same process have both?
+A host PID is the process ID seen by the host operating system. A namespace-local PID is the process ID seen from inside a PID namespac
 4. Practical Docker Questions
-
 Q15. How do you find a running container's ID and name?
+docker ps --format 'table {{.ID}}\t{{.Names}}'
+output
+CONTAINER ID   NAMES
+a1b2c3d4e5f6   holidaylandmark-app
 Q16. How do you find the host PID of a container's main process?
+docker exec my-container cat /proc/1/comm
+Example output: 28740.
 Q17. How do you check which process is PID 1 inside a container?
+docker exec my-container cat /proc/1/comm
+Example output: php-fpm.
 Q18. How do you verify that host PID 28740 and container PID 1 identify the same running process?
+sudo grep -E '^(Name|NSpid):' /proc/28740/status
+Name:   php-fpm
+NSpid:  28740   1
 Q19. How do you check the thread count of a process on the Ubuntu host?
-
+ps -p 28740 -o pid,comm,nlwp
 5. CPU BOUND AND INPUT/OUTPUT BOUND
 20.Chrome on Windows 10 — Which is CPU-bound: a heavy JavaScript calculation or a slow download? How would Task Manager show the difference?
+a heavy JavaScript calculation=example of cpu bound=spends most of its time doing calculations.= CPU usage rises and n/w usage low
+downloads a large file over a slow connection.=example of i/o bound=CPU usage can stay low andNetwork usage can be high or low
+CPU BOUND=Convert a large video to H.264 in VLC using software=cpu usage high ,n/w usage is vey low
+I/O BOUND=Play a video from a network folder over slow Wi-Fi==
 21.holidayLandmark on Ubuntu EC2 — For a PHP-FPM worker(process PID 24111), which is CPU-bound and which is I/O-bound: calculating booking totals or waiting for MariaDB?
+CPU BOUND= bookings and spends most of its time calculating totals.
+I/O BOYND=sends a query to MariaDB most time spend on waiting= can use little CPU
 6. how race condition and lost update problem happen
+
 22 HolidayLandmark — How can a race condition occur when two admins read the same pending booking and one confirms it while the other cancels it?
  HolidayLandmark — Two admins update the same booking
+Two admins update the same booking =one click confirm button other cancel=both succeed=final status depends on which update saved last.
+How to prevent=2nd request see it is updataed
 23.Chrome shopping cart — How can adding different items to the same cart in two Chrome tabs at nearly the same time cause one item to disappear?
+Tab A adds a shirt and saves its copy and Tab B adds shoes and saves its copy, overwriting Tab A’s changes
+a lost update.= tab A data overwrites by tab B 
+how to fix=he server can lock the cart row in the database while adding items
 7. solve race condition using critical section
 23.Chrome shopping cart: How can adding different items to the same cart from two Chrome tabs cause one item to disappear, and how can atomic database updates prevent it? (Solving a race condition and the lost update problem)
+How to fix it:
 24.HolidayLandmark: How can one admin’s update overwrite another’s when both try to confirm or cancel the same pending booking, and how can a database row lock prevent it? (Solving a race condition and the lost update problem)
 8. daeadlock and starvation
 HolidayLandmark — Booking confirmation email

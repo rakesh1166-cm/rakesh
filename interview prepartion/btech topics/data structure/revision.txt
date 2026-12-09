@@ -1,0 +1,23 @@
+1.infix,post fix,prefix and operator precedence rule
+2.circular queue condition when qeue is full=(rear + 1) % N == front ||(4+1)/5==0
+  circular queue when it is empty==>front ===rear
+3.singly list empty condition ===
+4. singlly list has one single node===head->next==null
+5.dynamically singly list fail to insert data==
+7.doubly linked list empty condition=  head==null tail===null
+8.A circular queue has N = 6, front = 4, and rear = 2.
+ How many elements are present?=(rear - front + N) % N
+ after ine succesfull deque how many elment= (front+1)%N
+ binary tree height=\2^3=8 \le 15 < 16=2^4
+avl 30,10,20=left right rotations
+load factor in hash=key/bucket
+shortest path=dfs
+stack full condition=top=n-1
+if stack has top=2 means total 3 elemnt ==top =n+1
+tower of hanoi 4 disk= (2^n)-1
+post order and inoder=both smallest value 
+preorder=middle value=rlr
+inorder=left root right
+post=left right root
+find edge if node giben  2^n +1 -1
+leave node in bst=internal node +1

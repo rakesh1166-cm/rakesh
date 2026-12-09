@@ -1,0 +1,94 @@
+================================================================================
+DATA STRUCTURES - SYLLABUS
+================================================================================
+
+Module 1: Complexity analysis
+  - Time complexity and space complexity
+  - Big-O, Big-Omega, Big-Theta notation
+  - Best case, average case, worst case
+  - Analyzing loops, recursion, and nested structures
+
+Module 2: Arrays and strings
+  - Static versus dynamic arrays; resizing behavior
+  - Common operations: insertion, deletion, search, traversal
+  - Multi-dimensional arrays
+  - String basics: immutability, common string algorithms (reverse,
+    palindrome check, substring search)
+
+Module 3: Linked lists
+  - Singly linked list, doubly linked list, circular linked list
+  - Insertion, deletion, traversal, reversal
+  - Fast and slow pointer technique (cycle detection, finding the middle)
+  - Linked list versus array trade-offs
+
+Module 4: Stacks
+  - LIFO principle; array-based and linked-list-based implementation
+  - Applications: expression evaluation, balanced parentheses, undo
+    operations, function call stack
+  - Infix, postfix, and prefix expression conversion and evaluation
+
+Module 5: Queues
+  - FIFO principle; array-based and linked-list-based implementation
+  - Circular queue, deque (double-ended queue)
+  - Priority queue basics
+  - Applications: task scheduling, BFS, buffering
+
+Module 6: Recursion
+  - Base case and recursive case
+  - Recursion versus iteration; call stack behavior
+  - Common recursive problems: factorial, Fibonacci, Tower of Hanoi
+  - Tail recursion and memoization
+
+Module 7: Trees
+  - Binary tree, binary search tree (BST)
+  - Tree traversals: inorder, preorder, postorder, level-order
+  - BST operations: insertion, deletion, search
+  - Balanced trees: AVL tree, Red-Black tree (concepts and rotations)
+  - Heaps: min-heap, max-heap, heapify, heap sort
+  - Tries: prefix trees and their use in autocomplete/search
+  - Segment trees and Fenwick trees (BIT) at a conceptual level
+
+Module 8: Graphs
+  - Representations: adjacency matrix, adjacency list
+  - Directed versus undirected graphs; weighted versus unweighted
+  - Traversals: BFS and DFS
+  - Shortest path algorithms: Dijkstra, Bellman-Ford
+  - Minimum spanning tree: Prim's and Kruskal's algorithms
+  - Topological sorting; cycle detection
+  - Union-Find (Disjoint Set Union) data structure
+
+Module 9: Hashing
+  - Hash functions and hash tables
+  - Collision handling: chaining, open addressing (linear/quadratic
+    probing, double hashing)
+  - Load factor and rehashing
+  - Applications: sets, maps, caching, frequency counting
+
+Module 10: Sorting algorithms
+  - Comparison-based sorts: bubble, selection, insertion sort
+  - Divide-and-conquer sorts: merge sort, quick sort
+  - Heap sort
+  - Non-comparison sorts: counting sort, radix sort, bucket sort
+  - Stability, in-place behavior, and time/space trade-offs
+
+Module 11: Searching algorithms
+  - Linear search versus binary search
+  - Binary search variants: first/last occurrence, search in rotated
+    sorted array
+  - Searching in 2D matrices
+
+Module 12: Algorithm design techniques
+  - Greedy algorithms
+  - Divide and conquer
+  - Dynamic programming: memoization versus tabulation
+  - Classic DP problems: knapsack, longest common subsequence, longest
+    increasing subsequence, edit distance
+  - Backtracking: N-Queens, subsets, permutations, Sudoku solver
+
+Module 13: Advanced and applied topics
+  - Sliding window and two-pointer techniques
+  - Bit manipulation basics
+  - LRU cache design
+  - Choosing the right data structure for a given problem
+  - Real-world mapping: how these structures show up in databases,
+    operating systems, and application code
