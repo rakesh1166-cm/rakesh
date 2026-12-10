@@ -31,4 +31,5 @@ swap in max heap=(i-1)/2
  disk sceduling 4 type==fcfs,sstf,scan,cscan
  how to calculate track=
  avg waiting time in fcfs and sjf =first make diagram
+ ddl=create aalter drop truncate
 
