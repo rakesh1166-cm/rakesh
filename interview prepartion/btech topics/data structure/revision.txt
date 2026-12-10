@@ -21,3 +21,14 @@ inorder=left root right
 post=left right root
 find edge if node giben  2^n +1 -1
 leave node in bst=internal node +1
+no of edge in complete=9vertece multiply8
+selection sort comparion 9+8+7+   
+merge sort comparion=
+how to swpa in buuble soert == first elment swap each elemnt
+avl tree=1+m(h-1)+m(h-2)
+swap in max heap=(i-1)/2
+===============================
+ disk sceduling 4 type==fcfs,sstf,scan,cscan
+ how to calculate track=
+ avg waiting time in fcfs and sjf =first make diagram
+
