@@ -61,3 +61,14 @@ varible part==dynamic=stack =recursion
 
 3.What is a Stack? Explain the LIFO principle, implement it using both an array and a linked list, and compare the two implementations (time complexity, overflow handling, memory).
 Stack=linear data structure=LIFO
+five operation=push,pop,peek,top,isempty,full =remmber condition for each
+4.Convert a given infix expression to postfix using a stack, explaining the role of operator precedence and associativity (e.g., right-associative ^) with a worked example. Then evaluate that postfix expression using a stack.
+Infix expressions=follow  precedence rules  and Associativity rule
+Operator Precedence & Associativity (needed for conversion)=power==>* and /==>+ and -
+what is power associtivity, what is * ,/,+ ,- associtivity
+postfix and prefix ==no need precedence rules  and Associativity rule
+Postfix Expressio==scanning left to right:
+infix conversion =scanning the infix expression left to right consider precedence and associtivity rule
+prefix conversion=
+
+

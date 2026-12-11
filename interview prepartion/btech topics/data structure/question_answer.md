@@ -41,7 +41,7 @@ Big Omega, and Big Theta notation.
 **From this file — Stacks**
 
 7. What is a Stack? Explain the LIFO principle, implement it using both an array and a linked list, and compare the two implementations (time complexity, overflow handling, memory).
-8. Convert a given infix expression to postfix using a stack, explaining the role of operator precedence and associativity (e.g., right-associative `^`) with a worked example. Then evaluate that postfix expression using a stack.
+8. Convert a given infix expression to postfix (and to prefix) using a stack, explaining the role of operator precedence and associativity (e.g., right-associative `^`) with a worked example. Then evaluate both the postfix and the prefix expression using a stack.
    - 8.1 FAQ: Operator precedence and associativity matter for infix — why don't they matter for postfix/prefix?
 
 **From this file — Recursion**
@@ -533,7 +533,7 @@ print(s.peek())     # 20
 
 ## Question 4
 
-**Convert a given infix expression to postfix using a stack, explaining the role of operator precedence and associativity (e.g., right-associative `^`) with a worked example. Then evaluate that postfix expression using a stack.**
+**Convert a given infix expression to postfix (and to prefix) using a stack, explaining the role of operator precedence and associativity (e.g., right-associative `^`) with a worked example. Then evaluate both the postfix and the prefix expression using a stack.**
 
 ### Answer
 
@@ -582,7 +582,81 @@ Rules, scanning the infix expression left to right:
 
 **Final Postfix:** `A B C D - * E / +`
 
-#### 4. Evaluating a Postfix Expression using a Stack
+#### 4. Infix to Prefix Conversion Algorithm (using a stack for operators)
+
+Prefix conversion reuses the postfix algorithm, with a neat trick: reverse the problem, solve it as a postfix-style pass, then reverse the answer back.
+
+Steps:
+
+1. **Reverse** the infix expression token by token, and **swap every `(` with `)`** (and vice versa).
+2. Run the **same scan as infix→postfix** on this reversed-and-swapped expression, with **one twist**: when the current operator has **equal** precedence to the stack top, do **NOT** pop (only pop on **strictly greater** precedence). This flips the effective associativity, which is needed because reversing the token order also reverses the left-to-right reading direction.
+3. **Reverse** the resulting output string — that reversed string is the final prefix expression.
+
+**Worked Example:** Convert `A + B * ( C - D ) / E` to prefix (same expression as the postfix example above).
+
+**Step 1 — reverse + swap brackets:**
+`A + B * ( C - D ) / E` → reversed & swapped → `E / ( D - C ) * B + A`
+
+**Step 2 — scan left to right (equal precedence does NOT pop):**
+
+| Step | Symbol | Action | Stack | Output |
+|---|---|---|---|---|
+| 1 | E | operand → output | | E |
+| 2 | / | push | / | E |
+| 3 | ( | push | / ( | E |
+| 4 | D | operand → output | / ( | E D |
+| 5 | - | stack top is `(`, not an operator → push | / ( - | E D |
+| 6 | C | operand → output | / ( - | E D C |
+| 7 | ) | pop until `(` → pop `-` | / | E D C - |
+| 8 | * | top `/` has EQUAL precedence → do **not** pop, push `*` | / * | E D C - |
+| 9 | B | operand → output | / * | E D C - B |
+| 10 | + | pop `*` (greater prec.), pop `/` (greater prec.), push `+` | + | E D C - B * / |
+| 11 | A | operand → output | + | E D C - B * / A |
+| 12 | end | pop remaining `+` | | E D C - B * / A + |
+
+**Step 3 — reverse the output:** `E D C - B * / A +` → reversed → **`+ A / * B - C D E`**
+
+**Final Prefix:** `+ A / * B - C D E`
+
+```python
+def infix_to_prefix(expr):
+    tokens = expr.split()
+    prec = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}
+
+    reversed_swapped = []
+    for tok in reversed(tokens):
+        if tok == '(':
+            reversed_swapped.append(')')
+        elif tok == ')':
+            reversed_swapped.append('(')
+        else:
+            reversed_swapped.append(tok)
+
+    stack, output = [], []
+    for tok in reversed_swapped:
+        if tok not in prec and tok not in '()':
+            output.append(tok)                              # operand
+        elif tok == '(':
+            stack.append(tok)
+        elif tok == ')':
+            while stack[-1] != '(':
+                output.append(stack.pop())
+            stack.pop()
+        else:                                                 # operator
+            while stack and stack[-1] != '(' and prec[stack[-1]] > prec[tok]:
+                output.append(stack.pop())                     # strictly greater only
+            stack.append(tok)
+    while stack:
+        output.append(stack.pop())
+
+    return ' '.join(reversed(output))
+
+print(infix_to_prefix("A + B * ( C - D ) / E"))   # + A / * B - C D E
+```
+
+> **Key difference from postfix:** the conversion direction reverses (right to left instead of left to right in spirit), and ties in precedence are resolved the *opposite* way (don't pop on equal precedence), because reversing the scan direction also reverses which operand "comes first" for left-associative operators.
+
+#### 5. Evaluating a Postfix Expression using a Stack
 
 Rules, scanning left to right:
 
@@ -621,9 +695,48 @@ def evaluate_postfix(expr):
 print(evaluate_postfix("5 3 2 + * 4 -"))   # 21
 ```
 
-> **Key line for interview:** "Precedence decides WHICH operator goes first; associativity decides the order AMONG operators of the SAME precedence. Postfix removes the need for brackets and precedence checks at evaluation time — a stack does the whole job in one linear pass, both for conversion and for evaluation."
+#### 6. Evaluating a Prefix Expression using a Stack
 
-#### 5. FAQ — Why do precedence and associativity matter for infix, but not for postfix/prefix?
+Rules, scanning **right to left** (the mirror image of postfix evaluation):
+
+- **Operand** → push onto stack
+- **Operator** → pop two values (`a` first, then `b`), compute `(a op b)`, push the result back
+
+**Worked Example:** Evaluate prefix `- * 5 + 3 2 4` (same expression as the postfix example: `5 * (3 + 2) - 4`)
+
+| Symbol (processed right→left) | Action | Stack (bottom → top) |
+|---|---|---|
+| 4 | push 4 | `[4]` |
+| 2 | push 2 | `[4, 2]` |
+| 3 | push 3 | `[4, 3, 2]` |
+| + | pop 3, pop 2 → 3+2=5, push | `[4, 5]` |
+| 5 | push 5 | `[4, 5, 5]` |
+| * | pop 5, pop 5 → 5*5=25, push | `[4, 25]` |
+| - | pop 25, pop 4 → 25-4=21, push | `[21]` |
+
+**Result = 21** (matches postfix evaluation above — same expression, same answer)
+
+```python
+def evaluate_prefix(expr):
+    stack = []
+    for token in reversed(expr.split()):
+        if token.isdigit():
+            stack.append(int(token))
+        else:
+            a = stack.pop()
+            b = stack.pop()
+            if token == '+': stack.append(a + b)
+            elif token == '-': stack.append(a - b)
+            elif token == '*': stack.append(a * b)
+            elif token == '/': stack.append(a / b)
+    return stack.pop()
+
+print(evaluate_prefix("- * 5 + 3 2 4"))   # 21
+```
+
+> **Key line for interview:** "Precedence decides WHICH operator goes first; associativity decides the order AMONG operators of the SAME precedence. Both postfix and prefix remove the need for brackets and precedence checks at evaluation time — postfix evaluates left-to-right, prefix evaluates right-to-left, each with a single linear stack pass, for both conversion and evaluation."
+
+#### 7. FAQ — Why do precedence and associativity matter for infix, but not for postfix/prefix?
 
 **Q: Operator precedence and associativity matter while reading/evaluating an infix expression. Why don't they matter anymore once the expression is in postfix or prefix form?**
 
