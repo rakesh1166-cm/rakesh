@@ -346,6 +346,16 @@ worst, as the input grows?"
       Example: Brute-force Traveling Salesman Problem; generating all
                permutations of n elements.
 
+   Plain one-line reference (Type O(notation) - what drives the growth - example):
+   Constant O(1) - One direct operation - Array access by index
+   Logarithmic O(log n) - Keep only half the elements after each check - Binary search
+   Linear O(n) - Check each element once - Linear search
+   Linearithmic O(n log n) - Process all n elements at each of log n levels - Merge sort
+   Quadratic O(n^2) - Compare every pair of elements - Bubble sort
+   Cubic O(n^3) - Do n steps for each of n^2 result cells - Standard matrix multiplication
+   Exponential O(2^n) - Make two choices for each element - Explore all subsets using include or skip
+   Factorial O(n!) - Choose from n options, then n - 1, then n - 2, and so on - Try every permutation
+
    Growth rate order (best to worst), for quick revision:
    O(1) < O(log n) < O(n) < O(n log n) < O(n^2) < O(n^3) < O(2^n) < O(n!)
 

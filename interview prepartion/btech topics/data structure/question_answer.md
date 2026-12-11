@@ -221,6 +221,19 @@ In simple words: Big O tells us *"how slow can this algorithm get, at worst, as 
 | g | O(2ⁿ) — Exponential | Runtime doubles with every additional input element | Recursive Fibonacci without memoization; generating all subsets (power set) |
 | h | O(n!) — Factorial | Extremely slow, grows faster than exponential | Brute-force Traveling Salesman Problem; generating all permutations |
 
+**Plain one-line reference** (`Type O(notation) - what drives the growth - example`):
+
+```text
+Constant O(1) - One direct operation - Array access by index
+Logarithmic O(log n) - Keep only half the elements after each check - Binary search
+Linear O(n) - Check each element once - Linear search
+Linearithmic O(n log n) - Process all n elements at each of log n levels - Merge sort
+Quadratic O(n²) - Compare every pair of elements - Bubble sort
+Cubic O(n³) - Do n steps for each of n² result cells - Standard matrix multiplication
+Exponential O(2ⁿ) - Make two choices for each element - Explore all subsets using include or skip
+Factorial O(n!) - Choose from n options, then n − 1, then n − 2, and so on - Try every permutation
+```
+
 **Growth rate order** (best to worst), for quick revision:
 
 ```
