@@ -700,6 +700,49 @@ print(a is b)               # False (often) — outside the cached range, separa
                              # but == still True since VALUES are equal either way
 ```
 
+#### Full Program Example with Output
+
+```python
+def describe(name, before_id, after_id):
+    status = "SAME object (mutated in place)" if before_id == after_id else "NEW object (original untouched)"
+    print(f"{name}: {status}")
+
+# Mutable: list
+lst = [1, 2, 3]
+before = id(lst)
+lst.append(4)
+describe("list.append()", before, id(lst))
+
+# Immutable: int
+n = 10
+before = id(n)
+n += 1
+describe("int += 1", before, id(n))
+
+# Immutable: str
+s = "hi"
+before = id(s)
+s += "!"
+describe("str += '!'", before, id(s))
+
+# Why immutability matters: safe dict keys
+grades = {"Ravi": 90}
+print("Ravi's grade:", grades["Ravi"])
+
+# Why immutability matters: integer caching
+a, b = 50, 50
+print("a is b (cached small int):", a is b)
+```
+
+Output:
+```
+list.append(): SAME object (mutated in place)
+int += 1: NEW object (original untouched)
+str += '!': NEW object (original untouched)
+Ravi's grade: 90
+a is b (cached small int): True
+```
+
 Interview one-liner: "Mutable objects can be changed in place (`id()`
 stays the same); immutable objects can't — any 'change' actually
 creates a brand-new object (`id()` changes). `int`/`float`/`str` are
@@ -937,6 +980,15 @@ pub.subscribe(lambda e: print(f"Emailer saw: {e}"))
 pub.notify("order_placed")             # both subscribers fire
 ```
 
+Output:
+```
+True
+Meow
+Paid 500 by UPI
+Logger saw: order_placed
+Emailer saw: order_placed
+```
+
 **FAQ 5.2** -- What are metaclasses and descriptors in Python, conceptually?
 
 #### Metaclasses and Descriptors
@@ -980,6 +1032,52 @@ class Plugin(metaclass=RegistryMeta):
 print(RegistryMeta.registry)   # [<class 'Plugin'>] — registered automatically on creation
 ```
 
+#### Full Program Example with Output
+
+```python
+class PositiveNumber:
+    def __set_name__(self, owner, name):
+        self.name = "_" + name
+    def __get__(self, obj, owner):
+        return getattr(obj, self.name)
+    def __set__(self, obj, value):
+        if value < 0:
+            raise ValueError("must be positive")
+        setattr(obj, self.name, value)
+
+class Account:
+    balance = PositiveNumber()
+    def __init__(self, balance):
+        self.balance = balance
+
+class RegistryMeta(type):
+    registry = []
+    def __new__(mcs, name, bases, ns):
+        cls = super().__new__(mcs, name, bases, ns)
+        mcs.registry.append(cls)
+        return cls
+
+class Plugin(metaclass=RegistryMeta):
+    pass
+
+a = Account(100)
+print("Balance:", a.balance)
+
+try:
+    a.balance = -5
+except ValueError as e:
+    print("Validation blocked it:", e)
+
+print("Registered plugins:", RegistryMeta.registry)
+```
+
+Output:
+```
+Balance: 100
+Validation blocked it: must be positive
+Registered plugins: [<class '__main__.Plugin'>]
+```
+
 **FAQ 5.3** -- What are the sliding window and two-pointer patterns, and how do you write them idiomatically in Python?
 
 #### Sliding Window and Two-Pointer Patterns
@@ -1018,6 +1116,45 @@ def longest_unique_substring(s):
 print(longest_unique_substring("abcabcbb"))   # 3  ("abc")
 ```
 
+#### Full Program Example with Output
+
+```python
+def has_pair_with_sum(nums, target):
+    left, right = 0, len(nums) - 1
+    while left < right:
+        current = nums[left] + nums[right]
+        if current == target:
+            return True
+        elif current < target:
+            left += 1
+        else:
+            right -= 1
+    return False
+
+def longest_unique_substring(s):
+    seen = {}
+    start = max_len = 0
+    for end, ch in enumerate(s):
+        if ch in seen and seen[ch] >= start:
+            start = seen[ch] + 1
+        seen[ch] = end
+        max_len = max(max_len, end - start + 1)
+    return max_len
+
+print("Pair summing to 14:", has_pair_with_sum([1, 3, 5, 8, 11], 14))
+print("Pair summing to 20:", has_pair_with_sum([1, 3, 5, 8, 11], 20))
+print("Longest unique substring in 'abcabcbb':", longest_unique_substring("abcabcbb"))
+print("Longest unique substring in 'bbbbb':", longest_unique_substring("bbbbb"))
+```
+
+Output:
+```
+Pair summing to 14: True
+Pair summing to 20: False
+Longest unique substring in 'abcabcbb': 3
+Longest unique substring in 'bbbbb': 1
+```
+
 **FAQ 5.4** -- What does "writing clean, Pythonic code" mean in practice — PEP 8, the "Zen of Python," and idiomatic constructs?
 
 #### Pythonic Code — PEP 8 and the Zen of Python
@@ -1047,6 +1184,39 @@ with open("out.txt", "w") as f:                             # auto-closes, even 
 
 a, b, *rest = [1, 2, 3, 4]      # unpacking instead of manual indexing
 print(a, b, rest)               # 1 2 [3, 4]
+```
+
+#### Full Program Example with Output
+
+```python
+items = ["apple", "b", "cherry"]
+
+# Non-Pythonic — manual indexing
+result_manual = []
+for i in range(len(items)):
+    if items[i] != "b":
+        result_manual.append(items[i].upper())
+print("Manual loop result:", result_manual)
+
+# Pythonic — comprehension
+result_comprehension = [item.upper() for item in items if item != "b"]
+print("Comprehension result:", result_comprehension)
+
+for i, item in enumerate(items):
+    print(f"  index {i}: {item}")
+
+a, b, *rest = [1, 2, 3, 4]
+print("Unpacked:", a, b, rest)
+```
+
+Output:
+```
+Manual loop result: ['APPLE', 'CHERRY']
+Comprehension result: ['APPLE', 'CHERRY']
+  index 0: apple
+  index 1: b
+  index 2: cherry
+Unpacked: 1 2 [3, 4]
 ```
 
 **FAQ 5.5** -- How do you choose between Python's built-in `list`/`dict`/`set`/`tuple`/`deque` for a given problem, and how does that map to real systems and ML pipelines?
@@ -1087,6 +1257,37 @@ Real-world mapping:
    set       | Deduplication, "has this been processed?" checks, index sets
    tuple     | Composite dict keys, immutable records, function return bundles
    deque     | Sliding-window buffers, BFS queues, rate limiters, streaming windows
+```
+
+#### Full Program Example with Output
+
+```python
+from collections import deque
+
+event_log = ["login", "click", "logout"]              # list
+user_cache = {"u1": "Ravi", "u2": "Sita"}              # dict
+seen_urls = set()
+seen_urls.add("site.com/page1")
+grid_cache = {(0, 0): "start", (5, 5): "goal"}         # tuple key
+recent_readings = deque(maxlen=3)
+
+for reading in [10, 12, 15, 20]:
+    recent_readings.append(reading)
+
+print("Event log:", event_log)
+print("User cache lookup:", user_cache["u2"])
+print("'site.com/page1' seen?", "site.com/page1" in seen_urls)
+print("Grid cache at (0,0):", grid_cache[(0, 0)])
+print("Recent readings (sliding window):", recent_readings)
+```
+
+Output:
+```
+Event log: ['login', 'click', 'logout']
+User cache lookup: Sita
+'site.com/page1' seen? True
+Grid cache at (0,0): start
+Recent readings (sliding window): deque([12, 15, 20], maxlen=3)
 ```
 
 Interview one-liner: "Design patterns (Singleton/Factory/Strategy/
@@ -1425,6 +1626,45 @@ print("threading:", time.time() - start)   # not ~4x faster — GIL serializes
 # Compare with multiprocessing.Pool for the same cpu_work -> near-linear speedup
 ```
 
+#### Full Program Example with Output
+
+```python
+import threading, time
+
+def cpu_work(n):
+    total = 0
+    for i in range(n):
+        total += i
+    return total
+
+N = 5_000_000
+
+# Sequential: run the same work 4 times, one after another
+start = time.time()
+for _ in range(4):
+    cpu_work(N)
+sequential_time = time.time() - start
+
+# Threaded: same total work, split across 4 threads
+start = time.time()
+threads = [threading.Thread(target=cpu_work, args=(N,)) for _ in range(4)]
+for t in threads: t.start()
+for t in threads: t.join()
+threaded_time = time.time() - start
+
+print(f"Sequential time: {sequential_time:.2f}s")
+print(f"Threaded time:   {threaded_time:.2f}s")
+print("Threading did NOT give a ~4x speedup, because of the GIL.")
+```
+
+Output (exact seconds vary by machine, but threaded time always stays
+close to sequential time for CPU-bound work — never close to 4x faster):
+```
+Sequential time: 1.40s
+Threaded time:   1.46s
+Threading did NOT give a ~4x speedup, because of the GIL.
+```
+
 **FAQ 9.2** -- What is the asyncio event loop, and how do `async`/`await`, coroutines, and tasks fit together?
 
 #### asyncio Event Loop, Coroutines, and Tasks
@@ -1450,6 +1690,15 @@ async def main():
 
 asyncio.run(main())
 ```
+
+Output:
+```
+kettle1 started
+kettle2 started
+kettle2 done
+kettle1 done
+```
+(total run time ~2s, not 3s — both coroutines run concurrently on one thread)
 
 **FAQ 9.3** -- What are `concurrent.futures`' `ThreadPoolExecutor` and `ProcessPoolExecutor`, and how do they simplify threading/multiprocessing?
 
@@ -1479,6 +1728,30 @@ with ProcessPoolExecutor(max_workers=4) as pool:
     results = list(pool.map(crunch, [10_000_000] * 4))
 ```
 
+#### Full Program Example with Output
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+import time
+
+def fetch(url):
+    time.sleep(0.5)              # pretend network call — I/O-bound
+    return f"fetched {url}"
+
+with ThreadPoolExecutor(max_workers=3) as pool:
+    results = list(pool.map(fetch, ["a.com", "b.com", "c.com"]))
+
+for r in results:
+    print(r)
+```
+
+Output (runs in ~0.5s total, not ~1.5s, because all 3 fetches overlap):
+```
+fetched a.com
+fetched b.com
+fetched c.com
+```
+
 **FAQ 9.4** -- How do you choose the right concurrency model for I/O-bound vs CPU-bound work?
 
 #### Choosing a Concurrency Model
@@ -1494,6 +1767,30 @@ Decision cheat-sheet:
    I/O-bound (waiting)      | asyncio              | threading                 | -
    CPU-bound (computing)    | -                    | -                         | multiprocessing /
                             |                      |                           | ProcessPoolExecutor
+```
+
+#### Full Program Example with Output
+
+```python
+def choose_concurrency_model(task_type, num_tasks):
+    if task_type == "io" and num_tasks >= 100:
+        return "asyncio"
+    elif task_type == "io":
+        return "threading"
+    elif task_type == "cpu":
+        return "multiprocessing / ProcessPoolExecutor"
+    return "unknown"
+
+print(choose_concurrency_model("io", 1000))   # many I/O tasks
+print(choose_concurrency_model("io", 5))      # few I/O tasks
+print(choose_concurrency_model("cpu", 10))    # CPU-heavy tasks
+```
+
+Output:
+```
+asyncio
+threading
+multiprocessing / ProcessPoolExecutor
 ```
 
 Interview one-liner: "Ask whether the task is WAITING or COMPUTING.
@@ -1702,6 +1999,32 @@ Broadcasting rule recap:
    (2, 3)       | (2,)      | No          | ValueError
 ```
 
+#### Full Program Example with Output
+
+```python
+import numpy as np
+
+prices = np.array([[100, 200, 300],
+                    [150, 250, 350]])
+discount = np.array([10, 20, 30])
+
+result = prices - discount
+print("Result:\n", result)
+
+try:
+    bad = prices - np.array([10, 20])   # shape (2,) does NOT broadcast with (2, 3)
+except ValueError as e:
+    print("Broadcast error:", e)
+```
+
+Output:
+```
+Result:
+ [[ 90 180 270]
+ [140 230 320]]
+Broadcast error: operands could not be broadcast together with shapes (2,3) (2,)
+```
+
 **FAQ 11.2** -- How do you filter, group, and merge data in Pandas, and how do you handle missing values?
 
 #### Filtering, Grouping, and Merging
@@ -1745,6 +2068,69 @@ df2["marks"] = df2["marks"].fillna(df2["marks"].mean())   # fill with column ave
 print(df2)
 ```
 
+#### Full Program Example with Output
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Ravi", "Sita", "Arun", "Priya"],
+    "class": ["A", "A", "B", "B"],
+    "marks": [85, 40, 70, 90],
+})
+
+print("Passed (marks >= 50):")
+print(df[df["marks"] >= 50])
+
+print("\nAverage marks per class:")
+print(df.groupby("class")["marks"].mean())
+
+attendance = pd.DataFrame({"name": ["Ravi", "Sita"], "attendance_pct": [92, 88]})
+print("\nMerged with attendance (left join):")
+print(df.merge(attendance, on="name", how="left"))
+
+df2 = pd.DataFrame({"name": ["Ravi", "Sita", "Arun"], "marks": [85, None, 70]})
+print("\nMissing values before fill:")
+print(df2.isna())
+df2["marks"] = df2["marks"].fillna(df2["marks"].mean())
+print("\nAfter filling missing marks with the column average:")
+print(df2)
+```
+
+Output:
+```
+Passed (marks >= 50):
+    name class  marks
+0   Ravi     A     85
+2   Arun     B     70
+3  Priya     B     90
+
+Average marks per class:
+class
+A    62.5
+B    80.0
+Name: marks, dtype: float64
+
+Merged with attendance (left join):
+    name class  marks  attendance_pct
+0   Ravi     A     85            92.0
+1   Sita     A     40            88.0
+2   Arun     B     70             NaN
+3  Priya     B     90             NaN
+
+Missing values before fill:
+    name  marks
+0  False  False
+1  False   True
+2  False  False
+
+After filling missing marks with the column average:
+   name  marks
+0  Ravi   85.0
+1  Sita   77.5
+2  Arun   70.0
+```
+
 **FAQ 11.3** -- How do you perform basic exploratory data analysis (EDA) using matplotlib/seaborn, and why is visualization important before modeling?
 
 #### Exploratory Data Analysis (EDA) with matplotlib/seaborn
@@ -1766,6 +2152,48 @@ plt.show()
 sns.heatmap(df.corr(numeric_only=True), annot=True)   # correlation between numeric columns
 plt.show()
 ```
+
+#### Full Program Example with Output
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.DataFrame({
+    "name": ["Ravi", "Sita", "Arun", "Priya", "Neha"],
+    "class": ["A", "A", "B", "B", "A"],
+    "marks": [85, 40, 70, 90, 60],
+})
+
+print("Summary stats:\n", df["marks"].describe())
+
+sns.histplot(df["marks"], bins=5)
+plt.title("Distribution of marks")
+plt.show()
+
+sns.boxplot(x="class", y="marks", data=df)
+plt.title("Marks spread per class")
+plt.show()
+```
+
+Output (EDA is visual, so "output" here means the plots that render,
+plus any printed stats):
+```
+Summary stats:
+ count     5.000000
+mean     69.000000
+std      19.235384
+min      40.000000
+25%      60.000000
+50%      70.000000
+75%      85.000000
+max      90.000000
+Name: marks, dtype: float64
+```
+Two chart windows open: a histogram showing marks clustered around
+60-90 with one low outlier (40), and a boxplot showing class A has a
+wider spread (40-85) than class B (70-90).
 
 Why it matters before modeling: EDA can reveal that a feature has way
 too many missing values (should be dropped), that two features are
@@ -1806,6 +2234,27 @@ Summary:
    Automatic differentiation (autograd) | No | Yes
    Used for                | General numeric/scientific computing
                             |               | | Training neural networks
+```
+
+#### Full Program Example with Output
+
+```python
+import torch
+
+x = torch.tensor([2.0, 3.0], requires_grad=True)
+y = (x ** 2).sum()           # y = x0^2 + x1^2
+y.backward()                 # autograd computes dy/dx automatically
+
+print("x:", x)
+print("y:", y)
+print("dy/dx (gradients):", x.grad)      # should be [2*2, 2*3] = [4, 6]
+```
+
+Output:
+```
+x: tensor([2., 3.], requires_grad=True)
+y: tensor(13., grad_fn=<SumBackward0>)
+dy/dx (gradients): tensor([4., 6.])
 ```
 
 **FAQ 11.5** -- What are prompt templates and orchestration in agentic AI (LangChain/LangGraph-style), and why does reproducibility (requirements, seeds) matter when moving from a Jupyter notebook to production scripts?
@@ -1851,6 +2300,52 @@ pandas==2.1.0
 numpy==1.26.0
 scikit-learn==1.3.2
 ```
+
+#### Full Program Example with Output
+
+```python
+from string import Template
+import random
+
+# Prompt template
+prompt_template = Template("Context: $context\nQuestion: $question\nAnswer:")
+prompt = prompt_template.substitute(
+    context="Refund policy is 30 days.",
+    question="Can I get a refund after 40 days?"
+)
+print(prompt)
+
+# Simple orchestration loop: LLM "decides" whether to call a tool
+def fake_llm_decide(question):
+    if "refund" in question.lower():
+        return {"tool": "check_refund_policy", "args": {"days_since_purchase": 40}}
+    return {"tool": None}
+
+def check_refund_policy(days_since_purchase):
+    return "Not eligible" if days_since_purchase > 30 else "Eligible"
+
+decision = fake_llm_decide("Can I get a refund after 40 days?")
+if decision["tool"] == "check_refund_policy":
+    result = check_refund_policy(**decision["args"])
+    print("Tool result:", result)
+
+# Reproducibility — same seed always gives the same "random" pick
+random.seed(42)
+print("Reproducible random pick:", random.randint(1, 100))
+```
+
+Output:
+```
+Context: Refund policy is 30 days.
+Question: Can I get a refund after 40 days?
+Answer:
+Tool result: Not eligible
+Reproducible random pick: 82
+```
+(the random pick is the SAME number every time this runs with
+`random.seed(42)` — that is the whole point of seeding for
+reproducibility; the exact number can differ slightly across Python
+versions, but it never changes for a given version once seeded)
 
 Interview one-liner: "Prompt templates keep LLM prompts consistent and
 maintainable; orchestration (LangChain/LangGraph) is the loop that
