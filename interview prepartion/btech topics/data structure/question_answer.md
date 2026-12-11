@@ -11,6 +11,7 @@ Big Omega, and Big Theta notation.
 
 1. Explain Time Complexity and Space Complexity of an algorithm. Also explain Big O Notation — its types, examples, and its role in algorithm analysis.
 2. What are the different types of asymptotic notation used to describe an algorithm's time complexity? Explain Big O, Big Omega, and Big Theta, and state which case (best, worst, or average) each is typically associated with, with an example.
+2.1. Given five real Laravel performance scenarios (N+1 queries, `in_array()` vs hash lookup, per-row vs batch insert, load-all vs SQL `LIMIT`, small vs large JSON payload), find the performance bottleneck in each, explain why the time differs in Big-O terms, and show how to measure it in code.
 
 **From `prog,oop and data-structure.md` — Q3: Arrays & Linked Lists**
 
@@ -250,6 +251,167 @@ O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(n³) < O(2ⁿ) < O(n!)
 
 ---
 
+## Question 2.1
+
+**Given five real Laravel performance scenarios — eager loading vs N+1 queries, `in_array()` scan vs hash lookup, one-row-at-a-time insert vs batch insert, loading all rows vs a SQL `LIMIT`, and encoding a small vs large JSON tags array — find the performance bottleneck in each, explain why the time differs (in Big-O terms), and show how you'd measure it in code.**
+
+### Answer
+
+#### Measure, don't guess
+
+Before touching code, it helps to estimate where the time is likely going: a loop firing one database query per iteration ("N+1 queries"), an O(n × m) nested scan instead of a hash lookup, a one-row-per-INSERT import, loading far more rows into PHP than you'll ever display, or encoding/storing a payload bigger than it needs to be. The actual millisecond numbers always depend on the machine, dataset, and database — so the right habit is to **measure**, not assume:
+
+```php
+function measure(string $label, callable $operation): void
+{
+    $start = hrtime(true);
+    $operation();
+    $elapsedMs = (hrtime(true) - $start) / 1_000_000;
+
+    printf("%s: %.2f ms\n", $label, $elapsedMs);
+}
+```
+
+Run each version several times, compare the **median** elapsed time (the first run is often slower due to caching), and record a second metric alongside the time — SQL query count for database-heavy code, or peak PHP memory for code that loads/builds large arrays. That second number is what actually *explains* the result.
+
+#### 1. Load organizer names for 100 listings — N+1 queries vs eager loading
+
+**Bottleneck:** Querying the relationship **inside the loop** sends one extra SQL query per row — for 100 listings, up to 101 round trips instead of 2.
+
+```php
+measure('Query inside loop', function () {
+    $listings = Listing::query()->orderBy('id')->limit(100)->get();
+
+    foreach ($listings as $listing) {
+        $name = $listing->organizer()->first()?->name;   // 1 query PER listing
+    }
+});
+
+measure('Eager loading', function () {
+    $listings = Listing::query()
+        ->with('organizer')                               // 2 queries TOTAL
+        ->orderBy('id')
+        ->limit(100)
+        ->get();
+
+    foreach ($listings as $listing) {
+        $name = $listing->organizer?->name;               // already loaded, no query
+    }
+});
+```
+
+**Why the time changes:** Both loops do the same O(n) PHP work for n listings — the difference is entirely in database round trips. At ~2 ms per round trip, 101 queries ≈ 202 ms versus ~4 ms for 2 queries. This is the classic **N+1 query problem**; `->with('organizer')` (eager loading) is the fix.
+
+#### 2. Match 1,000 listing IDs against 1,000 published IDs — linear scan vs hash lookup
+
+**Bottleneck:** `in_array()` inside a loop re-scans the whole second array on every check — O(n × m) comparisons instead of O(n + m).
+
+```php
+// $listingIds and $publishedIds are both arrays of 1,000 integer IDs.
+
+measure('Scan for each ID', function () use ($listingIds, $publishedIds) {
+    $count = 0;
+    foreach ($listingIds as $id) {
+        if (in_array($id, $publishedIds, true)) {   // re-scans up to 1,000 IDs, EVERY time
+            $count++;
+        }
+    }
+});
+
+measure('Build a lookup once', function () use ($listingIds, $publishedIds) {
+    $published = array_fill_keys($publishedIds, true);   // O(m) one-time setup
+    $count = 0;
+    foreach ($listingIds as $id) {
+        if (isset($published[$id])) {                     // O(1) hash lookup
+            $count++;
+        }
+    }
+});
+```
+
+**Why the time changes:** In the worst case (no matches at all), the first version performs up to 1,000 × 1,000 = 1,000,000 comparisons. The second does 1,000 insertions + 1,000 lookups — O(n + m) expected time, at the cost of O(m) extra memory for the lookup array. A classic "trade memory for time."
+
+#### 3. Import 5,000 listings — one INSERT per row vs batch insert
+
+**Bottleneck:** Sending one `INSERT` per row pays the database round-trip cost 5,000 times, even though the rows written are identical either way.
+
+```php
+// $rows contains 5,000 valid listings ready for a query-builder insert.
+// Run each measurement separately, resetting the DB to the same state first.
+
+measure('One insert per row', function () use ($rows) {
+    foreach ($rows as $row) {
+        DB::table('listings')->insert($row);        // 5,000 round trips
+    }
+});
+
+measure('Insert in batches of 500', function () use ($rows) {
+    foreach (array_chunk($rows, 500) as $batch) {
+        DB::table('listings')->insert($batch);       // 10 round trips
+    }
+});
+```
+
+**Why the time changes:** Both versions write the same 5,000 rows and update the same indexes — that write cost is fixed. What changes is the round-trip overhead: at ~2 ms per round trip, 5,000 statements ≈ 10 seconds of pure overhead versus 10 statements ≈ 20 ms. Batching doesn't reduce the data written — it reduces how many times you pay the network/round-trip cost.
+
+#### 4. Show 20 listings on a dashboard — load-everything-then-slice vs SQL `LIMIT`
+
+**Bottleneck:** Slicing in PHP (`->get()->take(20)`) still makes the database return — and PHP hydrate into model objects — **every matching row**, even though only 20 are ever used.
+
+```php
+measure('Load everything, then take 20', function () {
+    $listings = Listing::query()->orderBy('id')->get()->take(20);   // hydrates ALL matching rows
+});
+
+measure('Ask SQL for 20', function () {
+    $listings = Listing::query()->orderBy('id')->limit(20)->get();  // hydrates at most 20 rows
+});
+```
+
+**Why the time changes:** Both send one SQL query, so the query count is identical — but if the table has 50,000 matching rows, the first version builds 50,000 PHP model objects before discarding all but 20; the second builds at most 20. Compare **peak memory**, not just elapsed time — and measure each version in a separate PHP process so one run's memory doesn't linger and skew the other.
+
+#### 5. Save a listing with 20 vs 2,000 JSON tags — small payload vs large payload
+
+**Bottleneck:** Both saves still run exactly **one** `INSERT`, so the query count never changes — the bottleneck here is the size of the data being encoded, sent, and stored, not the number of queries.
+
+```php
+// Listing casts `tags` to `array`. $attributes holds the other valid fields.
+
+$smallTags = array_map(fn ($i) => "tag-$i", range(1, 20));
+$largeTags = array_map(fn ($i) => "tag-$i", range(1, 2000));
+
+measure('Save with 20 tags', function () use ($attributes, $smallTags) {
+    Listing::create(array_replace($attributes, ['tags' => $smallTags]));
+});
+
+measure('Save with 2,000 tags', function () use ($attributes, $largeTags) {
+    Listing::create(array_replace($attributes, ['tags' => $largeTags]));
+});
+```
+
+**Why the time changes:** `json_encode()` takes O(B) time for B bytes of JSON — with ~100× more tags (similar tag length), there's roughly 100× more bytes to encode, send, and store. The *full* save time usually grows by a smaller factor than 100×, because it also includes a fixed cost (the query round trip) that doesn't scale with payload size — so measure `json_encode()` time separately from the full save time to see which part is actually growing.
+
+#### Summary
+
+| # | Bottleneck pattern | Bad complexity | Fixed version | What to measure |
+|---|---|---|---|---|
+| 1 | N+1 queries in a loop | O(n) queries | O(1) queries (eager load) | SQL query count |
+| 2 | `in_array()` in a loop | O(n × m) | O(n + m) via hash lookup | elapsed time + memory |
+| 3 | One INSERT per row | O(n) round trips | O(n / batch size) round trips | elapsed time + query count |
+| 4 | Load-all-then-slice | O(N) rows hydrated | O(limit) rows hydrated | peak memory |
+| 5 | Encoding a large JSON payload | O(B) encode time | reduce B, or measure separately | `json_encode()` time vs full save time |
+
+Interview one-liner: "Don't guess where Laravel code is slow — measure
+it. Most 'mystery' slowness is one of five patterns: N+1 queries, a
+linear scan that should be a hash lookup, one-row-at-a-time writes that
+should be batched, loading far more rows than you'll display, or
+encoding/sending a payload bigger than it needs to be. Wrap the
+operation in an `hrtime()`-based timer, compare medians, and always
+record a second number — query count or peak memory — alongside the
+time, since that second number is what actually explains the result."
+
+---
+
 ## Question 3
 
 **What is a Stack? Explain the LIFO principle, implement it using both an array and a linked list, and compare the two implementations (time complexity, overflow handling, memory).**
@@ -262,15 +424,20 @@ A **Stack** is a linear data structure that follows **LIFO — Last In, First Ou
 
 > **In simple words:** it behaves like a pile of plates — you add a plate on top and also remove from the top; the first plate placed is the last one you can take out.
 
-**Core operations** (all O(1) when implemented correctly):
+**Core operations** (all O(1) when implemented correctly). For an array-based
+stack of capacity `n`, indexed `0` to `n-1`, with `top` starting at `-1`:
 
-| Operation | Description |
-|---|---|
-| `push(x)` | Insert x at the top |
-| `pop()` | Remove and return the top element |
-| `peek()` / `top()` | Look at the top element without removing it |
-| `isEmpty()` | Check whether the stack has no elements |
-| `isFull()` | (array version only) Check whether the stack has reached its maximum capacity |
+| Operation | Description | Condition (numerical check) |
+|---|---|---|
+| `push(x)` | Insert x at the top | Allowed only if `top < n - 1` (else Stack Overflow); after push → `top = top + 1` |
+| `pop()` | Remove and return the top element | Allowed only if `top > -1` (else Stack Underflow); after pop → `top = top - 1` |
+| `peek()` / `top()` | Look at the top element without removing it | Valid only if `top != -1`; returns `arr[top]`, `top` unchanged |
+| `isEmpty()` | Check whether the stack has no elements | True when `top == -1` |
+| `isFull()` | (array version only) Check whether the stack has reached its maximum capacity | True when `top == n - 1` |
+
+> **Numerical shortcut:** at any point, the stack currently holds
+> `top + 1` elements (e.g., `top = 2` → 3 elements), and has
+> `n - 1 - top` free slots remaining (e.g., `n = 5, top = 2` → 2 slots free).
 
 #### 2. Array-based Implementation
 

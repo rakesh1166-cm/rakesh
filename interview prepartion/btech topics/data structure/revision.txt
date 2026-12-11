@@ -45,10 +45,19 @@ Big O(wrost case=maximum time/upperbbound)==
 Big Omega Ω(best case=min time/lower bound)==
 Big Theta Θ(avg case=avg time or Expected time/tight bound)==best case and worst case grow at the same rate
 Types of Big o===>costant-o(1),Logarithmic-o(logn),Linear-o(n),Linearithmic-nlogn,Quadratic-o(n^2),cubic-o(n^3),exponential-2^n
-
+Growth rate order (best to worst), for quick revision:
+Plain one-line reference (Type O(notation) - what drives the growth - example):
+Role / Importance of Big O Notation
+compare algorithms independent of hardware, compiler, or programming language
+predict performance/scalability 
+choose the right data structure/algorithm
+identify bottlenecks in code
 2.Explain Time Complexity and Space Complexity of an algorithm. Also explain Big O Notation — its types, examples, and its role in algorithm analysis.
 
 Time Complexity==measure = amount of time= takes=to run or execute algorithm or code
 Space Complexity==measure = amount of time=needs== to run or execute algorithm or code
 fixed part=constant=varible,program code
 varible part==dynamic=stack =recursion
+
+3.What is a Stack? Explain the LIFO principle, implement it using both an array and a linked list, and compare the two implementations (time complexity, overflow handling, memory).
+Stack=linear data structure=LIFO
