@@ -1,0 +1,92 @@
+================================================================================
+PYTHON - SYLLABUS
+================================================================================
+
+Module 1: Python basics and syntax
+  - Variables, dynamic typing, and naming conventions
+  - Operators: arithmetic, comparison, logical, identity (is) vs equality (==)
+  - Indentation, blocks, and the interpreter's execution model
+  - input/output, type casting, and f-strings
+
+Module 2: Data types and collections
+  - Numeric types: int, float, complex; immutability of numbers and strings
+  - Sequences: list, tuple, range; mutable vs immutable sequences
+  - Sets and frozensets; dictionaries and their ordering guarantees
+  - Slicing, unpacking, list/dict/set comprehensions, and generator expressions
+  - String methods, formatting, and encoding basics (str vs bytes)
+
+Module 3: Control flow and functions
+  - if/elif/else, for, while, break/continue/else-on-loops
+  - Function definitions: positional, keyword, default, *args, **kwargs
+  - Scope and namespaces: local, enclosing, global, built-in (LEGB rule)
+  - Lambda functions; first-class functions and higher-order functions
+  - Closures and the nonlocal keyword
+
+Module 4: Object-Oriented Programming (OOP)
+  - Classes, objects, constructors (__init__), and instance vs class attributes
+  - Encapsulation (name mangling, properties/@property), abstraction (ABC module)
+  - Inheritance (single, multiple, MRO), method overriding, super()
+  - Polymorphism, duck typing, operator overloading (dunder methods)
+  - Static methods, class methods, and when to use each
+  - Dataclasses, __slots__, and composition versus inheritance
+
+Module 5: Exception handling
+  - try/except/else/finally; raising and chaining exceptions
+  - Built-in exception hierarchy; catching specific vs broad exceptions
+  - Custom exceptions; context managers for cleanup (with statement)
+  - Debugging techniques: tracebacks, logging versus print, assertions
+
+Module 6: Functional programming tools
+  - map, filter, reduce, and comprehensions as alternatives
+  - Iterators and iterables: __iter__, __next__, the iterator protocol
+  - Generators: yield, generator expressions, lazy evaluation, memory efficiency
+  - Decorators: function decorators, decorators with arguments, functools.wraps
+  - functools: lru_cache, partial, singledispatch, reduce
+
+Module 7: Modules, packages, and environments
+  - import system: modules, packages, __init__.py, relative vs absolute imports
+  - Virtual environments (venv), dependency management (pip, requirements.txt,
+    pyproject.toml)
+  - Standard library highlights: collections, itertools, datetime, os, sys, re
+  - Packaging and distributing a Python project (setuptools/poetry basics)
+
+Module 8: File handling and I/O
+  - Reading/writing text and binary files; context managers (with open(...))
+  - Working with CSV, JSON, and simple serialization (pickle)
+  - Path handling with pathlib versus os.path
+
+Module 9: Memory management and performance
+  - Reference counting and garbage collection; the GIL (Global Interpreter Lock)
+  - Mutable default argument pitfall; shallow vs deep copy
+  - Profiling basics (timeit, cProfile) and common performance bottlenecks
+  - Interning, object identity, and memory views
+
+Module 10: Concurrency and parallelism
+  - Threading vs multiprocessing; when the GIL matters
+  - asyncio: event loop, async/await, coroutines, tasks
+  - concurrent.futures: ThreadPoolExecutor and ProcessPoolExecutor
+  - Choosing the right concurrency model for I/O-bound vs CPU-bound work
+
+Module 11: Testing, typing, and code quality
+  - unittest and pytest basics; fixtures, mocking, parametrized tests
+  - Type hints (typing module), static type checking (mypy)
+  - Linting/formatting tools (flake8, black, pylint) and their role in CI
+
+Module 12: Python for AI/ML and agentic applications
+  - NumPy: ndarrays, vectorized operations, broadcasting
+  - Pandas: Series/DataFrame, filtering, grouping, merging, handling missing data
+  - Data visualization basics (matplotlib/seaborn) for EDA
+  - Scikit-learn workflow: train/test split, pipelines, model fit/predict/score
+  - Basics of PyTorch/TensorFlow tensors versus NumPy arrays
+  - Python for LLM-based / agentic AI: calling LLM APIs, function/tool calling,
+    prompt templates, and orchestration basics (LangChain/LangGraph-style
+    agent loops, memory, and tool use)
+  - Notebooks (Jupyter) versus scripts; reproducibility (requirements, seeds)
+
+Module 13: Advanced and applied topics
+  - Common design patterns in Python (singleton, factory, strategy, observer)
+  - Metaclasses and descriptors (conceptual overview)
+  - Sliding window, two-pointer, and other idiomatic patterns in Python code
+  - Writing clean, Pythonic code: PEP 8, "Zen of Python," idiomatic constructs
+  - Choosing Python's built-in data structures (list/dict/set/tuple/deque) for
+    a given problem, and how they map to real-world systems and ML pipelines
