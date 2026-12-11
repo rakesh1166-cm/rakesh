@@ -62,7 +62,41 @@ Big Omega, and Big Theta notation.
 17. What is a balanced binary search tree, and why is it needed over a plain BST (think: skewed tree problem)? Explain the concept of rotations in an AVL tree (LL, RR, LR, RL) with a worked example, and briefly contrast how a Red-Black tree maintains balance differently.
 18. What is a Heap? Explain the difference between a min-heap and a max-heap, how the heapify operation works, and how Heap Sort uses a heap to sort an array in O(n log n) time with O(1) extra space.
 
-> **Note:** Full answers for Q3–Q6 above (with code, traces, and tables) are in [`prog,oop and data-structure.md`](<../prog,oop and data-structure/prog,oop and data-structure.md>). Q1, Q2, Q7–Q18 have their full answers below.
+**From this file — Graph Traversals: BFS & DFS**
+
+19. What is BFS (Breadth-First Search)? Explain how it works using a queue, and trace it on an example graph.
+20. What is DFS (Depth-First Search)? Explain how it works using recursion/a stack, and trace it on the same example graph.
+21. What are the differences between BFS and DFS, and when would you use one over the other?
+
+**From this file — Shortest Path: Dijkstra & Bellman-Ford**
+
+22. Explain Dijkstra's algorithm for finding the shortest path from a source to all other nodes. Walk through a worked example with a small weighted graph.
+23. Explain the Bellman-Ford algorithm for finding shortest paths, including how it handles negative edge weights. Walk through a worked example.
+24. What is the difference between Dijkstra's and Bellman-Ford's algorithms? When would you need to use Bellman-Ford instead of Dijkstra?
+
+**From this file — Minimum Spanning Tree: Prim's & Kruskal's**
+
+25. What is a Minimum Spanning Tree (MST)? Explain Prim's algorithm and walk through a worked example.
+26. Explain Kruskal's algorithm for finding a Minimum Spanning Tree, including how it avoids cycles using Union-Find. Walk through a worked example.
+27. What is the difference between Prim's and Kruskal's algorithms, and when would you prefer one over the other?
+
+**From this file — Sorting Algorithms**
+
+28. Explain Bubble Sort, Selection Sort, and Insertion Sort. Trace each one step by step on the same example array, and compare their time and space complexity.
+29. Explain Merge Sort and Quick Sort. Trace each one step by step on an example array, and compare their time/space complexity and stability.
+30. Explain Counting Sort, Radix Sort, and Bucket Sort. Trace each one step by step on an example array, and explain when a non-comparison sort is preferred over a comparison-based sort.
+
+**From this file — Backtracking**
+
+31. What is Backtracking? Explain the general approach and illustrate it with the N-Queens problem, including a worked example.
+32. How does backtracking generate all Subsets and all Permutations of a set, and how is it used to solve a Sudoku puzzle? Explain with examples.
+
+**From this file — Advanced & Applied Topics**
+
+33. How do you choose the right data structure for a given problem? Walk through the decision-making process with examples of common scenarios.
+34. How do core data structures (arrays, linked lists, stacks, queues, trees, heaps, hash tables, graphs) map to real-world systems like databases, operating systems, and caches? Give concrete examples.
+
+> **Note:** Full answers for Q3–Q6 above (with code, traces, and tables) are in [`prog,oop and data-structure.md`](<../prog,oop and data-structure/prog,oop and data-structure.md>). Q1, Q2, Q7–Q34 have their full answers below.
 
 ---
 
@@ -1394,3 +1428,1147 @@ print(heap_sort([9, 4, 7, 1, 8]))   # [1, 4, 7, 8, 9]
 | Heap Sort (total) | O(n log n) | O(1) extra — in-place, unlike Merge Sort which needs O(n) extra |
 
 > **Key line for interview:** "A heap is just a complete binary tree stored as an array, using index math instead of pointers. Heapify restores the heap property in O(log n) by sifting a node down; building a whole heap bottom-up is O(n) overall. Heap Sort repeatedly extracts the max (swap root to the end, shrink, re-heapify) to sort in-place in O(n log n) time with only O(1) extra space — the key advantage over Merge Sort, which needs O(n) extra space for the same time complexity."
+
+---
+
+## Question 19
+
+**What is BFS (Breadth-First Search)? Explain how it works using a queue, and trace it on an example graph.**
+
+### Answer
+
+#### 1. What is BFS?
+
+BFS explores a graph **level by level** — it visits all neighbours of the start node first, then all neighbours of those neighbours, and so on.
+
+> **In simple words:** it is like ripples spreading in water — the nearest things are seen before the farther things.
+
+#### 2. How it works (using a queue)
+
+- Put the start node in a queue, mark it visited.
+- Repeat: remove (dequeue) the front node, visit it, then add (enqueue) all of its **unvisited** neighbours to the back of the queue.
+- Stop when the queue is empty.
+
+A queue is used because it naturally keeps nodes in "discovered order" (FIFO) — the earliest-discovered (nearest) node is processed first.
+
+#### 3. Example graph
+
+```
+A -> B, C
+B -> D
+C -> D, E
+```
+
+```python
+def bfs(graph, start):
+    visited = {start}
+    queue = [start]
+    order = []
+    while queue:
+        node = queue.pop(0)        # dequeue (front)
+        order.append(node)
+        for nb in graph[node]:
+            if nb not in visited:
+                visited.add(nb)
+                queue.append(nb)   # enqueue (rear)
+    return order
+
+print(bfs({"A": ["B","C"], "B": ["D"], "C": ["D","E"], "D": [], "E": []}, "A"))
+# ['A', 'B', 'C', 'D', 'E']
+```
+
+#### 4. Trace
+
+| Step | Queue (front → rear) | Visit | Visited set |
+|---|---|---|---|
+| 1 | `[A]` | A | {A} |
+| 2 | `[B, C]` | B | {A,B,C} |
+| 3 | `[C, D]` | C | {A,B,C,D,E} |
+| 4 | `[D, D, E]` (dup D skip) | D | (unchanged) |
+| 5 | `[E]` | E | (unchanged) |
+
+**Visit order:** A, B, C, D, E
+
+> **Complexity:** Time O(V + E), Space O(V) — visits every vertex and edge once; the queue/visited set can hold up to V nodes.
+
+---
+
+## Question 20
+
+**What is DFS (Depth-First Search)? Explain how it works using recursion/a stack, and trace it on the same example graph.**
+
+### Answer
+
+#### 1. What is DFS?
+
+DFS explores a graph by going as **deep** as possible down one path first, and only backtracks when it hits a dead end.
+
+> **In simple words:** it is like solving a maze by always picking a path and following it all the way until you're stuck, then going back to try the next option.
+
+#### 2. How it works (using recursion or a stack)
+
+- Visit the start node, mark it visited.
+- For each unvisited neighbour, **recurse** into it immediately (go deep) before checking the other neighbours.
+- When no unvisited neighbours remain, **backtrack** (return) to the previous call.
+
+Recursion uses the call stack automatically; an iterative version uses an explicit stack (LIFO) — both give the "go deep first" behaviour.
+
+#### 3. Example graph (same as Question 19)
+
+```
+A -> B, C
+B -> D
+C -> D, E
+```
+
+```python
+def dfs(graph, node, visited=None, order=None):
+    if visited is None:
+        visited, order = set(), []
+    visited.add(node)
+    order.append(node)
+    for nb in graph[node]:
+        if nb not in visited:
+            dfs(graph, nb, visited, order)
+    return order
+
+print(dfs({"A": ["B","C"], "B": ["D"], "C": ["D","E"], "D": [], "E": []}, "A"))
+# ['A', 'B', 'D', 'C', 'E']
+```
+
+#### 4. Trace (recursive calls, showing when we go deep vs backtrack)
+
+| Call | Action |
+|---|---|
+| `dfs(A)` | visit A → go to neighbour B |
+| `dfs(B)` | visit B → go to neighbour D |
+| `dfs(D)` | visit D → no unvisited neighbours → **backtrack** |
+| *(back in B)* | no more neighbours → **backtrack** |
+| *(back in A)* | next neighbour C → go to C |
+| `dfs(C)` | visit C → neighbour D already visited → skip; next neighbour E → go to E |
+| `dfs(E)` | visit E → no neighbours → **backtrack** |
+| *(back in C)* | done → **backtrack** |
+| *(back in A)* | done |
+
+**Visit order:** A, B, D, C, E
+
+> **Complexity:** Time O(V + E), Space O(V) — worst case, the recursion/stack depth can go as deep as all V nodes (e.g., a long chain graph).
+
+---
+
+## Question 21
+
+**What are the differences between BFS and DFS, and when would you use one over the other?**
+
+### Answer
+
+#### 1. Core difference
+
+BFS explores level by level (nearest nodes first, uses a **queue**/FIFO). DFS explores path by path (goes deep first, uses a **stack**/recursion, LIFO).
+
+#### 2. Comparison Table
+
+| Point | BFS | DFS |
+|---|---|---|
+| Data structure used | Queue (FIFO) | Stack / recursion (LIFO) |
+| Explores | Level by level (nearest first) | Path by path (goes deep before backtracking) |
+| Finds shortest path | **Yes**, in an unweighted graph | Not guaranteed |
+| Memory usage | Can be high (stores a whole "frontier" level at once) | Usually lower (stores just the current path) |
+| Typical use | Shortest path (unweighted), level-order traversal, "people you may know", web crawling | Cycle detection, topological sort, connected components, maze/puzzle solving, backtracking problems |
+
+#### 3. When to use which (real examples)
+
+**Use BFS when:**
+- You need the **shortest path** or **minimum number of steps** (e.g., GPS "fewest stops" route, word-ladder puzzles, social network "degrees of connection").
+- You need to process a tree/graph strictly level by level.
+
+**Use DFS when:**
+- You need to explore **all possibilities** along a path before giving up (e.g., Sudoku solver, maze solving, N-Queens — all "backtracking" problems).
+- You need to detect a **cycle** in a graph, find **connected components**, or produce a **topological sort** of a DAG.
+- Memory is limited and the graph is very wide but not very deep (DFS typically uses less memory than BFS in that case).
+
+> **Key line for interview:** "BFS = queue = nearest first = shortest path in unweighted graphs. DFS = stack/recursion = deepest first = used for exploring every possibility, cycle detection, and topological sort. Pick based on whether you need 'closest/fewest steps' (BFS) or 'explore everything along one path before trying another' (DFS)."
+
+---
+
+## Question 22
+
+**Explain Dijkstra's algorithm for finding the shortest path from a source to all other nodes. Walk through a worked example with a small weighted graph.**
+
+### Answer
+
+#### 1. What is Dijkstra's Algorithm?
+
+Dijkstra's algorithm finds the **shortest distance** from a single source node to every other node in a graph with **non-negative** edge weights.
+
+> **In simple words:** it is like a GPS finding the shortest driving time to every city from your current location, always exploring the nearest unvisited place next.
+
+#### 2. How it works
+
+- Set distance of the source = 0, all others = infinity.
+- Repeat until all nodes are visited:
+  1. Pick the **unvisited** node with the **smallest** known distance.
+  2. Mark it visited (its distance is now **final**).
+  3. For each of its neighbours, try to **relax** the edge: if `(distance to current node) + (edge weight)` is smaller than the neighbour's current known distance, update it.
+- A **min-priority queue** (min-heap) is used to always pick the smallest unvisited distance quickly — O((V+E) log V) overall.
+
+#### 3. Example weighted graph (directed)
+
+```
+A -> B (4)
+A -> C (1)
+C -> B (2)
+B -> D (1)
+C -> D (5)
+```
+
+#### 4. Trace, starting from A
+
+| Step | Visit (smallest dist) | Update distances |
+|---|---|---|
+| 0 | — (init) | dist: A=0, B=∞, C=∞, D=∞ |
+| 1 | A (dist 0) | B = min(∞, 0+4) = 4; C = min(∞, 0+1) = 1 |
+| 2 | C (dist 1, smallest) | B = min(4, 1+2=3) = **3** ← improved!; D = min(∞, 1+5=6) = 6 |
+| 3 | B (dist 3, smallest) | D = min(6, 3+1=4) = **4** ← improved! |
+| 4 | D (dist 4, smallest) | (no outgoing edges) → done |
+
+**Final shortest distances from A:** A=0, B=3, C=1, D=4
+
+> Shortest path to D is `A → C → B → D`, total `1+2+1 = 4`, **not** the direct-looking `A → B → D = 4+1 = 5`.
+
+```python
+import heapq
+
+def dijkstra(graph, src):
+    dist = {node: float('inf') for node in graph}
+    dist[src] = 0
+    pq = [(0, src)]
+    while pq:
+        d, node = heapq.heappop(pq)
+        if d > dist[node]:
+            continue                       # outdated entry, skip
+        for nb, w in graph[node]:
+            if d + w < dist[nb]:
+                dist[nb] = d + w
+                heapq.heappush(pq, (dist[nb], nb))
+    return dist
+```
+
+> **Complexity:** O((V + E) log V) with a min-heap. Only works correctly with **non-negative** edge weights (see Question 24 for why).
+
+---
+
+## Question 23
+
+**Explain the Bellman-Ford algorithm for finding shortest paths, including how it handles negative edge weights. Walk through a worked example.**
+
+### Answer
+
+#### 1. What is Bellman-Ford?
+
+Bellman-Ford also finds the shortest distance from a source to every other node, but unlike Dijkstra, it works correctly even with **negative** edge weights, and it can also **detect a negative weight cycle** (a loop that keeps reducing total distance forever, which has no valid shortest path).
+
+> **In simple words:** instead of greedily picking the "nearest" node like Dijkstra, Bellman-Ford simply tries to **improve every edge**, again and again, until nothing improves anymore.
+
+#### 2. How it works
+
+- Set distance of the source = 0, all others = infinity.
+- Repeat **(V − 1)** times, where V = number of vertices: for **every** edge `(u → v, weight w)`, if `dist[u] + w < dist[v]`, update `dist[v] = dist[u] + w`.
+- After (V − 1) passes, do **one more pass**: if any distance can still be improved, a **negative cycle** exists (no finite shortest path).
+
+> Why V−1 passes? The shortest path between any two nodes uses at most V−1 edges, so V−1 full rounds of relaxation are enough to guarantee every shortest path has been found.
+
+#### 3. Example weighted graph (has a negative edge, no negative cycle)
+
+```
+A -> B (4)
+A -> C (5)
+B -> C (-3)
+B -> D (2)
+C -> D (4)
+```
+
+#### 4. Trace, starting from A (V = 4, so 3 passes needed in theory)
+
+`dist before: A=0, B=∞, C=∞, D=∞`
+
+**Pass 1** (relax every edge once, in order A→C, A→B, B→C, C→D, B→D):
+
+| Edge | Update | New dist |
+|---|---|---|
+| A→C | dist C = min(∞, 0+5) | C = 5 |
+| A→B | dist B = min(∞, 0+4) | B = 4 |
+| B→C | dist C = min(5, 4-3=1) | **C = 1** ← improved using B! |
+| C→D | dist D = min(∞, 1+4) | D = 5 |
+| B→D | dist D = min(5, 4+2=6) | D = 5 (no change, 6 is worse) |
+
+**After Pass 1:** A=0, B=4, C=1, D=5
+
+**Pass 2:** no distance improves further — the algorithm has effectively converged already (it may take up to V−1 passes in the worst case, but can finish earlier).
+
+**Final shortest distances from A:** A=0, B=4, C=1, D=5
+
+> **Note:** Dijkstra would have **wrongly** finalized C=5 (via A→C directly) before ever discovering the cheaper path A→B→C (4-3=1), because Dijkstra assumes a visited node's distance is final and never revisits it. Bellman-Ford keeps relaxing ALL edges repeatedly, so it correctly finds C=1 even though B was "farther" from A than the direct A→C edge.
+
+```python
+def bellman_ford(edges, vertices, src):
+    dist = {v: float('inf') for v in vertices}
+    dist[src] = 0
+    for _ in range(len(vertices) - 1):
+        for u, v, w in edges:
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+    for u, v, w in edges:                    # extra pass: check cycle
+        if dist[u] + w < dist[v]:
+            raise ValueError("Negative weight cycle detected")
+    return dist
+```
+
+> **Complexity:** O(V × E) — slower than Dijkstra's O((V+E) log V), but it works with negative edges and can detect negative cycles, which Dijkstra cannot do at all.
+
+---
+
+## Question 24
+
+**What is the difference between Dijkstra's and Bellman-Ford's algorithms? When would you need to use Bellman-Ford instead of Dijkstra?**
+
+### Answer
+
+#### 1. Comparison Table
+
+| Point | Dijkstra's Algorithm | Bellman-Ford Algorithm |
+|---|---|---|
+| Approach | Greedy — always picks the nearest unvisited node | Dynamic programming — relaxes **all** edges, repeatedly |
+| Negative edge weights | **Not allowed** (gives wrong answers if present) | Allowed and handled correctly |
+| Negative cycle detection | Cannot detect / breaks | **Can** detect a negative cycle |
+| Time complexity | O((V + E) log V) with a min-heap — faster | O(V × E) — slower |
+| Typical use | GPS/maps, network routing with non-negative weights | Currency arbitrage detection, graphs that may have negative weights (e.g., gains/losses) |
+
+#### 2. Why does Dijkstra fail with negative edges?
+
+Dijkstra's core assumption is: once a node is visited (removed from the priority queue with its "final" distance), that distance can **never** be improved later. This is true only if all edge weights are non-negative — a longer path can never suddenly become shorter by adding more (non-negative) edges. But with a **negative** edge, a path that currently looks "longer" (so its endpoint hasn't been visited yet) could later turn out to be shorter once that negative edge is used — and Dijkstra has already locked in the wrong (too large) distance for an already-visited node, with no mechanism to revisit it.
+
+#### 3. When to use Bellman-Ford instead of Dijkstra
+
+- The graph has **negative edge weights** (e.g., financial models where some transactions represent a "gain," modeled as a negative cost).
+- You need to check whether a **negative cycle** exists at all (used in arbitrage detection in currency exchange graphs).
+- The graph is small enough that Bellman-Ford's slower O(V×E) is acceptable, and correctness with negative weights matters more than speed.
+
+> **Key line for interview:** "Use Dijkstra when all weights are non-negative — it's faster. Use Bellman-Ford when negative weights are possible, or when you specifically need to detect a negative cycle, which Dijkstra cannot do at all."
+
+---
+
+## Question 25
+
+**What is a Minimum Spanning Tree (MST)? Explain Prim's algorithm and walk through a worked example.**
+
+### Answer
+
+#### 1. What is a Minimum Spanning Tree (MST)?
+
+Given a connected, weighted, **undirected** graph, a Minimum Spanning Tree is a subset of its edges that:
+
+- Connects **all** the vertices together (it's a "spanning" tree).
+- Contains **no cycles** (it's a "tree" — exactly V−1 edges for V vertices).
+- Has the **minimum possible total edge weight** among all such trees.
+
+> **In simple words:** it is like laying the cheapest possible set of cables to connect every house in a neighbourhood to the network, with no redundant/looping connections.
+
+#### 2. How Prim's Algorithm works
+
+Prim's grows the MST one vertex at a time, always adding the **cheapest** edge that connects a **new** vertex to the tree being built so far.
+
+- Start with any one vertex in the MST set.
+- Repeat (V−1 times): among all edges that connect a vertex **already** in the MST to a vertex **not yet** in the MST, pick the one with the **smallest** weight, and add that edge + new vertex to the MST.
+- Stop when all vertices are included.
+
+A min-priority queue is typically used to always find that cheapest "crossing" edge quickly.
+
+#### 3. Example weighted undirected graph
+
+```
+A-B (2), A-C (3), B-C (1), B-D (4), C-D (5), C-E (6), D-E (7)
+```
+
+#### 4. Trace, starting from A
+
+| Step | MST so far | Candidate edges (one end in, one end out) | Pick |
+|---|---|---|---|
+| 1 | {A} | A-B=2, A-C=3 | A-B=2 |
+| 2 | {A,B} | A-C=3, B-C=1, B-D=4 | B-C=1 |
+| 3 | {A,B,C} | A-C=skip (both in), B-D=4, C-D=5, C-E=6 | B-D=4 |
+| 4 | {A,B,C,D} | C-D=skip, C-E=6, D-E=7 | C-E=6 |
+| 5 | {A,B,C,D,E} | — all vertices included, done — | — |
+
+**MST edges chosen:** A-B(2), B-C(1), B-D(4), C-E(6)
+**Total MST weight = 2 + 1 + 4 + 6 = 13**
+
+```python
+import heapq
+
+def prim(graph, start):
+    visited = {start}
+    edges = [(w, start, v) for v, w in graph[start]]
+    heapq.heapify(edges)
+    mst, total = [], 0
+    while edges and len(visited) < len(graph):
+        w, u, v = heapq.heappop(edges)
+        if v in visited:
+            continue
+        visited.add(v)
+        mst.append((u, v, w))
+        total += w
+        for nb, nw in graph[v]:
+            if nb not in visited:
+                heapq.heappush(edges, (nw, v, nb))
+    return mst, total
+```
+
+> **Complexity:** O(E log V) using a min-heap (similar structure to Dijkstra's algorithm — both grow a structure one vertex at a time using a priority queue).
+
+---
+
+## Question 26
+
+**Explain Kruskal's algorithm for finding a Minimum Spanning Tree, including how it avoids cycles using Union-Find. Walk through a worked example.**
+
+### Answer
+
+#### 1. How Kruskal's Algorithm works
+
+Unlike Prim's (which grows one connected tree outward), Kruskal's looks at the **whole graph's edges** at once, sorted from cheapest to most expensive, and greedily picks an edge if it does **not** form a cycle — regardless of which "cluster" it connects to.
+
+- Sort **all** edges by weight, smallest first.
+- Go through the sorted edges one by one: if the two endpoints are **not** already connected (in different components), **add** this edge to the MST and **merge** their components. If they're already connected, **skip** it (adding it would create a cycle).
+- Stop once V−1 edges have been added.
+
+#### 2. Union-Find (Disjoint Set Union) — how cycles are detected
+
+Union-Find quickly answers "are these two nodes already in the same component?" and "merge these two components," both in close to O(1) time (with path compression + union by rank):
+
+- `find(x)` → returns the representative ("root") of x's component.
+- `union(x, y)` → merges x's and y's components.
+
+If `find(u) == find(v)` for an edge `(u,v)`, adding that edge would create a **cycle**, so it is skipped.
+
+```python
+class UnionFind:
+    def __init__(self, nodes):
+        self.parent = {n: n for n in nodes}
+
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])   # path compression
+        return self.parent[x]
+
+    def union(self, x, y):
+        rx, ry = self.find(x), self.find(y)
+        if rx == ry:
+            return False      # already connected -> would form a cycle
+        self.parent[rx] = ry
+        return True
+
+def kruskal(vertices, edges):              # edges = [(w, u, v), ...]
+    edges = sorted(edges)                  # sort by weight
+    uf = UnionFind(vertices)
+    mst, total = [], 0
+    for w, u, v in edges:
+        if uf.union(u, v):                 # True => no cycle, add it
+            mst.append((u, v, w))
+            total += w
+    return mst, total
+```
+
+#### 3. Example (same graph as Question 25)
+
+```
+A-B (2), A-C (3), B-C (1), B-D (4), C-D (5), C-E (6), D-E (7)
+Sorted by weight: B-C=1, A-B=2, A-C=3, B-D=4, C-D=5, C-E=6, D-E=7
+```
+
+#### 4. Trace
+
+| Edge (sorted) | `find(u)==find(v)`? | Action | MST so far |
+|---|---|---|---|
+| B-C = 1 | No (different) | **ADD** (union B,C) | {B-C} |
+| A-B = 2 | No (A alone) | **ADD** (union A,B) | {B-C, A-B} |
+| A-C = 3 | Yes (A,B,C joined) | **SKIP** — cycle! | (unchanged) |
+| B-D = 4 | No (D alone) | **ADD** (union B,D) | {B-C, A-B, B-D} |
+| C-D = 5 | Yes (all joined) | **SKIP** — cycle! | (unchanged) |
+| C-E = 6 | No (E alone) | **ADD** (union C,E) | {B-C, A-B, B-D, C-E} |
+| D-E = 7 | Yes (all joined) | **SKIP** — cycle! | — stop, 4 edges done — |
+
+**MST edges chosen:** B-C(1), A-B(2), B-D(4), C-E(6)
+**Total MST weight = 1 + 2 + 4 + 6 = 13** (same total as Prim's — there can be more than one valid MST, but the minimum total weight is always the same.)
+
+> **Complexity:** O(E log E) for sorting the edges, plus O(E) nearly-O(1) Union-Find operations → overall O(E log E).
+
+---
+
+## Question 27
+
+**What is the difference between Prim's and Kruskal's algorithms, and when would you prefer one over the other?**
+
+### Answer
+
+#### 1. Comparison Table
+
+| Point | Prim's Algorithm | Kruskal's Algorithm |
+|---|---|---|
+| Approach | Grows **one** tree outward, vertex by vertex | Picks cheapest edges globally, across the **whole** graph at once |
+| Data structure used | Min-priority queue (min-heap) | Sort edges + Union-Find (DSU) |
+| Works well on | **Dense** graphs (many edges) | **Sparse** graphs (fewer edges) |
+| Time complexity | O(E log V) with a heap | O(E log E) (dominated by the sort) |
+| Needs graph connected upfront? | Connected (starts from one node and must reach all others) | Works even while initially disconnected (naturally only connects what it can) |
+| Similar in spirit to | Dijkstra's algorithm (greedy, priority-queue based) | Finding connected components / cycle detection via Union-Find |
+
+#### 2. When to prefer which
+
+- Prefer **Prim's** when the graph is **dense** (close to V² edges) — its O(E log V) stays efficient because E and V are close in scale, and growing outward from one vertex avoids the cost of sorting every single edge upfront.
+- Prefer **Kruskal's** when the graph is **sparse** (relatively few edges) — sorting a smaller edge list is cheap, and Union-Find gives nearly O(1) cycle checks, making O(E log E) very fast when E is small.
+- Prefer **Kruskal's** when edges are given as a plain **list** upfront (e.g., read from a file of "connect city X to city Y with cost Z") rather than as an adjacency structure — it's a more natural fit.
+- Prefer **Prim's** when you need to grow the MST incrementally from a specific starting point, or when the graph is given as an adjacency list/matrix rather than an edge list.
+
+> **Key line for interview:** "Both Prim's and Kruskal's are greedy algorithms that always produce the same minimum total weight (though possibly different edge sets if there are ties). Prim's grows outward from one vertex using a priority queue — better for dense graphs. Kruskal's sorts all edges and uses Union-Find to avoid cycles — better for sparse graphs or when edges are already given as a list."
+
+---
+
+## Question 28
+
+**Explain Bubble Sort, Selection Sort, and Insertion Sort. Trace each one step by step on the same example array, and compare their time and space complexity.**
+
+### Answer
+
+**Example array used for all three:** `[5, 3, 8, 4, 2]`
+
+#### 1. Bubble Sort
+
+Idea: repeatedly compare **adjacent** elements and swap them if the left one is bigger. The largest element "bubbles up" to the end after each full pass.
+
+> **In simple words:** it's like bubbles rising to the top of water — the biggest value keeps moving to the right, one swap at a time.
+
+**Step-by-step trace:**
+
+| Pass | Comparisons | Result |
+|---|---|---|
+| 1 | (5,3)→swap, (5,8)→no, (8,4)→swap, (8,2)→swap | `[3,5,4,2,8]` — 8 in final spot |
+| 2 | (3,5)→no, (5,4)→swap, (5,2)→swap | `[3,4,2,5,8]` — 5 in final spot |
+| 3 | (3,4)→no, (4,2)→swap | `[3,2,4,5,8]` — 4 in final spot |
+| 4 | (3,2)→swap | `[2,3,4,5,8]` — **done** |
+
+```python
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n - 1):
+        for j in range(n - 1 - i):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+    return arr
+```
+
+> **Complexity:** Worst/Average O(n²), Best O(n) (already sorted, with an early-exit optimization). Space O(1) — in-place. **Stable:** Yes.
+
+#### 2. Selection Sort
+
+Idea: find the **smallest** element in the unsorted part of the array, and swap it into the first unsorted position.
+
+> **In simple words:** like picking the smallest card from a spread-out hand and placing it at the front, one card at a time.
+
+**Step-by-step trace:**
+
+| Pass | Unsorted part scanned | Min found | Result |
+|---|---|---|---|
+| 1 | `[5,3,8,4,2]` | 2 (index 4) | swap with index 0 → `[2,3,8,4,5]` |
+| 2 | `[3,8,4,5]` | 3 (already at index 1) | no swap → `[2,3,8,4,5]` |
+| 3 | `[8,4,5]` | 4 (index 3) | swap with index 2 → `[2,3,4,8,5]` |
+| 4 | `[8,5]` | 5 (index 4) | swap with index 3 → `[2,3,4,5,8]` — **done** |
+
+```python
+def selection_sort(arr):
+    n = len(arr)
+    for i in range(n - 1):
+        min_idx = i
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    return arr
+```
+
+> **Complexity:** O(n²) in **all** cases (best, average, worst) — it always scans the remaining unsorted part to find the minimum, even on a sorted array. Space O(1) — in-place. **Stable:** No.
+
+#### 3. Insertion Sort
+
+Idea: build up a **sorted** portion at the front of the array, one element at a time, by inserting each new element into its correct position among the already-sorted elements.
+
+> **In simple words:** like sorting playing cards in your hand — you pick up one new card and slide it into the correct spot among the cards you're already holding, sorted.
+
+**Step-by-step trace:**
+
+| Step | Sorted part | Insert | Action | Result |
+|---|---|---|---|---|
+| Start | `[5]` | — | — | `[5 \| 3,8,4,2]` |
+| 1 | `[5]` | 3 | 3<5 → shift 5 right | `[3,5 \| 8,4,2]` |
+| 2 | `[3,5]` | 8 | 8>5 → stays | `[3,5,8 \| 4,2]` |
+| 3 | `[3,5,8]` | 4 | 8>4, 5>4 shift; 3<4 stop | `[3,4,5,8 \| 2]` |
+| 4 | `[3,4,5,8]` | 2 | 8,5,4,3 all >2, shift all | `[2,3,4,5,8]` — **done** |
+
+```python
+def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+    return arr
+```
+
+> **Complexity:** Worst/Average O(n²), Best O(n) (already-sorted array — each element needs only one comparison). Space O(1) — in-place. **Stable:** Yes. Also very efficient for small or nearly-sorted arrays, which is why it's used inside hybrid sorts like Timsort (Python's built-in sort) and Introsort.
+
+#### 4. Summary Table
+
+| Sort | Best | Average | Worst | Space | Stable? |
+|---|---|---|---|---|---|
+| Bubble | O(n) | O(n²) | O(n²) | O(1) | Yes |
+| Selection | O(n²) | O(n²) | O(n²) | O(1) | No |
+| Insertion | O(n) | O(n²) | O(n²) | O(1) | Yes |
+
+> **Key line for interview:** "All three are O(n²) comparison sorts with O(1) space, mainly used for small or teaching purposes. Insertion sort is the most practical of the three — it's adaptive (O(n) on near-sorted data) and is actually used inside real hybrid sorting algorithms for small sub-arrays."
+
+---
+
+## Question 29
+
+**Explain Merge Sort and Quick Sort. Trace each one step by step on an example array, and compare their time/space complexity and stability.**
+
+### Answer
+
+#### 1. Merge Sort (Divide and Conquer)
+
+Idea: **divide** the array into two halves, recursively sort each half, then **merge** the two sorted halves back together into one sorted array.
+
+> **In simple words:** split the problem into smaller identical problems, solve each small one, then combine the answers.
+
+**Example array:** `[5, 3, 8, 4, 2, 7, 1, 6]`
+
+**Step-by-step trace:**
+
+```
+Divide:  [5,3,8,4]            [2,7,1,6]
+Divide:  [5,3]  [8,4]         [2,7]  [1,6]
+Divide:  [5][3] [8][4]        [2][7] [1][6]   <- base case, size 1
+```
+
+| Merge step | Result |
+|---|---|
+| `[5]+[3]` | `[3,5]` |
+| `[8]+[4]` | `[4,8]` |
+| `[2]+[7]` | `[2,7]` |
+| `[1]+[6]` | `[1,6]` |
+| `[3,5]+[4,8]` | `[3,4,5,8]` |
+| `[2,7]+[1,6]` | `[1,2,6,7]` |
+| `[3,4,5,8]+[1,2,6,7]` | `[1,2,3,4,5,6,7,8]` — **fully sorted** |
+
+```python
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)
+
+def merge(left, right):
+    result, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i]); i += 1
+        else:
+            result.append(right[j]); j += 1
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
+```
+
+> **Complexity:** O(n log n) in **all** cases (best, average, worst). Space O(n) extra — needs a separate array to merge into (not in-place). **Stable:** Yes.
+
+#### 2. Quick Sort (Divide and Conquer, different strategy)
+
+Idea: pick a **pivot** element, **partition** the array so everything smaller than the pivot goes to its left and everything bigger goes to its right, then recursively quicksort each side. Unlike merge sort, there's no separate "merge" step — once both sides are sorted, the array is already sorted in place.
+
+> **In simple words:** pick one card as a reference, split the rest into "smaller" and "bigger" piles around it, then repeat on each pile.
+
+**Example array:** `[4, 2, 7, 1, 9, 3]` (pivot = last element each time)
+
+**Step-by-step trace (high-level — partition around pivot, then recurse):**
+
+| Call | Pivot | < pivot | ≥ pivot | Rearranged |
+|---|---|---|---|---|
+| 1: `[4,2,7,1,9,3]` | 3 | `[2,1]` | `[4,7,9]` | `[2,1, 3 ,4,7,9]` (3 now in its final spot) |
+| 2 (left `[2,1]`) | 1 | `[]` | `[2]` | `[1, 2]` (both sorted) |
+| 3 (right `[4,7,9]`) | 9 | `[4,7]` | `[]` | recurse into `[4,7]`... |
+| 3a (`[4,7]`) | 7 | `[4]` | `[]` | `[4, 7]` (sorted) → combine: `[4,7,9]` |
+
+**Combine everything:** `[1,2] + [3] + [4,7,9] = [1,2,3,4,7,9]` — **sorted**
+
+```python
+def quick_sort(arr, low=0, high=None):
+    if high is None:
+        high = len(arr) - 1
+    if low < high:
+        p = partition(arr, low, high)
+        quick_sort(arr, low, p - 1)
+        quick_sort(arr, p + 1, high)
+    return arr
+
+def partition(arr, low, high):
+    pivot = arr[high]
+    i = low - 1
+    for j in range(low, high):
+        if arr[j] < pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+```
+
+> **Complexity:** Average O(n log n) — pivot splits the array roughly in half each time. **Worst** O(n²) — happens when the pivot is always the smallest or largest element (e.g., an already-sorted array with last-element pivot). Space O(log n) — just the recursion stack (in-place partitioning, no extra array). **Stable:** No.
+
+#### 3. Comparison Table
+
+| Sort | Best | Average | Worst | Space | Stable? |
+|---|---|---|---|---|---|
+| Merge Sort | O(n log n) | O(n log n) | O(n log n) | O(n) | Yes |
+| Quick Sort | O(n log n) | O(n log n) | O(n²) | O(log n) | No |
+
+> **Key line for interview:** "Merge sort **guarantees** O(n log n) every time but needs O(n) extra space and is stable — good when stability or a guaranteed bound matters (e.g., sorting linked lists, external sorting). Quick sort is usually **faster in practice** (less memory overhead, good cache locality, in-place) but can degrade to O(n²) on bad pivot choices — mitigated in real libraries using random or median-of-three pivot selection."
+
+---
+
+## Question 30
+
+**Explain Counting Sort, Radix Sort, and Bucket Sort. Trace each one step by step on an example array, and explain when a non-comparison sort is preferred over a comparison-based sort.**
+
+### Answer
+
+#### 1. Counting Sort
+
+Idea: works when elements are **integers** within a small, known range. Count how many times each value appears, then rebuild the array directly from those counts — no comparisons between elements at all.
+
+> **In simple words:** like sorting exam scores (0 to 100) by just counting how many students got each score, then listing them in order.
+
+**Example array:** `[4, 2, 2, 8, 3, 3, 1]` (range: 1 to 8)
+
+**Step-by-step trace:**
+
+| Value | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Count | 1 | 2 | 2 | 1 | 0 | 0 | 0 | 1 |
+
+Rebuild output by going through counts in order: one 1, two 2s, two 3s, one 4, one 8 → `[1,2,2,3,3,4,8]` — **sorted**
+
+```python
+def counting_sort(arr, max_val):
+    count = [0] * (max_val + 1)
+    for x in arr:
+        count[x] += 1
+    output = []
+    for value, c in enumerate(count):
+        output.extend([value] * c)
+    return output
+```
+
+> **Complexity:** Time O(n + k), where k = range of values. Space O(n + k). Not a comparison sort, so it can beat the O(n log n) comparison-sort lower bound — but **only** works well when k is not much bigger than n.
+
+#### 2. Radix Sort
+
+Idea: sort multi-digit numbers **digit by digit**, starting from the least significant digit, using a **stable** sort (usually Counting Sort) as a sub-routine for each digit position.
+
+> **In simple words:** like sorting mail first by the last digit of a PIN code, then re-sorting (keeping ties in order) by the next digit, and so on, until the most significant digit — the mail ends up fully sorted.
+
+**Example array:** `[170, 45, 75, 90, 802, 24, 2, 66]`
+
+**Step-by-step trace:**
+
+| Pass | Sort by | Result |
+|---|---|---|
+| 1 | Units digit (stable) | `[170, 90, 802, 2, 24, 45, 75, 66]` |
+| 2 | Tens digit (stable) | `[802, 2, 24, 45, 66, 170, 75, 90]` |
+| 3 | Hundreds digit (stable) | `[2, 24, 45, 66, 75, 90, 170, 802]` — **fully sorted** |
+
+> **Complexity:** O(d × (n + k)), where d = number of digits, k = base (usually 10). Since d is small and fixed, this is effectively **O(n)** — faster than any O(n log n) comparison sort for large arrays of fixed-size integers. Space: O(n + k).
+
+#### 3. Bucket Sort
+
+Idea: distribute elements into several "buckets" based on their value range, sort each (small) bucket individually (e.g., with insertion sort), then concatenate all buckets in order.
+
+> **In simple words:** like sorting letters by the first letter of the recipient's name into pigeonholes (A-bin, B-bin, ...), then sorting the few letters within each pigeonhole by hand.
+
+**Example array** (values between 0 and 1): `[0.78, 0.17, 0.39, 0.26, 0.72, 0.94, 0.21, 0.12, 0.23, 0.68]`
+
+**Step-by-step trace** (10 buckets, ranges `[0.0-0.1)`, `[0.1-0.2)`, ...):
+
+| Bucket | Elements (before sort) | Sorted |
+|---|---|---|
+| 1 | `[0.17, 0.12]` | `[0.12, 0.17]` |
+| 2 | `[0.26, 0.21, 0.23]` | `[0.21, 0.23, 0.26]` |
+| 3 | `[0.39]` | `[0.39]` |
+| 6 | `[0.68]` | `[0.68]` |
+| 7 | `[0.78, 0.72]` | `[0.72, 0.78]` |
+| 9 | `[0.94]` | `[0.94]` |
+
+**Concatenate all buckets in order (0 to 9):**
+`[0.12, 0.17, 0.21, 0.23, 0.26, 0.39, 0.68, 0.72, 0.78, 0.94]` — **fully sorted**
+
+> **Complexity:** Average O(n + n²/k), roughly O(n) when data is spread evenly across k buckets. Worst case O(n²) if all elements land in a single bucket. Space: O(n + k).
+
+#### 4. When to prefer a non-comparison sort over a comparison-based sort
+
+Comparison-based sorts (merge, quick, heap, etc.) have a proven lower bound of **O(n log n)** — they cannot go faster, because they must make enough comparisons to distinguish all n! possible orderings. Non-comparison sorts sidestep this by using the **values** themselves (counting, digit extraction, or range bucketing) instead of comparing pairs — achieving O(n) or close to it, but only under specific conditions:
+
+| Sort | Best suited for |
+|---|---|
+| Counting Sort | Integers in a small, known range (e.g., exam scores 0-100, ages 0-120) |
+| Radix Sort | Fixed-length integers or strings (e.g., phone numbers, ZIP codes, employee IDs) |
+| Bucket Sort | Data roughly uniformly distributed over a known range (e.g., floats between 0 and 1) |
+
+If the data doesn't fit these conditions (arbitrary objects, unknown or huge range, custom comparison logic), a comparison-based sort like merge sort or quick sort is the safer, more general-purpose choice.
+
+> **Key line for interview:** "Comparison sorts are limited to O(n log n) in theory; counting, radix, and bucket sort beat that bound by exploiting the structure of the **data itself** (small range, fixed digits, or uniform distribution) instead of comparing elements — but they only work well when that structure actually exists in the data."
+
+---
+
+## Question 31
+
+**What is Backtracking? Explain the general approach and illustrate it with the N-Queens problem, including a worked example.**
+
+### Answer
+
+#### 1. What is Backtracking?
+
+Backtracking is a problem-solving technique that builds a solution **piece by piece**, and the moment a partial solution is found to be invalid (cannot possibly lead to a correct full solution), it **abandons** that piece immediately and goes back ("backtracks") to try a different choice — instead of wasting time exploring further down a doomed path.
+
+> **In simple words:** it is like solving a maze — you try a path, and the instant you hit a dead end, you walk back to the last junction and try a different turn, instead of continuing to bang into the wall.
+
+Backtracking is essentially **DFS** over a "decision tree" of choices, with **pruning**: at every step we check "is this choice still valid?" and skip whole subtrees that can never succeed.
+
+**The general pattern** (used in every backtracking problem):
+
+```python
+def backtrack(partial_solution):
+    if partial_solution is COMPLETE:
+        record/return it
+        return
+    for choice in all_possible_next_choices:
+        if choice is VALID given partial_solution:
+            make the choice (add it to partial_solution)
+            backtrack(partial_solution)      # recurse / explore deeper
+            undo the choice (remove it)      # <-- the backtrack step
+```
+
+#### 2. N-Queens Problem
+
+**Problem:** place N queens on an N×N chessboard so that no two queens attack each other — meaning no two queens share the same **row**, **column**, or **diagonal**.
+
+**Approach:** place queens one row at a time. For the current row, try every column; if placing a queen there doesn't conflict with any queen already placed in an earlier row (checked via column and both diagonals), place it and recurse to the next row. If a row has no valid column left, backtrack — remove the queen placed in the **previous** row and try its next option instead.
+
+```python
+def is_safe(board, row, col, n):
+    for r in range(row):                       # check all placed queens
+        c = board[r]
+        if c == col:                            # same column
+            return False
+        if abs(c - col) == abs(r - row):        # same diagonal
+            return False
+    return True
+
+def solve_n_queens(n):
+    board = [-1] * n                            # board[row] = column of queen
+    solutions = []
+
+    def backtrack(row):
+        if row == n:                            # all queens placed -> solution!
+            solutions.append(board[:])
+            return
+        for col in range(n):
+            if is_safe(board, row, col, n):
+                board[row] = col                # CHOOSE
+                backtrack(row + 1)               # EXPLORE
+                board[row] = -1                  # UN-CHOOSE (backtrack)
+
+    backtrack(0)
+    return solutions
+```
+
+#### 3. Worked Example (N = 4)
+
+| Step | Action |
+|---|---|
+| Row 0 | try col 0 → no conflicts yet → place queen at (0,0) |
+| Row 1 | col 0 → same column, skip; col 1 → diagonal with (0,0), skip; col 2 → **safe** → place at (1,2) |
+| Row 2 | col 0,1,2,3 → all conflict with (0,0) or (1,2) → **backtrack** to row 1 |
+| Row 1 | try next option, col 3 → **safe** → place at (1,3) |
+| Row 2 | col 1 → **safe** (no conflict with (0,0) or (1,3)) → place at (2,1) |
+| Row 3 | all columns conflict → **backtrack** further, retry, until a valid solution is found |
+
+**Final solution** (one of two for N=4): `board = [1, 3, 0, 2]` — meaning queens at (row0,col1), (row1,col3), (row2,col0), (row3,col2)
+
+```
+. Q . .
+. . . Q
+Q . . .
+. . Q .
+```
+
+> **Complexity:** Worst-case Time O(N!) (without pruning it would be Nᴺ, but column/diagonal checks prune huge portions of the tree early). Space: O(N) for the board array and O(N) for the recursion depth.
+
+> **Key line for interview:** "Backtracking = DFS + pruning. We make a choice, recurse deeper assuming it's valid, and the moment we can't go further (or finish and want more solutions), we undo that choice and try the next option. N-Queens is the classic teaching example because the 'safe to place here?' check makes the pruning very clear."
+
+---
+
+## Question 32
+
+**How does backtracking generate all Subsets and all Permutations of a set, and how is it used to solve a Sudoku puzzle? Explain with examples.**
+
+### Answer
+
+#### 1. Generating all Subsets (Power Set) using Backtracking
+
+Idea: for each element, there are exactly **two** choices — **include** it in the current subset, or **exclude** it — and we explore both choices recursively. This naturally produces all 2ⁿ subsets.
+
+**Example:** `set = [1, 2, 3]`
+
+```python
+def subsets(nums):
+    result = []
+    path = []
+
+    def backtrack(index):
+        if index == len(nums):
+            result.append(path[:])              # record the complete subset
+            return
+        path.append(nums[index])                # CHOOSE: include nums[index]
+        backtrack(index + 1)
+        path.pop()                                # UN-CHOOSE (backtrack)
+        backtrack(index + 1)                      # CHOOSE: exclude nums[index]
+
+    backtrack(0)
+    return result
+
+print(subsets([1, 2, 3]))
+# [[1,2,3],[1,2],[1,3],[1],[2,3],[2],[3],[]]   (8 = 2³ subsets)
+```
+
+**Trace** (simplified), starting with `path=[]`:
+
+```
+include 1 -> [1]
+  include 2 -> [1,2]
+    include 3 -> [1,2,3]  <- record, then backtrack (remove 3)
+    exclude 3 -> [1,2]    <- record, then backtrack (remove 2)
+  exclude 2 -> [1]
+    include 3 -> [1,3]    <- record, backtrack
+    exclude 3 -> [1]      <- record, backtrack (remove 1)
+exclude 1 -> []
+  ... (same pattern for 2 and 3, ending with [] recorded)
+```
+
+#### 2. Generating all Permutations using Backtracking
+
+Idea: build the permutation one position at a time. At each position, try every **unused** element; place it, recurse to fill the next position, then **undo** (remove it, mark unused again) to try a different element in that position.
+
+**Example:** `set = [1, 2, 3]`
+
+```python
+def permutations(nums):
+    result = []
+    path = []
+    used = [False] * len(nums)
+
+    def backtrack():
+        if len(path) == len(nums):
+            result.append(path[:])               # complete permutation
+            return
+        for i in range(len(nums)):
+            if not used[i]:
+                path.append(nums[i])             # CHOOSE
+                used[i] = True
+                backtrack()                       # EXPLORE
+                path.pop()                          # UN-CHOOSE (backtrack)
+                used[i] = False
+
+    backtrack()
+    return result
+
+print(permutations([1, 2, 3]))
+# [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]   (6 = 3! permutations)
+```
+
+**Trace** (simplified), starting with `path=[]`:
+
+```
+choose 1 -> [1]
+  choose 2 -> [1,2]
+    choose 3 -> [1,2,3]  <- record, backtrack (remove 3)
+  (no more unused)        backtrack (remove 2)
+  choose 3 -> [1,3]
+    choose 2 -> [1,3,2]  <- record, backtrack all the way to []
+choose 2 -> [2]  ... (same pattern) ...
+choose 3 -> [3]  ... (same pattern) ...
+```
+
+#### 3. Sudoku Solver using Backtracking
+
+Idea: find the next **empty** cell; try placing digits 1-9 one at a time; for each digit, check if it's **valid** (not already used in the same row, column, or 3×3 box); if valid, place it and recurse to solve the rest of the board; if the recursive call ever fails (no digit works for some later cell), **undo** the current digit (set the cell back to empty) and try the next digit. If no digit works for the current cell, return `False` to trigger backtracking at the **previous** cell.
+
+```python
+def is_valid(board, row, col, num):
+    for i in range(9):
+        if board[row][i] == num or board[i][col] == num:
+            return False
+    box_row, box_col = (row // 3) * 3, (col // 3) * 3
+    for r in range(box_row, box_row + 3):
+        for c in range(box_col, box_col + 3):
+            if board[r][c] == num:
+                return False
+    return True
+
+def solve_sudoku(board):
+    for row in range(9):
+        for col in range(9):
+            if board[row][col] == 0:              # empty cell found
+                for num in range(1, 10):
+                    if is_valid(board, row, col, num):
+                        board[row][col] = num      # CHOOSE
+                        if solve_sudoku(board):    # EXPLORE
+                            return True
+                        board[row][col] = 0        # UN-CHOOSE (backtrack)
+                return False                        # no digit worked -> backtrack
+    return True                                     # no empty cells left -> SOLVED
+```
+
+#### 4. Summary — the common backtracking pattern across all three
+
+| Problem | "Choices" at each step | Base case (solution found) |
+|---|---|---|
+| Subsets | Include or exclude the element | Reached the end of the list |
+| Permutations | Pick any unused element | Path length == n |
+| Sudoku | Try digits 1-9 in an empty cell | No empty cells remain |
+| N-Queens | Try each column in current row | All N rows filled |
+
+> **Key line for interview:** "Every backtracking problem follows the same shape: **choose** a next step, check if it's still valid (pruning), **explore** deeper by recursing, and **un-choose** (undo) to try the next option if this path doesn't pan out or we want all solutions, not just one. Subsets and permutations differ only in what counts as a 'choice' at each step; Sudoku and N-Queens add a validity check before each choice to prune invalid branches early."
+
+---
+
+## Question 33
+
+**How do you choose the right data structure for a given problem? Walk through the decision-making process with examples of common scenarios.**
+
+### Answer
+
+#### 1. The general decision-making process
+
+Before picking a data structure, ask these questions about the problem:
+
+- What **operations** happen most often? (read by index, search, insert/delete at front/back/middle, range queries, "give me the min/max")
+- Does **order** matter? Do you need the data sorted, or in a specific sequence (arrival order, priority order)?
+- Is the **size** fixed or does it change a lot?
+- Do you need to find things by a **key** quickly, or by **relationship** (connections between items)?
+- What are the **memory** constraints?
+
+The answers point almost directly at the right structure — most interview "design X" questions are really just this checklist in disguise.
+
+#### 2. Decision Table (requirement → structure → why)
+
+| Requirement | Best Structure | Why |
+|---|---|---|
+| Fast access by index/position | Array | O(1) direct indexing |
+| Frequent insert/delete at both ends | Deque / Linked List | O(1) at either end, no shifting |
+| "Last one in, first one out" (undo, matching brackets, call stack) | Stack | O(1) push/pop, LIFO matches the problem's natural order |
+| "First one in, first one out" (scheduling, BFS, buffering) | Queue | O(1) enqueue/dequeue, FIFO matches the problem's order |
+| Fast lookup by key, order doesn't matter | Hash Table | O(1) average search/insert/delete |
+| Need sorted order + range queries + frequent updates | Balanced BST (AVL / Red-Black) | O(log n) search/insert/delete while staying sorted |
+| Repeatedly need the current min/max, or "process by priority" | Heap / Priority Queue | O(log n) insert, O(1) peek, O(log n) extract min/max |
+| Prefix search / autocomplete | Trie | Shares common prefixes, O(L) lookup (L = word length) |
+| Relationships/connections between entities (people, cities, pages) | Graph | Naturally models "who connects to whom" |
+
+#### 3. Worked Examples (common interview "design" questions)
+
+**a) "Design an LRU (Least Recently Used) Cache with O(1) get/put"**
+Need: O(1) lookup by key AND O(1) "move to most-recently-used."
+→ **Hash Map** (key → node) + **Doubly Linked List** (maintains recency order, O(1) move-to-front and O(1) remove-from-end).
+
+**b) "Build an autocomplete / spell-checker feature"**
+Need: fast prefix matching across many words.
+→ **Trie** (each path from root = a prefix; walking down the Trie for a typed prefix instantly gives all matching words).
+
+**c) "Show the top-K highest scores in a live leaderboard"**
+Need: repeatedly know the K largest values as new scores arrive.
+→ **Min-Heap of size K** (keep only the K largest seen so far; O(log K) per update instead of re-sorting everything).
+
+**d) "Suggest 'people you may know' on a social network"**
+Need: explore connections, degrees of separation.
+→ **Graph + BFS** (friends-of-friends = BFS one or two levels deep from the current user).
+
+**e) "Detect if a set of course prerequisites has a valid order"**
+Need: detect cycles, produce a valid sequence.
+→ **Graph + DFS** (cycle detection) + **Topological Sort**.
+
+> **Key line for interview:** "Start from the **operations** the problem needs most (not the data itself) — if it's 'fast lookup,' think hash table; if it's 'sorted + changing,' think balanced BST; if it's 'priority order,' think heap; if it's 'connections,' think graph. Most real design questions are solved by combining two simple structures (like Hash Map + Doubly Linked List for LRU cache) rather than inventing something exotic."
+
+---
+
+## Question 34
+
+**How do core data structures (arrays, linked lists, stacks, queues, trees, heaps, hash tables, graphs) map to real-world systems like databases, operating systems, and caches? Give concrete examples.**
+
+### Answer
+
+Data structures aren't just interview topics — they are the actual building blocks inside the real software systems we use every day.
+
+#### 1. In Databases
+
+| Structure | Real-world use | Why |
+|---|---|---|
+| B-Tree / B+ Tree | Table indexes in MySQL (InnoDB), PostgreSQL, Oracle | Keeps data **sorted** (fast range queries like `age BETWEEN 20 AND 30`); high branching factor means very few disk reads for millions of rows |
+| B+ Tree's linked leaf nodes | Sequential range scans | Leaves form a linked list, so "next 10 rows" doesn't require walking the tree again |
+| Hash Index | Exact-match lookups (Postgres hash indexes, Redis, Memcached) | O(1) average lookup when you don't need range queries or sorted order |
+| Linked List (circular, doubly) | Database buffer pool (LRU page replacement) | Decides which disk pages to evict from memory first |
+
+#### 2. In Operating Systems
+
+| Structure | Real-world use | Why |
+|---|---|---|
+| Queue | CPU ready queue (Round Robin), I/O request queues, print spooler | Documents/processes handled in the order submitted |
+| Stack | Function call stack, compiler expression evaluation, "Undo" in editors | Every function call pushes a stack frame (local vars, return address) |
+| Tree (B-tree/H-tree variants) | File system directory structures (NTFS B-trees, ext4 H-trees) | Fast file lookup by name even in huge folders |
+| Graph | Deadlock detection ("resource allocation graph") | A cycle in the graph means processes are waiting on each other → deadlock |
+| Priority Queue / Heap | Priority-based process scheduling | Higher-priority process is always picked next |
+
+#### 3. In Caches & Networking
+
+| Structure | Real-world use | Why |
+|---|---|---|
+| Hash Map + Doubly Linked List | LRU Cache (Redis, CDNs, browser caches) | O(1) get/put while maintaining recency order |
+| Trie | IP routing tables (longest prefix matching), autocomplete, spell-check | Shares common prefixes, fast lookup by prefix |
+| Bloom Filter (bit array + hash functions) | Cassandra, HBase — "is this key definitely NOT in storage?" | Checked BEFORE an expensive disk read, saving huge I/O |
+| Graph | Social networks (Facebook's social graph), Google Maps routing, recommendation engines | These systems are literally graphs under the hood (shortest path = Dijkstra/A*) |
+
+#### 4. Summary Table
+
+| Data Structure | Real-world System Example |
+|---|---|
+| Array | Image pixel grids, fixed-size lookup tables |
+| Linked List | LRU buffer pool pages (DB), browser history |
+| Stack | Function call stack, compiler expression eval, "Undo" feature |
+| Queue | CPU ready queue, print spooler, message queues (Kafka/RabbitMQ) |
+| Hash Table | Database hash indexes, Redis/Memcached, OS/compiler symbol tables |
+| Tree (B-Tree/B+Tree) | Database table indexes, file system directory structures |
+| Heap/Priority Queue | OS process scheduling, Dijkstra's algorithm, top-K leaderboard systems |
+| Trie | IP routing tables, autocomplete, spell-check |
+| Graph | Social networks, Google Maps routing, recommendation engines, deadlock detection |
+| Bloom Filter | Fast "definitely not present" checks before disk lookups (Cassandra, HBase) |
+
+> **Key line for interview:** "Data structures aren't abstract — a database index **is** a B+ tree, an LRU cache **is** a hash map plus a doubly linked list, and OS scheduling **is** a queue or priority queue. Framing an interview answer around a real system (e.g., 'this is exactly how MySQL indexes a primary key') shows you understand not just the structure, but why it was chosen for that system."
