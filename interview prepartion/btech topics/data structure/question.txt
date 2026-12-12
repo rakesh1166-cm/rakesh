@@ -1015,6 +1015,41 @@ Recursion tree for fib(5) (shows branching and REPEATED work):
 Notice fib(3), fib(2), fib(1) are computed MULTIPLE times — this
 overlapping work is why naive recursive Fibonacci is so slow.
 
+How Many Total Calls (Nodes) Does fib(n) Make?
+Every box in the recursion tree above is one function call. Counting
+them by hand works for small n, but there's a closed-form shortcut.
+
+Deriving it: Let Calls(n) = total number of calls made by fib(n),
+counting itself.
+  - Base cases: Calls(0) = 1, Calls(1) = 1 (a single call, no children).
+  - Recursive case (n >= 2): Calls(n) = 1 + Calls(n-1) + Calls(n-2) —
+    the call itself, plus every call made by its two subtrees.
+
+Solving this recurrence gives the closed form:
+
+   Calls(n) = 2 * F(n+1) - 1
+
+where F is the standard Fibonacci sequence (F(0)=0, F(1)=1, F(2)=1,
+F(3)=2, F(4)=3, F(5)=5, F(6)=8, ...).
+
+Verify with fib(5): F(6) = 8 -> Calls(5) = 2*8 - 1 = 15. Counting every
+box in the recursion tree drawn above gives exactly 15 nodes. (Matches!)
+
+   n | F(n+1) | Calls(n) = 2*F(n+1) - 1
+   --+--------+--------------------------
+   0 | 1      | 1
+   1 | 1      | 1
+   2 | 2      | 3
+   3 | 3      | 5
+   4 | 5      | 9
+   5 | 8      | 15
+   6 | 13     | 25
+
+Why this matters: Calls(n) grows exponentially — the same order as
+O(2^n) — which is exactly why naive recursive Fibonacci is slow, and it
+confirms the time complexity below with an exact count instead of just
+a rough upper bound.
+
 Complexity: Time  O(2^n)  — each call branches into 2 more calls, with
                             lots of repeated (overlapping) subproblems.
             Space O(n)    — call stack depth only goes as deep as n

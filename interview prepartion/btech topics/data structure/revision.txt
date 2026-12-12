@@ -67,8 +67,16 @@ Infix expressions=follow  precedence rules  and Associativity rule
 Operator Precedence & Associativity (needed for conversion)=power==>* and /==>+ and -
 what is power associtivity, what is * ,/,+ ,- associtivity
 postfix and prefix ==no need precedence rules  and Associativity rule
-Postfix Expressio==scanning left to right:
+Postfix Expression==scanning left to right:
 infix conversion =scanning the infix expression left to right consider precedence and associtivity rule
-prefix conversion=
-
-
+prefix conversion=scanning the infix expression right to left:
+5.What is Recursion? Explain how it works (base case and recursive case), and illustrate it using three classic problems — Factorial, Fibonacci, and Tower of Hanoi — giving the recurrence relation, a trace/recursion tree, and the time and space complexity for each.
+recursion=function call itself==Breaks the problem into a smaller version of itself
+time complexity of factorial=Recurrence: n! = n * (n-1)! with base case 0! = 1=o(n)
+factorial(5) → factorial(4) → factorial(3) → factorial(2) → factorial(1) → factorial(0)===>O(n).
+factorial and Fibonacci (multiple/branching recursion)=Recurrence: F(n) = F(n-1) + F(n-2) with base cases F(0)=0, F(1)=1
+time complexity of Fibonacci ==?1 + 2 + 4 + … + 2ⁿ⁻¹ = 2ⁿ − 1. That gives O(2ⁿ) as an upper bound.=see tree it growth 1(fib5)+2(fib4, fib3) using formu;;a
+how to calculate fib series= first calculate lower valud f0 and f1 that is given then apply  formulla  F(n) = F(n-1) + F(n-2) with base cases F(0)=0, F(1)=1
+how to calculate total no of nodes =see md file
+Tower of Hanoi (recursion that solves a bigger structural problem)= 2ⁿ - 1 = 2³ - 1 = 7
+summary==time comlexity factorial,towers of hanai,fib series

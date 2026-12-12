@@ -1,0 +1,269 @@
+# Data Structures — MCQ Quiz (Recursion, Stacks)
+
+> Open this file in **Markdown preview** (`Ctrl+Shift+V` in VS Code) so the answers stay hidden until you click **Answer**.
+
+---
+
+## Fibonacci
+
+**1.** How many total nodes are in the naive recursion tree for `fib(5)`? Count the original call and every base-case call.
+
+A. 5
+B. 9
+C. 15
+D. 31
+
+<details>
+<summary>Answer</summary>
+
+**C — 15 calls.** Using `Calls(n) = 2·F(n+1) − 1`: `Calls(5) = 2·F(6) − 1 = 2(8) − 1 = 15`.
+
+</details>
+
+**2.** What value does `fib(6)` return? Use `F(0) = 0`, `F(1) = 1`, and `F(n) = F(n−1) + F(n−2)`.
+
+A. 5
+B. 8
+C. 13
+D. 25
+
+<details>
+<summary>Answer</summary>
+
+**B — 8.** `F(6) = F(5) + F(4) = 5 + 3 = 8`.
+
+</details>
+
+**6.** What is a common Big-O upper bound for naive recursive Fibonacci? Each call to `fib(n)` for `n ≥ 2` computes `fib(n−1)` and `fib(n−2)` without caching.
+
+A. O(log n)
+B. O(n)
+C. O(n²)
+D. O(2ⁿ)
+
+<details>
+<summary>Answer</summary>
+
+**D — O(2ⁿ).** Each call can create two child calls, and the depth is at most n. That makes O(2ⁿ) an upper bound. The tighter bound is Θ(1.618ⁿ) because the n−2 branch reaches its base case sooner.
+
+</details>
+
+---
+
+## Tower of Hanoi
+
+**3.** What is the minimum number of moves needed to transfer 4 disks in the standard three-peg Tower of Hanoi?
+
+A. 7
+B. 8
+C. 15
+D. 16
+
+<details>
+<summary>Answer</summary>
+
+**C — 15 moves.** `2⁴ − 1 = 15`.
+
+</details>
+
+**4.** What is the maximum number of calls on the stack at the same time when solving Tower of Hanoi for 4 disks? Assume the function stops at `n = 0` and count that base-case call.
+
+A. 4
+B. 5
+C. 8
+D. 15
+
+<details>
+<summary>Answer</summary>
+
+**B — 5 calls on the stack.** The deepest path is `4 → 3 → 2 → 1 → 0`.
+
+</details>
+
+**7.** What is the time complexity of the standard recursive Tower of Hanoi solution for `n` disks?
+
+A. O(n)
+B. O(n log n)
+C. O(n²)
+D. O(2ⁿ)
+
+<details>
+<summary>Answer</summary>
+
+**D — O(2ⁿ).** Move n−1 disks, move the largest disk once, then move n−1 disks again. The recurrence is `T(n) = 2T(n−1) + 1`, giving exactly `2ⁿ − 1` moves.
+
+</details>
+
+**8.** If the number of disks increases from `n` to `n + 1`, how does the Tower of Hanoi move count change?
+
+A. It increases by 1
+B. It doubles
+C. It doubles and increases by 1
+D. It squares
+
+<details>
+<summary>Answer</summary>
+
+**C — It doubles and increases by 1.** With 3 disks, you need 7 moves. With 4 disks, you need `2×7 + 1 = 15`.
+
+</details>
+
+---
+
+## Factorial
+
+**5.** How many total function calls are made to compute `factorial(5)` recursively? The function calls `factorial(n−1)` until `n = 0`. Count the original call and the base-case call.
+
+A. 5
+B. 6
+C. 10
+D. 120
+
+<details>
+<summary>Answer</summary>
+
+**B — 6 calls.** The call chain is `5 → 4 → 3 → 2 → 1 → 0`.
+
+</details>
+
+**9.** What is the time complexity of computing `n!` recursively? Assume each multiplication takes constant time.
+
+A. O(log n)
+B. O(n)
+C. O(2ⁿ)
+D. O(n!)
+
+<details>
+<summary>Answer</summary>
+
+**B — O(n).** There is one call for each input from n down to 0, so the function makes n + 1 calls and performs n multiplications.
+
+</details>
+
+---
+
+## Stack
+https://chatgpt.com/c/6b1bdb81-8140-83e8-b505-9600c432731b
+**10.** Pop order. An empty stack executes `push(10)`, `push(20)`, `push(30)`, `pop()`, `push(40)`, `pop()`, `pop()`. What are the three popped values, in order?
+
+A. 30, 20, 40
+B. 30, 40, 20
+C. 10, 20, 30
+D. 40, 30, 20
+
+<details>
+<summary>Answer</summary>
+
+**B — 30, 40, 20.** Trace: push 10 → `[10]`; push 20 → `[10,20]`; push 30 → `[10,20,30]`; pop → returns **30**, `[10,20]`; push 40 → `[10,20,40]`; pop → returns **40**, `[10,20]`; pop → returns **20**, `[10]`.
+
+</details>
+
+**11.** What is the peek value? An empty stack executes `push(10)`, `push(20)`, `push(30)`, `pop()`, `push(40)`, `pop()`, `pop()`. What does `peek()` return after the final `pop()`?
+
+A. 10
+B. 20
+C. 30
+D. 40
+
+<details>
+<summary>Answer</summary>
+
+**A — 10.** After the full sequence (see Q10's trace), only `10` remains on the stack, so `peek()` returns **10**.
+
+</details>
+
+**12.** Array top index. A stack starts empty. It executes four successful pushes, two pops, and one push. What is the final value of `top`?
+
+A. 1
+B. 2
+C. 3
+D. 4
+
+<details>
+<summary>Answer</summary>
+
+**B — 2.** For an array-based stack, `top` starts at `-1`. Four pushes: `-1 → 0 → 1 → 2 → 3` (4 elements, `top = 3`). Two pops: `3 → 2 → 1`. One more push: `1 → 2`. Final `top = 2` (holding 3 elements total).
+
+</details>
+
+**13.** Overflow and underflow. An empty array stack has capacity 3. Execute four pushes followed by four pops. A failed operation leaves the stack unchanged. How many overflows and underflows occur?
+
+A. 0, 0
+B. 1, 0
+C. 0, 1
+D. 1, 1
+
+<details>
+<summary>Answer</summary>
+
+**D — 1, 1.** Pushes: push1 `[a]`, push2 `[a,b]`, push3 `[a,b,c]` (now full), push4 → **overflow** (capacity 3 exceeded, stack unchanged). Pops: pop → `c`, `[a,b]`; pop → `b`, `[a]`; pop → `a`, `[]` (now empty); pop → **underflow** (stack already empty). Total: 1 overflow, 1 underflow.
+
+</details>
+
+**14.** Stack permutation. Input values 1, 2, 3 must be pushed in that order, but you may pop between pushes. Which output is impossible?
+
+A. 2, 1, 3
+B. 2, 3, 1
+C. 3, 1, 2
+D. 3, 2, 1
+
+<details>
+<summary>Answer</summary>
+
+**C — 3, 1, 2 is impossible.** Simulate with the rule "push the next input, or pop if the stack's top matches the next required output": pushing 1, 2, 3 gets `3` out first (pop → `3`, stack `[1,2]`), but the next required output is `1` — and `1` is buried under `2`, which must come out first. Since all inputs are already pushed, there's no way to reach `1` before `2`, so `3, 1, 2` can never be produced. (The other three are all valid stack permutations of 1, 2, 3.)
+
+</details>
+
+---
+
+## Balanced Brackets (Stack Application)
+
+**15.** Maximum bracket depth. While checking `{[()()]([])}` from left to right, what is the maximum number of opening brackets in the stack at once?
+
+A. 2
+B. 3
+C. 4
+D. 5
+
+<details>
+<summary>Answer</summary>
+
+**B — 3.** Trace the stack depth, pushing each opening bracket and popping on its match:
+`{`→1, `[`→2, `(`→3 (peak), `)`→2, `(`→3 (peak again), `)`→2, `]`→1, `(`→2, `[`→3 (peak again), `]`→2, `)`→1, `}`→0.
+The stack depth reaches **3** at its highest (e.g., `{[(` ), and never goes higher.
+
+</details>
+
+**16.** First bracket error. For `([)]{}`, at which 1-based position does the stack-based checker first detect a mismatch?
+
+A. 2
+B. 3
+C. 4
+D. 5
+
+<details>
+<summary>Answer</summary>
+
+**B — position 3.** Trace: pos 1 `(` → push, stack `(`; pos 2 `[` → push, stack `([`; pos 3 `)` → closing bracket, compare against the stack's top `[` — `)` should match `(`, not `[`, so the checker reports a mismatch right here, at **position 3** (it never even gets to see `]` at position 4).
+
+</details>
+
+---
+
+## Postfix Expression Evaluation
+
+**17.** Evaluate the postfix expression `8 2 3 ^ / 4 2 * +`.
+
+A. 8
+B. 9
+C. 12
+D. 16
+
+<details>
+<summary>Answer</summary>
+
+**B — 9.** Trace with a stack (operator pops `b` then `a`, computes `a op b`):
+push 8 → `[8]`; push 2 → `[8,2]`; push 3 → `[8,2,3]`; `^` → pop 3, pop 2 → `2^3 = 8`, push → `[8,8]`; `/` → pop 8, pop 8 → `8/8 = 1`, push → `[1]`; push 4 → `[1,4]`; push 2 → `[1,4,2]`; `*` → pop 2, pop 4 → `4*2 = 8`, push → `[1,8]`; `+` → pop 8, pop 1 → `1+8 = 9`, push → `[9]`.
+Result = **9**.
+
+</details>
