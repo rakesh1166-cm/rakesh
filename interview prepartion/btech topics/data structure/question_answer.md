@@ -2941,6 +2941,24 @@ def hash_string(key: str, table_size: int) -> int:
     return h
 ```
 
+#### Formulas & Numerical Tips (CSIR UGC NET / GATE style)
+
+These are the numbers an exam actually asks you to compute — memorize the formulas, not just the concept.
+
+| Term | Formula | Notes |
+|---|---|---|
+| Hash index | `h(k) = k mod m` | `m` = table size; this is the **division method**, the most common one asked |
+| Mid-square method | `h(k) = middle digits of k²` | square the key, extract the middle `r` digits |
+| Multiplication method | `h(k) = ⌊m · (k·A mod 1)⌋` | `A` is a constant, `0 < A < 1` (commonly `A ≈ 0.6180339887`, the golden ratio conjugate); `k·A mod 1` means "fractional part of `k·A`" |
+| Load factor | `α = n / m` | `n` = number of keys stored, `m` = table size |
+
+**Tips for solving numericals fast:**
+
+1. **"Insert these keys using `h(k) = k mod m`, which index does key X land in?"** → just compute `X mod m` directly. No probing needed unless the question says the slot is already taken.
+2. **"How many keys collide at the same index?"** → group all given keys by `k mod m`; any group with more than one key collides.
+3. **Prime table size is preferred** — if `m` is prime (and not close to a power of 2), `k mod m` spreads consecutive/patterned keys (like multiples of 2, 5, 10) more evenly. This "why prime?" reasoning is a frequent MCQ.
+4. When a question gives a **sequence of keys and asks for the final table layout**, process keys strictly in the order given — the layout depends on insertion order (later keys probe around earlier ones).
+
 #### Full Program Example with Output
 
 ```python
@@ -3047,6 +3065,30 @@ idx = (h1(key) + i * h2(key)) % table_size   for i = 0, 1, 2, 3, ...
 | Quadratic probing | No | Secondary clustering | Good | O(n) |
 | Double hashing | No | Minimal | Good | O(n), rare in practice |
 
+#### Formulas & Numerical Tips (CSIR UGC NET / GATE style)
+
+| Method | Probe sequence formula | How to compute by hand |
+|---|---|---|
+| Linear probing | `h_i(k) = (h(k) + i) mod m`, `i = 0,1,2,...` | try `h(k)`, then `h(k)+1`, `h(k)+2`, ... wrapping around `m` |
+| Quadratic probing | `h_i(k) = (h(k) + c₁i + c₂i²) mod m`, commonly `h_i(k) = (h(k) + i²) mod m` | try `h(k)`, then `h(k)+1`, `h(k)+4`, `h(k)+9`, ... |
+| Double hashing | `h_i(k) = (h₁(k) + i·h₂(k)) mod m`, `i = 0,1,2,...` | common choice: `h₁(k) = k mod m`, `h₂(k) = R − (k mod R)` where `R` is a prime `< m` |
+
+**Average number of probes** (classic NET/GATE numerical, in terms of load factor `α = n/m`):
+
+| Scheme | Successful search | Unsuccessful search |
+|---|---|---|
+| Linear probing | `½ (1 + 1/(1−α))` | `½ (1 + 1/(1−α)²)` |
+| Double hashing (uniform hashing approx.) | `(1/α) · ln(1/(1−α))` | `1/(1−α)` |
+| Separate chaining | `1 + α/2` | `α` (average chain length) |
+
+**Tips for solving numericals fast:**
+
+1. **"Insert these keys with linear probing, `h(k) = k mod m`. What is the final position of key X?"** → compute `h(X)`, and if that slot is already filled (by an earlier key in the sequence), move to the next slot `(+1, +2, ...)`, wrapping with `mod m`, until you hit an empty slot.
+2. **For quadratic probing**, the offsets are `0, 1, 4, 9, 16, ...` (perfect squares) added to `h(k)`, each `mod m` — don't forget to wrap around.
+3. **For double hashing**, always compute `h₂(k)` first (it must never evaluate to 0, or you'd loop on the same slot forever), then step by that amount each probe.
+4. **Plug `α` directly into the average-probes formulas above** — most numericals just give you `n` and `m`, so compute `α = n/m` first, then substitute into whichever formula the question asks for (successful vs. unsuccessful search).
+5. **Clustering identification:** if a question shows a run of consecutive filled slots and asks "which probing method caused this," primary clustering (long *consecutive* runs) → linear probing; scattered small clumps → quadratic; near-random → double hashing.
+
 #### Full Program Example with Output
 
 ```python
@@ -3121,6 +3163,22 @@ load_factor (α) = number_of_stored_elements / table_size
 
 This is an O(n) operation, but it happens rarely (geometric doubling means the *total* rehashing cost across n insertions is still O(n) amortized — same idea as dynamic array resizing).
 
+#### Formulas & Numerical Tips (CSIR UGC NET / GATE style)
+
+| Term | Formula |
+|---|---|
+| Load factor | `α = n / m` (n = elements stored, m = table size) |
+| Threshold / resize trigger | rehash when `n / m > max_load_factor` ⟺ `n > max_load_factor × m` |
+| New size after rehash | `m_new = 2 × m_old` (most common; some implementations use the next prime ≥ `2m`) |
+| Amortized insert cost | O(1) — total cost of all rehashes across n inserts is O(n), so average per insert stays O(1) |
+
+**Tips for solving numericals fast:**
+
+1. **"A hash table has size m, max load factor L. After how many insertions does it first rehash?"** → find the smallest `n` such that `n/m > L`, i.e. `n > L×m`, so the answer is `n = ⌊L×m⌋ + 1`.
+2. **"Table resizes from m to 2m — how many elements get a *different* index after rehashing?"** → for `h(k) = k mod m`, a key keeps the same index only if `k mod m == k mod 2m`; in general, expect **roughly half** the keys to move (this is the standard NET "why rehashing costs O(n)" trick question).
+3. **Don't confuse load factor with "percentage full" loosely** — for open addressing, α is literally the fraction of slots occupied (max 1.0); for chaining, α is the *average chain length*, and can exceed 1.
+4. **If asked for load factor after a mix of inserts and deletes**, just recompute `n` as the *current* count of stored keys (not total inserts ever made) divided by the *current* table size — deletions reduce `n` but not `m`.
+
 #### Full Program Example with Output
 
 ```python
@@ -3184,6 +3242,22 @@ inserted 5, load_factor = 0.62, table_size = 8
 | **Frequency counting** | A hash map from item → count lets you tally occurrences in a single O(n) pass instead of repeatedly scanning | Word frequency in text, "most frequent element," detecting duplicates |
 | **Database indexing** | Hash indexes give O(1) average lookup for exact-match queries (no range queries, unlike a B-tree) | PostgreSQL hash indexes, Redis as a key-value store |
 | **Security** | Cryptographic hash functions (SHA-256, bcrypt) are a specialized, one-way kind of hash function used to store passwords and verify data integrity | Password storage, file checksums, digital signatures |
+
+#### Formulas & Numerical Tips (CSIR UGC NET / GATE style)
+
+| Term | Formula | Notes |
+|---|---|---|
+| Birthday paradox (collision probability) | `P(collision) ≈ 1 − e^(−n²/2m)` | `n` = number of items hashed, `m` = number of possible hash values (table size / hash space) |
+| Keys needed for ~50% collision chance | `n ≈ 1.1774 × √m` | the classic "how many keys before a collision becomes likely" numerical |
+| Frequency counting — time complexity | O(n) time, O(k) space | `n` = input size, `k` = number of distinct keys; one pass with a hash map beats O(n²) nested-loop counting or O(n log n) sort-then-count |
+| Set membership check | O(1) average per check, O(n) total for n checks | vs. O(n) per check (O(n²) total) with a linear scan / unsorted array |
+
+**Tips for solving numericals fast:**
+
+1. **"How many random keys must be hashed into an m-slot table before a collision is likely (>50%)?"** → use `n ≈ 1.1774√m`; e.g., for `m = 365` (the literal birthday problem), `n ≈ 23`.
+2. **"Compare hash-map frequency counting vs. nested-loop counting — what's the complexity gain?"** → nested loop is O(n²) (compare every pair), hash map is O(n) (one pass, O(1) average increment per element) — always state both time *and* the O(k) extra space trade-off.
+3. **"Why is a hash set faster than an array for duplicate detection?"** → array requires O(n) scan per check → O(n²) total; hash set gives O(1) average check → O(n) total. This complexity jump (O(n²) → O(n)) is the most commonly tested "why hashing" numerical/conceptual question.
+4. **For LRU cache numericals** ("what is the time complexity of get/put"), the answer is always **O(1)** for both, because it's a hash map (O(1) lookup) combined with a doubly linked list (O(1) insert/remove at known node) — never O(log n) or O(n).
 
 #### Full Program Example with Output
 

@@ -141,3 +141,10 @@ summary for bubble,selection and insertion sort time complexity =best,avg and wr
 Merge Sort (Divide and Conquer)==divide the array into two halves and merge the two sorted halves back together
 Quick Sort (Divide and Conquer)==pick a pivot element, partition the array so everything smaller than the pivot g
 time complexity of merge sort and quick sort=best case,avg case and wrost case
+17. What is a collision, and how do chaining and open addressing (linear probing, quadratic probing, double hashing) each handle it? Compare them.
+collision=two different keys hash to the same index: h(key1) == h(key2)
+ 
+ Separate Chaining==>
+ Open Addressing — Linear Probing==>
+ Open Addressing — Quadratic Probing==>
+ Comparison table:==>
