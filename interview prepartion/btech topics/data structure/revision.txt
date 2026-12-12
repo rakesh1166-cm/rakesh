@@ -134,7 +134,9 @@ Bubble Sort= repeatedly compare adjacent elements and swap them if the left one 
 Complexity: Worst/Average O(n²), Best O(n)
 Selection Sort==find the smallest element in the unsorted part of the array, and swap it into the first unsorted position.
 Complexity: O(n²) in all cases (best, average, worst)
-Insertion Sort=Insertion Sort=build up a sorted portion at the front of the array, one element at a time, by inserting each new element into its correct position
+Insertion Sort=Insertion Sort=build up a sorted portion at the front of the array, one element at a time, by inserting each new element into its correct position 
+: Worst/Average O(n²), Best O(n)
+summary for bubble,selection and insertion sort time complexity =best,avg and wrost case
 16. Explain Merge Sort and Quick Sort. Trace each one step by step on an example array, and compare their time/space complexity and stability.
 Merge Sort (Divide and Conquer)==divide the array into two halves and merge the two sorted halves back together
 Quick Sort (Divide and Conquer)==pick a pivot element, partition the array so everything smaller than the pivot g

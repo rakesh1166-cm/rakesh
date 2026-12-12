@@ -2900,3 +2900,324 @@ Data structures aren't just interview topics — they are the actual building bl
 | Bloom Filter | Fast "definitely not present" checks before disk lookups (Cassandra, HBase) |
 
 > **Key line for interview:** "Data structures aren't abstract — a database index **is** a B+ tree, an LRU cache **is** a hash map plus a doubly linked list, and OS scheduling **is** a queue or priority queue. Framing an interview answer around a real system (e.g., 'this is exactly how MySQL indexes a primary key') shows you understand not just the structure, but why it was chosen for that system."
+
+---
+
+## Question 35
+
+**What is a hash function, and how does a hash table use it to give O(1) average-case insert/search/delete? What makes a hash function "good"?**
+
+### Answer
+
+A **hash table** stores key-value pairs in an underlying array (called **buckets**). A **hash function** `h(key)` converts a key (string, number, object) into an integer index into that array, so you don't have to scan the array to find a key — you compute its address directly.
+
+```
+index = h(key) % table_size
+```
+
+#### Why this gives O(1) average time
+
+- **Insert:** compute `h(key)`, go straight to that bucket, place the value there → O(1).
+- **Search:** compute `h(key)` again, go straight to that bucket, check if the key is there → O(1).
+- **Delete:** same as search, then remove → O(1).
+
+No comparisons against every other element (unlike a linear scan, O(n)), and no sorted order to maintain (unlike a BST, O(log n)) — the hash function jumps directly to the right neighborhood of the array.
+
+#### What makes a hash function "good"
+
+1. **Deterministic** — the same key must always produce the same index (otherwise you could never find it again).
+2. **Uniform distribution** — keys should spread evenly across all buckets. A bad hash function that clusters everything into a few buckets degrades performance toward O(n).
+3. **Fast to compute** — O(1) itself; otherwise you lose the whole benefit.
+4. **Uses the whole key** — e.g., for strings, combine all characters (not just the first letter), or two different keys ("AB" vs "BA") will collide far more than necessary.
+
+A typical string hash (polynomial rolling hash):
+
+```python
+def hash_string(key: str, table_size: int) -> int:
+    h = 0
+    p = 31          # small prime, spreads values well for typical text
+    for ch in key:
+        h = (h * p + ord(ch)) % table_size
+    return h
+```
+
+#### Full Program Example with Output
+
+```python
+class SimpleHashTable:
+    def __init__(self, size=7):
+        self.size = size
+        self.buckets = [[] for _ in range(size)]   # chaining for simplicity
+
+    def _hash(self, key):
+        return sum(ord(c) for c in key) % self.size
+
+    def insert(self, key, value):
+        idx = self._hash(key)
+        for pair in self.buckets[idx]:
+            if pair[0] == key:
+                pair[1] = value          # update existing key
+                return
+        self.buckets[idx].append([key, value])
+
+    def search(self, key):
+        idx = self._hash(key)
+        for k, v in self.buckets[idx]:
+            if k == key:
+                return v
+        return None
+
+table = SimpleHashTable()
+table.insert("apple", 10)
+table.insert("banana", 20)
+table.insert("cherry", 30)
+
+print("apple ->", table.search("apple"))
+print("banana ->", table.search("banana"))
+print("mango  ->", table.search("mango"))
+```
+
+Output:
+```
+apple -> 10
+banana -> 20
+mango  -> None
+```
+
+---
+
+**FAQ 35.1 — What is a collision, and how do chaining and open addressing (linear probing, quadratic probing, double hashing) each handle it? Compare them.**
+
+A **collision** happens when two different keys hash to the same index: `h(key1) == h(key2)`. Since the table size is finite and keys are usually far more varied than the table size, collisions are inevitable (pigeonhole principle) — the question is only how you resolve them.
+
+**1. Separate Chaining**
+
+Each bucket holds a **list** (or linked list) of all key-value pairs that hashed to that index. A collision just means appending to that bucket's list.
+
+```
+Index 3: [("apple", 10), ("grape", 50)]   <- both hashed to 3
+```
+
+- Insert/search/delete: compute index, then scan that bucket's (usually short) list.
+- Simple to implement; table never "fills up" in the traditional sense.
+- Extra memory for list pointers; worst case (everything in one bucket) degrades to O(n).
+
+**2. Open Addressing — Linear Probing**
+
+Everything lives directly in the array itself (no extra list). On collision, keep checking the **next** slot (`+1, +2, +3, ...`) until an empty one is found.
+
+```
+h(key) = idx
+while buckets[idx] is occupied:
+    idx = (idx + 1) % table_size
+place key at idx
+```
+
+- Cache-friendly (sequential memory access).
+- Prone to **primary clustering** — once a run of filled slots forms, it keeps growing, because any key landing anywhere in that run has to probe through the whole run.
+
+**3. Open Addressing — Quadratic Probing**
+
+Same idea, but the probe sequence jumps quadratically: `idx, idx+1², idx+2², idx+3², ...` (i.e., `idx + i²`).
+
+```
+idx = (h(key) + i*i) % table_size   for i = 0, 1, 2, 3, ...
+```
+
+- Reduces primary clustering (keys spread out faster).
+- Can still suffer **secondary clustering** — keys that collide on the *first* probe follow the *same* probe sequence afterward.
+
+**4. Open Addressing — Double Hashing**
+
+Uses a **second** hash function to decide the step size, so different colliding keys follow different probe sequences entirely.
+
+```
+idx = (h1(key) + i * h2(key)) % table_size   for i = 0, 1, 2, 3, ...
+```
+
+- Virtually eliminates clustering — closest to truly random probing.
+- Slightly more computation per probe (two hash functions instead of one).
+
+**Comparison table:**
+
+| Method | Extra memory | Clustering | Cache behavior | Worst case |
+|---|---|---|---|---|
+| Chaining | Yes (lists) | None | Poor (pointer chasing) | O(n) in one bucket |
+| Linear probing | No | Primary clustering | Excellent | O(n) with full clusters |
+| Quadratic probing | No | Secondary clustering | Good | O(n) |
+| Double hashing | No | Minimal | Good | O(n), rare in practice |
+
+#### Full Program Example with Output
+
+```python
+class LinearProbingHashTable:
+    def __init__(self, size=7):
+        self.size = size
+        self.table = [None] * size     # each slot: (key, value) or None
+
+    def _hash(self, key):
+        return key % self.size
+
+    def insert(self, key, value):
+        idx = self._hash(key)
+        for _ in range(self.size):             # probe at most `size` times
+            if self.table[idx] is None or self.table[idx][0] == key:
+                self.table[idx] = (key, value)
+                return
+            idx = (idx + 1) % self.size        # linear probe: next slot
+        raise Exception("Hash table is full")
+
+    def search(self, key):
+        idx = self._hash(key)
+        for _ in range(self.size):
+            if self.table[idx] is None:
+                return None
+            if self.table[idx][0] == key:
+                return self.table[idx][1]
+            idx = (idx + 1) % self.size
+        return None
+
+ht = LinearProbingHashTable(size=7)
+for k in [10, 17, 24, 31]:       # 10%7=3, 17%7=3, 24%7=3, 31%7=3 -> all collide!
+    ht.insert(k, f"value_{k}")
+
+print(ht.table)
+print("search 24 ->", ht.search(24))
+print("search 99 ->", ht.search(99))
+```
+
+Output:
+```
+[None, None, None, (10, 'value_10'), (17, 'value_17'), (24, 'value_24'), (31, 'value_31')]
+search 24 -> value_24
+search 99 -> None
+```
+
+(All four keys hash to index 3 — linear probing pushes them into slots 3, 4, 5, 6 one after another.)
+
+---
+
+**FAQ 35.2 — What is load factor, and why and how does a hash table rehash when it grows too large?**
+
+**Load factor** measures how "full" a hash table is:
+
+```
+load_factor (α) = number_of_stored_elements / table_size
+```
+
+- `α = 0` → empty table.
+- `α = 1` → exactly as many elements as slots (for open addressing, this is the absolute max — the table is completely full).
+- Chaining can technically exceed `α = 1` (multiple keys per bucket), but performance still degrades as α grows.
+
+**Why load factor matters:** as α increases, collisions become more frequent, and the average chain length (or probe sequence length) grows, pushing insert/search/delete away from O(1) toward O(n). Most implementations keep α below a threshold:
+
+- Python's `dict` resizes around α ≈ 0.66 (two-thirds full).
+- Java's `HashMap` resizes at the default load factor 0.75.
+
+**Rehashing** is the fix: when α crosses the threshold,
+1. Allocate a **new**, larger underlying array (commonly double the size).
+2. **Re-insert every existing key** into the new array using the hash function recomputed against the new size (`h(key) % new_size` — the index changes because the modulus changed).
+3. Discard the old array.
+
+This is an O(n) operation, but it happens rarely (geometric doubling means the *total* rehashing cost across n insertions is still O(n) amortized — same idea as dynamic array resizing).
+
+#### Full Program Example with Output
+
+```python
+class RehashingHashTable:
+    def __init__(self, size=4, max_load_factor=0.7):
+        self.size = size
+        self.count = 0
+        self.max_load_factor = max_load_factor
+        self.buckets = [[] for _ in range(size)]
+
+    def _hash(self, key, size):
+        return key % size
+
+    def insert(self, key, value):
+        if (self.count + 1) / self.size > self.max_load_factor:
+            self._rehash()
+        idx = self._hash(key, self.size)
+        self.buckets[idx].append((key, value))
+        self.count += 1
+
+    def _rehash(self):
+        old_buckets = self.buckets
+        self.size *= 2                           # double the table size
+        self.buckets = [[] for _ in range(self.size)]
+        for bucket in old_buckets:
+            for key, value in bucket:
+                idx = self._hash(key, self.size)  # recompute index for new size
+                self.buckets[idx].append((key, value))
+        print(f"-> rehashed! new size = {self.size}")
+
+    def load_factor(self):
+        return self.count / self.size
+
+ht = RehashingHashTable(size=4, max_load_factor=0.7)
+for k in [1, 2, 3, 4, 5]:
+    ht.insert(k, f"v{k}")
+    print(f"inserted {k}, load_factor = {ht.load_factor():.2f}, table_size = {ht.size}")
+```
+
+Output:
+```
+inserted 1, load_factor = 0.25, table_size = 4
+inserted 2, load_factor = 0.50, table_size = 4
+-> rehashed! new size = 8
+inserted 3, load_factor = 0.38, table_size = 8
+inserted 4, load_factor = 0.50, table_size = 8
+inserted 5, load_factor = 0.62, table_size = 8
+```
+
+(With `size=4` and `max_load_factor=0.7`, inserting the 3rd element would push load factor to `3/4 = 0.75 > 0.7`, so rehashing is triggered *before* that insert, doubling the table to size 8.)
+
+---
+
+**FAQ 35.3 — Where is hashing actually used in real systems — sets, maps, caching, frequency counting?**
+
+| Application | How hashing is used | Example |
+|---|---|---|
+| **Sets** (membership testing) | Each element hashes to a bucket; checking "is X in the set?" is an O(1) hash lookup instead of an O(n) scan | Python `set`, checking if a username is already taken |
+| **Maps / dictionaries** | Key → value lookups in O(1) average time | Python `dict`, JSON objects, environment variables, routing tables (URL path → handler) |
+| **Caching** | Cache keys (e.g., a request signature or DB query) hash to a slot holding the cached result; an LRU cache combines a hash map (O(1) lookup) with a doubly linked list (O(1) recency update) | Redis, Memcached, browser HTTP cache, CDN edge caches |
+| **Frequency counting** | A hash map from item → count lets you tally occurrences in a single O(n) pass instead of repeatedly scanning | Word frequency in text, "most frequent element," detecting duplicates |
+| **Database indexing** | Hash indexes give O(1) average lookup for exact-match queries (no range queries, unlike a B-tree) | PostgreSQL hash indexes, Redis as a key-value store |
+| **Security** | Cryptographic hash functions (SHA-256, bcrypt) are a specialized, one-way kind of hash function used to store passwords and verify data integrity | Password storage, file checksums, digital signatures |
+
+#### Full Program Example with Output
+
+```python
+from collections import Counter
+
+text = "the quick brown fox jumps over the lazy dog the fox runs"
+words = text.split()
+
+# Frequency counting with a hash map
+freq = {}
+for w in words:
+    freq[w] = freq.get(w, 0) + 1      # O(1) average lookup + update per word
+
+print("Frequency map:", freq)
+
+# Most frequent word, using Counter (also hash-map based)
+most_common = Counter(words).most_common(1)
+print("Most frequent word:", most_common)
+
+# Set membership: detect first duplicate word in O(n) using a hash set
+seen = set()
+first_duplicate = None
+for w in words:
+    if w in seen:          # O(1) average membership check
+        first_duplicate = w
+        break
+    seen.add(w)
+print("First repeated word:", first_duplicate)
+```
+
+Output:
+```
+Frequency map: {'the': 3, 'quick': 1, 'brown': 1, 'fox': 2, 'jumps': 1, 'over': 1, 'lazy': 1, 'dog': 1, 'runs': 1}
+Most frequent word: [('the', 3)]
+First repeated word: the
+```
