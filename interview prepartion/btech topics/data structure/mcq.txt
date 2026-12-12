@@ -214,11 +214,53 @@ D. 3, 2, 1
 
 </details>
 
+**15.** Find the final top. An empty stack performs 12 successful pushes and 5 successful pops. What is the final top index?
+
+A. 5
+B. 6
+C. 7
+D. 8
+
+<details>
+<summary>Answer</summary>
+
+**B — 6.** `top` starts at `-1`. After 12 pushes: `top = -1 + 12 = 11`. After 5 pops: `top = 11 - 5 = 6`.
+
+</details>
+
+**16.** Find the number of unused slots. An array stack has capacity 12 and `top = 7`. How many more elements can be pushed without overflow?
+
+A. 3
+B. 4
+C. 5
+D. 7
+
+<details>
+<summary>Answer</summary>
+
+**B — 4.** Elements currently held = `top + 1 = 8`. Free slots = `capacity − elements = 12 − 8 = 4` (equivalently, `n − 1 − top = 12 − 1 − 7 = 4`).
+
+</details>
+
+**17.** Count overflow and underflow. An empty stack of capacity 4 attempts 7 pushes followed by 6 pops. How many overflows and underflows occur, respectively?
+
+A. 2, 3
+B. 3, 2
+C. 3, 3
+D. 4, 2
+
+<details>
+<summary>Answer</summary>
+
+**B — 3, 2.** Pushes: the first 4 succeed (stack fills to capacity 4); pushes 5, 6, 7 each **overflow** (3 overflows), since the stack is already full. Pops: the first 4 succeed, removing all 4 elements (stack now empty); pops 5 and 6 each **underflow** (2 underflows), since the stack is already empty. Total: 3 overflows, 2 underflows.
+
+</details>
+
 ---
 
 ## Balanced Brackets (Stack Application)
 
-**15.** Maximum bracket depth. While checking `{[()()]([])}` from left to right, what is the maximum number of opening brackets in the stack at once?
+**18.** Maximum bracket depth. While checking `{[()()]([])}` from left to right, what is the maximum number of opening brackets in the stack at once?
 
 A. 2
 B. 3
@@ -234,7 +276,7 @@ The stack depth reaches **3** at its highest (e.g., `{[(` ), and never goes high
 
 </details>
 
-**16.** First bracket error. For `([)]{}`, at which 1-based position does the stack-based checker first detect a mismatch?
+**19.** First bracket error. For `([)]{}`, at which 1-based position does the stack-based checker first detect a mismatch?
 
 A. 2
 B. 3
@@ -252,7 +294,7 @@ D. 5
 
 ## Postfix Expression Evaluation
 
-**17.** Evaluate the postfix expression `8 2 3 ^ / 4 2 * +`.
+**20.** Evaluate the postfix expression `8 2 3 ^ / 4 2 * +`.
 
 A. 8
 B. 9
@@ -265,5 +307,19 @@ D. 16
 **B — 9.** Trace with a stack (operator pops `b` then `a`, computes `a op b`):
 push 8 → `[8]`; push 2 → `[8,2]`; push 3 → `[8,2,3]`; `^` → pop 3, pop 2 → `2^3 = 8`, push → `[8,8]`; `/` → pop 8, pop 8 → `8/8 = 1`, push → `[1]`; push 4 → `[1,4]`; push 2 → `[1,4,2]`; `*` → pop 2, pop 4 → `4*2 = 8`, push → `[1,8]`; `+` → pop 8, pop 1 → `1+8 = 9`, push → `[9]`.
 Result = **9**.
+
+</details>
+
+**21.** Infix to postfix. Convert `(8 + 2) * (9 - 3) / 5` to postfix.
+
+A. 8 2 + 9 3 - * 5 /
+B. 8 2 + 9 3 - 5 / *
+C. 8 2 9 3 - * + 5 /
+D. 8 2 + 9 3 - 5 * /
+
+<details>
+<summary>Answer</summary>
+
+**A — `8 2 + 9 3 - * 5 /`.** Trace: `(` push; `8` → output; `+` push (top is `(`); `2` → output `8 2`; `)` pops `+` → output `8 2 +`, discard `(`; `*` push (stack empty) → stack `*`; `(` push → stack `* (`; `9` → output `8 2 + 9`; `-` push (top is `(`); `3` → output `8 2 + 9 3`; `)` pops `-` → output `8 2 + 9 3 -`, discard `(`; `/` has equal precedence to stack top `*` (left-associative) → pop `*` → output `8 2 + 9 3 - *`, then push `/`; `5` → output `8 2 + 9 3 - * 5`; end → pop `/` → final output `8 2 + 9 3 - * 5 /`.
 
 </details>

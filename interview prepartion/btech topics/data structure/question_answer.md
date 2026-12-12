@@ -97,6 +97,13 @@ Big Omega, and Big Theta notation.
 33. How do you choose the right data structure for a given problem? Walk through the decision-making process with examples of common scenarios.
 34. How do core data structures (arrays, linked lists, stacks, queues, trees, heaps, hash tables, graphs) map to real-world systems like databases, operating systems, and caches? Give concrete examples.
 
+**From this file — Hashing**
+
+35. What is a hash function, and how does a hash table use it to give O(1) average-case insert/search/delete? What makes a hash function "good"?
+   - 35.1 What is a collision, and how do chaining and open addressing (linear probing, quadratic probing, double hashing) each handle it? Compare them.
+   - 35.2 What is load factor, and why and how does a hash table rehash when it grows too large?
+   - 35.3 Where is hashing actually used in real systems — sets, maps, caching, frequency counting?
+
 > **Note:** Full answers for Q3–Q6 above (with code, traces, and tables) are in [`prog,oop and data-structure.md`](<../prog,oop and data-structure/prog,oop and data-structure.md>). Q1, Q2, Q7–Q34 have their full answers below.
 
 ---

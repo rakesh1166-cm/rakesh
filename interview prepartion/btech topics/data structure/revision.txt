@@ -62,6 +62,7 @@ varible part==dynamic=stack =recursion
 3.What is a Stack? Explain the LIFO principle, implement it using both an array and a linked list, and compare the two implementations (time complexity, overflow handling, memory).
 Stack=linear data structure=LIFO
 five operation=push,pop,peek,top,isempty,full =remmber condition for each
+condition for push,pop peek
 4.Convert a given infix expression to postfix using a stack, explaining the role of operator precedence and associativity (e.g., right-associative ^) with a worked example. Then evaluate that postfix expression using a stack.
 Infix expressions=follow  precedence rules  and Associativity rule
 Operator Precedence & Associativity (needed for conversion)=power==>* and /==>+ and -
@@ -79,4 +80,62 @@ time complexity of Fibonacci ==?1 + 2 + 4 + … + 2ⁿ⁻¹ = 2ⁿ − 1. That g
 how to calculate fib series= first calculate lower valud f0 and f1 that is given then apply  formulla  F(n) = F(n-1) + F(n-2) with base cases F(0)=0, F(1)=1
 how to calculate total no of nodes =see md file
 Tower of Hanoi (recursion that solves a bigger structural problem)= 2ⁿ - 1 = 2³ - 1 = 7
-summary==time comlexity factorial,towers of hanai,fib series
+summary==time comlexity of factorial,towers of hanai,fib series
+6.What is a Queue? Explain the FIFO principle, implement it using both an array and a linked list, and explain why a simple array-based queue runs into problems with repeated enqueue/dequeue operations.
+Queue=linear ds=insert happen ->rear and removal=front end=FIFO
+enqueue(x)=insertion at rear
+dequeue()==remove and return at front
+Linked-List-based Implementation==
+head=front = for removal
+rear=tail=for insert
+
+7.What is a Circular Queue, and how does it solve the problem of wasted space in a simple array-based queue? Implement it and trace through a sequence of enqueue/dequeue operations, including how you detect "full" vs "empty."
+circular qeueu= array treat as circular=
+rear  = (rear + 1) % capacity     # on enqueue
+front = (front + 1) % capacity    # on dequeue
+isEmpty()	count == 0
+isFull()	count == capacity
+8.What is a Deque (double-ended queue)? Explain its operations, how it can be implemented (array/doubly linked list), and how it generalizes both a Stack and a Queue. Give a real-world use case.
+insert and delete= possible from both end
+What is a Priority Queue?=every elemnt has prioririty, highest priority elemnt removed first
+example=heap=time complexity=O(log n)
+9.Explain how a Queue is used in Breadth-First Search (BFS) and in task/CPU scheduling
+Queue=BFS=visits tree level by level=FIFO=nearest node discoverd earlier
+DFS=stack =depth wise search
+10.Explain inorder, preorder, postorder, and level-order traversal of a binary tree. Construct a sample binary tree and show the output of each traversal, and explain a real use case for each.
+ Inorder Traversal (Left, Node, Right)
+ Preorder Traversal (Node, Left, Right)
+ Postorder Traversal (Left, Right, Node)
+  Level-order Traversal (Breadth-First, level by level)
+11. Explain how insertion, deletion, and search work in a Binary Search Tree. Walk through inserting a few values to build a BST, then delete a node covering all three deletion cases (leaf, one child, two children with inorder successor/predecessor).
+
+left subtree are smaller than root
+right subtree are larger than Root
+delete node with two child=  node replace by either inorder successor (smallest value in its right subtree)
+or  inorder predecessor (largest in left subtree) 
+complexity summary=search,insert and delete for bst
+12.Difference b/w AVL tree and BST
+avl=Balance factor = height(left subtree) − height(right subtree) =>balance factor of −1, 0, or +1.
+red-black tree= 3 condition (root color then adjacent node color)
+comparision b/w AVL and red black= interms of look up speed and rotation
+13. What is a Heap? Explain the difference between a min-heap and a max-heap, how the heapify operation works, and how Heap Sort uses a heap to sort an array in O(n log n) time with O(1) extra space.
+Heap=it is complete BT
+Min heap=root is smallest and its childeren greater value
+Max heap=root is largest  and its children lesser value
+14. What are the differences between BFS and DFS, and when would you use one over the other?
+(i) what ds is used(ii) how explores
+Use BFS when==need the shortest path or minimum number of steps
+use DFS when==need to explore all possibilities along a path=detect a cycle in a graph =Memory is limited
+Dijkstra's Algorithm?==shortest distance from a single source node 
+Greedy,Negative edge,Cannot detect cycle / breaks ==O((V + E) log V) 
+Bellman-Ford algorithm==Allowed and handled correctly==Can detect a negative cycle==O(V × E) — slower
+15.Explain Bubble Sort, Selection Sort, and Insertion Sort. Trace each one step by step on the same example array, and compare their time and space complexity.
+Bubble Sort= repeatedly compare adjacent elements and swap them if the left one is bigger. 
+Complexity: Worst/Average O(n²), Best O(n)
+Selection Sort==find the smallest element in the unsorted part of the array, and swap it into the first unsorted position.
+Complexity: O(n²) in all cases (best, average, worst)
+Insertion Sort=Insertion Sort=build up a sorted portion at the front of the array, one element at a time, by inserting each new element into its correct position
+16. Explain Merge Sort and Quick Sort. Trace each one step by step on an example array, and compare their time/space complexity and stability.
+Merge Sort (Divide and Conquer)==divide the array into two halves and merge the two sorted halves back together
+Quick Sort (Divide and Conquer)==pick a pivot element, partition the array so everything smaller than the pivot g
+time complexity of merge sort and quick sort=best case,avg case and wrost case
