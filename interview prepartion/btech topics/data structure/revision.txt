@@ -148,3 +148,4 @@ collision=two different keys hash to the same index: h(key1) == h(key2)
  Open Addressing — Linear Probing==>
  Open Addressing — Quadratic Probing==>
  Comparison table:==>
+load_factor (α) = number_of_stored_elements / table_size

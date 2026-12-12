@@ -2294,6 +2294,21 @@ def bubble_sort(arr):
     return arr
 ```
 
+#### Bubble sort on `[5, 2, 4, 6, 1, 3]` — comparisons versus swaps
+
+Bubble sort compares **adjacent elements** from left to right. If the left element is larger, it swaps them. Each pass moves the largest remaining element to its final position, so the next pass checks one fewer pair.
+
+| Pass | Pairs that swap, in order | Comparisons | Swaps | Array after the pass |
+|---|---|---|---|---|
+| 1 | (5,2), (5,4), (6,1), (6,3) | 5 | 4 | `[2, 4, 5, 1, 3, 6]` |
+| 2 | (5,1), (5,3) | 4 | 2 | `[2, 4, 1, 3, 5, 6]` |
+| 3 | (4,1), (4,3) | 3 | 2 | `[2, 1, 3, 4, 5, 6]` |
+| 4 | (2,1) | 2 | 1 | `[1, 2, 3, 4, 5, 6]` |
+| 5 | None | 1 | 0 | `[1, 2, 3, 4, 5, 6]` |
+| **Total** | | **15** | **9** | |
+
+**Why does pass 1 have 5 comparisons but only 4 swaps?** It also compares (5,6). That pair is already in order, so it counts as **one comparison and zero swaps**. Likewise, pass 5 checks (1,2) and makes no swap.
+
 > **Complexity:** Worst/Average O(n²), Best O(n) (already sorted, with an early-exit optimization). Space O(1) — in-place. **Stable:** Yes.
 
 #### 2. Selection Sort
@@ -2322,6 +2337,23 @@ def selection_sort(arr):
         arr[i], arr[min_idx] = arr[min_idx], arr[i]
     return arr
 ```
+
+#### Selection sort on `[5, 2, 4, 6, 1, 3]` — comparisons versus swaps
+
+On each pass, **scan the unsorted part to find its smallest element**. After the scan, swap that element into the first unsorted position. If it is already there, skip the swap.
+
+| Pass | Unsorted part before the pass | Smallest | Swap | Comparisons | Array after the pass |
+|---|---|---|---|---|---|
+| 1 | `[5, 2, 4, 6, 1, 3]` | 1 | 5 ↔ 1 | 5 | `[1, 2, 4, 6, 5, 3]` |
+| 2 | `[2, 4, 6, 5, 3]` | 2 | None | 4 | `[1, 2, 4, 6, 5, 3]` |
+| 3 | `[4, 6, 5, 3]` | 3 | 4 ↔ 3 | 3 | `[1, 2, 3, 6, 5, 4]` |
+| 4 | `[6, 5, 4]` | 4 | 6 ↔ 4 | 2 | `[1, 2, 3, 4, 5, 6]` |
+| 5 | `[5, 6]` | 5 | None | 1 | `[1, 2, 3, 4, 5, 6]` |
+| **Total** | | | **3 swaps** | **15** | |
+
+**Why does pass 2 make 4 comparisons and 0 swaps?** Start with `2` as the smallest candidate. Compare it with `4`, `6`, `5`, and `3`. It stays the smallest and is already in the correct position.
+
+**Exam formula:** Standard selection sort always makes `(n−1) + (n−2) + ... + 1 = n(n−1)/2` key comparisons. It makes **at most n − 1 swaps** when self-swaps are skipped.
 
 > **Complexity:** O(n²) in **all** cases (best, average, worst) — it always scans the remaining unsorted part to find the minimum, even on a sorted array. Space O(1) — in-place. **Stable:** No.
 
@@ -2352,6 +2384,21 @@ def insertion_sort(arr):
         arr[j + 1] = key
     return arr
 ```
+
+#### Insertion sort on `[5, 2, 4, 6, 1, 3]` — counting shifts versus comparisons
+
+The first element, `5`, starts as the sorted part. The `|` separates the sorted part from the remaining elements. Each move of a larger element one position right is a **shift**; each check of the current key against an earlier element (including the one that stops the shifting) is a **key comparison**.
+
+| Key | What happens | Shifts | Key comparisons | Array after insertion |
+|---|---|---|---|---|
+| 2 | Shift `5` right. Insert `2` at the beginning. | 1 | 1 | `[2, 5 \| 4, 6, 1, 3]` |
+| 4 | Shift `5` right. Compare with `2` and stop. | 1 | 2 | `[2, 4, 5 \| 6, 1, 3]` |
+| 6 | Compare with `5` and stop. `6` stays in place. | 0 | 1 | `[2, 4, 5, 6 \| 1, 3]` |
+| 1 | Shift `6`, `5`, `4`, and `2` right. Insert `1` at the beginning. | 4 | 4 | `[1, 2, 4, 5, 6 \| 3]` |
+| 3 | Shift `6`, `5`, and `4` right. Compare with `2` and stop. | 3 | 4 | `[1, 2, 3, 4, 5, 6]` |
+| **Total** | | **9** | **12** | |
+
+The keys `4`, `6`, and `3` each make **one comparison that stops the shifting**. So `12 comparisons = 9 shifts + 3 stopping comparisons` — comparisons are always ≥ shifts for this reason, except when the key shifts all the way to the front (like `2` and `1` above), where the loop stops on the array boundary with no extra "stopping" comparison.
 
 > **Complexity:** Worst/Average O(n²), Best O(n) (already-sorted array — each element needs only one comparison). Space O(1) — in-place. **Stable:** Yes. Also very efficient for small or nearly-sorted arrays, which is why it's used inside hybrid sorts like Timsort (Python's built-in sort) and Introsort.
 
@@ -2420,6 +2467,25 @@ def merge(left, right):
     return result
 ```
 
+#### Merge sort on `[5, 2, 4, 6, 1, 3]` — step-by-step merges and comparisons
+
+Split the array into halves, sort each half, then merge the sorted halves. During a merge, compare the first remaining value from each half and copy the smaller one into the result. Once one half is empty, copy the rest without further comparisons.
+
+The first split gives `[5, 2, 4]` and `[6, 1, 3]`. Split each half down to single elements, then merge in this order:
+
+| Step | Sorted lists being merged | Pairs compared, in order | Comparisons | Result |
+|---|---|---|---|---|
+| 1 | `[2]` and `[4]` | (2,4) | 1 | `[2, 4]` |
+| 2 | `[5]` and `[2, 4]` | (5,2), (5,4) | 2 | `[2, 4, 5]` |
+| 3 | `[1]` and `[3]` | (1,3) | 1 | `[1, 3]` |
+| 4 | `[6]` and `[1, 3]` | (6,1), (6,3) | 2 | `[1, 3, 6]` |
+| 5 | `[2, 4, 5]` and `[1, 3, 6]` | (2,1), (2,3), (4,3), (4,6), (5,6) | 5 | `[1, 2, 3, 4, 5, 6]` |
+| **Total** | | | **11** | |
+
+**Why does step 5 take 5 comparisons to merge two 3-element lists?** Neither list runs out early — every element except the very last one (`6`, copied without a comparison once `[2,4,5]` is exhausted) gets compared at least once.
+
+**Exam shortcut:** merging lists of sizes `a` and `b` takes **at most `a + b − 1` comparisons** (one per element placed, except the last element copied once the other list is empty). Step 5 hits this maximum exactly: `3 + 3 − 1 = 5`.
+
 > **Complexity:** O(n log n) in **all** cases (best, average, worst). Space O(n) extra — needs a separate array to merge into (not in-place). **Stable:** Yes.
 
 #### 2. Quick Sort (Divide and Conquer, different strategy)
@@ -2461,6 +2527,24 @@ def partition(arr, low, high):
     arr[i + 1], arr[high] = arr[high], arr[i + 1]
     return i + 1
 ```
+
+#### Quick sort on `[5, 2, 4, 6, 1, 3]` — Lomuto partitioning, comparisons and swaps
+
+Choose a pivot and partition the array so smaller values go to its left and larger values go to its right. The pivot is now in its final position. Repeat on each side.
+
+Here we use **Lomuto partitioning with the last element as the pivot**. We process the left side first and skip counting self-swaps.
+
+| Partition | Subarray before partition | Pivot | Comparisons | Swaps | Full array afterward |
+|---|---|---|---|---|---|
+| 1 | `[5, 2, 4, 6, 1, 3]` | 3 | 5 | 3 | `[2, 1, 3, 6, 5, 4]` |
+| 2 | `[2, 1]` | 1 | 1 | 1 | `[1, 2, 3, 6, 5, 4]` |
+| 3 | `[6, 5, 4]` | 4 | 2 | 1 | `[1, 2, 3, 4, 5, 6]` |
+| 4 | `[5, 6]` | 6 | 1 | 0 | `[1, 2, 3, 4, 5, 6]` |
+| **Total** | | | **9** | **5** | |
+
+**Why does the first partition make 3 swaps?** It compares each of the five other values with `3`. When it finds `2` and `1`, it moves them to the front with swaps `5 ↔ 2` and `5 ↔ 1`. The final swap, `4 ↔ 3`, puts the pivot between the two sides.
+
+**Exam shortcut:** merging lists of sizes `a` and `b` takes at most `a + b − 1` comparisons. **One Lomuto partition of `k` elements makes exactly `k − 1` pivot comparisons** — every element is checked against the pivot exactly once, regardless of how many swaps happen.
 
 > **Complexity:** Average O(n log n) — pivot splits the array roughly in half each time. **Worst** O(n²) — happens when the pivot is always the smallest or largest element (e.g., an already-sorted array with last-element pivot). Space O(log n) — just the recursion stack (in-place partitioning, no extra array). **Stable:** No.
 

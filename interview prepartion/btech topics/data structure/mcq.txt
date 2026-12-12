@@ -323,3 +323,85 @@ D. 8 2 + 9 3 - 5 * /
 **A — `8 2 + 9 3 - * 5 /`.** Trace: `(` push; `8` → output; `+` push (top is `(`); `2` → output `8 2`; `)` pops `+` → output `8 2 +`, discard `(`; `*` push (stack empty) → stack `*`; `(` push → stack `* (`; `9` → output `8 2 + 9`; `-` push (top is `(`); `3` → output `8 2 + 9 3`; `)` pops `-` → output `8 2 + 9 3 -`, discard `(`; `/` has equal precedence to stack top `*` (left-associative) → pop `*` → output `8 2 + 9 3 - *`, then push `/`; `5` → output `8 2 + 9 3 - * 5`; end → pop `/` → final output `8 2 + 9 3 - * 5 /`.
 
 </details>
+
+## Sorting
+
+**22.** Bubble sort — first pass. Starting with `[7, 3, 5, 2, 6]`, what is the array after one complete left-to-right pass?
+
+A. [3, 5, 2, 6, 7]
+B. [2, 3, 5, 6, 7]
+C. [3, 5, 2, 7, 6]
+D. [3, 2, 5, 6, 7]
+
+<details>
+<summary>Answer</summary>
+
+**A — `[3, 5, 2, 6, 7]`.** Compare adjacent pairs left to right, swapping whenever the left element is bigger:
+`[7,3,5,2,6]` → compare (7,3) swap → `[3,7,5,2,6]` → compare (7,5) swap → `[3,5,7,2,6]` → compare (7,2) swap → `[3,5,2,7,6]` → compare (7,6) swap → `[3,5,2,6,7]`.
+The large value 7 "bubbles" all the way to the end in a single pass; the rest of the array isn't fully sorted yet.
+
+</details>
+
+**23.** Bubble sort — total swaps. How many swaps does standard bubble sort perform on `[4, 1, 3, 2]`?
+
+A. 3
+B. 5
+C. 4
+D. 6
+
+<details>
+<summary>Answer</summary>
+
+**C — 4.** Pass 1: `[4,1,3,2]` → swap(4,1) → `[1,4,3,2]` → swap(4,3) → `[1,3,4,2]` → swap(4,2) → `[1,3,2,4]` (3 swaps). Pass 2: `[1,3,2,4]` → no swap(1,3) → swap(3,2) → `[1,2,3,4]` (1 swap). Pass 3: `[1,2,3,4]` → no swaps, array sorted. Total swaps = 3 + 1 = **4**.
+
+</details>
+
+**24.** Optimized bubble sort — early exit. An already sorted array has 12 elements. Bubble sort stops after the first pass that makes no swaps. How many comparisons does it make?
+
+A. 0
+B. 11
+C. 12
+D. 66
+
+<details>
+<summary>Answer</summary>
+
+**B — 11.** Even on an already-sorted array, the optimized version must still make one full pass to *confirm* no swaps are needed before it can stop. One pass over `n = 12` elements compares each adjacent pair: `n − 1 = 11` comparisons, zero swaps, then it exits early (skipping the remaining 10 passes a non-optimized version would otherwise run).
+
+</details>
+
+**25.** Selection sort — comparison count. Standard selection sort scans the entire unsorted suffix to find the minimum on each pass. How many comparisons does it make on 10 elements?
+
+A. 9
+B. 20
+C. 50
+D. 45
+
+<details>
+<summary>Answer</summary>
+
+**D — 45.** Pass `i` (0-indexed) scans the remaining `n − i − 1` elements to find the minimum. Total comparisons = `(n−1) + (n−2) + ... + 1 = n(n−1)/2`. For `n = 10`: `10 × 9 / 2 = 45`. Unlike bubble sort, this count never changes — selection sort always scans the full unsorted suffix regardless of how sorted the input already is.
+
+</details>
+
+**26.** Insertion sort — shifts versus comparisons. Sort `[5, 2, 4, 6, 1, 3]` using insertion sort. Count each move of a larger element one position right as a shift. Count every comparison of the current key with an earlier element, including a comparison that stops the shifting. What are the totals (shifts, comparisons)?
+
+A. (9, 9)
+B. (12, 9)
+C. (9, 12)
+D. (10, 13)
+
+<details>
+<summary>Answer</summary>
+
+**C — (9, 12).** Trace (key = element being inserted; each `arr[j] > key` check is one comparison, each resulting move is one shift):
+
+- `i=1`, key=2: compare 5>2 → shift `[2,5,4,6,1,3]` (1 shift, 1 comparison); reach start, no element left to compare.
+- `i=2`, key=4: compare 5>4 → shift `[2,4,5,6,1,3]` (2 shifts, 2 comparisons); compare 2>4 → false, stop (3 comparisons).
+- `i=3`, key=6: compare 5>6 → false, stop immediately (4 comparisons, 0 shifts) — array unchanged `[2,4,5,6,1,3]`.
+- `i=4`, key=1: compare 6>1 → shift (5 shifts, 5 comparisons); compare 5>1 → shift (6 shifts, 6 comparisons); compare 4>1 → shift (7 shifts, 7 comparisons); compare 2>1 → shift (8 shifts, 8 comparisons); reach start, no element left → `[1,2,4,5,6,3]`.
+- `i=5`, key=3: compare 6>3 → shift (9 shifts, 9 comparisons); compare 5>3 → shift (10 shifts, 10 comparisons); compare 4>3 → shift (11 shifts, 11 comparisons); compare 2>3 → false, stop (12 comparisons) → `[1,2,3,4,5,6]`.
+
+Totals: **9 shifts, 12 comparisons.** Note comparisons ≥ shifts, because every pass that ends by finding a smaller (or no) earlier element spends one extra "stopping" comparison that doesn't produce a shift.
+
+</details>
