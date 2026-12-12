@@ -405,3 +405,330 @@ D. (10, 13)
 Totals: **9 shifts, 12 comparisons.** Note comparisons ≥ shifts, because every pass that ends by finding a smaller (or no) earlier element spends one extra "stopping" comparison that doesn't produce a shift.
 
 </details>
+
+**27.** Merge — maximum comparisons. Two nonempty sorted arrays contain 5 and 7 elements. A standard merge compares the first remaining element of each array and copies any leftover elements when one array is exhausted. What is the maximum number of comparisons?
+
+A. 11
+B. 10
+C. 12
+D. 35
+
+<details>
+<summary>Answer</summary>
+
+**A — 11 comparisons.** A merge compares the **first remaining element in each array**, copies the smaller one to the result, and advances only in the array it copied from.
+
+Example that takes all 11 comparisons — Array A (5 elements) → `[2, 4, 6, 8, 11]`, Array B (7 elements) → `[1, 3, 5, 7, 9, 10, 12]`:
+
+| Comparison | Front of A | Front of B | Copy to result |
+|---|---|---|---|
+| 1 | 2 | 1 | 1 |
+| 2 | 2 | 3 | 2 |
+| 3 | 4 | 3 | 3 |
+| 4 | 4 | 5 | 4 |
+| 5 | 6 | 5 | 5 |
+| 6 | 6 | 7 | 6 |
+| 7 | 8 | 7 | 7 |
+| 8 | 8 | 9 | 8 |
+| 9 | 11 | 9 | 9 |
+| 10 | 11 | 10 | 10 |
+| 11 | 11 | 12 | 11 |
+
+After comparison 11, Array A is exhausted (all 5 of its elements have been copied). The one remaining element of B, `12`, is copied directly **without a further comparison**.
+
+**Exam formula:** merging arrays of size `a` and `b` takes **at most `a + b − 1` comparisons** — one comparison per element copied, except the very last element, which is copied for free once the other array runs out. For `a = 5`, `b = 7`: `5 + 7 − 1 = 11`.
+
+</details>
+
+**28.** Merge sort — worst-case comparisons. Standard merge sort repeatedly splits an array of 16 elements into equal halves. What is the exact worst-case comparison count?
+
+A. 32
+B. 48
+C. 64
+D. 49
+
+<details>
+<summary>Answer</summary>
+
+**D — 49.** Split `16 → 8+8 → 4+4+4+4 → ...` down to single elements, then add up the **maximum** comparisons (`a + b − 1`, from MCQ 27) for every merge at every level, working back up:
+
+| Level (merging pairs of size) | Number of merges | Max comparisons per merge (`a+b−1`) | Comparisons at this level |
+|---|---|---|---|
+| 1 + 1 → 2 | 8 | 1 | 8 |
+| 2 + 2 → 4 | 4 | 3 | 12 |
+| 4 + 4 → 8 | 2 | 7 | 14 |
+| 8 + 8 → 16 | 1 | 15 | 15 |
+| **Total** | | | **49** |
+
+**Exam formula:** for `n` a power of 2, merge sort's exact worst-case comparison count is `n·log₂(n) − n + 1`. For `n = 16`: `16 × 4 − 16 + 1 = 64 − 16 + 1 = 49`. This is **less** than `n log₂ n = 64` (option C) because the very last element merged at each step is copied for free, not compared.
+
+</details>
+
+**29.** Quick sort — worst-case comparisons. Quick sort uses the last element as pivot on an already sorted array of 9 distinct elements. Partitioning a subarray of size `k` makes `k−1` pivot comparisons. What is the total?
+
+A. 36
+B. 28
+C. 45
+D. 81
+
+<details>
+<summary>Answer</summary>
+
+**A — 36.** On an already-sorted array, the last element is always the **maximum** of the current subarray, so every element else is smaller — the partition is maximally unbalanced: one side gets `k−1` elements, the other gets 0.
+
+| Partition | Subarray size | Comparisons (`size−1`) |
+|---|---|---|
+| 1 | 9 | 8 |
+| 2 | 8 | 7 |
+| 3 | 7 | 6 |
+| 4 | 6 | 5 |
+| 5 | 5 | 4 |
+| 6 | 4 | 3 |
+| 7 | 3 | 2 |
+| 8 | 2 | 1 |
+| 9 | 1 | 0 |
+| **Total** | | **36** |
+
+**Formula:** worst-case comparisons `= (n−1) + (n−2) + ... + 1 + 0 = n(n−1)/2`. For `n = 9`: `9 × 8 / 2 = 36`.
+
+**As a recursion tree**, this degenerate case is completely **skewed** (every partition peels off exactly one element — the same shape as inserting sorted data into a BST):
+
+```
+9 → 8 → 7 → 6 → 5 → 4 → 3 → 2 → 1
+```
+
+A single downward chain of height `n`, not a balanced tree — that skew is exactly why this is the *worst* case.
+
+</details>
+
+**30.** Quick sort — balanced comparisons. Given 15 distinct elements, suppose quick sort chooses the exact median at every partition. Partitioning a subarray of size `k` makes `k−1` comparisons. What is the total?
+
+A. 28
+B. 32
+C. 48
+D. 34
+
+<details>
+<summary>Answer</summary>
+
+**D — 34.** The median pivot splits every subarray into two **equal** halves (excluding the pivot itself), so the recursion is perfectly balanced:
+
+| Level | Subarray size | Number of calls | Comparisons each (`size−1`) | Level total |
+|---|---|---|---|---|
+| 0 | 15 | 1 | 14 | 14 |
+| 1 | 7 | 2 | 6 | 12 |
+| 2 | 3 | 4 | 2 | 8 |
+| 3 | 1 | 8 | 0 | 0 |
+| **Total** | | | | **34** |
+
+**Formula (recurrence):** `C(n) = (n−1) + 2·C((n−1)/2)`, with `C(0) = C(1) = 0` — solved level by level above.
+
+**As a recursion tree**, since `n = 15 = 2⁴ − 1`, this is a **perfect binary tree** of depth 4 (every internal node's cost = its subtree size minus 1; leaves cost 0):
+
+```
+                 15
+         /                \
+        7                  7
+      /    \             /    \
+     3      3           3      3
+    / \    / \         / \    / \
+   1   1  1   1       1   1  1   1
+```
+
+Sum of every node's `(size − 1)` cost = `14 + 12 + 8 + 0 = 34`. Compare this to MCQ 29: same `n`-scale reasoning (`size − 1` per partition), but a **balanced** tree of depth `log₂(n)` instead of a **skewed** chain of depth `n` — this is precisely why balanced pivoting gives O(n log n) instead of O(n²).
+
+</details>
+
+## Heap Sort
+
+**31.** Heap — parent and child indices. A zero-based max-heap has 15 elements. For the node at index 4, what are its parent, left child, and right child indices?
+
+A. (2, 8, 9)
+B. (1, 8, 9)
+C. (1, 9, 10)
+D. (2, 9, 10)
+
+<details>
+<summary>Answer</summary>
+
+**C — (1, 9, 10).**
+
+| Relation | Formula | Computation | Index |
+|---|---|---|---|
+| Parent | `⌊(i−1)/2⌋` | `⌊(4−1)/2⌋ = ⌊1.5⌋` | **1** |
+| Left child | `2i + 1` | `2(4) + 1` | **9** |
+| Right child | `2i + 2` | `2(4) + 2` | **10** |
+
+**As a tree**, a zero-based array heap maps directly onto a complete binary tree level by level:
+
+```
+index:          0
+             /      \
+            1        2
+          /   \     /  \
+         3     4   5    6
+        / \   / \
+       7   8 9  10
+```
+
+Index 4 sits as the right child of index 1, and branches down to indices 9 and 10 — exactly matching the formulas above.
+
+</details>
+
+**32.** Build heap — count initial sift-down calls. For a zero-based array of 20 elements, bottom-up heap construction starts at the last internal node and calls sift-down once at each internal index. What are the starting index and number of calls, respectively?
+
+A. (10, 10)
+B. (9, 10)
+C. (9, 9)
+D. (10, 11)
+
+<details>
+<summary>Answer</summary>
+
+**B — (9, 10).**
+
+| Term | Formula | Computation |
+|---|---|---|
+| Last internal node index | `⌊n/2⌋ − 1` | `⌊20/2⌋ − 1 = 10 − 1 = 9` |
+| Number of sift-down calls | indices `0` through `9`, inclusive | `9 − 0 + 1 = 10` |
+
+**Why this formula:** in a zero-based complete binary tree of `n` nodes, indices `⌊n/2⌋` through `n−1` are **leaves** (no children, so sift-down on them does nothing); only indices `0` through `⌊n/2⌋ − 1` are **internal nodes** that actually need to sift an element down. For `n = 20`: leaves are indices `10..19` (10 leaves), internal nodes are indices `0..9` (10 internal nodes) — so bottom-up heapify starts at index **9** (the last internal node) and makes exactly **10** sift-down calls, walking backward to index 0.
+
+</details>
+
+**33.** Heap sort — first extraction. The max-heap is `[90, 70, 80, 20, 40, 60, 50]`. Swap the root with the last element, reduce the active heap size by one, and sift down. What is the full array, including the sorted suffix?
+
+A. [80, 70, 50, 20, 40, 60, 90]
+B. [70, 50, 80, 20, 40, 60, 90]
+C. [90, 70, 80, 20, 40, 60, 50]
+D. [80, 70, 60, 20, 40, 50, 90]
+
+<details>
+<summary>Answer</summary>
+
+**D — `[80, 70, 60, 20, 40, 50, 90]`.**
+
+| Step | Action | Array state |
+|---|---|---|
+| Start | — | `[90, 70, 80, 20, 40, 60, 50]` |
+| Swap root & last | swap index 0 (`90`) with index 6 (`50`) | `[50, 70, 80, 20, 40, 60, 90]` |
+| Reduce heap size | active heap = indices 0–5 (size 6); index 6 (`90`) is now the sorted suffix | — |
+| Sift-down @ 0 | children: idx 1 (`70`), idx 2 (`80`); larger is `80` at idx 2 → swap | `[80, 70, 50, 20, 40, 60, 90]` |
+| Sift-down @ 2 | children: idx 5 (`60`) only (idx 6 is outside the size-6 heap); `60 > 50` → swap | `[80, 70, 60, 20, 40, 50, 90]` |
+| Sift-down @ 5 | children would be idx 11, 12 — out of range → stop | `[80, 70, 60, 20, 40, 50, 90]` |
+
+**As a tree**, sift-down walks down one level at a time, always swapping with the larger child when the parent is smaller:
+
+```
+        50                  80                  80
+       /  \                /  \                /  \
+     70    80     →      70    50     →      70    60
+    /  \                /  \                /  \
+  20   40   60        20   40   60        20   40   50
+```
+
+(The root's right branch `90` is excluded after the first swap — it has left the active heap and become the sorted suffix.) Final array: **`[80, 70, 60, 20, 40, 50, 90]`**.
+
+</details>
+
+## Counting, Radix, and Bucket Sort
+
+**34.** Counting sort — count-array length. The smallest key is −4 and the largest is 7. Use key − minimum to map keys to indices. How many count-array slots are required?
+
+A. 11
+B. 12
+C. 8
+D. 7
+
+<details>
+<summary>Answer</summary>
+
+**B — 12.**
+
+| Term | Value |
+|---|---|
+| Min key | −4 |
+| Max key | 7 |
+| Range (slots needed) | `max − min + 1` |
+| = | `7 − (−4) + 1 = 12` |
+
+**Formula:** count-array size `= max − min + 1`; an element with key `k` maps to count-array index `k − min`. Using `k − min` as the index (instead of `k` directly) is exactly what lets the array handle **negative** keys like `−4` without needing negative indices.
+
+</details>
+
+**35.** Counting sort — positions from cumulative counts. Sort `[4, 2, 2, 8, 3, 3, 1]`. Which zero-based indices will the two keys equal to 3 occupy?
+
+A. 2, 3
+B. 4, 5
+C. 3, 4
+D. 5, 6
+
+<details>
+<summary>Answer</summary>
+
+**C — 3, 4.**
+
+| Key | Count | Cumulative count |
+|---|---|---|
+| 1 | 1 | 1 |
+| 2 | 2 | 3 |
+| 3 | 2 | 5 |
+| 4 | 1 | 6 |
+| 8 | 1 | 7 |
+
+**Formula:** a key `k`'s final positions occupy the index range `[cumulative(k) − count(k), cumulative(k) − 1]` (the cumulative count tells you how many elements are `≤ k`, so they must end just before that boundary). For `k = 3`: `cumulative(3) = 5`, `count(3) = 2` → range `= [5 − 2, 5 − 1] = [3, 4]`.
+
+</details>
+
+**36.** Radix sort — one digit pass. Apply the first stable pass of base-10 LSD radix sort to `[170, 45, 75, 90, 802, 24, 2, 66]`. What is the array after sorting by the units digit?
+
+A. [170, 90, 802, 2, 24, 45, 75, 66]
+B. [90, 170, 2, 802, 24, 75, 45, 66]
+C. [2, 24, 45, 66, 75, 90, 170, 802]
+D. [170, 90, 24, 45, 75, 66, 802, 2]
+
+<details>
+<summary>Answer</summary>
+
+**A — `[170, 90, 802, 2, 24, 45, 75, 66]`.**
+
+| Original | Units digit |
+|---|---|
+| 170 | 0 |
+| 45 | 5 |
+| 75 | 5 |
+| 90 | 0 |
+| 802 | 2 |
+| 24 | 4 |
+| 2 | 2 |
+| 66 | 6 |
+
+Group **stably** (preserving original left-to-right order within each digit) by ascending units digit: digit 0 → `170, 90`; digit 2 → `802, 2`; digit 4 → `24`; digit 5 → `45, 75`; digit 6 → `66`.
+
+**Formula/principle:** LSD radix sort is a **stable** counting sort applied once per digit, from least significant to most significant. Stability is what makes the technique correct across multiple passes — `170` stays before `90` here (both end in `0`) only because it appeared first in the input, not because of its other digits (which get sorted in later passes). Concatenating the groups gives `[170, 90, 802, 2, 24, 45, 75, 66]`.
+
+</details>
+
+**37.** Bucket sort — count work inside the buckets. Four buckets receive 3, 0, 4, 2 distinct elements, respectively. Each nonempty bucket is sorted by insertion sort and is initially in reverse order. How many key comparisons are made inside the buckets in total?
+
+A. 7
+B. 9
+C. 12
+D. 10
+
+<details>
+<summary>Answer</summary>
+
+**D — 10.**
+
+| Bucket size | Comparisons (worst-case insertion sort `= size(size−1)/2`) |
+|---|---|
+| 3 | 3 |
+| 0 | 0 (empty — skipped) |
+| 4 | 6 |
+| 2 | 1 |
+| **Total** | **10** |
+
+**Formula:** a **reverse-sorted** array is insertion sort's worst case — every key must shift past *all* earlier elements, making exactly `size(size−1)/2` comparisons for a bucket of that size (the same `n(n−1)/2` formula as MCQ 29's quicksort worst case, and MCQ 25's selection sort count). Summing the nonempty buckets: `3 + 6 + 1 = 10`.
+
+</details>
