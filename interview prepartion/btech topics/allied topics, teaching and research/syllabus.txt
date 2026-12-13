@@ -1,0 +1,49 @@
+================================================================================
+ALLIED TOPICS, TEACHING AND RESEARCH - SYLLABUS
+================================================================================
+
+Module 1: Research methodology basics
+  - Research problem identification and formulation
+  - Types of research: basic, applied, qualitative, quantitative
+  - Literature review and gap analysis
+  - Research design and hypothesis formulation
+
+Module 2: Data collection and analysis in research
+  - Sampling methods and techniques
+  - Primary versus secondary data sources
+  - Basic statistical tools used in research (mean, variance, correlation,
+    hypothesis testing)
+  - Qualitative analysis techniques (thematic analysis, coding)
+
+Module 3: Academic writing and publishing
+  - Structure of a research paper (abstract, introduction, methodology,
+    results, discussion, conclusion)
+  - Citation styles and reference management
+  - Plagiarism and research ethics/integrity
+  - Peer review process; journals versus conferences
+  - Impact factor, h-index, and other publication metrics
+
+Module 4: Research ethics and integrity
+  - Ethical approval and informed consent
+  - Data fabrication, falsification, and plagiarism
+  - Conflict of interest in research
+  - Intellectual property, copyright, and patents (overview)
+
+Module 5: Higher education and teaching-research linkage
+  - Role of research in higher education institutions
+  - Guiding student projects/theses
+  - Funding bodies and research grants (overview: UGC, AICTE, DST, etc.)
+  - Industry-academia collaboration
+
+Module 6: Allied interdisciplinary topics
+  - Overview of emerging interdisciplinary areas (AI in healthcare,
+    sustainability, fintech, etc.)
+  - Technology transfer and innovation ecosystems
+  - Entrepreneurship and incubation in academic settings
+  - Open-access publishing and open science movement
+
+Module 7: Current affairs and general awareness (for academic interviews)
+  - National education policy (NEP) highlights relevant to engineering
+    education
+  - Recent trends and developments in the candidate's core subject area
+  - General awareness of science and technology policy

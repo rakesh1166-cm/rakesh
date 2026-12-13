@@ -1,0 +1,65 @@
+================================================================================
+DATA SCIENCE - SYLLABUS
+================================================================================
+
+Module 1: Data science fundamentals
+  - What is data science; data science versus statistics versus ML
+  - The data science lifecycle: problem framing, data collection,
+    cleaning, modeling, evaluation, deployment
+  - Roles: data analyst, data scientist, ML engineer (overview)
+
+Module 2: Data wrangling and preprocessing
+  - Handling missing values, duplicates, and outliers
+  - Data types and conversions
+  - Encoding categorical variables
+  - Scaling and normalization
+  - Data cleaning with pandas (or equivalent tooling)
+
+Module 3: Exploratory data analysis (EDA)
+  - Descriptive statistics (mean, median, mode, variance, std deviation)
+  - Univariate, bivariate, and multivariate analysis
+  - Data visualization: histograms, box plots, scatter plots, heatmaps
+  - Correlation analysis
+
+Module 4: Statistics and probability for data science
+  - Probability distributions (normal, binomial, Poisson)
+  - Central limit theorem
+  - Hypothesis testing (t-test, chi-square test, ANOVA)
+  - Confidence intervals and p-values
+  - A/B testing fundamentals
+
+Module 5: Feature engineering and selection
+  - Feature creation, transformation, and extraction
+  - Dimensionality reduction (PCA, overview)
+  - Feature selection techniques (filter, wrapper, embedded methods)
+  - Handling imbalanced datasets
+
+Module 6: Modeling and machine learning integration
+  - Supervised versus unsupervised learning (overview, linked to the
+    Machine Learning syllabus)
+  - Train/validation/test splits; cross-validation
+  - Model evaluation metrics (accuracy, precision, recall, F1, ROC-AUC,
+    RMSE, MAE)
+  - Overfitting, underfitting, and bias-variance trade-off
+
+Module 7: Big data and tooling
+  - Working with large datasets: chunking, sampling
+  - Introduction to distributed data processing (Spark, overview)
+  - SQL for data analysis (joins, aggregations, window functions)
+  - Data pipelines and ETL/ELT concepts
+
+Module 8: Data visualization and storytelling
+  - Choosing the right chart for the data and audience
+  - Dashboarding tools (overview)
+  - Communicating insights to non-technical stakeholders
+
+Module 9: Model deployment and MLOps basics
+  - Saving/serializing models
+  - Serving models via APIs
+  - Monitoring model drift and data drift in production
+  - Versioning data, code, and models
+
+Module 10: Case studies and applied problems
+  - End-to-end case study: from raw data to a deployed insight/model
+  - Common interview problems: fraud detection, churn prediction,
+    recommendation systems, demand forecasting

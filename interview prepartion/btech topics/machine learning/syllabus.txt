@@ -1,0 +1,71 @@
+================================================================================
+MACHINE LEARNING - SYLLABUS
+================================================================================
+
+Module 1: Introduction to machine learning
+  - What is ML; ML versus traditional programming
+  - Types of learning: supervised, unsupervised, semi-supervised,
+    reinforcement learning
+  - The ML workflow: data, model, training, evaluation, deployment
+
+Module 2: Linear models
+  - Linear regression: assumptions, cost function, gradient descent
+  - Logistic regression for classification
+  - Regularization: Ridge (L2), Lasso (L1), Elastic Net
+  - Multi-class classification strategies (one-vs-rest, softmax)
+
+Module 3: Model evaluation
+  - Train/validation/test splits; k-fold cross-validation
+  - Classification metrics: accuracy, precision, recall, F1, ROC-AUC
+  - Regression metrics: MSE, RMSE, MAE, R-squared
+  - Bias-variance trade-off; overfitting and underfitting
+
+Module 4: Tree-based methods
+  - Decision trees: splitting criteria (Gini, entropy/information gain)
+  - Random forests: bagging and feature randomness
+  - Boosting: AdaBoost, Gradient Boosting, XGBoost/LightGBM (conceptual)
+  - Feature importance from tree models
+
+Module 5: Support Vector Machines and instance-based methods
+  - SVM: margin maximization, support vectors
+  - Kernel trick (linear, polynomial, RBF kernels)
+  - k-Nearest Neighbors (kNN): distance metrics, choosing k
+
+Module 6: Unsupervised learning
+  - Clustering: k-means, hierarchical clustering, DBSCAN
+  - Dimensionality reduction: PCA, t-SNE (conceptual)
+  - Anomaly detection basics
+
+Module 7: Probabilistic and generative models
+  - Naive Bayes classifier
+  - Gaussian Mixture Models (conceptual)
+  - Hidden Markov Models (overview)
+
+Module 8: Feature engineering and data preparation
+  - Handling missing data, categorical encoding
+  - Feature scaling (standardization versus normalization)
+  - Feature selection techniques
+  - Handling imbalanced datasets (SMOTE, class weighting)
+
+Module 9: Model selection and hyperparameter tuning
+  - Grid search and random search
+  - Bayesian optimization (overview)
+  - Ensemble techniques: bagging, boosting, stacking
+  - Avoiding data leakage
+
+Module 10: Introduction to reinforcement learning
+  - Agent, environment, reward, policy, value function
+  - Markov Decision Processes (MDPs)
+  - Q-learning (conceptual)
+  - Exploration versus exploitation
+
+Module 11: ML systems and deployment
+  - Model serialization and serving
+  - Batch versus real-time inference
+  - Monitoring model performance and drift in production
+  - Ethical considerations: bias, fairness, explainability
+
+Module 12: Applied problems and case studies
+  - Common interview problems: spam detection, recommendation systems,
+    churn prediction, credit scoring
+  - End-to-end pipeline design for a given business problem

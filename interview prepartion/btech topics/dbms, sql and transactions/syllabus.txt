@@ -1,0 +1,71 @@
+================================================================================
+DBMS, SQL AND TRANSACTIONS - SYLLABUS
+================================================================================
+
+Module 1: Database fundamentals
+  - What is a DBMS; file systems versus DBMS
+  - Database architecture: three-schema architecture
+  - Data independence (logical and physical)
+  - Database users and administrators
+
+Module 2: Data modeling
+  - Entity-Relationship (ER) model: entities, attributes, relationships
+  - ER diagrams; weak entities; generalization/specialization
+  - Mapping ER diagrams to relational schema
+
+Module 3: Relational model and normalization
+  - Relations, tuples, attributes, keys (primary, candidate, foreign,
+    super key)
+  - Functional dependencies
+  - Normal forms: 1NF, 2NF, 3NF, BCNF
+  - Denormalization and when it is used
+
+Module 4: SQL - Data Definition and Manipulation
+  - DDL: CREATE, ALTER, DROP
+  - DML: INSERT, UPDATE, DELETE
+  - Constraints: primary key, foreign key, unique, check, not null
+
+Module 5: SQL - Querying
+  - SELECT, WHERE, ORDER BY, GROUP BY, HAVING
+  - Joins: inner, left, right, full outer, self join, cross join
+  - Subqueries: correlated and non-correlated
+  - Set operations: UNION, INTERSECT, EXCEPT
+  - Window functions (RANK, ROW_NUMBER, PARTITION BY)
+
+Module 6: Indexing and query optimization
+  - B-tree and B+-tree indexes
+  - Clustered versus non-clustered indexes
+  - Query execution plans
+  - Query optimization strategies; when indexes help or hurt
+
+Module 7: Transactions and ACID properties
+  - Atomicity, Consistency, Isolation, Durability
+  - Transaction states and the transaction log
+  - Schedules: serial, serializable, conflict-serializable
+
+Module 8: Concurrency control
+  - Lock-based protocols (shared/exclusive locks, two-phase locking)
+  - Deadlock detection and prevention in databases
+  - Timestamp-based and optimistic concurrency control
+  - Isolation levels: read uncommitted, read committed, repeatable read,
+    serializable
+  - Phantom reads, dirty reads, non-repeatable reads
+
+Module 9: Recovery and reliability
+  - Log-based recovery (undo/redo logging)
+  - Checkpoints
+  - Shadow paging (overview)
+  - Backup and restore strategies
+
+Module 10: Beyond relational databases
+  - NoSQL overview: key-value, document, column-family, graph databases
+  - CAP theorem and its implications
+  - When to choose SQL versus NoSQL
+  - Basics of distributed transactions (two-phase commit, overview)
+
+Module 11: Database design and real-world application
+  - Designing a schema for a real-world application
+  - Common interview problems: design a schema for an e-commerce/
+    library/booking system
+  - Database security basics: authentication, authorization, SQL
+    injection prevention

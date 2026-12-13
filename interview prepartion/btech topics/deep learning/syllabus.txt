@@ -1,0 +1,71 @@
+================================================================================
+DEEP LEARNING - SYLLABUS
+================================================================================
+
+Module 1: Neural network foundations
+  - Biological inspiration and the perceptron
+  - Multi-layer perceptrons (MLPs)
+  - Activation functions: sigmoid, tanh, ReLU, Leaky ReLU, softmax
+  - Loss functions: MSE, cross-entropy
+
+Module 2: Training neural networks
+  - Forward propagation
+  - Backpropagation and the chain rule
+  - Gradient descent variants: batch, stochastic, mini-batch
+  - Optimizers: momentum, RMSProp, Adam
+  - Learning rate scheduling
+
+Module 3: Regularization and generalization
+  - Overfitting and underfitting in deep networks
+  - L1/L2 regularization, dropout
+  - Batch normalization and layer normalization
+  - Early stopping and data augmentation
+
+Module 4: Convolutional Neural Networks (CNNs)
+  - Convolution and pooling operations
+  - CNN architectures: LeNet, AlexNet, VGG, ResNet (concepts)
+  - Applications: image classification, object detection, segmentation
+    (overview)
+  - Transfer learning with pretrained CNNs
+
+Module 5: Sequence models
+  - Recurrent Neural Networks (RNNs) and the vanishing gradient problem
+  - LSTM and GRU architectures
+  - Sequence-to-sequence models
+  - Applications: time series, language modeling (pre-transformer era)
+
+Module 6: Attention and Transformers
+  - Attention mechanism intuition
+  - Self-attention and multi-head attention
+  - Transformer architecture (encoder-decoder)
+  - Positional encoding
+  - BERT, GPT family (conceptual overview)
+
+Module 7: Generative models
+  - Autoencoders and variational autoencoders (VAEs)
+  - Generative Adversarial Networks (GANs): generator, discriminator,
+    training dynamics
+  - Diffusion models (conceptual overview)
+
+Module 8: Training at scale and practical considerations
+  - GPU/TPU acceleration basics
+  - Mixed precision training
+  - Distributed training concepts (data parallelism, model parallelism)
+  - Hyperparameter tuning strategies
+
+Module 9: Model evaluation and interpretability
+  - Evaluation metrics specific to deep learning tasks
+  - Confusion matrix, precision-recall for classification tasks
+  - Interpretability techniques: saliency maps, Grad-CAM (overview)
+  - Common failure modes: adversarial examples, catastrophic forgetting
+
+Module 10: Applications and current trends
+  - Computer vision applications
+  - Natural language processing applications
+  - Multimodal models (vision + language, overview)
+  - Large language models and foundation models (conceptual landscape)
+
+Module 11: Deployment of deep learning models
+  - Model compression: pruning, quantization, distillation
+  - Serving deep learning models in production
+  - Edge deployment considerations

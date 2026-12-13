@@ -1,0 +1,64 @@
+================================================================================
+ALGORITHM COMPLEXITY - SYLLABUS
+================================================================================
+
+Module 1: Foundations of complexity analysis
+  - Why we measure algorithms independent of hardware
+  - Input size, basic operations, and growth rate
+  - Best case, worst case, and average case
+
+Module 2: Asymptotic notations
+  - Big-O (upper bound), Big-Omega (lower bound), Big-Theta (tight bound)
+  - Little-o and little-omega
+  - Formal definitions and how to prove a bound mathematically
+  - Common mistakes in applying asymptotic notation
+
+Module 3: Analyzing code for complexity
+  - Analyzing loops: single, nested, and dependent loops
+  - Analyzing recursive functions informally (recursion tree intuition)
+  - Analyzing conditional and short-circuiting code
+  - Space complexity analysis (auxiliary space versus input space)
+
+Module 4: Recurrence relations
+  - Setting up a recurrence from a recursive algorithm
+  - Substitution method
+  - Recursion tree method
+  - Master theorem (all three cases) and its limitations
+  - Akra-Bazzi method (brief, for unequal subproblem sizes)
+
+Module 5: Common growth rates and their sources
+  - O(1), O(log n), O(n), O(n log n), O(n^2), O(n^3), O(2^n), O(n!)
+  - Which algorithm patterns typically produce each growth rate
+  - Comparing growth rates for large n; why constants are ignored
+
+Module 6: Amortized analysis
+  - Why worst-case-per-operation can be misleading
+  - Aggregate method
+  - Accounting (banker's) method
+  - Potential method
+  - Classic examples: dynamic array resizing, union-find with path
+    compression
+
+Module 7: Lower bounds and problem complexity
+  - Comparison-based sorting lower bound (n log n) via decision trees
+  - Reduction as a technique to establish lower bounds
+  - Adversary arguments (brief, conceptual)
+
+Module 8: Complexity classes
+  - P, NP, NP-Complete, NP-Hard
+  - Polynomial-time reductions
+  - Cook-Levin theorem (conceptual)
+  - Well-known NP-Complete problems: SAT, TSP, knapsack (decision version),
+    vertex cover, graph coloring
+  - Approximation algorithms and heuristics for intractable problems
+
+Module 9: Trade-offs and algorithm design impact
+  - Time-space trade-offs
+  - Choosing an algorithm based on expected input characteristics
+  - Average-case versus worst-case guarantees in real systems
+  - How complexity analysis guides data structure selection
+
+Module 10: Practical application and interview framing
+  - Explaining complexity trade-offs for common interview problems
+  - Dry-running complexity on sample code snippets
+  - Common interview traps (e.g., hidden complexity in library calls)
