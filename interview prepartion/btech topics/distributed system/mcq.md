@@ -20,7 +20,15 @@ D. 20%
 <details>
 <summary>Answer</summary>
 
-**C — 18.3%.** `P(at least one fails) = 1 − P(none fail) = 1 − 0.98¹⁰ ≈ 1 − 0.8171 ≈ 0.1829 = 18.3%`. This compounding effect — independent per-node risk becoming a much larger *system-wide* probability of partial failure — is precisely why distributed systems must be designed to tolerate partial failure as the normal case, not the exception.
+**C — 18.3%.** This models the compounding effect of independent per-node risk: in a system of many components, the probability that *something* fails is far higher than any single component's own failure rate — exactly why distributed systems must treat partial failure as the normal case, not the exception.
+
+Formula: `P(at least one fails) = 1 − P(all survive) = 1 − (1 − p)ⁿ`
+
+Step 1 → P(one node survives) = 1 − 0.02 = 0.98
+Step 2 → P(all 10 survive) = 0.98¹⁰ ≈ 0.8171
+Step 3 → P(at least one fails) = 1 − 0.8171 ≈ 0.1829
+
+**Final answer: 18.3% (option C).**
 
 </details>
 
@@ -34,7 +42,15 @@ D. 380
 <details>
 <summary>Answer</summary>
 
-**B — 190.** `C(20,2) = 20×19/2 = 190`. This `O(n²)` connection growth is exactly why pure P2P mesh topologies don't scale past a modest node count without an overlay/routing structure (DHTs, superpeers, etc.).
+**B — 190.** A centralized star topology grows connections linearly (`O(n)`), since every client only needs a link to the one server. A full P2P mesh instead needs a direct link between *every pair* of nodes, which grows combinatorially (`O(n²)`) — this is exactly why pure mesh topologies don't scale past a modest node count without an overlay/routing structure (DHTs, superpeers, etc.).
+
+Formula: `C(n, 2) = n(n−1) / 2`
+
+Step 1 → n = 20, n−1 = 19
+Step 2 → 20 × 19 = 380
+Step 3 → 380 / 2 = 190
+
+**Final answer: 190 connections (option B).**
 
 </details>
 
@@ -52,7 +68,18 @@ D. 55 ms
 <details>
 <summary>Answer</summary>
 
-**C — 50 ms.** `40 (network) + 5 + 5 (both-direction serialization overhead) = 50` ms.
+**C — 50 ms.** RPC latency is never just the network transit time — marshalling the call into bytes and unmarshalling it back on both ends adds real, additive overhead on top of the wire time.
+
+Formula: `Total latency = network RTT + (de)serialization overhead (both directions)`
+
+| Component | Time |
+|---|---|
+| Network round-trip | 40 ms |
+| Serialize/deserialize, request direction | 5 ms |
+| Serialize/deserialize, response direction | 5 ms |
+| **Total** | **50 ms** |
+
+**Final answer: 50 ms (option C).**
 
 </details>
 
@@ -66,7 +93,15 @@ D. 1,000 req/s
 <details>
 <summary>Answer</summary>
 
-**C — 400 req/s.** `threads / latency = 20 / 0.05 s = 400` req/s (Little's Law: `throughput = concurrency / latency`).
+**C — 400 req/s.** Little's Law ties together steady-state throughput, concurrency, and latency: each worker thread can hold exactly one in-flight synchronous call, so the system's maximum throughput is simply how many full latency-cycles all threads can complete per second together.
+
+Formula: `Throughput = Concurrency / Latency`
+
+Step 1 → Concurrency = 20 threads
+Step 2 → Latency = 0.05 s per call
+Step 3 → Throughput = 20 / 0.05 = 400 req/s
+
+**Final answer: 400 req/s (option C).**
 
 </details>
 
@@ -80,7 +115,13 @@ D. 100
 <details>
 <summary>Answer</summary>
 
-**C — 50.** Each of the 50 subscribers receives its own copy: `1 message × 50 subscribers = 50` deliveries.
+**C — 50.** The pub-sub pattern decouples one producer from many consumers; the broker must fan the message out so that *every* subscriber independently receives its own copy — delivery cost scales with subscriber count, not with how many times the publisher calls `send`.
+
+Formula: `Total deliveries = messages published × subscriber count`
+
+Step 1 → 1 message × 50 subscribers = 50 deliveries
+
+**Final answer: 50 deliveries (option C).**
 
 </details>
 
@@ -98,7 +139,14 @@ D. 7
 <details>
 <summary>Answer</summary>
 
-**C — 6.** `max(5, 2) + 1 = 5 + 1 = 6`.
+**C — 6.** Lamport clocks give a logical ordering consistent with causality: on receiving a message, a process must advance *past* both its own prior progress and whatever the sender had reached, so the receive event is guaranteed to be ordered strictly after the send event.
+
+Formula: `LC_receive = max(LC_local, LC_message) + 1`
+
+Step 1 → max(5, 2) = 5
+Step 2 → 5 + 1 = 6
+
+**Final answer: 6 (option C).**
 
 </details>
 
@@ -112,7 +160,16 @@ D. 86.4 s
 <details>
 <summary>Answer</summary>
 
-**B — 0.864 s.** `24 × 3600 = 86,400` s elapsed. Drift: `86,400 × 10×10⁻⁶ = 0.864` s.
+**B — 0.864 s.** Clock drift is why distributed systems can't rely on local clocks staying accurate indefinitely without periodic resynchronization (e.g., NTP): a tiny per-second drift rate compounds linearly over a long unsynchronized interval into a drift large enough to break ordering assumptions.
+
+Formula: `Drift = elapsed_seconds × drift_rate`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Elapsed time | 24 × 3600 | 86,400 s |
+| Accumulated drift | 86,400 × (10 × 10⁻⁶) | 0.864 s |
+
+**Final answer: 0.864 s (option B).**
 
 </details>
 
@@ -126,7 +183,19 @@ D. Identical events
 <details>
 <summary>Answer</summary>
 
-**C — concurrent.** For `a` to happen-before `b`, **every** component of `VCₐ` must be `≤` the corresponding component of `VC_b` (with at least one strictly less). Here, `3 > 2` on P1's component but `2 < 3` on P3's component — neither vector dominates the other, so the events are **concurrent** (no causal relationship can be inferred).
+**C — concurrent.** Vector clocks encode each process's causal history. `a` happens-before `b` only if *every* component of `VCₐ` is ≤ the corresponding component of `VC_b` (with at least one strictly less); if the components disagree in direction, neither event could have causally influenced the other.
+
+Formula: `a → b  iff  ∀i: VCₐ[i] ≤ VC_b[i], with at least one strict inequality`
+
+| Process | VCₐ | VC_b | Comparison |
+|---|---|---|---|
+| P1 | 3 | 2 | VCₐ > VC_b |
+| P2 | 1 | 1 | equal |
+| P3 | 2 | 3 | VCₐ < VC_b |
+
+P1 favors `a`, P3 favors `b` — neither vector dominates the other.
+
+**Final answer: concurrent, neither dominates (option C).**
 
 </details>
 
@@ -140,7 +209,19 @@ D. Identical events
 <details>
 <summary>Answer</summary>
 
-**A — a happened-before b.** Every component of `VCₐ` is `≤` the corresponding component of `VC_b` (`2≤4, 3≤5, 1≤2`), with every component strictly less — so `a` causally precedes `b`.
+**A — a happened-before b.** As in MCQ 8, the happened-before test requires every component of one vector to be ≤ the other's, with at least one strictly less — here every single component satisfies that, so a genuine causal chain can be inferred.
+
+Formula: `a → b  iff  ∀i: VCₐ[i] ≤ VC_b[i], with at least one strict inequality`
+
+| Process | VCₐ | VC_b | Comparison |
+|---|---|---|---|
+| P1 | 2 | 4 | VCₐ < VC_b |
+| P2 | 3 | 5 | VCₐ < VC_b |
+| P3 | 1 | 2 | VCₐ < VC_b |
+
+All three components are strictly less in `VCₐ`, so the dominance is total.
+
+**Final answer: a happened-before b (option A).**
 
 </details>
 
@@ -154,7 +235,17 @@ D. 3 ms
 <details>
 <summary>Answer</summary>
 
-**A — −1.5 ms.** `(T2−T1) = 150−100 = 50`. `(T3−T4) = 152−205 = −53`. `(50 + (−53)) / 2 = −3/2 = −1.5` ms.
+**A — −1.5 ms.** NTP estimates the offset between a client's clock and a server's clock by assuming the network delay is symmetric in both directions, then averaging the two one-way clock differences observed in the round trip.
+
+Formula: `offset = ((T2 − T1) + (T3 − T4)) / 2`
+
+| Term | Calculation | Value |
+|---|---|---|
+| T2 − T1 | 150 − 100 | 50 |
+| T3 − T4 | 152 − 205 | −53 |
+| offset | (50 + (−53)) / 2 | −1.5 ms |
+
+**Final answer: −1.5 ms (option A).**
 
 </details>
 
@@ -168,7 +259,17 @@ D. 105 ms
 <details>
 <summary>Answer</summary>
 
-**C — 103 ms.** `(T4−T1) = 205−100 = 105`. `(T3−T2) = 152−150 = 2`. `105 − 2 = 103` ms.
+**C — 103 ms.** The round-trip delay formula isolates pure network transit time by taking the client's total elapsed time and subtracting out however long the server spent processing the request before replying.
+
+Formula: `delay = (T4 − T1) − (T3 − T2)`
+
+| Term | Calculation | Value |
+|---|---|---|
+| T4 − T1 | 205 − 100 | 105 |
+| T3 − T2 | 152 − 150 | 2 |
+| delay | 105 − 2 | 103 ms |
+
+**Final answer: 103 ms (option C).**
 
 </details>
 
@@ -186,7 +287,14 @@ D. Process 5 (despite being down)
 <details>
 <summary>Answer</summary>
 
-**B — Process 4.** The Bully algorithm always converges on the **highest-ID alive** process. Since process 5 is down, process 4 is the highest surviving ID and becomes the new coordinator once it finds no higher-ID process responds to its own election round.
+**B — Process 4.** The Bully algorithm's core guarantee is that it always converges on the **highest-ID alive** process, via cascading election rounds: any process that hears from a higher-ID peer backs off and lets that peer take over the election.
+
+Step 1 → Process 2 messages 3, 4, 5 (all higher IDs)
+Step 2 → 3 and 4 respond and take over; 5 never responds (down)
+Step 3 → Process 4 runs its own election against 5 — no response, since 5 is down
+Step 4 → Process 4 finds no higher-ID process alive, so it declares itself coordinator
+
+**Final answer: Process 4 (option B).**
 
 </details>
 
@@ -200,7 +308,14 @@ D. 2
 <details>
 <summary>Answer</summary>
 
-**B — 5.** Process 1 messages every higher-ID process: `2, 3, 4, 5, 6` — 5 messages.
+**B — 5.** The Bully algorithm's initial election step always fans out to every ID above the initiator, since any of those could potentially be the new (highest-ID) coordinator.
+
+Formula: `Initial messages sent = (highest ID) − (initiator's ID)`
+
+Step 1 → Higher IDs than 1, among 1–6: {2, 3, 4, 5, 6}
+Step 2 → Count = 5 messages
+
+**Final answer: 5 messages (option B).**
 
 </details>
 
@@ -214,7 +329,17 @@ D. 16
 <details>
 <summary>Answer</summary>
 
-**D — 16.** `8` hops for the election pass `+ 8` hops for the announcement pass `= 16` total messages.
+**D — 16.** The Ring algorithm trades the Bully algorithm's fan-out messaging for two sequential full-ring passes: one to collect/compare IDs and determine the winner, and a second to propagate the result back around to everyone.
+
+Formula: `Total messages = election pass (n) + announcement pass (n) = 2n`
+
+| Pass | Hops |
+|---|---|
+| Election (determine winner) | 8 |
+| Announcement (inform everyone) | 8 |
+| **Total** | **16** |
+
+**Final answer: 16 messages (option D).**
 
 </details>
 
@@ -228,7 +353,17 @@ D. 24
 <details>
 <summary>Answer</summary>
 
-**C — 22.** Requests: `11`. Replies: `11`. Total: `11 + 11 = 22`.
+**C — 22.** Ricart-Agrawala achieves fully decentralized mutual exclusion (no single coordinator) by requiring every process to broadcast a request to, and collect a reply from, every other process — a direct `O(N)` messaging cost per critical-section entry.
+
+Formula: `Total messages = 2 × (N − 1)`
+
+| Message type | Count |
+|---|---|
+| Requests sent | 11 |
+| Replies received | 11 |
+| **Total** | **22** |
+
+**Final answer: 22 messages (option C).**
 
 </details>
 
@@ -242,7 +377,13 @@ D. 22
 <details>
 <summary>Answer</summary>
 
-**B — 19.** `22 − 3 = 19` fewer messages. The trade-off: the centralized approach is far cheaper per entry, but the coordinator is a single point of failure and a potential bottleneck — exactly what Ricart-Agrawala's fully decentralized (but message-heavy) design avoids.
+**B — 19.** This is the classic centralization trade-off: a single coordinator keeps the message cost constant (`O(1)`) regardless of cluster size, but becomes a single point of failure and a potential bottleneck — exactly what Ricart-Agrawala's fully decentralized (but `O(N)`-message) design avoids.
+
+Formula: `Savings = Ricart-Agrawala total − Centralized total`
+
+Step 1 → 22 (Ricart-Agrawala, from MCQ 15) − 3 (centralized) = 19
+
+**Final answer: 19 fewer messages (option B).**
 
 </details>
 
@@ -262,7 +403,15 @@ D. t = 10 s
 <details>
 <summary>Answer</summary>
 
-**C — t = 5 s.** The convergence bound is the system's own stated guarantee — reads before `t = 5s` might or might not see the write (no guarantee either way), but at `t = 5s` and beyond, every replica is guaranteed to have converged.
+**C — t = 5 s.** Eventual consistency makes no promise about *when* a given replica will have the new value, only an upper bound on *how long* convergence can take — so no guarantee holds before that bound is reached.
+
+Formula: `Guaranteed-visible time = write time + convergence bound`
+
+Step 1 → Write occurs at t = 0
+Step 2 → Convergence bound = 5 s
+Step 3 → Guaranteed time = 0 + 5 = 5 s (reads before this may or may not see the write — there's simply no guarantee either way)
+
+**Final answer: t = 5 s (option C).**
 
 </details>
 
@@ -276,7 +425,15 @@ D. The read always fails in this situation
 <details>
 <summary>Answer</summary>
 
-**B.** Monotonic reads is a **client-observed** guarantee: the system must ensure the client never sees an older version than one it has already seen. If B hasn't caught up, the system must either delay the read until B replicates up to version 7, or route the request elsewhere — it can never just hand back B's stale version 5.
+**B.** Monotonic reads is a **client-observed** session guarantee, not a replica-local property: the system must track what version each client has already seen and ensure it is never handed something older, regardless of which physical replica answers the request.
+
+Reasoning, step by step:
+
+Step 1 → Client's last observed version = 7 (from replica A)
+Step 2 → Routed read lands on replica B, whose local version = 5 (stale relative to the client's history)
+Step 3 → The system must not return B's stale version 5 — it must either delay the read until B replicates up to version 7+, or transparently reroute the read to a replica that already has version 7 or newer
+
+**Final answer: version 7 or newer is enforced (option B).**
 
 </details>
 
@@ -294,7 +451,14 @@ D. 5
 <details>
 <summary>Answer</summary>
 
-**B — 3.** Need `R > N − W = 5 − 3 = 2`, so the smallest integer satisfying `R > 2` is `R = 3`.
+**B — 3.** The quorum rule `R + W > N` guarantees that any read quorum and any write quorum must share at least one common replica — that overlap is what forces a read to always see the latest committed write.
+
+Formula: `R > N − W`
+
+Step 1 → N − W = 5 − 3 = 2
+Step 2 → Smallest integer R satisfying R > 2 is R = 3
+
+**Final answer: R = 3 (option B).**
 
 </details>
 
@@ -308,7 +472,13 @@ D. Neither group
 <details>
 <summary>Answer</summary>
 
-**A — only the group of 3.** The group of 2 can't reach the write quorum of 3; the group of 3 exactly meets it.
+**A — only the group of 3.** A quorum-based system can only commit a write within a partition if that partition's side can muster the required quorum count of reachable replicas — this is what prevents two sides of a partition from both accepting conflicting writes.
+
+Step 1 → Write quorum needed = 3
+Step 2 → Group of 3 can reach exactly 3 replicas → meets quorum
+Step 3 → Group of 2 can reach only 2 replicas → falls short of quorum
+
+**Final answer: only the group of 3 can process writes (option A).**
 
 </details>
 
@@ -322,7 +492,13 @@ D. Neither group
 <details>
 <summary>Answer</summary>
 
-**A — only the group of 3.** Same reasoning as MCQ 20: the minority side (2 replicas) can do neither reads nor writes here, while the majority side (3 replicas) can do both — this specific `R=W=3` choice behaves like a CP system during a partition.
+**A — only the group of 3.** Same mechanism as MCQ 20, applied to the read quorum: whichever side of the partition can't reach the required quorum count is locked out of serving requests, which is why this particular `R = W = 3` setup behaves like a CP system (consistent, but the minority side sacrifices availability) during a partition.
+
+Step 1 → Read quorum needed = 3
+Step 2 → Group of 3 can reach exactly 3 replicas → meets quorum
+Step 3 → Group of 2 can reach only 2 replicas → falls short of quorum
+
+**Final answer: only the group of 3 can process reads (option A).**
 
 </details>
 
@@ -336,7 +512,14 @@ D. 4
 <details>
 <summary>Answer</summary>
 
-**C — 7.** Need `W > N − R = 7 − 1 = 6`, so `W ≥ 7` — meaning **every** replica must acknowledge a write. This is the classic read/write quorum trade-off: pushing `R` down to its minimum (1) forces `W` up to its maximum (`N`), making reads cheap but writes maximally expensive.
+**C — 7.** This is the fundamental read/write quorum trade-off: pushing `R` down to its cheapest possible value (reading from just one replica) forces `W` up to its most expensive value, since the overlap guarantee of `R + W > N` has to come from somewhere.
+
+Formula: `W > N − R`
+
+Step 1 → N − R = 7 − 1 = 6
+Step 2 → Smallest integer W satisfying W > 6 is W = 7 (every replica must acknowledge the write)
+
+**Final answer: W = 7 (option C).**
 
 </details>
 
@@ -350,7 +533,13 @@ D. 100 TB
 <details>
 <summary>Answer</summary>
 
-**C — 75 TB.** `25 × 3 = 75` TB.
+**C — 75 TB.** Replication trades raw storage cost for durability and availability — every logical byte is physically stored `RF` times across different nodes, so the storage footprint scales linearly with replication factor.
+
+Formula: `Physical storage = Logical data × RF`
+
+Step 1 → 25 TB × 3 = 75 TB
+
+**Final answer: 75 TB (option C).**
 
 </details>
 
@@ -364,7 +553,12 @@ D. 600 MB
 <details>
 <summary>Answer</summary>
 
-**C — 200 MB.** The repair only needs to bring the one stale replica up to date with the 200 MB of missing/changed data — the other (already-correct) replicas need no transfer.
+**C — 200 MB.** Read-repair is a targeted, incremental mechanism: it fixes only the specific replica(s) that are behind, and transfers only the delta needed to bring that replica up to date — it doesn't touch the replicas that were already correct.
+
+Step 1 → Replicas already correct (2 of 3): no transfer needed
+Step 2 → The 1 stale replica needs exactly its missing/changed data: 200 MB
+
+**Final answer: 200 MB (option C).**
 
 </details>
 
@@ -378,7 +572,21 @@ D. Overlap only guaranteed if R = W exactly
 <details>
 <summary>Answer</summary>
 
-**A.** `5 + 5 = 10 > 9`, satisfying the rule. Minimum guaranteed overlap `= R + W − N = 10 − 9 = 1` (by the pigeonhole principle: any 5-element and 5-element subset of a 9-element set must share at least 1 element). This 1-replica overlap is exactly what guarantees a read quorum always sees the most recent committed write.
+**A.** By the pigeonhole principle, any two subsets of a fixed-size set whose sizes sum to more than the set's total size are forced to intersect — this is exactly the mathematical guarantee behind quorum-based strong consistency.
+
+Formula: `Minimum guaranteed overlap = R + W − N`
+
+| Term | Value |
+|---|---|
+| R | 5 |
+| W | 5 |
+| R + W | 10 |
+| N | 9 |
+| Minimum overlap (R+W−N) | 1 |
+
+Since `10 > 9`, the rule `R+W > N` holds, confirming an overlap of at least 1 replica — which is exactly what guarantees a read quorum always sees the most recent committed write.
+
+**Final answer: always overlap by at least 1 (option A).**
 
 </details>
 
@@ -396,7 +604,14 @@ D. 7
 <details>
 <summary>Answer</summary>
 
-**B — 4.** Majority of 7: `⌊7/2⌋ + 1 = 3 + 1 = 4`.
+**B — 4.** Paxos safety relies on majority quorums: any two majority sets of acceptors out of the same pool must overlap by at least one acceptor, which is what prevents two different proposals from both being accepted without detection.
+
+Formula: `Majority = ⌊N/2⌋ + 1`
+
+Step 1 → ⌊7/2⌋ = 3
+Step 2 → 3 + 1 = 4
+
+**Final answer: 4 promises (option B).**
 
 </details>
 
@@ -410,7 +625,14 @@ D. 6
 <details>
 <summary>Answer</summary>
 
-**B — 3.** `7 − 4 = 3` failures still leave exactly `4` acceptors available — just enough for a majority. This matches the general rule `N = 2f + 1` (tolerating `f` failures needs `N ≥ 2f+1`): for `N=7`, `f = (7−1)/2 = 3`.
+**B — 3.** Fault tolerance in majority-quorum consensus is simply however many nodes can be lost while still leaving enough survivors to form a majority — this is why crash-fault-tolerant systems are typically sized as `N = 2f + 1` for a target tolerance `f`.
+
+Formula: `Tolerable failures = N − Majority`, equivalently `f = (N−1)/2` when `N = 2f+1`
+
+Step 1 → N − Majority = 7 − 4 = 3
+Step 2 → Check: N = 2f+1 → 7 = 2(3)+1 ✓
+
+**Final answer: 3 failures tolerated (option B).**
 
 </details>
 
@@ -424,7 +646,14 @@ D. 5
 <details>
 <summary>Answer</summary>
 
-**B — 3.** Majority of 5: `⌊5/2⌋ + 1 = 2 + 1 = 3`.
+**B — 3.** Raft leader election uses the same majority-quorum safety argument as Paxos: a candidate needs votes from more than half the cluster so that at most one candidate can win any given term.
+
+Formula: `Majority = ⌊N/2⌋ + 1`
+
+Step 1 → ⌊5/2⌋ = 2
+Step 2 → 2 + 1 = 3
+
+**Final answer: 3 votes (option B).**
 
 </details>
 
@@ -438,7 +667,15 @@ D. Needed 3 votes; an automatic runoff occurs immediately
 <details>
 <summary>Answer</summary>
 
-**A.** Majority of 6: `⌊6/2⌋ + 1 = 3 + 1 = 4`. Neither candidate reaches 4 with a `3–3` split, so the election fails and times out, triggering a new term with randomized election timeouts (Raft's mechanism for breaking repeated ties). This exact scenario is why Raft deployments conventionally use an **odd** number of nodes — an even-sized cluster is structurally more prone to tied elections like this one.
+**A.** This exact scenario is why Raft deployments conventionally use an **odd** number of nodes: with an even-sized cluster, a clean vote split is structurally possible, and Raft's only remedy is to time out and retry with a new randomized election timeout — there's no tie-breaking shortcut.
+
+Formula: `Majority = ⌊N/2⌋ + 1`
+
+Step 1 → ⌊6/2⌋ = 3
+Step 2 → 3 + 1 = 4 (votes needed to win)
+Step 3 → Actual split is 3–3; neither candidate reaches 4
+
+**Final answer: 4 votes needed; the split fails and a new term begins (option A).**
 
 </details>
 
@@ -452,7 +689,14 @@ D. 13
 <details>
 <summary>Answer</summary>
 
-**C — 10.** `N ≥ 3(3) + 1 = 10`.
+**C — 10.** Byzantine fault tolerance needs a stricter bound than simple crash-fault tolerance, because faulty nodes may actively lie or send conflicting information — `3f+1` nodes (rather than Paxos/Raft's `2f+1`) are needed so that honest nodes can always outvote and out-corroborate the faulty minority.
+
+Formula: `N ≥ 3f + 1`
+
+Step 1 → 3 × 3 = 9
+Step 2 → 9 + 1 = 10
+
+**Final answer: N = 10 (option C).**
 
 </details>
 
@@ -466,7 +710,17 @@ D. 200
 <details>
 <summary>Answer</summary>
 
-**C — 180.** Per phase: `10 × 9 = 90` messages. Two phases: `90 × 2 = 180`. This `O(N²)`-per-phase cost is exactly why classical BFT protocols (like PBFT) scale poorly to very large clusters compared to crash-fault-tolerant protocols like Raft.
+**C — 180.** This `O(N²)`-per-phase cost is exactly why classical BFT protocols (like PBFT) scale poorly to very large clusters compared to crash-fault-tolerant protocols like Raft, which don't need every node to broadcast to every other node.
+
+Formula: `Total = phases × N × (N − 1)`
+
+| Phase | Messages |
+|---|---|
+| Prepare | 10 × 9 = 90 |
+| Commit | 10 × 9 = 90 |
+| **Total (2 phases)** | **180** |
+
+**Final answer: ≈180 messages (option C).**
 
 </details>
 
@@ -484,7 +738,19 @@ D. 20
 <details>
 <summary>Answer</summary>
 
-**C — 16.** Phase 1: `4 + 4 = 8`. Phase 2: `4 + 4 = 8`. Total: `8 + 8 = 16`.
+**C — 16.** 2PC's atomicity guarantee (all participants commit or all abort) comes at the cost of two full request/reply rounds across every participant — each phase needs both an outbound message and a confirming reply from each participant before the coordinator can proceed.
+
+Formula: `Total = (prepare + vote) + (commit + ack), each term = N participants`
+
+| Step | Messages |
+|---|---|
+| Prepare request (Phase 1) | 4 |
+| Vote reply (Phase 1) | 4 |
+| Commit request (Phase 2) | 4 |
+| Ack reply (Phase 2) | 4 |
+| **Total** | **16** |
+
+**Final answer: 16 messages (option C).**
 
 </details>
 
@@ -498,7 +764,18 @@ D. 32
 <details>
 <summary>Answer</summary>
 
-**C — 24.** `16 (2PC) + 8 (extra pre-commit round) = 24`. 3PC trades this extra communication round for avoiding 2PC's indefinite-blocking failure mode.
+**C — 24.** 3PC trades extra communication (one more full round) for eliminating 2PC's indefinite-blocking failure mode — participants gain a known intermediate state that lets them safely make progress even if the coordinator crashes mid-protocol.
+
+Formula: `3PC total = 2PC total + pre-commit round (2 × N)`
+
+| Step | Messages |
+|---|---|
+| 2PC total (from MCQ 32) | 16 |
+| Pre-commit request | 4 |
+| Pre-commit ack | 4 |
+| **3PC total** | **24** |
+
+**Final answer: 24 messages (option C).**
 
 </details>
 
@@ -512,7 +789,17 @@ D. 5
 <details>
 <summary>Answer</summary>
 
-**B — 3.** Steps 1, 2, and 3 completed and must each be compensated; step 4 failed before completing (nothing to undo there) and step 5 never ran.
+**B — 3.** Sagas trade distributed-transaction atomicity for a sequence of local commits plus compensations: when a step fails, only the steps that actually *completed* need to be rolled back via their compensating actions — a failed or never-run step has nothing to undo.
+
+Step-by-step trace:
+
+Step 1 → completed → needs compensation
+Step 2 → completed → needs compensation
+Step 3 → completed → needs compensation
+Step 4 → failed before completing → nothing to undo
+Step 5 → never ran → nothing to undo
+
+**Final answer: 3 compensating actions (option B).**
 
 </details>
 
@@ -526,7 +813,14 @@ D. 20 s
 <details>
 <summary>Answer</summary>
 
-**C — 15 s.** `3 total attempts (1 initial + 2 retries) × 5 s each = 15 s`.
+**C — 15 s.** Retry-with-timeout logic multiplies worst-case latency by the number of attempts — this is the practical cost of trying to tolerate transient unresponsiveness before giving up and aborting a 2PC transaction.
+
+Formula: `Max total time = total attempts × timeout per attempt`
+
+Step 1 → Attempts = 1 initial + 2 retries = 3
+Step 2 → 3 × 5 s = 15 s
+
+**Final answer: 15 s (option C).**
 
 </details>
 
@@ -544,7 +838,13 @@ D. 8 s
 <details>
 <summary>Answer</summary>
 
-**C — 6 s.** `3 missed heartbeats × 2 s interval = 6 s`.
+**C — 6 s.** Heartbeat-based failure detectors always trade detection speed against false-positive risk: requiring several consecutive missed beats (rather than just one) filters out transient delays, at the cost of a proportionally longer detection time.
+
+Formula: `Detection time = missed heartbeats required × heartbeat interval`
+
+Step 1 → 3 missed heartbeats × 2 s interval = 6 s
+
+**Final answer: 6 s (option C).**
 
 </details>
 
@@ -558,7 +858,15 @@ D. No — timeouts are unrelated to network delay
 <details>
 <summary>Answer</summary>
 
-**A.** Since a perfectly healthy heartbeat could legitimately arrive up to 1.5 s late (just network delay, not failure), but the detector gives up after only 1 s, a merely-delayed heartbeat can trigger a false failure declaration. The timeout should be set comfortably above the worst-case expected delay, not below it.
+**A.** A failure detector's timeout must be set comfortably above the network's worst-case expected delay, not below or merely equal to it — otherwise a perfectly healthy but merely-delayed heartbeat looks indistinguishable from a genuine failure.
+
+Reasoning, step by step:
+
+Step 1 → Worst-case legitimate network delay = 1.5 s
+Step 2 → Detector's timeout = 1 s (declares failure after just 1 missed beat)
+Step 3 → Since 1.5 s > 1 s, a healthy heartbeat delayed only by normal network jitter can arrive *after* the detector has already declared failure
+
+**Final answer: yes, prone to false positives, since the worst-case delay exceeds the timeout (option A).**
 
 </details>
 
@@ -572,7 +880,14 @@ D. 110 min
 <details>
 <summary>Answer</summary>
 
-**C — 105 min.** `100 (computation) + 5 checkpoints × 1 min each = 100 + 5 = 105` min.
+**C — 105 min.** Checkpointing is insurance against failure: it adds a predictable, constant overhead on every run (even failure-free ones) in exchange for bounding how much computation would need to be redone if a failure does occur.
+
+Formula: `Total time = pure computation + (number of checkpoints × overhead per checkpoint)`
+
+Step 1 → 5 checkpoints × 1 min each = 5 min
+Step 2 → 100 min (computation) + 5 min (overhead) = 105 min
+
+**Final answer: 105 min (option C).**
 
 </details>
 
@@ -586,7 +901,15 @@ D. 33
 <details>
 <summary>Answer</summary>
 
-**B — 13 min.** Last completed checkpoint: `60` min (the next one, at `80` min, hadn't been reached). Redo: `73 − 60 = 13` min.
+**B — 13 min.** This is the payoff of checkpointing: recovery only needs to redo work done *since* the last completed checkpoint, not the entire job — so smaller checkpoint intervals mean less redo work at the cost of more frequent overhead (MCQ 38).
+
+Formula: `Redo time = failure point − last completed checkpoint`
+
+Step 1 → Checkpoints occur at 20, 40, 60, 80, 100 min; the next one (80 min) was never reached
+Step 2 → Last completed checkpoint = 60 min
+Step 3 → 73 − 60 = 13 min
+
+**Final answer: 13 min (option B).**
 
 </details>
 
@@ -604,7 +927,13 @@ D. 250,000
 <details>
 <summary>Answer</summary>
 
-**C — ≈200,000.** With evenly-spaced consistent hashing, adding the `n`-th node redistributes roughly `total / n` keys to it: `1,000,000 / 5 = 200,000`. Crucially, only this one new node's share needs to move — the other ~800,000 keys stay exactly where they were.
+**C — ≈200,000.** Consistent hashing is designed so that adding (or removing) a node only reshuffles the share of keys that belong to that one node's new range on the ring — every other node's keys stay exactly where they were.
+
+Formula: `Keys moved to new node ≈ total keys / new node count`
+
+Step 1 → 1,000,000 / 5 = 200,000
+
+**Final answer: ≈200,000 keys move, and the remaining ~800,000 keys stay put (option C).**
 
 </details>
 
@@ -618,7 +947,14 @@ D. Both approaches move the same ~200,000 keys
 <details>
 <summary>Answer</summary>
 
-**A.** Naive mod-N hashing has no structural reason for a key's assignment to survive a change in `N` — essentially the **entire** dataset (~1,000,000 keys) must be reshuffled. This massive difference (reshuffle nearly everything vs. reshuffle ~1/5) is the entire reason consistent hashing exists.
+**A.** Naive `mod N` hashing has no structural guarantee that a key's assignment survives a change in `N` — changing the modulus essentially randomizes almost every key's target node. This massive gap (reshuffle nearly everything vs. reshuffle ~1/5) is the entire reason consistent hashing exists for dynamic clusters.
+
+| Scheme | Keys moved (of 1,000,000) | Approx. % moved |
+|---|---|---|
+| Naive `mod N` | ~1,000,000 | ~100% |
+| Consistent hashing | ~200,000 | ~20% |
+
+**Final answer: ~100% moves under naive mod-N vs. ~20% under consistent hashing (option A).**
 
 </details>
 
@@ -632,7 +968,13 @@ D. 200,000
 <details>
 <summary>Answer</summary>
 
-**B — 125,000.** `1,000,000 / 8 physical nodes = 125,000`. Virtual nodes improve the *evenness* of distribution (reducing variance across physical nodes) — they don't change this average, which depends only on physical node count.
+**B — 125,000.** Virtual nodes exist to improve *evenness* of distribution — smoothing out variance so no single physical node gets an unlucky oversized share — but they don't change the average load, which depends only on how many physical nodes are sharing the total key space.
+
+Formula: `Average keys per physical node = total keys / physical node count`
+
+Step 1 → 1,000,000 / 8 = 125,000
+
+**Final answer: 125,000 keys per physical node (option B).**
 
 </details>
 
@@ -646,7 +988,16 @@ D. 8 blocks; 2 GB
 <details>
 <summary>Answer</summary>
 
-**A.** Blocks: `1,024 / 128 = 8` (divides evenly, no rounding needed). Physical storage: `8 blocks × 128 MB × 3 replicas = 3,072 MB = 3 GB`.
+**A.** Large files are split into fixed-size blocks for distribution across nodes, and then each block — not just the file as a whole — gets replicated independently, so total physical storage scales with both block count and replication factor.
+
+Formula: `Blocks = file size / block size`; `Physical storage = blocks × block size × RF`
+
+| Metric | Calculation | Result |
+|---|---|---|
+| Blocks | 1,024 MB / 128 MB | 8 (divides evenly) |
+| Physical storage | 8 × 128 MB × 3 | 3,072 MB = 3 GB |
+
+**Final answer: 8 blocks; 3 GB total physical storage (option A).**
 
 </details>
 
@@ -660,7 +1011,14 @@ D. shard 5
 <details>
 <summary>Answer</summary>
 
-**B — shard 3.** `⌊350,750 / 100,000⌋ = ⌊3.5075⌋ = 3` → shard 3 covers `300,000–399,999`, which contains `350,750`.
+**B — shard 3.** Range sharding assigns each shard a contiguous block of the key space; locating a given key is a simple integer-division lookup into which block it falls.
+
+Formula: `Shard index = ⌊ID / range size⌋`
+
+Step 1 → ⌊350,750 / 100,000⌋ = ⌊3.5075⌋ = 3
+Step 2 → Shard 3 covers IDs 300,000–399,999, which contains 350,750
+
+**Final answer: shard 3 (option B).**
 
 </details>
 
@@ -678,7 +1036,14 @@ D. 8×
 <details>
 <summary>Answer</summary>
 
-**C — 5×.** `Speedup_max = 1 / (1 − P) = 1 / 0.2 = 5`.
+**C — 5×.** Amdahl's Law captures a hard ceiling on parallel speedup for a *fixed-size* workload: no matter how many processors you throw at the parallelizable 80%, the strictly sequential 20% can never be sped up, so it alone caps the achievable speedup.
+
+Formula: `Speedup_max = 1 / (1 − P)`
+
+Step 1 → 1 − P = 1 − 0.8 = 0.2
+Step 2 → 1 / 0.2 = 5
+
+**Final answer: 5× maximum speedup (option C).**
 
 </details>
 
@@ -692,7 +1057,18 @@ D. 5.00×
 <details>
 <summary>Answer</summary>
 
-**B — 3.57×.** `1 / (0.2 + 0.8/10) = 1 / (0.2 + 0.08) = 1 / 0.28 ≈ 3.57`. Notice this is already most of the way to the infinite-processor limit (5×, MCQ 45) — Amdahl's Law shows that returns from adding processors diminish quickly once the sequential fraction starts to dominate.
+**B — 3.57×.** With a finite processor count, the parallel portion only shrinks to `P/N` rather than vanishing entirely, so the achievable speedup sits below the infinite-processor ceiling (5×, MCQ 45) — and notably, 10 processors already captures most of that ceiling, illustrating how quickly Amdahl's Law shows diminishing returns once the sequential fraction starts to dominate.
+
+Formula: `Speedup = 1 / ((1 − P) + P/N)`
+
+| Term | Calculation | Value |
+|---|---|---|
+| (1 − P) | 1 − 0.8 | 0.2 |
+| P/N | 0.8 / 10 | 0.08 |
+| Sum | 0.2 + 0.08 | 0.28 |
+| Speedup | 1 / 0.28 | ≈3.57 |
+
+**Final answer: ≈3.57× (option B).**
 
 </details>
 
@@ -706,7 +1082,18 @@ D. 10×
 <details>
 <summary>Answer</summary>
 
-**C — 8.2×.** `10 − 0.2 × (10−1) = 10 − 0.2×9 = 10 − 1.8 = 8.2`. Gustafson's Law assumes the **problem size grows** with the number of processors (rather than staying fixed, as Amdahl's Law assumes) — which is why it gives a far more optimistic number (8.2×) than Amdahl's Law (3.57×, MCQ 46) for the identical 80%/N=10 inputs.
+**C — 8.2×.** Gustafson's Law reframes the question: instead of assuming a fixed problem size (as Amdahl's Law does), it assumes the problem **grows** to use the available processors — which is why it yields a far more optimistic number (8.2×) than Amdahl's Law (3.57×, MCQ 46) for the identical 80%/`N=10` inputs.
+
+Formula: `Scaled Speedup = N − (1 − P) × (N − 1)`
+
+| Term | Calculation | Value |
+|---|---|---|
+| (1 − P) | 1 − 0.8 | 0.2 |
+| (N − 1) | 10 − 1 | 9 |
+| (1−P)×(N−1) | 0.2 × 9 | 1.8 |
+| Scaled Speedup | 10 − 1.8 | 8.2 |
+
+**Final answer: 8.2× (option C).**
 
 </details>
 
@@ -720,7 +1107,13 @@ D. 50
 <details>
 <summary>Answer</summary>
 
-**B — 10.** `500 / 50 = 10` waves.
+**B — 10.** When a cluster has fewer task slots than input splits, the job runs in successive "waves" — each wave fully occupies all available slots before the next batch of splits can start.
+
+Formula: `Waves = input splits / mapper slots`
+
+Step 1 → 500 / 50 = 10
+
+**Final answer: 10 waves (option B).**
 
 </details>
 
@@ -734,7 +1127,14 @@ D. 10
 <details>
 <summary>Answer</summary>
 
-**C — 9.** `⌈25,000 / 3,000⌉ = ⌈8.33⌉ = 9`.
+**C — 9.** Horizontal scaling sizing always rounds **up**: a fractional node can't actually be provisioned, so capacity planning takes the ceiling of required capacity divided by per-node capacity.
+
+Formula: `Nodes needed = ⌈load / per-node capacity⌉`
+
+Step 1 → 25,000 / 3,000 ≈ 8.33
+Step 2 → ⌈8.33⌉ = 9
+
+**Final answer: 9 nodes (option C).**
 
 </details>
 
@@ -754,7 +1154,14 @@ D. Accepted — exactly at the limit
 <details>
 <summary>Answer</summary>
 
-**A.** `35 s > 30 s` window: rejected, exceeding the allowed window by `35 − 30 = 5` s.
+**A.** Timestamp-window replay protection is a blunt instrument: it can't distinguish a genuinely delayed legitimate request from a replayed one, so any request — malicious or not — that arrives after the window closes is rejected outright.
+
+Formula: `Excess = arrival time − window limit`
+
+Step 1 → Arrival time = 35 s, window limit = 30 s
+Step 2 → 35 − 30 = 5 s
+
+**Final answer: rejected, exceeding the window by 5 s (option A).**
 
 </details>
 
@@ -768,6 +1175,18 @@ D. 1,500 fake nodes; $60,000
 <details>
 <summary>Answer</summary>
 
-**A.** Solve `X = 0.6(1,000 + X)` → `X = 600 + 0.6X` → `0.4X = 600` → `X = 1,500`. Cost: `1,500 × $50 = $75,000`. Check: `1,500 / (1,000+1,500) = 1,500/2,500 = 0.60`. ✓. This is exactly the point of proof-of-work-based identity costs: they turn a Sybil attack from "free" into a large, quantifiable dollar cost.
+**A.** Proof-of-work-based identity costs are exactly the point of Sybil resistance: they turn a Sybil attack from "free" (just spin up more processes) into a large, quantifiable dollar cost that scales with how dominant the attacker wants to become.
+
+Formula: `X / (1,000 + X) = 0.60`, then `Cost = X × $50`
+
+Step 1 → X = 0.6 × (1,000 + X)
+Step 2 → X = 600 + 0.6X
+Step 3 → 0.4X = 600
+Step 4 → X = 1,500
+Step 5 → Cost = 1,500 × $50 = $75,000
+
+Check: 1,500 / (1,000 + 1,500) = 1,500 / 2,500 = 0.60 ✓
+
+**Final answer: 1,500 fake nodes; $75,000 total cost (option A).**
 
 </details>

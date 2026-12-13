@@ -16,7 +16,16 @@ D. 31
 <details>
 <summary>Answer</summary>
 
-**C — 15 calls.** Using `Calls(n) = 2·F(n+1) − 1`: `Calls(5) = 2·F(6) − 1 = 2(8) − 1 = 15`.
+**C — 15 calls.** A recursion tree for naive Fibonacci branches into two child calls at every node where `n ≥ 2`, so counting "total calls" means counting every node in that tree, not just the leaves.
+
+**Formula:** `Calls(n) = 2·F(n+1) − 1`, where `F` is the Fibonacci sequence (this falls out because every non-base-case call spawns exactly two more calls).
+
+| Step | Expression | Value |
+|---|---|---|
+| Look up `F(6)` | `F(6) = F(5) + F(4) = 5 + 3` | 8 |
+| Plug into formula | `2 × F(6) − 1 = 2 × 8 − 1` | 15 |
+
+**Final answer: 15 calls.**
 
 </details>
 
@@ -30,7 +39,21 @@ D. 25
 <details>
 <summary>Answer</summary>
 
-**B — 8.** `F(6) = F(5) + F(4) = 5 + 3 = 8`.
+**B — 8.** The Fibonacci sequence is defined by a two-term recurrence: every value past the two base cases is just the sum of the two values immediately before it.
+
+**Formula:** `F(n) = F(n−1) + F(n−2)`, with `F(0) = 0`, `F(1) = 1`.
+
+| n | F(n) | How it's built |
+|---|---|---|
+| 0 | 0 | base case |
+| 1 | 1 | base case |
+| 2 | 1 | F(1)+F(0) = 1+0 |
+| 3 | 2 | F(2)+F(1) = 1+1 |
+| 4 | 3 | F(3)+F(2) = 2+1 |
+| 5 | 5 | F(4)+F(3) = 3+2 |
+| 6 | 8 | F(5)+F(4) = 5+3 |
+
+**Final answer: F(6) = 8.**
 
 </details>
 
@@ -44,7 +67,17 @@ D. O(2ⁿ)
 <details>
 <summary>Answer</summary>
 
-**D — O(2ⁿ).** Each call can create two child calls, and the depth is at most n. That makes O(2ⁿ) an upper bound. The tighter bound is Θ(1.618ⁿ) because the n−2 branch reaches its base case sooner.
+**D — O(2ⁿ).** Big-O upper bounds for recursion trees are usually found by assuming the worst-case branching factor holds all the way down, even if the real tree ends up a bit smaller — that gives a safe (if loose) bound.
+
+**Reasoning, step by step:**
+
+| Step | Observation |
+|---|---|
+| 1 | Each call to `fib(n)`, `n ≥ 2`, spawns exactly 2 child calls (`fib(n−1)`, `fib(n−2)`) |
+| 2 | The longest possible chain of calls has depth `n` |
+| 3 | A binary-branching tree of depth `n` has at most `2ⁿ` nodes |
+
+**Final answer: O(2ⁿ)** is a valid upper bound. The *tight* bound is actually `Θ(1.618ⁿ)` (the golden ratio), because the `n−2` branch reaches its base case sooner than the `n−1` branch, making the real tree slightly smaller than a full binary tree of depth `n`.
 
 </details>
 
@@ -62,7 +95,18 @@ D. 16
 <details>
 <summary>Answer</summary>
 
-**C — 15 moves.** `2⁴ − 1 = 15`.
+**C — 15 moves.** Tower of Hanoi's move count follows from its recursive structure: to move `n` disks you must move the top `n−1` disks aside, move the largest disk once, then move those `n−1` disks back on top — giving the recurrence `T(n) = 2·T(n−1) + 1`.
+
+**Formula:** solving that recurrence gives `T(n) = 2ⁿ − 1`.
+
+| n (disks) | 2ⁿ | 2ⁿ − 1 (moves) |
+|---|---|---|
+| 1 | 2 | 1 |
+| 2 | 4 | 3 |
+| 3 | 8 | 7 |
+| 4 | 16 | **15** |
+
+**Final answer: 15 moves.**
 
 </details>
 
@@ -76,7 +120,19 @@ D. 15
 <details>
 <summary>Answer</summary>
 
-**B — 5 calls on the stack.** The deepest path is `4 → 3 → 2 → 1 → 0`.
+**B — 5 calls on the stack.** The maximum call-stack depth equals the number of calls alive *simultaneously* along the longest chain of nested calls — not the total number of calls ever made (which is larger, since each level also makes a second call after the first one returns).
+
+**Algorithm step:** `hanoi(n)` calls `hanoi(n−1)` before anything else, all the way down to base case `hanoi(0)`.
+
+| Depth | Active call |
+|---|---|
+| 1 | `hanoi(4)` |
+| 2 | `hanoi(3)` |
+| 3 | `hanoi(2)` |
+| 4 | `hanoi(1)` |
+| 5 | `hanoi(0)` (base case) |
+
+**Final answer: 5 calls** are on the stack at the deepest point (`4 → 3 → 2 → 1 → 0`).
 
 </details>
 
@@ -90,7 +146,20 @@ D. O(2ⁿ)
 <details>
 <summary>Answer</summary>
 
-**D — O(2ⁿ).** Move n−1 disks, move the largest disk once, then move n−1 disks again. The recurrence is `T(n) = 2T(n−1) + 1`, giving exactly `2ⁿ − 1` moves.
+**D — O(2ⁿ).** A recurrence where the problem calls itself **twice** at the next size down (even with only a little extra work) is the hallmark of exponential growth — the same shape of recurrence that produces naive Fibonacci's `O(2ⁿ)` bound (MCQ 6).
+
+**Formula (recurrence):** `T(n) = 2·T(n−1) + 1`, with `T(0) = 0`.
+
+| n | Unrolled | T(n) |
+|---|---|---|
+| 0 | base case | 0 |
+| 1 | `2·T(0)+1 = 2(0)+1` | 1 |
+| 2 | `2·T(1)+1 = 2(1)+1` | 3 |
+| 3 | `2·T(2)+1 = 2(3)+1` | 7 |
+
+Solving the recurrence in closed form gives `T(n) = 2ⁿ − 1`, matching this pattern.
+
+**Final answer: O(2ⁿ)** — specifically, exactly `2ⁿ − 1` moves.
 
 </details>
 
@@ -104,7 +173,16 @@ D. It squares
 <details>
 <summary>Answer</summary>
 
-**C — It doubles and increases by 1.** With 3 disks, you need 7 moves. With 4 disks, you need `2×7 + 1 = 15`.
+**C — It doubles and increases by 1.** This follows directly from Tower of Hanoi's recurrence (MCQ 7): solving for `n` disks requires solving the `n−1`-disk subproblem **twice** (move it off, then move it back), plus one extra move for the largest disk.
+
+**Formula:** `T(n) = 2·T(n−1) + 1`.
+
+| Step | Expression | Value |
+|---|---|---|
+| Moves for 3 disks | `T(3) = 2³ − 1` | 7 |
+| Apply recurrence for 4 disks | `T(4) = 2·T(3) + 1 = 2(7) + 1` | 15 |
+
+**Final answer: the count doubles and adds 1** — going from 7 moves (3 disks) to 15 moves (4 disks).
 
 </details>
 
@@ -122,7 +200,20 @@ D. 120
 <details>
 <summary>Answer</summary>
 
-**B — 6 calls.** The call chain is `5 → 4 → 3 → 2 → 1 → 0`.
+**B — 6 calls.** A simple linear recursion like `factorial(n) = n × factorial(n−1)` makes exactly one recursive call per level, so the total number of calls equals the number of distinct values of `n` visited down to and including the base case.
+
+**Formula:** total calls `= n + 1` (one call for each of `n, n−1, ..., 1, 0`).
+
+| Call # | n |
+|---|---|
+| 1 | 5 |
+| 2 | 4 |
+| 3 | 3 |
+| 4 | 2 |
+| 5 | 1 |
+| 6 | 0 (base case) |
+
+**Final answer: 6 calls** total (`5 + 1`).
 
 </details>
 
@@ -136,7 +227,11 @@ D. O(n!)
 <details>
 <summary>Answer</summary>
 
-**B — O(n).** There is one call for each input from n down to 0, so the function makes n + 1 calls and performs n multiplications.
+**B — O(n).** Recursive `factorial(n)` makes exactly one call per integer from `n` down to `0` (see MCQ 5's call-count trace), and each call does a single constant-time multiplication before returning.
+
+**Formula:** total work `=` `n + 1` calls, each O(1) → `T(n) = O(n)`.
+
+**Final answer: O(n)** — linear in `n`, since there's one call (and one multiplication) per integer from `n` down to `0`.
 
 </details>
 
@@ -154,7 +249,21 @@ D. 40, 30, 20
 <details>
 <summary>Answer</summary>
 
-**B — 30, 40, 20.** Trace: push 10 → `[10]`; push 20 → `[10,20]`; push 30 → `[10,20,30]`; pop → returns **30**, `[10,20]`; push 40 → `[10,20,40]`; pop → returns **40**, `[10,20]`; pop → returns **20**, `[10]`.
+**B — 30, 40, 20.** A stack is LIFO (Last-In, First-Out): every `pop()` removes whichever element was pushed most recently, regardless of how long other elements have sat underneath it.
+
+**Algorithm step:** on `push(x)`, place `x` on top; on `pop()`, remove and return the top element.
+
+| Operation | Stack after (bottom → top) | Returned |
+|---|---|---|
+| push(10) | [10] | — |
+| push(20) | [10, 20] | — |
+| push(30) | [10, 20, 30] | — |
+| pop() | [10, 20] | **30** |
+| push(40) | [10, 20, 40] | — |
+| pop() | [10, 20] | **40** |
+| pop() | [10] | **20** |
+
+**Final answer: the three popped values, in order, are 30, 40, 20.**
 
 </details>
 
@@ -168,7 +277,11 @@ D. 40
 <details>
 <summary>Answer</summary>
 
-**A — 10.** After the full sequence (see Q10's trace), only `10` remains on the stack, so `peek()` returns **10**.
+**A — 10.** `peek()` (sometimes called `top()`) returns the current top element **without removing it** — it just reports what the next `pop()` would return.
+
+Reusing the trace from MCQ 10: after all seven operations (`push 10, push 20, push 30, pop, push 40, pop, pop`), the stack holds only `[10]`.
+
+**Final answer: `peek()` returns 10** — the sole remaining element.
 
 </details>
 
@@ -182,7 +295,18 @@ D. 4
 <details>
 <summary>Answer</summary>
 
-**B — 2.** For an array-based stack, `top` starts at `-1`. Four pushes: `-1 → 0 → 1 → 2 → 3` (4 elements, `top = 3`). Two pops: `3 → 2 → 1`. One more push: `1 → 2`. Final `top = 2` (holding 3 elements total).
+**B — 2.** In an array-based stack, `top` is just an index: it starts at `-1` (meaning "empty"), increments by 1 on every successful `push`, and decrements by 1 on every successful `pop`.
+
+**Formula:** `top_final = -1 + (number of pushes) − (number of pops)`.
+
+| Operation sequence | top |
+|---|---|
+| Start (empty) | −1 |
+| 4 pushes | −1 + 4 = 3 |
+| 2 pops | 3 − 2 = 1 |
+| 1 more push | 1 + 1 = 2 |
+
+**Final answer: top = 2** (holding 3 elements total).
 
 </details>
 
@@ -196,7 +320,22 @@ D. 1, 1
 <details>
 <summary>Answer</summary>
 
-**D — 1, 1.** Pushes: push1 `[a]`, push2 `[a,b]`, push3 `[a,b,c]` (now full), push4 → **overflow** (capacity 3 exceeded, stack unchanged). Pops: pop → `c`, `[a,b]`; pop → `b`, `[a]`; pop → `a`, `[]` (now empty); pop → **underflow** (stack already empty). Total: 1 overflow, 1 underflow.
+**D — 1, 1.** An **overflow** happens when `push` is attempted on an already-full stack; an **underflow** happens when `pop` is attempted on an already-empty stack. Both are failed operations that leave the stack unchanged.
+
+**Algorithm trace** (capacity 3, starting empty):
+
+| Operation | Stack before | Result |
+|---|---|---|
+| push(a) | [] | pushed → [a] |
+| push(b) | [a] | pushed → [a,b] |
+| push(c) | [a,b] | pushed → [a,b,c] (now full) |
+| push(d) | [a,b,c] | **overflow** — stack unchanged |
+| pop() | [a,b,c] | returns c → [a,b] |
+| pop() | [a,b] | returns b → [a] |
+| pop() | [a] | returns a → [] (now empty) |
+| pop() | [] | **underflow** — stack unchanged |
+
+**Final answer: 1 overflow, 1 underflow.**
 
 </details>
 
@@ -210,7 +349,18 @@ D. 3, 2, 1
 <details>
 <summary>Answer</summary>
 
-**C — 3, 1, 2 is impossible.** Simulate with the rule "push the next input, or pop if the stack's top matches the next required output": pushing 1, 2, 3 gets `3` out first (pop → `3`, stack `[1,2]`), but the next required output is `1` — and `1` is buried under `2`, which must come out first. Since all inputs are already pushed, there's no way to reach `1` before `2`, so `3, 1, 2` can never be produced. (The other three are all valid stack permutations of 1, 2, 3.)
+**C — 3, 1, 2 is impossible.** A sequence is a valid **stack permutation** of the input if it can be reproduced using only two moves at each step: push the next input value, or pop the stack's current top. Because the stack is LIFO, whatever is pushed later and not yet popped always sits on top of — and must come out before — whatever was pushed earlier.
+
+**Algorithm (simulate greedily):** push inputs one at a time; whenever the stack's top equals the next required output, pop it.
+
+| Target output | Action | Stack after |
+|---|---|---|
+| 3 | push 1, push 2, push 3, then pop → outputs 3 | [1, 2] |
+| 1 (next needed) | top is 2, not 1 — and all inputs are already pushed, so there's no way to reach 1 before popping 2 | stuck |
+
+Since `2` sits on top of `1` and no more inputs remain to push, `1` can never be popped before `2`.
+
+**Final answer: option C, `3, 1, 2`, is impossible.** (The other three options are all valid stack permutations of `1, 2, 3`.)
 
 </details>
 
@@ -224,7 +374,17 @@ D. 8
 <details>
 <summary>Answer</summary>
 
-**B — 6.** `top` starts at `-1`. After 12 pushes: `top = -1 + 12 = 11`. After 5 pops: `top = 11 - 5 = 6`.
+**B — 6.** Just like MCQ 12, an array-based stack's `top` index tracks `(number of pushes) − (number of pops)`, offset by the starting value `-1`.
+
+**Formula:** `top_final = -1 + pushes − pops`.
+
+| Step | Computation | top |
+|---|---|---|
+| Start | — | −1 |
+| After 12 pushes | −1 + 12 | 11 |
+| After 5 pops | 11 − 5 | **6** |
+
+**Final answer: top = 6.**
 
 </details>
 
@@ -238,7 +398,16 @@ D. 7
 <details>
 <summary>Answer</summary>
 
-**B — 4.** Elements currently held = `top + 1 = 8`. Free slots = `capacity − elements = 12 − 8 = 4` (equivalently, `n − 1 − top = 12 − 1 − 7 = 4`).
+**B — 4.** The number of elements currently stored in an array-based stack is always `top + 1` (since `top` is a 0-based index of the highest occupied slot), and the remaining free capacity is what's left after subtracting that count.
+
+**Formula:** `free slots = capacity − (top + 1)`.
+
+| Term | Computation | Value |
+|---|---|---|
+| Elements held | `top + 1 = 7 + 1` | 8 |
+| Free slots | `capacity − elements = 12 − 8` | **4** |
+
+**Final answer: 4 more elements** can be pushed before overflow.
 
 </details>
 
@@ -252,7 +421,16 @@ D. 4, 2
 <details>
 <summary>Answer</summary>
 
-**B — 3, 2.** Pushes: the first 4 succeed (stack fills to capacity 4); pushes 5, 6, 7 each **overflow** (3 overflows), since the stack is already full. Pops: the first 4 succeed, removing all 4 elements (stack now empty); pops 5 and 6 each **underflow** (2 underflows), since the stack is already empty. Total: 3 overflows, 2 underflows.
+**B — 3, 2.** With capacity 4, only the first 4 pushes can succeed before the stack is full; any push attempted after that fails as an **overflow**. Symmetrically, only as many pops can succeed as there are elements present; any pop attempted once the stack is empty fails as an **underflow**.
+
+| Attempt # | Operation | Result |
+|---|---|---|
+| 1–4 | push | succeed — stack now full (4/4) |
+| 5, 6, 7 | push | **overflow** ×3 — stack already full |
+| 1–4 (of the pops) | pop | succeed — stack now empty (0/4) |
+| 5, 6 (of the pops) | pop | **underflow** ×2 — stack already empty |
+
+**Final answer: 3 overflows, 2 underflows.**
 
 </details>
 
@@ -270,9 +448,15 @@ D. 5
 <details>
 <summary>Answer</summary>
 
-**B — 3.** Trace the stack depth, pushing each opening bracket and popping on its match:
-`{`→1, `[`→2, `(`→3 (peak), `)`→2, `(`→3 (peak again), `)`→2, `]`→1, `(`→2, `[`→3 (peak again), `]`→2, `)`→1, `}`→0.
-The stack depth reaches **3** at its highest (e.g., `{[(` ), and never goes higher.
+**B — 3.** Checking balanced brackets with a stack means **pushing** every opening bracket and **popping** on its matching close; the stack's size at any moment equals how many brackets are currently "open." The maximum depth is simply the highest that size ever reaches.
+
+**Algorithm step:** push on `{`, `[`, `(`; pop on `}`, `]`, `)`.
+
+| Character | `{` | `[` | `(` | `)` | `(` | `)` | `]` | `(` | `[` | `]` | `)` | `}` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Stack depth | 1 | 2 | **3** | 2 | **3** | 2 | 1 | 2 | **3** | 2 | 1 | 0 |
+
+**Final answer: the maximum stack depth is 3**, first reached at `{[(`.
 
 </details>
 
@@ -286,7 +470,15 @@ D. 5
 <details>
 <summary>Answer</summary>
 
-**B — position 3.** Trace: pos 1 `(` → push, stack `(`; pos 2 `[` → push, stack `([`; pos 3 `)` → closing bracket, compare against the stack's top `[` — `)` should match `(`, not `[`, so the checker reports a mismatch right here, at **position 3** (it never even gets to see `]` at position 4).
+**B — position 3.** A stack-based bracket checker pushes every opening bracket, and on every closing bracket it compares that closer against whatever is currently on **top** of the stack — not against any other bracket in the string. A mismatch is reported the instant that comparison fails.
+
+| Position | Character | Action | Stack after |
+|---|---|---|---|
+| 1 | `(` | push | `(` |
+| 2 | `[` | push | `([` |
+| 3 | `)` | closing — compare against top `[`; `)` should match `(`, not `[` | **mismatch detected here** |
+
+**Final answer: the mismatch is detected at position 3** — the checker never even reaches position 4 (`]`).
 
 </details>
 
@@ -304,9 +496,23 @@ D. 16
 <details>
 <summary>Answer</summary>
 
-**B — 9.** Trace with a stack (operator pops `b` then `a`, computes `a op b`):
-push 8 → `[8]`; push 2 → `[8,2]`; push 3 → `[8,2,3]`; `^` → pop 3, pop 2 → `2^3 = 8`, push → `[8,8]`; `/` → pop 8, pop 8 → `8/8 = 1`, push → `[1]`; push 4 → `[1,4]`; push 2 → `[1,4,2]`; `*` → pop 2, pop 4 → `4*2 = 8`, push → `[1,8]`; `+` → pop 8, pop 1 → `1+8 = 9`, push → `[9]`.
-Result = **9**.
+**B — 9.** Postfix (Reverse Polish) evaluation uses a stack: push every operand, and whenever an operator is seen, pop its two most recent operands, apply the operator, and push the result back.
+
+**Algorithm step:** for operator `op`, pop `b` then `a`, compute `a op b`, push the result.
+
+| Token | Action | Stack after |
+|---|---|---|
+| 8 | push | [8] |
+| 2 | push | [8, 2] |
+| 3 | push | [8, 2, 3] |
+| `^` | pop 3, pop 2 → `2^3 = 8`, push | [8, 8] |
+| `/` | pop 8, pop 8 → `8/8 = 1`, push | [1] |
+| 4 | push | [1, 4] |
+| 2 | push | [1, 4, 2] |
+| `*` | pop 2, pop 4 → `4*2 = 8`, push | [1, 8] |
+| `+` | pop 8, pop 1 → `1+8 = 9`, push | [9] |
+
+**Final answer: result = 9.**
 
 </details>
 
@@ -320,7 +526,26 @@ D. 8 2 + 9 3 - 5 * /
 <details>
 <summary>Answer</summary>
 
-**A — `8 2 + 9 3 - * 5 /`.** Trace: `(` push; `8` → output; `+` push (top is `(`); `2` → output `8 2`; `)` pops `+` → output `8 2 +`, discard `(`; `*` push (stack empty) → stack `*`; `(` push → stack `* (`; `9` → output `8 2 + 9`; `-` push (top is `(`); `3` → output `8 2 + 9 3`; `)` pops `-` → output `8 2 + 9 3 -`, discard `(`; `/` has equal precedence to stack top `*` (left-associative) → pop `*` → output `8 2 + 9 3 - *`, then push `/`; `5` → output `8 2 + 9 3 - * 5`; end → pop `/` → final output `8 2 + 9 3 - * 5 /`.
+**A — `8 2 + 9 3 - * 5 /`.** Converting infix to postfix with the shunting-yard algorithm uses an **operator stack**: operands go straight to output; an operator is pushed only after popping off any stack-top operators of **equal or higher** precedence (for left-associative operators); `(` always pushes, and `)` pops everything back to the matching `(`, discarding both parentheses.
+
+| Token | Action | Output so far | Operator stack |
+|---|---|---|---|
+| `(` | push | | `(` |
+| `8` | output | `8` | `(` |
+| `+` | push (top is `(`) | `8` | `( +` |
+| `2` | output | `8 2` | `( +` |
+| `)` | pop to output until `(`; discard both parens | `8 2 +` | |
+| `*` | push (stack empty) | `8 2 +` | `*` |
+| `(` | push | `8 2 +` | `* (` |
+| `9` | output | `8 2 + 9` | `* (` |
+| `-` | push (top is `(`) | `8 2 + 9` | `* ( -` |
+| `3` | output | `8 2 + 9 3` | `* ( -` |
+| `)` | pop to output until `(`; discard both parens | `8 2 + 9 3 -` | `*` |
+| `/` | equal precedence to top `*` (left-assoc) → pop `*` to output, then push `/` | `8 2 + 9 3 - *` | `/` |
+| `5` | output | `8 2 + 9 3 - * 5` | `/` |
+| end | pop remaining stack to output | `8 2 + 9 3 - * 5 /` | |
+
+**Final answer: `8 2 + 9 3 - * 5 /`.**
 
 </details>
 
@@ -336,9 +561,18 @@ D. [3, 2, 5, 6, 7]
 <details>
 <summary>Answer</summary>
 
-**A — `[3, 5, 2, 6, 7]`.** Compare adjacent pairs left to right, swapping whenever the left element is bigger:
-`[7,3,5,2,6]` → compare (7,3) swap → `[3,7,5,2,6]` → compare (7,5) swap → `[3,5,7,2,6]` → compare (7,2) swap → `[3,5,2,7,6]` → compare (7,6) swap → `[3,5,2,6,7]`.
-The large value 7 "bubbles" all the way to the end in a single pass; the rest of the array isn't fully sorted yet.
+**A — `[3, 5, 2, 6, 7]`.** Bubble sort repeatedly compares each **adjacent pair** left to right and swaps them if they're out of order — one full left-to-right sweep is called a "pass."
+
+**Algorithm step:** for each adjacent pair `(arr[i], arr[i+1])`, swap if `arr[i] > arr[i+1]`.
+
+| Comparison | Pair checked | Swap? | Array after |
+|---|---|---|---|
+| 1 | (7, 3) | yes | [3, 7, 5, 2, 6] |
+| 2 | (7, 5) | yes | [3, 5, 7, 2, 6] |
+| 3 | (7, 2) | yes | [3, 5, 2, 7, 6] |
+| 4 | (7, 6) | yes | [3, 5, 2, 6, 7] |
+
+**Final answer: `[3, 5, 2, 6, 7]`.** The largest value, `7`, "bubbles" all the way to the end in a single pass — but the rest of the array isn't fully sorted yet (that takes further passes).
 
 </details>
 
@@ -352,7 +586,17 @@ D. 6
 <details>
 <summary>Answer</summary>
 
-**C — 4.** Pass 1: `[4,1,3,2]` → swap(4,1) → `[1,4,3,2]` → swap(4,3) → `[1,3,4,2]` → swap(4,2) → `[1,3,2,4]` (3 swaps). Pass 2: `[1,3,2,4]` → no swap(1,3) → swap(3,2) → `[1,2,3,4]` (1 swap). Pass 3: `[1,2,3,4]` → no swaps, array sorted. Total swaps = 3 + 1 = **4**.
+**C — 4.** Bubble sort performs one left-to-right pass of adjacent swaps at a time, and keeps making passes until a full pass produces zero swaps (the array is then sorted).
+
+**Algorithm step:** repeat passes of adjacent compare-and-swap until no swap occurs in a pass.
+
+| Pass | Trace | Swaps this pass | Array after pass |
+|---|---|---|---|
+| 1 | swap(4,1) → swap(4,3) → swap(4,2) | 3 | [1, 3, 2, 4] |
+| 2 | no swap(1,3) → swap(3,2) | 1 | [1, 2, 3, 4] |
+| 3 | no swap(1,2), no swap(2,3), no swap(3,4) | 0 | [1, 2, 3, 4] (sorted — stop) |
+
+**Final answer: 4 total swaps** (`3 + 1 + 0`).
 
 </details>
 
@@ -777,9 +1021,17 @@ D. 30
 <details>
 <summary>Answer</summary>
 
-**C — 16.**
+**C — 16.** A **full** binary tree only allows nodes with 0 or 2 children — there's no way to add a node without either starting a brand-new 2-child split or extending an existing leaf into an internal node with two fresh leaf children.
 
-**Formula:** for any full binary tree, `L = I + 1`, where `L` = number of leaf nodes and `I` = number of internal (2-child) nodes. This follows by induction: adding one internal node (splitting a leaf into two children) always increases both `I` and `L` by exactly... actually it converts 1 leaf into 1 internal node + 2 new leaves, a **net leaf gain of +1** for each **+1** internal node, preserving `L = I + 1`. For `I = 15`: `L = 15 + 1 = 16`.
+**Formula:** `L = I + 1`, where `L` = leaf count and `I` = internal (2-child) node count.
+
+**Why (by induction):** start from a single node (`I=0, L=1`, so `L=I+1` holds). Each time a leaf is split into an internal node with 2 new leaf children, `I` increases by 1, and `L` changes by `−1` (the split leaf disappears) `+2` (its two new children appear) `= +1` net. So `L = I + 1` is preserved at every step.
+
+| I (internal nodes) | L = I + 1 |
+|---|---|
+| 15 | **16** |
+
+**Final answer: 16 leaf nodes.**
 
 </details>
 
@@ -821,8 +1073,17 @@ D. 1, 2, 3, 4, 5, 6, 7
 <details>
 <summary>Answer</summary>
 
-**A — 1, 2, 4, 5, 3, 6, 7.** Visit root first, then recurse left, then right: `1` → left subtree `(2, 4, 5)` → right subtree `(3, 6, 7)`.
-(Option B is inorder, option C is postorder, option D is level-order — all for the same tree.)
+**A — 1, 2, 4, 5, 3, 6, 7.** Preorder traversal visits a node **before** either of its subtrees — the order you'd naturally print nodes while walking "root, then down-and-left first."
+
+**Algorithm step:** `preorder(node) = visit(node) → preorder(left) → preorder(right)`.
+
+| Call | Visits |
+|---|---|
+| `preorder(1)` | visit `1`, then recurse left, then right |
+| `preorder(2)` (left subtree of 1) | `2, 4, 5` |
+| `preorder(3)` (right subtree of 1) | `3, 6, 7` |
+
+**Final answer: 1, 2, 4, 5, 3, 6, 7.** (Option B is this tree's inorder, option C its postorder, option D its level-order.)
 
 </details>
 
@@ -836,7 +1097,17 @@ D. 1, 2, 3, 4, 5, 6, 7
 <details>
 <summary>Answer</summary>
 
-**B — 4, 5, 2, 6, 7, 3, 1.** Recurse left, then right, then visit root last: left subtree gives `4, 5, 2`, right subtree gives `6, 7, 3`, then the root `1` is visited at the very end.
+**B — 4, 5, 2, 6, 7, 3, 1.** Postorder traversal visits a node **after** both of its subtrees — the root is always the very last thing printed, which is why postorder is the natural traversal for tasks like "delete a tree" or "evaluate an expression tree" (children must be fully processed before their parent).
+
+**Algorithm step:** `postorder(node) = postorder(left) → postorder(right) → visit(node)`.
+
+| Call | Visits |
+|---|---|
+| `postorder(2)` (left subtree of 1) | `4, 5, 2` |
+| `postorder(3)` (right subtree of 1) | `6, 7, 3` |
+| visit root | `1` |
+
+**Final answer: 4, 5, 2, 6, 7, 3, 1.**
 
 </details>
 
@@ -1715,7 +1986,16 @@ D. 5
 <details>
 <summary>Answer</summary>
 
-**B — 3.** `45 mod 7`: `7 × 6 = 42`, remainder `45 − 42 = 3`. So `h(45) = 3`.
+**B — 3.** The **division method** is the simplest hash function: it maps a key to a table slot using the remainder after dividing by the table size, spreading keys across all `m` available slots.
+
+**Formula:** `h(k) = k mod m`.
+
+| Step | Computation | Result |
+|---|---|---|
+| Largest multiple of 7 ≤ 45 | `7 × 6` | 42 |
+| Remainder | `45 − 42` | **3** |
+
+**Final answer: h(45) = 3.**
 
 </details>
 

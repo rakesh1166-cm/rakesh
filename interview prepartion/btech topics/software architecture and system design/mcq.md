@@ -17,7 +17,19 @@ D. 6
 
 <details><summary>Answer</summary>
 
-**A — 5.** The 4 core views (logical, process, development, physical) plus the "+1" (use-case/scenario) view = 5 total.
+**A — 5.** The 4+1 view model (Kruchten) decomposes an architecture into separate concerns so each stakeholder sees only what matters to them, instead of one overloaded diagram.
+
+**Views counted:**
+
+| View | What it captures |
+|---|---|
+| Logical | Key abstractions / object model |
+| Process | Concurrency, processes, threads |
+| Development | Module/package organization |
+| Physical (deployment) | Mapping to hardware/nodes |
+| +1 (Use-case/scenario) | Ties the other 4 together via key scenarios |
+
+Total views = 4 core + 1 use-case view = **5**.
 
 </details>
 
@@ -30,7 +42,15 @@ D. 12
 
 <details><summary>Answer</summary>
 
-**A — 13.** `26 weeks / 2 weeks per ADR = 13`.
+**A — 13.** An Architecture Decision Record (ADR) captures a significant design choice and its rationale, so ADR volume over a project is just a rate × duration calculation.
+
+Formula: `Total ADRs = Project duration / Cadence per ADR`
+
+Step 1 → Project duration = 26 weeks
+Step 2 → Cadence = 1 ADR per 2 weeks
+Step 3 → `26 / 2 = 13`
+
+Final answer: **13 ADRs**.
 
 </details>
 
@@ -43,7 +63,15 @@ D. 8
 
 <details><summary>Answer</summary>
 
-**A — 40.** `5 × 8 = 40`.
+**A — 40.** Architecture reviews often score each quality attribute ("ility") per service independently so trade-offs are tracked per-service rather than as one blended judgment.
+
+Formula: `Total assessments = Ilities × Microservices`
+
+Step 1 → 5 ilities (scalability, availability, reliability, maintainability, security)
+Step 2 → 8 microservices
+Step 3 → `5 × 8 = 40`
+
+Final answer: **40 ility-assessments**.
 
 *Coverage note: what the "ilities" mean, stakeholder concerns, and the purpose of ADRs are conceptual — this module's calculable content is assessment/documentation volume, as above.*
 
@@ -62,7 +90,12 @@ D. 0
 
 <details><summary>Answer</summary>
 
-**A — 1.** The constructor runs only on the first call; every subsequent call returns the already-constructed instance.
+**A — 1.** The Singleton pattern guarantees a class has exactly one instance and a single global access point — `getInstance()` is designed to construct once and thereafter return the cached instance.
+
+Step 1 → First call to `getInstance()`: no instance exists yet → constructor runs (1 construction)
+Step 2 → Calls 2 through 1,000: instance already exists → constructor skipped, cached reference returned
+
+Final answer: **1 construction**, regardless of how many of the 1,000 calls occur.
 
 </details>
 
@@ -75,7 +108,15 @@ D. 144
 
 <details><summary>Answer</summary>
 
-**A — 12.** Every registered observer receives exactly one notification per event.
+**A — 12.** The Observer pattern lets a Subject broadcast state changes to all dependents without knowing their concrete types — each registered Observer is notified independently on every event.
+
+Formula: `update() calls = Registered observers × Events fired`
+
+Step 1 → Observers = 12
+Step 2 → Events fired = 1
+Step 3 → `12 × 1 = 12`
+
+Final answer: **12 `update()` calls**.
 
 </details>
 
@@ -88,7 +129,15 @@ D. 13
 
 <details><summary>Answer</summary>
 
-**A — 7.** 6 case branches (each an independent decision point) `+ 1 = 7`.
+**A — 7.** Cyclomatic complexity estimates the number of linearly independent paths through code — and therefore the minimum number of test cases needed for full branch coverage — by counting decision branches plus one baseline path.
+
+Formula: `Cyclomatic complexity = Decision branches + 1`
+
+Step 1 → 6 `case` branches (one per product type)
+Step 2 → `+1` baseline path
+Step 3 → `6 + 1 = 7`
+
+Final answer: **cyclomatic complexity = 7**.
 
 </details>
 
@@ -101,7 +150,15 @@ D. 12
 
 <details><summary>Answer</summary>
 
-**A — 7.** `4 existing + 3 new = 7`.
+**A — 7.** The Open/Closed Principle says modules should be open for extension but closed for modification — new behavior is added via new subclasses rather than by editing existing code, so the class count only ever grows additively.
+
+Formula: `Total classes = Existing subclasses + New subclasses added`
+
+Step 1 → Existing subclasses = 4
+Step 2 → New subclasses (1 per feature × 3 features) = 3
+Step 3 → `4 + 3 = 7`
+
+Final answer: **7 total classes**.
 
 </details>
 
@@ -114,7 +171,21 @@ D. 5 contexts; average 5 entities/context
 
 <details><summary>Answer</summary>
 
-**A.** Contexts: `4 − 1 (split) + 2 (new halves) = 5`. Total entities unchanged at 20. Average `= 20/5 = 4`.
+**A.** A Bounded Context (DDD) is a boundary within which a domain model stays consistent; splitting one context into finer-grained ones changes the context count but not the total entities, which are simply regrouped.
+
+**Context count:**
+
+| Step | Contexts |
+|---|---|
+| Start | 4 |
+| Remove the context being split | 4 − 1 = 3 |
+| Add the 2 new halves | 3 + 2 = 5 |
+
+Entities: unchanged at 20 total (just redistributed as groups of 2 and 3).
+
+Average entities/context = `Total entities / Total contexts = 20 / 5 = 4`.
+
+Final answer: **5 contexts; average 4 entities/context**.
 
 *Coverage note: SOLID/DRY/KISS/YAGNI as design philosophies, and which GoF pattern fits a given scenario, are judgment calls, not calculations — the module's calculable content is call-count/class-count tracing, as above.*
 
@@ -133,7 +204,15 @@ D. 0 ms
 
 <details><summary>Answer</summary>
 
-**A — 100 ms.** `5 × 20 ms = 100 ms` sequential overhead (versus near-zero for an in-process monolith call).
+**A — 100 ms.** Sequential (synchronous, one-after-another) fan-out means each downstream hop adds its latency on top of the previous one — total latency is the sum of all hops, unlike an in-process monolith call which pays no network cost.
+
+Formula: `Total latency = Hops × Latency per hop`
+
+Step 1 → Hops = 5
+Step 2 → Latency per hop = 20 ms
+Step 3 → `5 × 20 ms = 100 ms`
+
+Final answer: **100 ms** added latency (versus near-zero for an in-process monolith call).
 
 </details>
 
@@ -146,7 +225,14 @@ D. 5 ms
 
 <details><summary>Answer</summary>
 
-**A — 20 ms.** Parallel calls are bounded by the *slowest* single call, not the sum: `max(20,20,20,20,20) = 20 ms`.
+**A — 20 ms.** When independent downstream calls have no dependency on each other, issuing them concurrently lets their latencies overlap — the critical path is bounded by the *slowest* single call, not the sum of all of them.
+
+Formula: `Total latency = max(latency of each parallel call)`
+
+Step 1 → All 5 calls take 20 ms each and start simultaneously
+Step 2 → `max(20, 20, 20, 20, 20) = 20 ms`
+
+Final answer: **20 ms** added latency.
 
 </details>
 
@@ -159,7 +245,15 @@ D. 14
 
 <details><summary>Answer</summary>
 
-**A — 40.** `10 × 4 = 40`.
+**A — 40.** Decomposing a coarse-grained SOA into microservices trades fewer, larger deployable units for many smaller, independently deployable ones — the total count multiplies by the average split factor.
+
+Formula: `Total microservices = Original services × Avg. split factor`
+
+Step 1 → Original coarse-grained services = 10
+Step 2 → Average split per service = 4
+Step 3 → `10 × 4 = 40`
+
+Final answer: **40 microservices**.
 
 </details>
 
@@ -172,7 +266,15 @@ D. 36
 
 <details><summary>Answer</summary>
 
-**A — 6.** Each subscriber receives and handles its own copy of the event.
+**A — 6.** In an event-driven architecture, the publisher doesn't know or care how many consumers exist (decoupling) — the broker/topic delivers one independent copy of each event to every subscriber.
+
+Formula: `Handler invocations = Events published × Subscribers`
+
+Step 1 → Events published = 1
+Step 2 → Subscribers = 6
+Step 3 → `1 × 6 = 6`
+
+Final answer: **6 handler invocations**.
 
 *Coverage note: choosing between monolithic, layered, SOA, serverless, and hexagonal architecture is a qualitative trade-off discussion — the module's calculable content is fan-out/latency arithmetic, as above.*
 
@@ -191,7 +293,26 @@ D. S1=10, others 0
 
 <details><summary>Answer</summary>
 
-**A.** Request sequence cycles S1,S2,S3,S1,S2,S3,S1,S2,S3,S1 — S1 gets requests 1,4,7,10 (4 total); S2 gets 2,5,8 (3); S3 gets 3,6,9 (3).
+**A.** Round-robin load balancing distributes requests to backend servers in a fixed repeating order, which spreads load evenly when servers have equal capacity — but the remainder of `requests / servers` means the cycle doesn't always divide evenly.
+
+Formula: cycle through servers in order, wrapping back to S1 after S3.
+
+| Request # | Server assigned |
+|---|---|
+| 1 | S1 |
+| 2 | S2 |
+| 3 | S3 |
+| 4 | S1 |
+| 5 | S2 |
+| 6 | S3 |
+| 7 | S1 |
+| 8 | S2 |
+| 9 | S3 |
+| 10 | S1 |
+
+Tally: S1 → requests 1,4,7,10 = **4**; S2 → 2,5,8 = **3**; S3 → 3,6,9 = **3**.
+
+Final answer: **S1=4, S2=3, S3=3**.
 
 </details>
 
@@ -204,7 +325,16 @@ D. S1=12, S2=8
 
 <details><summary>Answer</summary>
 
-**A.** `S1 = 20 × 3/4 = 15`; `S2 = 20 × 1/4 = 5`.
+**A.** Weighted round robin extends plain round robin by giving each server a share of traffic proportional to its declared weight (e.g., its capacity), instead of an equal 1-for-1 turn.
+
+Formula: `Requests to server = Total requests × (server weight / total weight)`
+
+| Server | Weight | Share | Requests |
+|---|---|---|---|
+| S1 | 3 | 3/4 | `20 × 3/4 = 15` |
+| S2 | 1 | 1/4 | `20 × 1/4 = 5` |
+
+Final answer: **S1=15, S2=5**.
 
 </details>
 
@@ -217,7 +347,17 @@ D. 50 ms
 
 <details><summary>Answer</summary>
 
-**A — 14 ms.** `0.8×5 + 0.2×50 = 4 + 10 = 14 ms`.
+**A — 14 ms.** Effective (expected) latency for a cache-backed system is the probability-weighted average of the hit and miss costs — a higher hit ratio pulls the average closer to the fast hit latency.
+
+Formula: `Effective latency = (hit ratio × hit latency) + (miss ratio × miss latency)`
+
+| Component | Probability | Latency | Contribution |
+|---|---|---|---|
+| Cache hit | 0.80 | 5 ms | `0.8 × 5 = 4 ms` |
+| Cache miss | 0.20 | 50 ms | `0.2 × 50 = 10 ms` |
+| **Total** | | | `4 + 10 = 14 ms` |
+
+Final answer: **14 ms** effective average latency.
 
 </details>
 
@@ -230,7 +370,15 @@ D. ≈0.33 updates
 
 <details><summary>Answer</summary>
 
-**A — ≈3.** `60 sec / 20 sec per update ≈ 3` updates could happen before the cache entry expires and refreshes.
+**A — ≈3.** In cache-aside with a TTL, a cached value isn't invalidated when the source changes — it simply lives until the TTL expires, so staleness is bounded by how many source updates can happen within one TTL window.
+
+Formula: `Updates within TTL ≈ TTL window / Avg. update interval`
+
+Step 1 → TTL window = 60 sec
+Step 2 → Average update interval = 20 sec
+Step 3 → `60 / 20 = 3`
+
+Final answer: **≈3 updates** could occur before the stale cached value is refreshed.
 
 </details>
 
@@ -243,7 +391,15 @@ D. 100,000,000
 
 <details><summary>Answer</summary>
 
-**A — 2,000,000.** `100,000,000 / 50 = 2,000,000`.
+**A — 2,000,000.** Sharding distributes a dataset across multiple independent databases/nodes (typically by a hash of the key) so each shard holds a fraction of the total — the average shard size is simply the total divided by the shard count.
+
+Formula: `Records per shard = Total records / Number of shards`
+
+Step 1 → Total records = 100,000,000
+Step 2 → Shards = 50
+Step 3 → `100,000,000 / 50 = 2,000,000`
+
+Final answer: **2,000,000 records/shard** on average.
 
 </details>
 
@@ -256,7 +412,17 @@ D. $3,200
 
 <details><summary>Answer</summary>
 
-**A — $400.** Horizontal total `= 4 × $700 = $2,800`. Savings `= $3,200 − $2,800 = $400`.
+**A — $400.** Vertical scaling (one bigger machine) and horizontal scaling (many smaller machines) can deliver the same raw capacity at different total cost — comparing the two totals reveals which is more cost-efficient.
+
+Formula: `Savings = Vertical cost − Horizontal total cost`
+
+| Option | Calculation | Monthly cost |
+|---|---|---|
+| Vertical (1 × 32-core) | given | $3,200 |
+| Horizontal (4 × 8-core) | `4 × $700` | $2,800 |
+| **Savings** | `$3,200 − $2,800` | **$400** |
+
+Final answer: **$400/month saved** choosing horizontal scaling.
 
 </details>
 
@@ -269,7 +435,15 @@ D. 5
 
 <details><summary>Answer</summary>
 
-**A — 3.** `R > N − W = 5 − 3 = 2`, so the smallest integer `R` satisfying this is `3` (and `3+3=6 > 5` ✓).
+**A — 3.** The quorum condition `R + W > N` guarantees that any read set and any write set overlap on at least one replica, ensuring a read always sees the latest write — this is the core mechanism behind tunable/strong consistency in quorum-based replicated systems.
+
+Formula: `R > N − W`
+
+Step 1 → `N − W = 5 − 3 = 2`
+Step 2 → `R` must be strictly greater than 2, so the smallest integer is `R = 3`
+Step 3 → Check: `R + W = 3 + 3 = 6 > 5` ✓
+
+Final answer: **R = 3** (minimum).
 
 </details>
 
@@ -282,7 +456,15 @@ D. 5
 
 <details><summary>Answer</summary>
 
-**A — 50.** `1,000 × 0.05 = 50`.
+**A — 50.** Replication lag creates a window after a write during which a read-replica may still return the pre-write value — the stale-read rate is the fraction of reads that happen to fall inside that lag window.
+
+Formula: `Stale reads/sec = Total reads/sec × Fraction within lag window`
+
+Step 1 → Reads/sec = 1,000
+Step 2 → Fraction at risk = 5% = 0.05
+Step 3 → `1,000 × 0.05 = 50`
+
+Final answer: **50 potentially-stale reads/sec**.
 
 </details>
 
@@ -295,7 +477,15 @@ D. ≈100%
 
 <details><summary>Answer</summary>
 
-**A — ≈9.1%.** `1/11 ≈ 0.0909 ≈ 9.1%` — this minimal-remapping property is exactly why consistent hashing is preferred over naive mod-N hashing when nodes are added/removed.
+**A — ≈9.1%.** Consistent hashing maps both nodes and keys onto a hash ring so that adding or removing a node only reassigns the keys that fall in its arc, rather than reshuffling (almost) everything the way naive `hash(key) % N` would.
+
+Formula: `New node's fair share ≈ 1 / (n + 1)`
+
+Step 1 → Existing nodes `n` = 10
+Step 2 → After adding the 11th node, total = 11
+Step 3 → `1 / 11 ≈ 0.0909 ≈ 9.1%`
+
+Final answer: **≈9.1%** of keys remapped — this minimal-remapping property is exactly why consistent hashing is preferred over naive mod-N hashing when nodes are added/removed.
 
 </details>
 
@@ -312,7 +502,14 @@ D. 5
 
 <details><summary>Answer</summary>
 
-**A — 4.** `⌊7/2⌋ + 1 = 3 + 1 = 4`.
+**A — 4.** Consensus protocols like Raft/Paxos require a majority (quorum) of nodes to agree before a decision is committed, which guarantees any two quorums overlap and prevents split-brain.
+
+Formula: `Quorum = ⌊n/2⌋ + 1`
+
+Step 1 → `n = 7`, so `⌊7/2⌋ = 3`
+Step 2 → `3 + 1 = 4`
+
+Final answer: **minimum quorum = 4 nodes**.
 
 </details>
 
@@ -325,7 +522,19 @@ D. 48
 
 <details><summary>Answer</summary>
 
-**A — 24.** `6 participants × 4 messages = 24`.
+**A — 24.** Two-Phase Commit (2PC) coordinates an atomic commit across multiple participants by running a prepare/vote round followed by a commit/ack round — the message overhead scales linearly with the number of participants.
+
+Formula: `Total messages = Participants × Messages per participant`
+
+| Phase | Messages per participant |
+|---|---|
+| Phase 1: prepare + vote | 2 |
+| Phase 2: commit + ack | 2 |
+| **Total per participant** | **4** |
+
+Step → `6 participants × 4 messages = 24`
+
+Final answer: **24 total messages**.
 
 </details>
 
@@ -338,7 +547,19 @@ D. 1
 
 <details><summary>Answer</summary>
 
-**A — 3.** Compensate steps 3, 2, and 1 (in reverse order) — step 4 itself never committed, so it needs no compensation.
+**A — 3.** The Saga pattern replaces a single distributed transaction with a sequence of local transactions, each paired with a compensating action that undoes it if a later step fails — this avoids holding distributed locks across services.
+
+| Step | Status | Compensation needed? |
+|---|---|---|
+| 1 | Succeeded | Yes — undo |
+| 2 | Succeeded | Yes — undo |
+| 3 | Succeeded | Yes — undo |
+| 4 | Failed | No — never committed |
+| 5 | Never ran | No |
+
+Compensations run in reverse order: 3 → 2 → 1.
+
+Final answer: **3 compensating transactions**.
 
 </details>
 
@@ -351,7 +572,19 @@ D. 18,000
 
 <details><summary>Answer</summary>
 
-**A — 120,000.** Surplus rate `= 500−300 = 200/sec`. Over `10×60=600` sec: `200 × 600 = 120,000`.
+**A — 120,000.** When a queue's arrival rate exceeds its consumer's processing rate, the backlog grows at the rate of the imbalance (surplus) — this is the basic queuing-theory signal that consumers need to scale out or arrivals need to be throttled.
+
+Formula: `Backlog = (Arrival rate − Processing rate) × Time`
+
+| Quantity | Value |
+|---|---|
+| Arrival rate | 500/sec |
+| Processing rate | 300/sec |
+| Surplus rate | `500 − 300 = 200/sec` |
+| Duration | `10 min × 60 = 600 sec` |
+| **Backlog** | `200 × 600 = 120,000` |
+
+Final answer: **120,000 messages backlogged**.
 
 </details>
 
@@ -364,7 +597,15 @@ D. 10 allowed; 140 rejected
 
 <details><summary>Answer</summary>
 
-**A.** Only the 100 tokens currently in the bucket can be consumed instantly; the remaining `150−100=50` requests are rejected.
+**A.** The token-bucket rate-limiting algorithm allows bursts up to the bucket's capacity (stored tokens) but caps any burst beyond that, since each request must consume one available token.
+
+Formula: `Allowed = min(Burst size, Bucket capacity)`; `Rejected = Burst size − Allowed`
+
+Step 1 → Bucket starts full: 100 tokens available
+Step 2 → Burst = 150 requests arrive instantly
+Step 3 → `Allowed = min(150, 100) = 100`; `Rejected = 150 − 100 = 50`
+
+Final answer: **100 allowed; 50 rejected**.
 
 </details>
 
@@ -377,7 +618,13 @@ D. 0/sec
 
 <details><summary>Answer</summary>
 
-**A — 10/sec.** Once burst capacity is exhausted, the refill rate becomes the long-term throughput ceiling.
+**A — 10/sec.** Once the bucket's stored burst capacity is used up, requests can only be admitted as fast as new tokens are added — so the refill rate becomes the sustainable (steady-state) throughput ceiling.
+
+Step 1 → Burst capacity (100 tokens) is fully drained
+Step 2 → New tokens arrive only at the refill rate = 10/sec
+Step 3 → Sustained throughput = refill rate = 10/sec
+
+Final answer: **10 requests/sec** sustained long-term.
 
 </details>
 
@@ -390,7 +637,21 @@ D. 50 leaked; 150 dropped; 0 queued
 
 <details><summary>Answer</summary>
 
-**A.** Net inflow (`20−5=15/sec`) fills the 50-capacity queue by `t=50/15≈3.33 sec`; it stays full (at 50) for the remaining `≈6.67 sec` since arrivals keep exceeding the leak rate. Leaked over the full 10 sec `= 5×10 = 50` (constant leak rate, queue never empties). Remaining queued at t=10 `= 50` (still full). Dropped `= 200 − 50 (leaked) − 50 (queued) = 100`.
+**A.** The leaky-bucket algorithm smooths bursty arrivals into a constant output rate: requests queue up to a fixed capacity and drain ("leak") at a steady rate, while anything beyond capacity overflows and is dropped.
+
+Formula: `Leaked = Leak rate × Duration` (while queue is non-empty); `Dropped = Arrivals − Leaked − Still queued`
+
+| Quantity | Value | Calculation |
+|---|---|---|
+| Total arrivals | 200 | `20/sec × 10 sec` |
+| Net inflow rate | 15/sec | `20 − 5` |
+| Time to fill 50-capacity queue | ≈3.33 sec | `50 / 15` |
+| Time queue stays full | ≈6.67 sec | remaining of the 10 sec |
+| Leaked (processed) | 50 | `5/sec × 10 sec` (constant leak, queue never empties) |
+| Still queued at t=10s | 50 | queue is full at end |
+| **Dropped (overflow)** | **100** | `200 − 50 − 50` |
+
+Final answer: **50 leaked; 100 dropped; 50 still queued**.
 
 </details>
 
@@ -403,7 +664,13 @@ D. 0
 
 <details><summary>Answer</summary>
 
-**A — 1.** The 2 retries are recognized via the idempotency key and return the cached result of the first (successful) attempt — no double charge.
+**A — 1.** Idempotency keys let a client safely retry a request without risk of duplicate side effects — the server recognizes a repeated key and returns the cached result instead of reprocessing the operation.
+
+Step 1 → Attempt 1: new idempotency key → request processed, charge occurs, result cached
+Step 2 → Attempt 2 (retry within 5 min, same key): recognized as duplicate → cached result returned, no reprocessing
+Step 3 → Attempt 3 (same key): same as attempt 2
+
+Final answer: **1 actual charge**, regardless of 3 retried requests.
 
 </details>
 
@@ -420,7 +687,15 @@ D. ≈100%
 
 <details><summary>Answer</summary>
 
-**A — ≈85.4%.** `(2,048 − 300) / 2,048 = 1,748/2,048 ≈ 0.854 ≈ 85.4%`.
+**A — ≈85.4%.** Over-fetching happens when a fixed REST response shape returns more fields than a given client actually needs — wasted percentage is the unused portion of the payload, which is exactly the problem GraphQL's client-specified queries are designed to solve.
+
+Formula: `Wasted % = (Transferred − Needed) / Transferred`
+
+Step 1 → Transferred = 2 KB = 2,048 bytes
+Step 2 → Needed = 300 bytes
+Step 3 → `(2,048 − 300) / 2,048 = 1,748 / 2,048 ≈ 0.854`
+
+Final answer: **≈85.4%** of the payload is wasted.
 
 </details>
 
@@ -433,7 +708,15 @@ D. 0 ms
 
 <details><summary>Answer</summary>
 
-**A — 300 ms.** `400 − 100 = 300 ms`.
+**A — 300 ms.** Each network round trip carries fixed latency (RTT) overhead; when a client must call several REST endpoints sequentially, those RTTs stack up, whereas a single aggregated query (GraphQL, or a BFF) pays that RTT cost only once.
+
+| Approach | Calculation | Total time |
+|---|---|---|
+| 4 sequential REST calls | `4 × 100 ms` | 400 ms |
+| 1 GraphQL query | 1 round trip | 100 ms |
+| **Time saved** | `400 − 100` | **300 ms** |
+
+Final answer: **300 ms saved**.
 
 </details>
 
@@ -446,7 +729,16 @@ D. 950,000
 
 <details><summary>Answer</summary>
 
-**A — 525,000.** Linear decline at the midpoint: `v1 share = 100 − (100−5)×(3/6) = 100 − 47.5 = 52.5%`. `1,000,000 × 0.525 = 525,000`.
+**A — 525,000.** A linear sunset ramps traffic down (or up) at a constant rate over the migration window, so the share of traffic remaining at any point in time is a straight-line interpolation between the start and end percentages.
+
+Formula: `v1 share at time t = Start% − (Start% − End%) × (t / Total duration)`
+
+Step 1 → Start = 100%, End = 5%, decline range = `100 − 5 = 95` points
+Step 2 → At midpoint `t/Total = 3/6 = 0.5`: `95 × 0.5 = 47.5` points declined
+Step 3 → `v1 share = 100 − 47.5 = 52.5%`
+Step 4 → `1,000,000 × 0.525 = 525,000`
+
+Final answer: **525,000 calls/day** still on v1 at the midpoint.
 
 </details>
 
@@ -459,7 +751,15 @@ D. 1,000 bytes; 0% saved
 
 <details><summary>Answer</summary>
 
-**A.** `1,000 × (1 − 0.30) = 700` bytes; saving `= 30%`.
+**A.** Binary serialization formats like protobuf (used by gRPC) pack data more compactly than text-based JSON (no field-name repetition, no quoting/whitespace), directly cutting bandwidth and parsing cost.
+
+Formula: `New size = Original size × (1 − reduction %)`
+
+Step 1 → Original JSON size = 1,000 bytes
+Step 2 → Reduction = 30%
+Step 3 → `1,000 × (1 − 0.30) = 700 bytes`
+
+Final answer: **700 bytes; 30% bandwidth saved**.
 
 </details>
 
@@ -472,7 +772,15 @@ D. 0 ms
 
 <details><summary>Answer</summary>
 
-**A — 590 ms.** `600 − 10 = 590 ms` (the 600 ms of actual work still happens, just in the background, off the client's critical path).
+**A — 590 ms.** Converting a synchronous blocking call chain into an async fire-and-forget pattern (with a webhook callback) moves the actual work off the client's critical path — the client only waits for a quick acknowledgment, not full completion.
+
+| Mode | Client-perceived wait |
+|---|---|
+| Synchronous (3-step chain, 200 ms each) | `3 × 200 = 600 ms` |
+| Async (ack only) | 10 ms |
+| **Reduction** | `600 − 10 = 590 ms` |
+
+Final answer: **590 ms reduction** in client-perceived latency (the 600 ms of real work still happens, just off the critical path).
 
 </details>
 
@@ -489,7 +797,16 @@ D. 10 TB; 0 TB
 
 <details><summary>Answer</summary>
 
-**A.** `10 × 0.7 = 7 TB`; `10 × 0.3 = 3 TB`.
+**A.** Polyglot persistence splits data across storage engines best suited to each access pattern (e.g., relational for structured/transactional data, document for flexible/nested data) — the split is just the total scaled by each engine's share.
+
+Formula: `Store size = Total data × Share`
+
+| Store | Share | Size |
+|---|---|---|
+| Relational DB | 70% | `10 × 0.7 = 7 TB` |
+| Document DB | 30% | `10 × 0.3 = 3 TB` |
+
+Final answer: **7 TB relational; 3 TB document**.
 
 </details>
 
@@ -502,7 +819,19 @@ D. 45 GB added; 1.045 TB total
 
 <details><summary>Answer</summary>
 
-**A.** `1 TB × 0.15 × 3 = 0.45 TB = 450 GB` added. Total `= 1 TB + 450 GB = 1.45 TB`.
+**A.** Secondary indexes speed up queries but aren't free — each index is a separate data structure that duplicates (and reorganizes) a portion of the base table's data, so storage cost grows with every index added.
+
+Formula: `Index overhead = Base size × Index ratio × Number of indexes`
+
+| Component | Value |
+|---|---|
+| Base table | 1 TB |
+| Overhead per index | `1 TB × 15% = 150 GB` |
+| Number of indexes | 3 |
+| Total index overhead | `150 GB × 3 = 450 GB` |
+| **New total** | `1 TB + 450 GB = 1.45 TB` |
+
+Final answer: **450 GB added; 1.45 TB total**.
 
 </details>
 
@@ -515,7 +844,15 @@ D. 2,000,000
 
 <details><summary>Answer</summary>
 
-**A — 20,000,000.** `240,000,000 / 12 = 20,000,000`.
+**A — 20,000,000.** Range partitioning (e.g., by month) splits a large table into smaller physical segments by a key range, which keeps each partition's scan/maintenance cost manageable — average partition size is just total rows divided by partition count.
+
+Formula: `Rows per partition = Total rows / Number of partitions`
+
+Step 1 → Total rows = 240,000,000
+Step 2 → Partitions = 12 (one per month)
+Step 3 → `240,000,000 / 12 = 20,000,000`
+
+Final answer: **20,000,000 rows/partition** on average.
 
 </details>
 
@@ -528,7 +865,17 @@ D. 100× fewer NoSQL nodes needed
 
 <details><summary>Answer</summary>
 
-**A.** `100 shards / 10 nodes = 10×` fewer nodes needed with the higher-throughput-per-node NoSQL option.
+**A.** Required node/shard count for a target throughput is the workload divided by each node's per-node capacity — a storage engine with higher per-node write throughput needs proportionally fewer nodes to hit the same target.
+
+Formula: `Nodes needed = Target throughput / Per-node throughput`
+
+| Option | Calculation | Nodes/shards needed |
+|---|---|---|
+| Relational (sharded) | `500,000 / 5,000` | 100 shards |
+| NoSQL | `500,000 / 50,000` | 10 nodes |
+| **Ratio** | `100 / 10` | **10× fewer NoSQL nodes** |
+
+Final answer: **10× fewer NoSQL nodes needed** for the same throughput target.
 
 </details>
 
@@ -541,7 +888,19 @@ D. 900 ms
 
 <details><summary>Answer</summary>
 
-**A — 750 ms.** `5 hops × 150 ms = 750 ms` (primary→R1, R1→R2, R2→R3, R3→R4, R4→R5).
+**A — 750 ms.** In chained (sequential) replication, each replica only receives the write after the previous one in the chain has it, so lag accumulates hop-by-hop down the chain — the last replica sees the worst-case total delay.
+
+Formula: `Worst-case lag at Rn = Hops to Rn × Lag per hop`
+
+| Hop | Lag added | Cumulative |
+|---|---|---|
+| primary → R1 | 150 ms | 150 ms |
+| R1 → R2 | 150 ms | 300 ms |
+| R2 → R3 | 150 ms | 450 ms |
+| R3 → R4 | 150 ms | 600 ms |
+| R4 → R5 | 150 ms | 750 ms |
+
+Final answer: **750 ms** worst-case lag for R5.
 
 </details>
 
@@ -558,7 +917,17 @@ D. ≈3.52 billion
 
 <details><summary>Answer</summary>
 
-**A — ≈3.52 trillion.** `62⁷ = 3,521,614,606,208 ≈ 3.52 × 10¹²`.
+**A — ≈3.52 trillion.** Base62 encoding represents numbers using 62 symbols (a–z, A–Z, 0–9), so the number of distinct codes of a fixed length is the alphabet size raised to the power of the code length — this is the standard capacity check for a URL-shortener's keyspace.
+
+Formula: `Keyspace = Alphabet size ^ Code length`
+
+| Step | Value |
+|---|---|
+| Alphabet size | 62 |
+| Code length | 7 |
+| `62⁷` | 3,521,614,606,208 |
+
+Final answer: **≈3.52 trillion** unique URLs representable.
 
 </details>
 
@@ -571,7 +940,15 @@ D. 5 TB
 
 <details><summary>Answer</summary>
 
-**A — 500 GB.** `1,000,000,000 × 500 bytes = 500,000,000,000 bytes = 500 GB`.
+**A — 500 GB.** Storage capacity planning multiplies the expected record count over the system's lifetime by the average size of each stored record.
+
+Formula: `Total storage = Record count × Avg. record size`
+
+Step 1 → Records = 1,000,000,000 (1 billion)
+Step 2 → Avg. size = 500 bytes
+Step 3 → `1,000,000,000 × 500 = 500,000,000,000 bytes = 500 GB`
+
+Final answer: **500 GB** total storage needed.
 
 </details>
 
@@ -584,7 +961,16 @@ D. ≈16,667 QPS
 
 <details><summary>Answer</summary>
 
-**A — ≈1.67 million QPS.** `1,000,000 × 100 / 60 ≈ 1,666,667` QPS.
+**A — ≈1.67 million QPS.** The rate limiter itself must be provisioned for the aggregate worst-case check rate across all users, not just the per-user limit — this converts a per-minute per-user allowance into a system-wide peak queries-per-second figure.
+
+Formula: `Peak QPS = (Users × Requests per user per minute) / 60`
+
+Step 1 → Users = 1,000,000
+Step 2 → Requests/user/min = 100
+Step 3 → Total requests/min = `1,000,000 × 100 = 100,000,000`
+Step 4 → `100,000,000 / 60 ≈ 1,666,667`
+
+Final answer: **≈1.67 million QPS**.
 
 </details>
 
@@ -597,7 +983,14 @@ D. 10,000
 
 <details><summary>Answer</summary>
 
-**A — 1,000,000.** One feed-insert per follower.
+**A — 1,000,000.** Fanout-on-write (push) pre-computes each follower's feed at post time by writing the new post into every follower's feed store immediately — fast reads later, but write cost scales with follower count.
+
+Formula: `Feed inserts = Followers × 1 insert per follower`
+
+Step 1 → Followers = 1,000,000
+Step 2 → `1,000,000 × 1 = 1,000,000`
+
+Final answer: **1,000,000 feed-insert operations** triggered at post time.
 
 </details>
 
@@ -610,7 +1003,13 @@ D. 1,000
 
 <details><summary>Answer</summary>
 
-**A — 0.** Nothing is pre-computed at post time; each follower's feed is assembled on demand when they request their timeline — exactly why hybrid fanout (push for normal users, pull for celebrities) is the standard answer to the "celebrity problem."
+**A — 0.** Fanout-on-read (pull) defers all work to read time: nothing is pre-computed or written when a post is made — each follower's feed is assembled on demand when they request their timeline.
+
+Step 1 → Post is created and stored once
+Step 2 → No per-follower feed-insert happens at post time
+Step 3 → Feed assembly for each follower is deferred until that follower actually reads their timeline
+
+Final answer: **0 feed-insert operations** at post time — exactly why hybrid fanout (push for normal users, pull for celebrities) is the standard answer to the "celebrity problem."
 
 </details>
 
@@ -623,7 +1022,18 @@ D. 4 TB/day
 
 <details><summary>Answer</summary>
 
-**A — 40 GB/day.** `10,000,000 × 40 × 100 bytes = 40,000,000,000 bytes = 40 GB`.
+**A — 40 GB/day.** Daily storage growth for a messaging workload is the product of active users, messages per user, and average message size — a classic back-of-the-envelope capacity-estimation chain.
+
+Formula: `Daily growth = DAU × Messages/user/day × Avg. message size`
+
+| Quantity | Value | Running total |
+|---|---|---|
+| Daily active users | 10,000,000 | — |
+| × Messages/user/day | 40 | `10,000,000 × 40 = 400,000,000` messages/day |
+| × Avg. size/message | 100 bytes | `400,000,000 × 100 = 40,000,000,000 bytes` |
+| In GB | | `≈ 40 GB/day` |
+
+Final answer: **40 GB/day** storage growth.
 
 </details>
 
@@ -636,7 +1046,15 @@ D. 4
 
 <details><summary>Answer</summary>
 
-**A — 256.** `1,024 MB / 4 MB = 256` chunks.
+**A — 256.** Chunking splits a large file into fixed-size blocks for independent upload/sync/dedup (as in Dropbox-style systems) — the chunk count is simply the file size divided by the chunk size.
+
+Formula: `Chunks = File size / Chunk size`
+
+Step 1 → File size = 1 GB = 1,024 MB
+Step 2 → Chunk size = 4 MB
+Step 3 → `1,024 / 4 = 256`
+
+Final answer: **256 chunks**.
 
 </details>
 
@@ -649,7 +1067,14 @@ D. 6,400
 
 <details><summary>Answer</summary>
 
-**A — 1,600.** `(20/0.5) × (20/0.5) = 40 × 40 = 1,600`.
+**A — 1,600.** Geospatial indexing (grid-based sharding) divides a service area into fixed-size cells so that driver-matching queries only need to search a small local neighborhood of cells instead of the whole city.
+
+Formula: `Cells = (Width / Cell size) × (Height / Cell size)`
+
+Step 1 → Cells per side = `20 km / 0.5 km = 40`
+Step 2 → Total cells = `40 × 40 = 1,600`
+
+Final answer: **1,600 grid cells**.
 
 </details>
 
@@ -662,7 +1087,13 @@ D. 0
 
 <details><summary>Answer</summary>
 
-**A — 1.** Only the first write to commit wins the version check; all other 49 fail and must retry or see "already booked" — this is exactly the double-booking prevention mechanism at work.
+**A — 1.** Optimistic locking lets concurrent transactions proceed without blocking, but each must verify a version/timestamp column hasn't changed before committing — only the first writer to commit successfully bumps the version; everyone else's check fails.
+
+Step 1 → All 50 attempts read the same initial row version
+Step 2 → The first attempt to commit updates the version and succeeds
+Step 3 → The remaining 49 attempts' version check now fails (stale version) → they must retry or fail with "already booked"
+
+Final answer: **1 attempt succeeds** in booking the room.
 
 </details>
 
@@ -679,7 +1110,18 @@ D. 99.999%
 
 <details><summary>Answer</summary>
 
-**A — 99.99%.** Combined unavailability `= 0.01 × 0.01 = 0.0001 = 0.01%`. Availability `= 100% − 0.01% = 99.99%`.
+**A — 99.99%.** When redundant components are independent and in parallel (any one being up keeps the system up), the system is only unavailable when *all* of them fail simultaneously — so combined unavailability is the product of each component's individual unavailability, a much smaller number.
+
+Formula: `Combined unavailability = Unavailability₁ × Unavailability₂`
+
+| Component | Availability | Unavailability | Cumulative unavailability |
+|---|---|---|---|
+| Server 1 | 99% | 1% = 0.01 | 0.01 |
+| + Server 2 (failover) | 99% | 1% = 0.01 | `0.01 × 0.01 = 0.0001` |
+
+Combined availability `= 1 − 0.0001 = 0.9999 = 99.99%`.
+
+Final answer: **99.99% availability**.
 
 </details>
 
@@ -692,7 +1134,19 @@ D. 99.9%
 
 <details><summary>Answer</summary>
 
-**A.** Combined unavailability `= 0.01³ = 0.000001 = 0.0001%`. Availability `= 99.9999%`.
+**A.** With 3 independent redundant servers in parallel, the system goes down only if *all three* fail at once — each additional independent replica multiplies the unavailability by another factor of its own unavailability, pushing availability toward more "nines."
+
+Formula: `Combined unavailability = Unavailability₁ × Unavailability₂ × Unavailability₃`
+
+| Component | Unavailability | Cumulative unavailability |
+|---|---|---|
+| Server 1 | 0.01 | 0.01 |
+| + Server 2 | 0.01 | `0.01 × 0.01 = 0.0001` |
+| + Server 3 | 0.01 | `0.0001 × 0.01 = 0.000001` |
+
+Combined availability `= 1 − 0.000001 = 0.999999 = 99.9999%` ("six nines").
+
+Final answer: **99.9999%**.
 
 </details>
 
@@ -705,7 +1159,13 @@ D. 0 lost; 30 minutes
 
 <details><summary>Answer</summary>
 
-**A.** Data loss `= time since last backup = 3.25 hours` (within the 4-hour RPO bound). Recovery `= 30 min` (the RTO).
+**A.** RPO (Recovery Point Objective) bounds how much data you can afford to lose, measured as time since the last backup; RTO (Recovery Time Objective) bounds how long recovery itself is allowed to take — they measure two different things and aren't interchangeable.
+
+Step 1 → Backup interval (RPO bound) = every 4 hours
+Step 2 → Failure occurs 3 hours 15 minutes after the last backup → data loss = elapsed time since backup = 3.25 hours (within the 4-hour RPO bound)
+Step 3 → Restore time (RTO) = 30 minutes, independent of when the failure happened
+
+Final answer: **3.25 hours of data lost; 30 minutes to recover**.
 
 </details>
 
@@ -718,7 +1178,13 @@ D. No — the threshold is an absolute 10 failures
 
 <details><summary>Answer</summary>
 
-**A.** `6 ≥ 5` and `6/10 = 60% ≥ 50%` — the breaker trips open.
+**A.** A circuit breaker protects a system from cascading failures by "tripping open" (stopping calls to a failing dependency) once the failure rate in a rolling window crosses a configured threshold.
+
+Step 1 → Threshold = 50% of the last 10 requests (≥5 failures)
+Step 2 → Observed = 6 failures out of the last 10 requests
+Step 3 → `6 ≥ 5` and `6/10 = 60% ≥ 50%` → threshold exceeded
+
+Final answer: **Yes — the breaker opens** (60% ≥ the 50% threshold).
 
 </details>
 
@@ -731,7 +1197,17 @@ D. 10 terminated
 
 <details><summary>Answer</summary>
 
-**A.** `200 × 0.10 = 20` terminated. Safe tolerance `= 200 × 0.15 = 30`. Since `20 < 30`, the experiment stays within safe bounds.
+**A.** Chaos engineering deliberately injects failure (e.g., killing instances) to validate that a system tolerates real-world faults within its designed redundancy margin — the experiment is "safe" only if the induced loss stays under that margin.
+
+Formula: `Terminated = Fleet size × Kill %`; `Safe tolerance = Fleet size × Tolerance %`
+
+| Quantity | Calculation | Value |
+|---|---|---|
+| Instances terminated | `200 × 0.10` | 20 |
+| Safe tolerance ceiling | `200 × 0.15` | 30 |
+| Within tolerance? | `20 < 30` | Yes |
+
+Final answer: **20 terminated — within the 30-instance safe tolerance**.
 
 </details>
 
@@ -744,7 +1220,15 @@ D. 20 sec
 
 <details><summary>Answer</summary>
 
-**A — 30 sec.** Worst case: the failure occurs right after a successful check, so it takes nearly 3 full 10-second intervals (`3×10=30 sec`) to accumulate 3 consecutive failures.
+**A — 30 sec.** Requiring several consecutive failed health checks (instead of acting on a single failure) avoids false positives from transient blips, but it trades off detection speed — the worst case is bounded by how many check intervals must elapse to confirm the failure.
+
+Formula: `Worst-case detection latency = Consecutive failures required × Check interval`
+
+Step 1 → Worst case: the real failure happens immediately after a check just passed
+Step 2 → 3 consecutive failed checks are needed, each spaced 10 sec apart
+Step 3 → `3 × 10 = 30 sec`
+
+Final answer: **30 sec** worst-case detection latency.
 
 </details>
 
@@ -757,7 +1241,13 @@ D. ≈2 hours
 
 <details><summary>Answer</summary>
 
-**A — ≈2 seconds.** The expected RPO under this async setup equals the average replication lag at the moment of failure (worst case could be higher if lag spikes, but 2 sec is the baseline expectation).
+**A — ≈2 seconds.** Asynchronous replication acknowledges a write before it's confirmed on the secondary, trading some durability for lower write latency — if the primary region fails before the secondary catches up, any writes still "in flight" within the replication lag window are lost.
+
+Step 1 → Replication mode = asynchronous (secondary isn't guaranteed up to date)
+Step 2 → Average replication lag = 2 seconds
+Step 3 → Expected data-loss window (RPO) ≈ the lag at the moment of failover = 2 seconds
+
+Final answer: **≈2 seconds** expected data loss (worst case could be higher if lag spikes).
 
 </details>
 
@@ -774,7 +1264,15 @@ D. ≈229 GB/day
 
 <details><summary>Answer</summary>
 
-**A — ≈2.29 GB/day.** `10,000,000 × 229 bytes = 2,290,000,000 bytes ≈ 2.29 GB`.
+**A — ≈2.29 GB/day.** JWTs are self-contained tokens sent on every authenticated request (typically in a header), so their size becomes a recurring per-request bandwidth tax that scales linearly with request volume.
+
+Formula: `Daily bandwidth = Requests/day × Token size`
+
+Step 1 → Requests/day = 10,000,000
+Step 2 → Token size = 229 bytes
+Step 3 → `10,000,000 × 229 = 2,290,000,000 bytes ≈ 2.29 GB`
+
+Final answer: **≈2.29 GB/day** bandwidth overhead from JWTs alone.
 
 </details>
 
@@ -787,7 +1285,15 @@ D. 0
 
 <details><summary>Answer</summary>
 
-**A — 7.** The initial token covers hour 1; 7 more refreshes are needed to cover hours 2 through 8 (`8 total tokens = 1 initial + 7 refreshes`).
+**A — 7.** Short-lived OAuth2 access tokens limit the damage window if a token is leaked, at the cost of needing periodic refresh to keep a long session alive without re-authenticating.
+
+Formula: `Refreshes = ⌈Session length / Token lifetime⌉ − 1`
+
+Step 1 → Initial token covers hour 1
+Step 2 → Session length = 8 hours; token lifetime = 1 hour → 8 total token periods needed
+Step 3 → Refreshes needed to cover hours 2–8 = `8 − 1 = 7`
+
+Final answer: **7 refreshes** during the 8-hour session.
 
 </details>
 
@@ -800,7 +1306,15 @@ D. 15,000
 
 <details><summary>Answer</summary>
 
-**A — 5,000.** `1,000 accounts × 5 attempts = 5,000` (per-account throttling doesn't limit the attacker's total volume across many accounts — a key threat-modeling insight).
+**A — 5,000.** Per-account login throttling bounds brute-force attempts against any single account, but it does nothing to cap an attacker who spreads attempts across many different accounts in parallel — a key threat-modeling gap that usually requires complementary IP- or device-level rate limiting.
+
+Formula: `Max total attempts = Accounts targeted × Attempts/account/window`
+
+Step 1 → Accounts targeted = 1,000
+Step 2 → Attempts allowed/account/15 min = 5
+Step 3 → `1,000 × 5 = 5,000`
+
+Final answer: **5,000 total login attempts** possible across all targeted accounts in the window.
 
 </details>
 
@@ -813,7 +1327,15 @@ D. 4
 
 <details><summary>Answer</summary>
 
-**A — 5.** `25 × 0.2 = 5`.
+**A — 5.** Threat modeling triages endpoints by risk so scarce security-review effort is spent first on the ones handling sensitive data or privileged operations, rather than reviewing everything equally.
+
+Formula: `High-risk endpoints = Total endpoints × High-risk %`
+
+Step 1 → Total endpoints = 25
+Step 2 → High-risk share = 20%
+Step 3 → `25 × 0.2 = 5`
+
+Final answer: **5 endpoints** need deeper auth review.
 
 </details>
 
@@ -830,7 +1352,18 @@ D. ≈8.64 GB/day
 
 <details><summary>Answer</summary>
 
-**A — ≈864 GB/day.** `50,000 × 200 bytes × 86,400 sec = 864,000,000,000 bytes ≈ 864 GB`.
+**A — ≈864 GB/day.** Logging volume is a capacity-estimation chain: lines/sec × bytes/line gives a byte rate, which then multiplies by seconds/day to get the daily total — exactly the kind of estimate that drives log-retention and storage-tiering decisions.
+
+Formula: `Daily volume = Lines/sec × Bytes/line × Seconds/day`
+
+| Quantity | Value | Running total |
+|---|---|---|
+| Lines/sec | 50,000 | — |
+| × Bytes/line | 200 | `50,000 × 200 = 10,000,000 bytes/sec` |
+| × Seconds/day | 86,400 | `10,000,000 × 86,400 = 864,000,000,000 bytes` |
+| In GB | | `≈ 864 GB/day` |
+
+Final answer: **≈864 GB/day**.
 
 </details>
 
@@ -843,7 +1376,15 @@ D. 0 min
 
 <details><summary>Answer</summary>
 
-**A — 30 min.** `40 − 10 = 30 min`.
+**A — 30 min.** Running independent test suites in parallel across multiple runners collapses the pipeline's critical path from the *sum* of all suite durations down to the duration of just the *slowest* suite.
+
+| Mode | Calculation | Total time |
+|---|---|---|
+| Sequential (4 suites) | `4 × 10 min` | 40 min |
+| Parallel (4 runners) | `max(10,10,10,10)` | 10 min |
+| **Time saved** | `40 − 10` | **30 min** |
+
+Final answer: **30 min saved**.
 
 </details>
 
@@ -856,7 +1397,18 @@ D. ≈6.91 GB/day
 
 <details><summary>Answer</summary>
 
-**A — ≈69.1 MB/day.** `500 hosts × (86,400/10) points/host × 16 bytes = 500 × 8,640 × 16 = 69,120,000 bytes ≈ 69.1 MB`.
+**A — ≈69.1 MB/day.** Time-series monitoring storage scales with host count, sampling frequency, and per-point size — this is the same multiplicative capacity-estimation pattern used for log or event volume, just applied to metrics.
+
+Formula: `Daily volume = Hosts × Points/host/day × Bytes/point`
+
+| Quantity | Value | Running total |
+|---|---|---|
+| Hosts | 500 | — |
+| Points/host/day | `86,400 / 10 = 8,640` | `500 × 8,640 = 4,320,000` points/day |
+| × Bytes/point | 16 | `4,320,000 × 16 = 69,120,000 bytes` |
+| In MB | | `≈ 69.1 MB/day` |
+
+Final answer: **≈69.1 MB/day**.
 
 </details>
 
@@ -869,7 +1421,17 @@ D. 60 hours
 
 <details><summary>Answer</summary>
 
-**A — 75 hours.** Manual `= 20×4 = 80` hours. IaC `= 20×0.25 = 5` hours. Saved `= 80 − 5 = 75` hours.
+**A — 75 hours.** Infrastructure as Code (IaC) replaces repetitive manual provisioning with declarative, automated environment setup — the time savings scale with how often environments are created, which matters most for ephemeral/throwaway test environments.
+
+Formula: `Time saved = (Manual time − IaC time) × Environments/month`
+
+| Approach | Time/environment | Monthly total (× 20) |
+|---|---|---|
+| Manual | 4 hours | `20 × 4 = 80 hours` |
+| IaC (Terraform) | 15 min = 0.25 hour | `20 × 0.25 = 5 hours` |
+| **Saved** | | `80 − 5 = 75 hours` |
+
+Final answer: **75 hours/month saved**.
 
 </details>
 
@@ -886,7 +1448,15 @@ D. 100×
 
 <details><summary>Answer</summary>
 
-**A — 10×.** `200/20 = 10`.
+**A — 10×.** Placing a regional replica geographically closer to users shortens the physical network path, directly cutting round-trip latency — a core reason multi-region deployment matters for latency-sensitive global applications.
+
+Formula: `Reduction factor = Original latency / New latency`
+
+Step 1 → Without regional replica = 200 ms RTT
+Step 2 → With regional replica = 20 ms RTT
+Step 3 → `200 / 20 = 10`
+
+Final answer: **10× latency reduction**.
 
 </details>
 
@@ -899,7 +1469,15 @@ D. 5
 
 <details><summary>Answer</summary>
 
-**A — 45.** `15 × 3 = 45` (same 15 variable *names*, but each environment holds its own separate values/instances).
+**A — 45.** The 12-factor "config in environment" principle keeps the same set of config *keys* across environments, but each environment (dev/staging/prod) holds its own independent *values* — so the total count of config-variable instances multiplies by the number of environments.
+
+Formula: `Total instances = Variables × Environments`
+
+Step 1 → Config variables (names) = 15
+Step 2 → Environments = 3 (dev, staging, prod)
+Step 3 → `15 × 3 = 45`
+
+Final answer: **45 total config-variable instances** (same 15 variable names, separate values per environment).
 
 </details>
 
@@ -912,7 +1490,17 @@ D. ≈$0
 
 <details><summary>Answer</summary>
 
-**A — ≈$350.40.** On-demand `= 8,760 × 0.10 = $876`. Reserved `= 8,760 × 0.06 = $525.60`. Savings `= $876 − $525.60 = $350.40`.
+**A — ≈$350.40.** Reserved-instance pricing trades an upfront/term commitment for a discounted effective hourly rate — the savings case for reserved capacity only pays off for workloads that run continuously (24/7), like this one.
+
+Formula: `Annual savings = Hours/year × (On-demand rate − Reserved rate)`
+
+| Pricing model | Calculation | Annual cost |
+|---|---|---|
+| On-demand | `8,760 × $0.10` | $876.00 |
+| Reserved | `8,760 × $0.06` | $525.60 |
+| **Savings** | `$876.00 − $525.60` | **$350.40** |
+
+Final answer: **≈$350.40 saved annually** with reserved instances.
 
 </details>
 
@@ -925,7 +1513,16 @@ D. 25 hours
 
 <details><summary>Answer</summary>
 
-**A.** `50 × 2 = 100` hours `/ 8 hr/day ≈ 12.5` developer-days.
+**A.** Removing cloud-vendor lock-in (replacing proprietary API calls with portable abstractions) has a real migration cost that scales with how many call sites must be touched — useful for weighing "avoid lock-in" against actual engineering effort.
+
+Formula: `Total effort = Call sites × Hours per call site`
+
+Step 1 → Call sites = 50
+Step 2 → Effort per call = 2 developer-hours
+Step 3 → `50 × 2 = 100 hours`
+Step 4 → In developer-days (8 hr/day): `100 / 8 ≈ 12.5 days`
+
+Final answer: **100 hours (≈12.5 developer-days)**.
 
 </details>
 
@@ -942,7 +1539,17 @@ D. ≈231,480
 
 <details><summary>Answer</summary>
 
-**A — ≈23,148.** `100,000,000 × 20 / 86,400 ≈ 23,148` requests/sec.
+**A — ≈23,148.** Average QPS estimation spreads a day's total request volume evenly across the day's seconds — the standard first step in capacity planning before layering on a peak-traffic multiplier.
+
+Formula: `Avg. QPS = (DAU × Requests/user/day) / Seconds/day`
+
+| Quantity | Value | Running total |
+|---|---|---|
+| Daily active users | 100,000,000 | — |
+| × Requests/user/day | 20 | `100,000,000 × 20 = 2,000,000,000` requests/day |
+| ÷ Seconds/day | 86,400 | `2,000,000,000 / 86,400 ≈ 23,148` |
+
+Final answer: **≈23,148 QPS** average.
 
 </details>
 
@@ -955,7 +1562,15 @@ D. ≈231,480
 
 <details><summary>Answer</summary>
 
-**A — ≈69,444.** `23,148 × 3 ≈ 69,444`.
+**A — ≈69,444.** Real traffic isn't flat across the day — it concentrates during peak hours — so systems are provisioned for a peak multiplier over the daily average rather than the average itself, to avoid falling over during rush periods.
+
+Formula: `Peak QPS = Avg. QPS × Peak factor`
+
+Step 1 → Average QPS (from MCQ 68) ≈ 23,148
+Step 2 → Peak factor (rule of thumb) = 3×
+Step 3 → `23,148 × 3 ≈ 69,444`
+
+Final answer: **≈69,444 peak QPS** to provision for.
 
 </details>
 
@@ -968,7 +1583,17 @@ D. 200 TB/day; ≈73 PB/year
 
 <details><summary>Answer</summary>
 
-**A.** `50,000,000 × 2 MB = 100,000,000 MB = 100 TB/day`. Over 1 year: `100 × 365 = 36,500 TB ≈ 36.5 PB`.
+**A.** Media-heavy services (photos, video) grow storage fast because per-item size is large — daily growth multiplies uploads by average size, and annual growth simply extends that daily rate across the year.
+
+Formula: `Daily growth = Uploads/day × Avg. size`; `Annual growth = Daily growth × 365`
+
+| Quantity | Value | Running total |
+|---|---|---|
+| Uploads/day | 50,000,000 | — |
+| × Avg. size/upload | 2 MB | `50,000,000 × 2 = 100,000,000 MB = 100 TB/day` |
+| × Days/year | 365 | `100 × 365 = 36,500 TB ≈ 36.5 PB/year` |
+
+Final answer: **100 TB/day; ≈36.5 PB/year**.
 
 </details>
 
@@ -981,7 +1606,17 @@ D. 50 Tbps
 
 <details><summary>Answer</summary>
 
-**A — 5 Tbps.** `1,000,000 × 5 Mbps = 5,000,000 Mbps = 5,000 Gbps = 5 Tbps`.
+**A — 5 Tbps.** Streaming bandwidth capacity planning multiplies the number of simultaneous viewers by the bitrate each stream consumes — the result is the aggregate network throughput the CDN/origin infrastructure must sustain.
+
+Formula: `Total bandwidth = Concurrent viewers × Bitrate per stream`
+
+| Quantity | Value | Running total |
+|---|---|---|
+| Concurrent viewers | 1,000,000 | — |
+| × Bitrate/viewer | 5 Mbps | `1,000,000 × 5 = 5,000,000 Mbps` |
+| Converted | | `= 5,000 Gbps = 5 Tbps` |
+
+Final answer: **5 Tbps** total bandwidth required.
 
 </details>
 
@@ -994,7 +1629,15 @@ D. 1 TB
 
 <details><summary>Answer</summary>
 
-**A — 200 GB.** `1 TB × 0.20 = 200 GB`.
+**A — 200 GB.** The 80/20 rule (Pareto principle) observes that most traffic concentrates on a small "hot" subset of data — sizing a cache to hold just that hot fraction captures most of the traffic's benefit without caching the entire dataset.
+
+Formula: `Cache size needed = Total dataset × Hot-data fraction`
+
+Step 1 → Total dataset = 1 TB
+Step 2 → Hot-data fraction = 20% (holds 80% of traffic)
+Step 3 → `1 TB × 0.20 = 200 GB`
+
+Final answer: **200 GB** minimum cache size.
 
 </details>
 
@@ -1007,7 +1650,15 @@ D. 200
 
 <details><summary>Answer</summary>
 
-**A — 2,500.** `10,000 × (50/200) = 10,000 × 0.25 = 2,500`.
+**A — 2,500.** Connection-pool sizing (Little's Law intuition) depends on how long each concurrent request actually holds a resource, not the full request duration — a request only needs a DB connection for the fraction of its lifetime it's actively querying.
+
+Formula: `Concurrent connections needed = Concurrent requests × (Connection-hold time / Request duration)`
+
+Step 1 → Concurrent requests = 10,000
+Step 2 → Connection-hold fraction = `50 ms / 200 ms = 0.25` (25%)
+Step 3 → `10,000 × 0.25 = 2,500`
+
+Final answer: **2,500 DB connections** needed concurrently, on average.
 
 </details>
 
@@ -1020,7 +1671,17 @@ D. ≈5×
 
 <details><summary>Answer</summary>
 
-**A — ≈2.57×.** Current theoretical max capacity `= 10,000/0.6 ≈ 16,667` QPS. Needed theoretical max `= 30,000/0.7 ≈ 42,857` QPS. Scale factor `= 42,857/16,667 ≈ 2.57`.
+**A — ≈2.57×.** Capacity planning for traffic growth must account for both the increase in load *and* a safety margin (lower max utilization target) — the required fleet scale-up is the ratio of the two theoretical-max capacities implied by each utilization target.
+
+Formula: `Theoretical max capacity = Current QPS / Current utilization`; `Scale factor = Needed max capacity / Current max capacity`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Current theoretical max | `10,000 / 0.60` | ≈16,667 QPS |
+| Needed theoretical max (at 3× traffic, 70% target) | `30,000 / 0.70` | ≈42,857 QPS |
+| **Scale factor** | `42,857 / 16,667` | **≈2.57×** |
+
+Final answer: **≈2.57×** capacity scale-up needed (notably less than the 3× raw traffic growth, since the utilization target also loosened from 60% to 70%).
 
 </details>
 
@@ -1033,7 +1694,15 @@ D. 1.5×
 
 <details><summary>Answer</summary>
 
-**A — 15×.** `150/10 = 15`.
+**A — 15×.** PACELC extends CAP by also addressing the latency/consistency trade-off *when there's no partition* — choosing "EL" (favor low latency via eventual consistency) over "EC" (favor strong consistency via cross-region quorum) trades correctness guarantees for a large speed gain.
+
+Formula: `Latency improvement factor = Strongly-consistent latency / Eventually-consistent latency`
+
+Step 1 → Strongly consistent (EC) cross-region quorum read = 150 ms
+Step 2 → Eventually consistent (EL) read = 10 ms
+Step 3 → `150 / 10 = 15`
+
+Final answer: **15× faster** choosing EL over EC.
 
 </details>
 
@@ -1046,7 +1715,22 @@ D. 18 (sum, not average)
 
 <details><summary>Answer</summary>
 
-**A — 3.6.** `(4+3+2+4+5)/5 = 18/5 = 3.6` — noticeably lower than the trading system's 4.4, reflecting that a social feed can tolerate more relaxed consistency/latency trade-offs than a financial system.
+**A — 3.6.** Scoring non-functional requirements (NFRs) per system highlights that different domains prioritize different quality attributes — a financial system values strong consistency highly, while a social feed can trade some consistency for lower latency/cost.
+
+Formula: `Average importance = Sum of scores / Number of NFRs`
+
+| NFR | Score |
+|---|---|
+| Scalability | 4 |
+| Availability | 3 |
+| Consistency | 2 |
+| Latency | 4 |
+| Cost | 5 |
+| **Sum** | `4+3+2+4+5 = 18` |
+
+Average `= 18 / 5 = 3.6`.
+
+Final answer: **3.6** — noticeably lower than the trading system's 4.4, reflecting that a social feed can tolerate more relaxed consistency/latency trade-offs than a financial system.
 
 </details>
 
@@ -1063,7 +1747,16 @@ D. 19
 
 <details><summary>Answer</summary>
 
-**A — 2.** Round 1: 1 succeeds, 19 fail (409). Round 2 (worst-case repeat contention among the 19 retriers): 1 more succeeds, 18 fail. Total succeeded `= 1+1 = 2`.
+**A — 2.** Optimistic locking (version-column check) lets many writers attempt an update concurrently, but only the first to commit against the current version succeeds — everyone else's version check fails and they must retry in a later round.
+
+| Round | Attempts contending | Succeed | Fail (HTTP 409, retry) |
+|---|---|---|---|
+| 1 | 20 | 1 | 19 |
+| 2 | 19 (retriers) | 1 | 18 |
+
+Total succeeded after 2 rounds `= 1 + 1 = 2`.
+
+Final answer: **2 of the original 20 updates** have succeeded after 2 rounds.
 
 </details>
 
@@ -1076,7 +1769,15 @@ D. 2,000 ms
 
 <details><summary>Answer</summary>
 
-**A — 200 ms.** `10 × 20 ms = 200 ms` (pure serialization — no two can hold the row lock simultaneously).
+**A — 200 ms.** Pessimistic locking (`SELECT ... FOR UPDATE`) blocks competing transactions until the lock holder releases it — since only one request can hold the row lock at a time, requests queue up and their hold times simply add together serially.
+
+Formula: `Total time = Requests × Hold time per request`
+
+Step 1 → Requests = 10
+Step 2 → Lock hold time = 20 ms each
+Step 3 → `10 × 20 = 200 ms`
+
+Final answer: **200 ms** total (pure serialization — no two requests hold the row lock simultaneously).
 
 </details>
 
@@ -1089,7 +1790,15 @@ D. 1×
 
 <details><summary>Answer</summary>
 
-**A — 6×.** `30 / 5 = 6`.
+**A — 6×.** A distributed lock's TTL must exceed the expected critical-section duration by a healthy safety margin — too short risks the lock auto-expiring (and being stolen) before the real work finishes; too long delays recovery if the holder actually crashes.
+
+Formula: `Safety margin = TTL / Expected work duration`
+
+Step 1 → TTL = 30 seconds
+Step 2 → Expected critical-section work = 5 seconds
+Step 3 → `30 / 5 = 6`
+
+Final answer: **6× safety margin**.
 
 </details>
 
@@ -1102,7 +1811,16 @@ D. 864,000 keys; high risk
 
 <details><summary>Answer</summary>
 
-**A.** `1,000 × 86,400 sec = 86,400,000 ≈ 8.64×10⁷` keys — utterly dwarfed by the `2¹²⁸ ≈ 3.4×10³⁸` possible UUID values, so collision probability is negligible (per the birthday bound).
+**A.** Idempotency keys only prevent accidental duplicate processing if they're effectively unique — a 128-bit UUID keyspace is so astronomically large that even a high generation rate sustained for a long time poses no meaningful collision risk (per the birthday-bound intuition).
+
+Formula: `Keys generated = Rate × Duration`
+
+Step 1 → Rate = 1,000 keys/sec
+Step 2 → Duration = 24 hours = 86,400 sec
+Step 3 → `1,000 × 86,400 = 86,400,000 ≈ 8.64 × 10⁷` keys
+Step 4 → Compare to keyspace: `2¹²⁸ ≈ 3.4 × 10³⁸` — generated keys are a vanishingly small fraction of the space
+
+Final answer: **≈8.64 × 10⁷ keys generated; collision risk is negligible** given the 2¹²⁸ possible values.
 
 </details>
 
@@ -1115,7 +1833,13 @@ D. 0 ms
 
 <details><summary>Answer</summary>
 
-**A — 500 ms.** Worst case: the event is written just after a poll completes, so it must wait a full polling interval before the next poll picks it up.
+**A — 500 ms.** The transactional outbox pattern reliably publishes events by writing them in the same DB transaction as the business change, then having a separate relay poll the outbox table and publish — this trades some latency (bounded by the poll interval) for guaranteed at-least-once delivery.
+
+Step 1 → Relay polls every 500 ms
+Step 2 → Worst case: a new outbox row is written immediately *after* a poll just completed
+Step 3 → It must wait nearly the full next polling interval before being picked up
+
+Final answer: **500 ms** worst-case added latency.
 
 </details>
 
@@ -1128,7 +1852,15 @@ D. 98,000,000
 
 <details><summary>Answer</summary>
 
-**A — 14,000,000.** `2,000,000 × 7 = 14,000,000` keys held at steady state (oldest keys age out daily as new ones are added).
+**A — 14,000,000.** An idempotent-consumer inbox retains dedup keys only as long as a retry could plausibly still arrive — the steady-state size is the daily key volume times the retention window, once the window has fully "filled up" (oldest keys age out as new ones arrive).
+
+Formula: `Steady-state size = Keys/day × Retention window (days)`
+
+Step 1 → Keys/day = 2,000,000
+Step 2 → Retention window = 7 days
+Step 3 → `2,000,000 × 7 = 14,000,000`
+
+Final answer: **14,000,000 keys** held at steady state.
 
 </details>
 
@@ -1141,7 +1873,15 @@ D. 50,000
 
 <details><summary>Answer</summary>
 
-**A — 10,000.** `500,000 × 0.02 = 10,000`.
+**A — 10,000.** A UNIQUE constraint acts as a last line of defense against application-level bugs (like a double-click causing a duplicate submit) by rejecting the second insert at the database level before it creates a duplicate record.
+
+Formula: `Duplicates prevented = Total signups × Duplicate-submission rate`
+
+Step 1 → Daily signups = 500,000
+Step 2 → Duplicate-submission rate = 2%
+Step 3 → `500,000 × 0.02 = 10,000`
+
+Final answer: **10,000 duplicate-prevention "saves"** per day.
 
 </details>
 
@@ -1158,7 +1898,15 @@ D. 2 sec
 
 <details><summary>Answer</summary>
 
-**A — 8 sec.** `1 × 2³ = 8 sec`.
+**A — 8 sec.** Exponential backoff spaces out retries with rapidly growing delays so repeated failures don't hammer a struggling downstream service — each successive attempt waits roughly double the previous one.
+
+Formula: `Delay(n) = Base delay × Factor^n`
+
+Step 1 → Base delay = 1 sec, factor = 2, attempt n=3 (4th retry, 0-indexed)
+Step 2 → `2³ = 8`
+Step 3 → `1 × 8 = 8 sec`
+
+Final answer: **8 sec** delay for the 4th retry.
 
 </details>
 
@@ -1171,7 +1919,20 @@ D. 63 sec
 
 <details><summary>Answer</summary>
 
-**A — 31 sec.** `1+2+4+8+16 = 31 sec`.
+**A — 31 sec.** When a client retries with exponential backoff up to a bounded max, the total worst-case wait before giving up is the sum of every attempt's delay in the sequence — a useful figure for setting client-side timeouts.
+
+Formula: `Delay(n) = Base × 2ⁿ`, summed over n=0..4
+
+| Attempt (n) | Delay |
+|---|---|
+| 0 | 1 sec |
+| 1 | 2 sec |
+| 2 | 4 sec |
+| 3 | 8 sec |
+| 4 | 16 sec |
+| **Cumulative total** | `1+2+4+8+16 = 31 sec` |
+
+Final answer: **31 sec** total cumulative wait across all 5 retries.
 
 </details>
 
@@ -1184,7 +1945,17 @@ D. 120
 
 <details><summary>Answer</summary>
 
-**A — 1,200.** `10,000 × 24 × 0.005 = 240,000 × 0.005 = 1,200`.
+**A — 1,200.** A dead-letter queue (DLQ) catches jobs that exhaust all retries without succeeding — its daily inflow is the total daily job volume times the permanent-failure rate, a key signal for alerting/triage thresholds.
+
+Formula: `DLQ jobs/day = Jobs/hour × Hours/day × Permanent-failure rate`
+
+| Quantity | Value | Running total |
+|---|---|---|
+| Jobs/hour | 10,000 | — |
+| × Hours/day | 24 | `10,000 × 24 = 240,000` jobs/day |
+| × Failure rate | 0.5% | `240,000 × 0.005 = 1,200` |
+
+Final answer: **1,200 jobs/day** land in the DLQ.
 
 </details>
 
@@ -1197,7 +1968,17 @@ D. ≈85.7%
 
 <details><summary>Answer</summary>
 
-**A — ≈99.3%.** `P(exactly 2) = C(3,2)×0.95²×0.05 = 3×0.9025×0.05 = 0.135375`. `P(exactly 3) = 0.95³ = 0.857375`. `P(≥2) = 0.135375+0.857375 = 0.99275 ≈ 99.3%`.
+**A — ≈99.3%.** In a half-open circuit's probe phase, the breaker closes if enough probes succeed — this is a binomial-probability question: given a per-request success probability, what's the chance that at least the required number of successes occurs out of the probes sent?
+
+Formula: `P(≥k successes out of n) = Σ C(n,i) × p^i × (1−p)^(n−i)` for `i = k..n`
+
+| Outcome | Formula | Probability |
+|---|---|---|
+| Exactly 2 of 3 succeed | `C(3,2) × 0.95² × 0.05` | `3 × 0.9025 × 0.05 = 0.135375` |
+| Exactly 3 of 3 succeed | `0.95³` | `0.857375` |
+| **P(≥2 of 3)** | sum of the above | `0.135375 + 0.857375 = 0.99275` |
+
+Final answer: **≈99.3%** probability the circuit closes.
 
 </details>
 
@@ -1210,7 +1991,15 @@ D. 0 allowed; 100 rejected
 
 <details><summary>Answer</summary>
 
-**A.** Only the first 10/minute are allowed; the remaining `100−10=90` receive `429 Too Many Requests`.
+**A.** Per-IP rate limiting caps how many requests a single source IP can make in a window — anything beyond that cap within the window is rejected with HTTP 429, regardless of how much traffic the client actually sends.
+
+Formula: `Allowed = min(sent, limit)`; `Rejected (429) = sent − Allowed`
+
+Step 1 → Limit = 10 requests/minute
+Step 2 → Scanner sends = 100 requests/minute
+Step 3 → `Allowed = min(100, 10) = 10`; `Rejected = 100 − 10 = 90`
+
+Final answer: **10 allowed; 90 rejected (HTTP 429)**.
 
 </details>
 
@@ -1223,7 +2012,15 @@ D. 2 ms
 
 <details><summary>Answer</summary>
 
-**A — ≈3 ms.** The commit needs the full 5 ms to finalize, but the worker (dispatched at the 2 ms mark) could run and read immediately — leaving a `5−2=3 ms` window where the write isn't yet visible. This is exactly why the correct pattern dispatches the job *after* commit, not before/during.
+**A — ≈3 ms.** Dispatching a background job before a transaction has actually finished committing creates a classic read-your-own-write race: the worker can run and query the DB before the write is visible, reading stale or missing data — the fix is to dispatch only after commit confirmation (e.g., via the transactional outbox pattern).
+
+Formula: `Race window = Commit finalize time − Dispatch offset`
+
+Step 1 → Commit takes 5 ms to fully finalize
+Step 2 → Job is dispatched 2 ms after commit *begins* (not after it finishes)
+Step 3 → `5 − 2 = 3 ms` window where the worker could read before the write is visible
+
+Final answer: **≈3 ms race-condition window**.
 
 </details>
 
@@ -1240,7 +2037,15 @@ D. 10 sec
 
 <details><summary>Answer</summary>
 
-**A — 1 sec.** `1,000,000 × 0.001 ms = 1,000 ms = 1 sec`.
+**A — 1 sec.** `OFFSET`-based pagination requires the database to scan and discard every row before the offset point on each query, so the discard cost grows linearly with page depth — this is why deep pagination with `OFFSET` degrades badly at scale.
+
+Formula: `Discard time = Rows discarded × Scan cost per row`
+
+Step 1 → Rows discarded = 1,000,000
+Step 2 → Scan cost/row = 0.001 ms
+Step 3 → `1,000,000 × 0.001 = 1,000 ms = 1 sec`
+
+Final answer: **1 sec** for the discard portion alone.
 
 </details>
 
@@ -1253,7 +2058,15 @@ D. 10×
 
 <details><summary>Answer</summary>
 
-**A — 10,000×.** `1,000 ms / 0.1 ms = 10,000`.
+**A — 10,000×.** Cursor-based (keyset) pagination uses an indexed `WHERE id > last_seen_id` seek instead of scanning from the start, so its cost stays roughly constant regardless of how deep the page is — a dramatic improvement over `OFFSET`, whose cost grows with depth.
+
+Formula: `Speedup factor = Offset-pagination time / Keyset-pagination time`
+
+Step 1 → Offset pagination at this depth (MCQ 90) = 1,000 ms
+Step 2 → Keyset (cursor) pagination ≈ 0.1 ms (constant, index-driven)
+Step 3 → `1,000 / 0.1 = 10,000`
+
+Final answer: **10,000× speedup** using cursor-based pagination.
 
 </details>
 
@@ -1266,7 +2079,17 @@ D. ≈41,096
 
 <details><summary>Answer</summary>
 
-**A — ≈10,274.** `1,000,000 × (1/4) × (30/730) ≈ 1,000,000 × 0.25 × 0.0411 ≈ 10,274`.
+**A — ≈10,274.** A composite index on `(status, created_at)` narrows the row set in stages — first by the leading column's selectivity, then by the range on the second column — multiplying each stage's selectivity together gives the final number of rows the index seek must examine.
+
+Formula: `Rows examined = Total rows × Selectivity(status) × Selectivity(created_at range)`
+
+| Stage | Selectivity | Running row count |
+|---|---|---|
+| Base table | — | 1,000,000 |
+| Narrow by `status` (1 of 4 values) | 1/4 | `1,000,000 × 0.25 = 250,000` |
+| Narrow by `created_at` (30 of 730 days) | 30/730 ≈ 0.0411 | `250,000 × 0.0411 ≈ 10,274` |
+
+Final answer: **≈10,274 rows** examined by the index seek.
 
 </details>
 
@@ -1279,7 +2102,15 @@ D. 100,000
 
 <details><summary>Answer</summary>
 
-**A — 50,000.** `1,000,000 × (1 − 0.95) = 1,000,000 × 0.05 = 50,000`.
+**A — 50,000.** A CDN absorbs most traffic for static assets by serving cached copies close to users — only cache *misses* (the complement of the hit ratio) actually need to travel back to the origin server, which is exactly why CDN hit ratio directly determines origin load reduction.
+
+Formula: `Origin requests = Total requests × (1 − Hit ratio)`
+
+Step 1 → Total requests/day = 1,000,000
+Step 2 → Miss ratio = `1 − 0.95 = 0.05`
+Step 3 → `1,000,000 × 0.05 = 50,000`
+
+Final answer: **50,000 requests/day** reach the origin.
 
 </details>
 
@@ -1292,7 +2123,15 @@ D. 50 TB
 
 <details><summary>Answer</summary>
 
-**A — 5 TB.** `1,000 × 5 GB = 5,000 GB = 5 TB`.
+**A — 5 TB.** A presigned-upload size cap bounds the damage a single abusive upload can do, but it doesn't stop *volume* abuse — a determined actor can still consume large aggregate storage by repeating many max-size uploads before cleanup/quota systems catch up.
+
+Formula: `Worst-case storage = Number of uploads × Max size per upload`
+
+Step 1 → Uploads attempted = 1,000
+Step 2 → Max size/file = 5 GB
+Step 3 → `1,000 × 5 = 5,000 GB = 5 TB`
+
+Final answer: **5 TB** worst-case storage consumed before cleanup.
 
 </details>
 
@@ -1305,7 +2144,15 @@ D. 100
 
 <details><summary>Answer</summary>
 
-**A — 10.** `500,000 / 50,000 = 10`.
+**A — 10.** WebSocket connections are long-lived and consume per-connection memory and file descriptors, so each server has a hard ceiling on concurrent connections — the minimum fleet size for a target concurrency is just that target divided by per-server capacity.
+
+Formula: `Servers needed = Target concurrent connections / Capacity per server`
+
+Step 1 → Target concurrent users = 500,000
+Step 2 → Capacity/server = 50,000 connections
+Step 3 → `500,000 / 50,000 = 10`
+
+Final answer: **10 servers** needed at minimum (ignoring redundancy).
 
 </details>
 
@@ -1318,6 +2165,14 @@ D. 625
 
 <details><summary>Answer</summary>
 
-**A — 40,000.** `5,000 × 8 = 40,000` spans/sec.
+**A — 40,000.** Distributed tracing records one span per service hop a request passes through, so the tracing backend's ingestion load scales with both request volume and the depth of the service call graph — a key sizing input for the observability pipeline.
+
+Formula: `Spans/sec = Requests/sec × Spans per request`
+
+Step 1 → Requests/sec = 5,000
+Step 2 → Spans per request (1 per microservice) = 8
+Step 3 → `5,000 × 8 = 40,000`
+
+Final answer: **40,000 spans/sec** the tracing backend must ingest.
 
 </details>

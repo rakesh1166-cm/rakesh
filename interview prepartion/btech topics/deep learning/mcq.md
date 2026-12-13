@@ -17,7 +17,18 @@ D. 0.3
 
 <details><summary>Answer</summary>
 
-**A — 0.7.** `1×0.5 + 2×(-0.2) + 3×0.1 + 0.3 = 0.5 - 0.4 + 0.3 + 0.3 = 0.7`.
+**A — 0.7.** A perceptron's weighted sum (net input) combines each input scaled by its weight, plus a bias, before any activation is applied.
+
+Formula: `z = Σ(xᵢ·wᵢ) + b`
+
+| Input xᵢ | Weight wᵢ | Product |
+|---|---|---|
+| 1 | 0.5 | 0.5 |
+| 2 | -0.2 | -0.4 |
+| 3 | 0.1 | 0.3 |
+| bias | — | 0.3 |
+
+Sum of products + bias = 0.5 − 0.4 + 0.3 + 0.3 = **0.7**.
 
 </details>
 
@@ -30,7 +41,11 @@ D. -1
 
 <details><summary>Answer</summary>
 
-**A — 1.** `0.7 > 0`.
+**A — 1.** A step activation thresholds the net input at zero, giving the classic perceptron its binary, all-or-nothing output.
+
+Formula: `output = 1 if z > 0, else 0`
+
+Step 1: take `z = 0.7` from MCQ 1 → Step 2: `0.7 > 0` → Result: **output = 1**.
 
 </details>
 
@@ -43,7 +58,11 @@ D. ≈0.269
 
 <details><summary>Answer</summary>
 
-**A — ≈0.731.** `1/(1+e^-1) = 1/1.368 ≈ 0.731`.
+**A — ≈0.731.** Sigmoid squashes any real-valued input into the range (0,1), historically used as a neuron activation and for producing probability-like outputs.
+
+Formula: `sigmoid(z) = 1/(1+e^-z)`
+
+Step 1: `e^-1 ≈ 0.368` → Step 2: `1 + 0.368 = 1.368` → Step 3: `1/1.368 ≈ 0.731`.
 
 </details>
 
@@ -56,7 +75,17 @@ D. [-3, 0, 0]
 
 <details><summary>Answer</summary>
 
-**A.** ReLU zeroes out negatives and keeps non-negatives unchanged.
+**A.** ReLU passes positive values through unchanged and zeroes out negatives, which avoids saturating gradients for active units and is cheap to compute.
+
+Formula: `ReLU(z) = max(0, z)`
+
+| z | ReLU(z) |
+|---|---|
+| -3 | 0 |
+| 0 | 0 |
+| 5 | 5 |
+
+Result: **[0, 0, 5]**.
 
 </details>
 
@@ -69,7 +98,11 @@ D. -1
 
 <details><summary>Answer</summary>
 
-**A — 0.** `tanh` passes through the origin.
+**A — 0.** tanh is a zero-centered, sigmoid-like activation ranging over (-1, 1); unlike sigmoid it is symmetric about the origin.
+
+Formula: `tanh(z) = (e^z - e^-z) / (e^z + e^-z)`
+
+Step 1: `tanh(0) = (e⁰ - e⁰)/(e⁰ + e⁰) = (1-1)/(1+1)` → Step 2: `0/2 = 0`.
 
 </details>
 
@@ -82,7 +115,18 @@ D. ≈[1, 0.5, 0]
 
 <details><summary>Answer</summary>
 
-**A.** `e²≈7.389, e¹≈2.718, e⁰=1`, sum≈11.107. Dividing each by the sum gives `≈[0.665, 0.245, 0.090]`.
+**A.** Softmax converts a vector of logits into a probability distribution by exponentiating each value and normalizing by the sum — the standard output layer for multiclass classification.
+
+Formula: `softmax(zᵢ) = e^zᵢ / Σⱼ e^zⱼ`
+
+| Logit | e^logit | Probability |
+|---|---|---|
+| 2 | 7.389 | 0.665 |
+| 1 | 2.718 | 0.245 |
+| 0 | 1.000 | 0.090 |
+| sum | 11.107 | 1.000 |
+
+Result: **≈[0.665, 0.245, 0.090]**.
 
 </details>
 
@@ -95,7 +139,16 @@ D. 300
 
 <details><summary>Answer</summary>
 
-**A — 325.** Input→hidden: `(10×20)+20 = 220`. Hidden→output: `(20×5)+5 = 105`. Total `= 220+105 = 325`.
+**A — 325.** A fully connected layer's parameter count is the number of weight connections (inputs×outputs) plus one bias per output neuron, summed across all layers.
+
+Formula: `params = Σ_layers (n_in × n_out + n_out)`
+
+| Layer | Weights | Biases | Subtotal |
+|---|---|---|---|
+| Input→Hidden | 10×20 = 200 | 20 | 220 |
+| Hidden→Output | 20×5 = 100 | 5 | 105 |
+
+Total = 220 + 105 = **325**.
 
 </details>
 
@@ -108,7 +161,17 @@ D. 0.33
 
 <details><summary>Answer</summary>
 
-**A.** Errors `=[-1,0,1]`, squared `=[1,0,1]`. `MSE = 2/3 ≈ 0.667`.
+**A.** Mean Squared Error averages the squared differences between predictions and targets, penalizing larger errors disproportionately — the standard regression loss.
+
+Formula: `MSE = (1/n) × Σ(y - ŷ)²`
+
+| Prediction | Target | Error | Error² |
+|---|---|---|---|
+| 2 | 3 | -1 | 1 |
+| 4 | 4 | 0 | 0 |
+| 6 | 5 | 1 | 1 |
+
+Sum = 2, n = 3 → MSE = 2/3 ≈ **0.667**.
 
 </details>
 
@@ -121,7 +184,11 @@ D. ≈1.609
 
 <details><summary>Answer</summary>
 
-**A — ≈0.223.** `-ln(0.8) ≈ 0.223` (using natural log).
+**A — ≈0.223.** Binary cross-entropy measures how far a predicted probability is from the true binary label; `-log(p)` grows sharply as confidence in the correct class shrinks, strongly penalizing confident wrong predictions.
+
+Formula: `BCE = -log(p)` when the true class = 1
+
+Step 1: `p = 0.8` → Step 2: `-ln(0.8) ≈ 0.223` (natural log).
 
 </details>
 
@@ -138,7 +205,11 @@ D. -1
 
 <details><summary>Answer</summary>
 
-**A — 5.** `z = 3×2-1 = 5`. `ReLU(5) = 5`.
+**A — 5.** Forward propagation first computes the linear pre-activation `z`, then passes it through the activation function to get the neuron's output.
+
+Formula: `z = w·x + b`, `output = ReLU(z)`
+
+Step 1: `z = 3×2 + (-1) = 5` → Step 2: `ReLU(5) = 5`.
 
 </details>
 
@@ -151,7 +222,15 @@ D. -2
 
 <details><summary>Answer</summary>
 
-**A — 4.** `dL/dŷ = -2(y-ŷ) = -2(5-6) = 2`. `dŷ/dw = x = 2`. `dL/dw = 2×2 = 4`.
+**A — 4.** Backpropagation applies the chain rule to propagate the loss gradient back through composed functions — here, squared-error loss composed with a linear prediction `ŷ = w×x`.
+
+Formula: `dL/dw = dL/dŷ × dŷ/dw`, where `dL/dŷ = -2(y-ŷ)` and `dŷ/dw = x`
+
+| Term | Computation | Value |
+|---|---|---|
+| dL/dŷ | -2(5-6) | 2 |
+| dŷ/dw | x | 2 |
+| dL/dw | 2×2 | 4 |
 
 </details>
 
@@ -164,7 +243,11 @@ D. 3.0
 
 <details><summary>Answer</summary>
 
-**A — 2.6.** `w_new = 3 - 0.1×4 = 2.6`.
+**A — 2.6.** Gradient descent updates a parameter by stepping opposite the gradient, scaled by the learning rate — the core update rule behind nearly all neural-network training.
+
+Formula: `w_new = w - η × dL/dw`
+
+Step 1: `η × dL/dw = 0.1 × 4 = 0.4` → Step 2: `w_new = 3 - 0.4 = 2.6`.
 
 </details>
 
@@ -177,7 +260,15 @@ D. Batch=100; SGD=10,000; Mini-batch=1
 
 <details><summary>Answer</summary>
 
-**A.** Batch GD uses the whole dataset per update (1 update/epoch). SGD updates per sample (`10,000` updates/epoch). Mini-batch updates per batch: `10,000/100=100`.
+**A.** The number of weight updates per epoch depends on how many samples are grouped into each gradient step: the whole dataset (batch GD), one sample at a time (SGD), or small groups (mini-batch).
+
+Formula: `updates/epoch = N / batch_size`
+
+| Method | Batch size | Updates/epoch |
+|---|---|---|
+| Batch GD | 10,000 | 1 |
+| SGD | 1 | 10,000 |
+| Mini-batch | 100 | 100 |
 
 </details>
 
@@ -190,7 +281,11 @@ D. 4.5
 
 <details><summary>Answer</summary>
 
-**A — 2.3.** `0.9×2 + 0.1×5 = 1.8+0.5 = 2.3`.
+**A — 2.3.** Momentum smooths gradient updates by keeping an exponentially weighted moving average of past gradients, which damps oscillations and speeds convergence in consistent directions.
+
+Formula: `v_t = β×v_(t-1) + (1-β)×gradient`
+
+Step 1: `0.9×2 = 1.8` → Step 2: `0.1×5 = 0.5` → Step 3: `1.8 + 0.5 = 2.3`.
 
 </details>
 
@@ -203,7 +298,11 @@ D. 3.6
 
 <details><summary>Answer</summary>
 
-**A — 4.5.** `0.9×4 + 0.1×9 = 3.6+0.9 = 4.5`.
+**A — 4.5.** RMSProp maintains a running average of squared gradients to adapt each parameter's effective learning rate, dividing updates later by the square root of this average.
+
+Formula: `s_t = β×s_(t-1) + (1-β)×gradient²`
+
+Step 1: `0.9×4 = 3.6` → Step 2: `0.1×9 = 0.9` → Step 3: `3.6 + 0.9 = 4.5`.
 
 </details>
 
@@ -216,7 +315,11 @@ D. 0.1
 
 <details><summary>Answer</summary>
 
-**A — 10.** `1/(1-0.9) = 1/0.1 = 10` — the bias correction compensates heavily at the very first step, since the raw moment starts at 0.
+**A — 10.** Adam's raw moment estimates start at zero and are biased toward zero early in training; bias correction rescales them so early steps aren't artificially small.
+
+Formula: `m̂_t = m_t / (1 - β1^t)`
+
+Step 1: `1 - 0.9¹ = 0.1` → Step 2: `m̂_1 = 1/0.1 = 10` — the correction compensates heavily at the very first step.
 
 </details>
 
@@ -229,7 +332,11 @@ D. 0.1
 
 <details><summary>Answer</summary>
 
-**A — 0.025.** `0.1 × 0.5² = 0.1×0.25 = 0.025`.
+**A — 0.025.** Step decay multiplies the learning rate by a fixed factor every set number of epochs, allowing coarser updates early in training and finer ones later.
+
+Formula: `LR = LR₀ × decay^⌊epoch/interval⌋`
+
+Step 1: epoch 25 → `⌊25/10⌋ = 2` full intervals → Step 2: `0.1 × 0.5² = 0.1 × 0.25 = 0.025`.
 
 </details>
 
@@ -242,7 +349,16 @@ D. 20/epoch; 200 total
 
 <details><summary>Answer</summary>
 
-**A.** `50,000/250 = 200` iterations/epoch. `200×20 = 4,000` total.
+**A.** The number of gradient-update iterations per epoch is the dataset size divided by the batch size; multiplying by the number of epochs gives the total.
+
+Formula: `iterations/epoch = N/batch_size`; `total = iterations/epoch × epochs`
+
+| Quantity | Value |
+|---|---|
+| Samples | 50,000 |
+| Batch size | 250 |
+| Iterations/epoch = 50,000/250 | 200 |
+| Total over 20 epochs = 200×20 | 4,000 |
 
 </details>
 
@@ -255,7 +371,11 @@ D. 1.0
 
 <details><summary>Answer</summary>
 
-**A.** `0.25¹⁰ = (1/4)¹⁰ = 1/1,048,576 ≈ 9.54×10⁻⁷` — a direct numeric illustration of the vanishing gradient problem.
+**A.** Vanishing gradients arise when per-layer derivative factors (here, sigmoid's maximum derivative of 0.25) multiply repeatedly across many layers during backprop, shrinking the gradient reaching early layers exponentially.
+
+Formula: `gradient_bound = (max_derivative)^L`
+
+Step 1: `0.25¹⁰ = (1/4)¹⁰` → Step 2: `= 1/1,048,576 ≈ 9.54×10⁻⁷` — a direct numeric illustration of the vanishing-gradient problem.
 
 </details>
 
@@ -272,7 +392,11 @@ D. 500
 
 <details><summary>Answer</summary>
 
-**A — 300.** `500 × (1-0.4) = 300`.
+**A — 300.** Dropout randomly deactivates a fraction of neurons on each training forward pass, forcing redundancy and reducing co-adaptation between units; the expected active count is total neurons times the keep probability.
+
+Formula: `active = N × (1 - p_drop)`
+
+Step 1: `1 - 0.4 = 0.6` → Step 2: `500 × 0.6 = 300`.
 
 </details>
 
@@ -285,7 +409,11 @@ D. 0.4 (scale down by drop rate)
 
 <details><summary>Answer</summary>
 
-**A.** Inverted dropout handles the compensation during training itself, so inference runs with no extra scaling.
+**A.** Inverted dropout scales surviving activations up by `1/keep_prob` during training itself, so the network's weights are already calibrated for full activation — no extra scaling step is needed at test time.
+
+Formula: training: `a = a_dropped / (1 - p_drop)`; inference: no scaling
+
+Step 1: compensation already applied during training → Step 2: inference scaling factor = **1 (none)**.
 
 </details>
 
@@ -298,7 +426,11 @@ D. 0.01
 
 <details><summary>Answer</summary>
 
-**A — 0.08.** `2 × 0.01 × 4 = 0.08`.
+**A — 0.08.** L2 regularization (weight decay) adds a penalty proportional to squared weight magnitude, discouraging large weights; its gradient contribution is proportional to the weight itself.
+
+Formula: `dPenalty/dw = 2λw`
+
+Step 1: `2 × 0.01 = 0.02` → Step 2: `0.02 × 4 = 0.08`.
 
 </details>
 
@@ -311,7 +443,11 @@ D. 2.236
 
 <details><summary>Answer</summary>
 
-**A — ≈0.447.** `(6-5)/√5 = 1/2.236 ≈ 0.447`.
+**A — ≈0.447.** Batch normalization standardizes activations within a mini-batch to zero mean and unit variance, stabilizing and accelerating training before an optional learned scale/shift is applied.
+
+Formula: `x̂ = (x - μ) / √σ²`
+
+Step 1: `6 - 5 = 1` → Step 2: `√5 ≈ 2.236` → Step 3: `1/2.236 ≈ 0.447`.
 
 </details>
 
@@ -324,7 +460,11 @@ D. 10
 
 <details><summary>Answer</summary>
 
-**A — 55.** `100 - 45 = 55`.
+**A — 55.** Early stopping halts training once validation performance stops improving for a set "patience" window, avoiding wasted computation (and overfitting) from training beyond the best point.
+
+Formula: `epochs_saved = max_epochs - stop_epoch`
+
+Step 1: stop epoch = 45 (improvement ended at 35 + patience 10) → Step 2: `100 - 45 = 55`.
 
 </details>
 
@@ -337,7 +477,11 @@ D. 10,000
 
 <details><summary>Answer</summary>
 
-**A.** `5,000 + 5,000×4 = 25,000`.
+**A.** Data augmentation multiplies the effective training set by generating transformed copies of existing samples, improving generalization without collecting new data.
+
+Formula: `effective_size = original × (1 + transformations_per_image)`
+
+Step 1: `5,000 × 4 = 20,000` new images → Step 2: `5,000 + 20,000 = 25,000`.
 
 </details>
 
@@ -350,7 +494,11 @@ D. Gap=173 (incorrect calculation)
 
 <details><summary>Answer</summary>
 
-**A.** `98-75 = 23` percentage points — a large gap signals the model has memorized training data without generalizing.
+**A.** The generalization gap (train accuracy minus validation accuracy) quantifies overfitting: a model that memorizes training data performs far better on it than on unseen data.
+
+Formula: `gap = train_acc - val_acc`
+
+Step 1: `98 - 75 = 23` percentage points → a large gap signals the model has memorized training data without generalizing.
 
 </details>
 
@@ -363,7 +511,17 @@ D. All three perform identically
 
 <details><summary>Answer</summary>
 
-**A.** The moderate λ gives the best result — too little regularization under-prevents overfitting, too much causes underfitting; the best value sits in between.
+**A.** Regularization strength trades off bias and variance: too little under-regularizes (overfits), too much over-regularizes (underfits) — validation performance traces a U-shaped curve across λ.
+
+Formula: compare validation accuracy across candidate λ values
+
+| λ | Validation accuracy |
+|---|---|
+| 0.001 | 82% |
+| 0.01 | 88% |
+| 0.1 | 79% |
+
+Result: **λ=0.01** gives the peak validation accuracy — the sweet spot between under- and over-regularization.
 
 </details>
 
@@ -376,7 +534,17 @@ D. 25 pp reduction
 
 <details><summary>Answer</summary>
 
-**A — 17 pp.** `25 - 8 = 17`.
+**A — 17 pp.** Regularization techniques can be combined, each attacking overfitting differently (dropout adds noise/redundancy, L2 shrinks weight magnitudes), and the combined effect can exceed either technique alone.
+
+Formula: `reduction = gap_baseline - gap_combined`
+
+| Configuration | Overfitting gap |
+|---|---|
+| No regularization | 25 pp |
+| Dropout only | 15 pp |
+| Dropout + L2 | 8 pp |
+
+Reduction = 25 − 8 = **17 pp**.
 
 </details>
 
@@ -393,7 +561,11 @@ D. 37×37
 
 <details><summary>Answer</summary>
 
-**A — 28×28.** `(32-5)/1 + 1 = 28`.
+**A — 28×28.** A "valid" (no-padding) convolution with stride 1 shrinks the spatial size based on how much the kernel overhangs the edges — this governs how feature-map size changes layer to layer.
+
+Formula: `output = (W - K)/S + 1`
+
+Step 1: `32 - 5 = 27` → Step 2: `27/1 + 1 = 28` → **28×28**.
 
 </details>
 
@@ -406,7 +578,11 @@ D. 30×30
 
 <details><summary>Answer</summary>
 
-**A — 32×32.** `(32+2×2-5)/1 + 1 = 32` — padding preserves the spatial size.
+**A — 32×32.** "Same" padding adds enough zero-padding around the input so the output spatial size matches the input, keeping feature maps from shrinking across layers.
+
+Formula: `output = (W + 2P - K)/S + 1`
+
+Step 1: `32 + 2×2 = 36` → Step 2: `36 - 5 = 31` → Step 3: `31/1 + 1 = 32` — padding preserves the spatial size.
 
 </details>
 
@@ -419,7 +595,11 @@ D. 27×27
 
 <details><summary>Answer</summary>
 
-**A — 14×14.** `⌊(32-5)/2⌋ + 1 = 13+1 = 14`.
+**A — 14×14.** Increasing stride skips positions, downsampling spatial dimensions faster than stride 1 — a way to reduce resolution within the convolution itself rather than with a separate pooling layer.
+
+Formula: `output = ⌊(W - K)/S⌋ + 1`
+
+Step 1: `32 - 5 = 27` → Step 2: `⌊27/2⌋ = 13` → Step 3: `13 + 1 = 14`.
 
 </details>
 
@@ -432,7 +612,11 @@ D. 56×56
 
 <details><summary>Answer</summary>
 
-**A — 14×14.** `28/2 = 14`.
+**A — 14×14.** Max pooling with kernel size equal to stride halves spatial resolution by taking the maximum value in each non-overlapping window, giving translation invariance and cutting compute for later layers.
+
+Formula: `output = W/S` (when kernel size = stride, no padding)
+
+Step 1: `28/2 = 14` → **14×14**.
 
 </details>
 
@@ -445,7 +629,17 @@ D. 7,200
 
 <details><summary>Answer</summary>
 
-**A.** Weights/filter `= 5×5×3 = 75`. Total weights `= 75×32 = 2,400`. Plus 32 biases `= 2,432`.
+**A.** A convolution filter's parameter count depends on its kernel area times the input's channel depth; the layer total adds one bias per filter.
+
+Formula: `params = (K×K×C_in)×filters + filters`
+
+| Component | Computation | Value |
+|---|---|---|
+| Weights/filter | 5×5×3 | 75 |
+| Total weights | 75×32 | 2,400 |
+| Biases | +32 | 32 |
+
+Total = 2,400 + 32 = **2,432**.
 
 </details>
 
@@ -458,7 +652,17 @@ D. 18,432
 
 <details><summary>Answer</summary>
 
-**A.** Weights/filter `= 3×3×32 = 288`. Total weights `= 288×64 = 18,432`. Plus 64 biases `= 18,496`.
+**A.** Same formula as a standard conv layer, now with a deeper 32-channel input feeding 64 output filters.
+
+Formula: `params = (K×K×C_in)×filters + filters`
+
+| Component | Computation | Value |
+|---|---|---|
+| Weights/filter | 3×3×32 | 288 |
+| Total weights | 288×64 | 18,432 |
+| Biases | +64 | 64 |
+
+Total = 18,432 + 64 = **18,496**.
 
 </details>
 
@@ -471,7 +675,16 @@ D. 3×3
 
 <details><summary>Answer</summary>
 
-**A — 5×5.** `RF_after_layer1 = 3`. `RF_after_layer2 = 3 + (3-1) = 5`.
+**A — 5×5.** Stacking small convolutions grows the receptive field additively: each extra 3×3 layer adds `(K-1)` to the previous receptive field, letting deep stacks of small kernels approximate one large kernel cheaply.
+
+Formula: `RF_L = RF_(L-1) + (K-1)`
+
+| Layer | Receptive field |
+|---|---|
+| After conv1 (3×3) | 3 |
+| After conv2: 3+(3-1) | 5 |
+
+Result: **5×5**.
 
 </details>
 
@@ -484,7 +697,16 @@ D. 16×
 
 <details><summary>Answer</summary>
 
-**A — 4×.** `50,176/12,544 = 4` (halving each of the 2 spatial dimensions gives `2×2=4`).
+**A — 4×.** 2×2 pooling with stride 2 halves each spatial dimension (height and width), so the total element count drops by the square of that spatial reduction factor while channels stay unchanged.
+
+Formula: `reduction = (H×W) / ((H/2)×(W/2)) = 4`
+
+| Stage | H | W | C | Total values |
+|---|---|---|---|---|
+| Before pooling | 28 | 28 | 64 | 50,176 |
+| After pooling | 14 | 14 | 64 | 12,544 |
+
+Ratio = 50,176/12,544 = **4×**.
 
 </details>
 
@@ -497,7 +719,11 @@ D. 100%
 
 <details><summary>Answer</summary>
 
-**A — ≈3.33%.** `500,000/15,000,000 ≈ 0.0333`.
+**A — ≈3.33%.** Fine-tuning often freezes most pretrained weights and trains only a small task-specific head, drastically reducing the trainable-parameter fraction and the compute/overfitting risk.
+
+Formula: `% trainable = trainable/total × 100`
+
+Step 1: `500,000/15,000,000 = 0.0333` → Step 2: `× 100 = 3.33%`.
 
 </details>
 
@@ -510,7 +736,11 @@ D. 80 ms
 
 <details><summary>Answer</summary>
 
-**A — 10 ms.** `40/4 = 10`.
+**A — 10 ms.** Increasing stride reduces the number of output positions the convolution must compute, roughly cutting proportional compute since stride 2 skips about three-quarters of the stride-1 output positions.
+
+Formula: `time ≈ time_stride1 / factor`
+
+Step 1: factor = 4 (stride-2 compute ≈ 1/4 of stride-1) → Step 2: `40/4 = 10 ms`.
 
 </details>
 
@@ -527,7 +757,17 @@ D. 1,050
 
 <details><summary>Answer</summary>
 
-**A.** Recurrent `=50×50=2,500`. Input `=20×50=1,000`. Bias `=50`. Total `=2,500+1,000+50=3,550`.
+**A.** A vanilla RNN cell has three weight groups: recurrent (hidden→hidden), input (input→hidden), and a shared bias vector, all reused at every timestep.
+
+Formula: `params = H² + H×I + H`
+
+| Component | Formula | Count |
+|---|---|---|
+| Recurrent | 50×50 | 2,500 |
+| Input | 20×50 | 1,000 |
+| Bias | — | 50 |
+
+Total = 2,500 + 1,000 + 50 = **3,550**.
 
 </details>
 
@@ -540,7 +780,11 @@ D. 50
 
 <details><summary>Answer</summary>
 
-**A — 30.** Weight sharing means the same matrix is reused at every timestep.
+**A — 30.** RNNs reuse the same recurrent weight matrix at every timestep (parameter sharing across time), which is what lets them process variable-length sequences with a fixed parameter count.
+
+Formula: `applications = sequence_length` (same matrix reused each step)
+
+Step 1: sequence has 30 timesteps → Step 2: matrix applied **30 times**, once per timestep.
 
 </details>
 
@@ -553,7 +797,11 @@ D. 17,750
 
 <details><summary>Answer</summary>
 
-**A — 14,200.** `4 × 3,550 = 14,200`.
+**A — 14,200.** An LSTM cell replicates an RNN-style weight set four times — for the forget, input, and output gates plus the candidate cell state — giving it far more capacity to learn long-range dependencies.
+
+Formula: `LSTM_params = 4 × RNN_unit_params`
+
+Step 1: `4 × 3,550 = 14,200`.
 
 </details>
 
@@ -566,7 +814,11 @@ D. ≈5.15%
 
 <details><summary>Answer</summary>
 
-**A.** `0.9⁵⁰ ≈ 0.00515 ≈ 0.52%` — even a seemingly mild 0.9 decay factor compounds to near-total vanishing over 50 steps.
+**A.** Even a per-step decay factor close to 1 compounds multiplicatively over many timesteps during backprop-through-time, eventually vanishing — this is why vanilla RNNs struggle to learn long-range dependencies.
+
+Formula: `gradient_bound = decay^timesteps`
+
+Step 1: `0.9^50 ≈ 0.00515` → Step 2: `≈ 0.52%` — even a seemingly mild 0.9 decay factor compounds to near-total vanishing over 50 steps.
 
 </details>
 
@@ -579,7 +831,11 @@ D. ≈step 4
 
 <details><summary>Answer</summary>
 
-**A.** `n = ln(0.01)/ln(0.9) ≈ 43.7`, rounding up to step 44.
+**A.** Solving for the timestep where the decaying gradient crosses a usability threshold shows how far back in a sequence an RNN can effectively "see" before gradients become negligible.
+
+Formula: `n = ln(threshold)/ln(decay)`
+
+Step 1: `ln(0.01) ≈ -4.605`, `ln(0.9) ≈ -0.1054` → Step 2: `n ≈ -4.605/-0.1054 ≈ 43.7` → Step 3: round up to **step 44**.
 
 </details>
 
@@ -592,7 +848,11 @@ D. 150
 
 <details><summary>Answer</summary>
 
-**A — 25.** `15 + 10 = 25`.
+**A — 25.** A seq2seq (encoder–decoder) model runs one recurrent step per input token while encoding and one more per output token while decoding, so total compute scales with the sum of both lengths.
+
+Formula: `total_steps = encoder_steps + decoder_steps`
+
+Step 1: `15 + 10 = 25`.
 
 </details>
 
@@ -605,7 +865,11 @@ D. 33
 
 <details><summary>Answer</summary>
 
-**A — 970.** `1,000 - 30 = 970` valid starting positions.
+**A — 970.** A sliding-window scheme over a time series produces one (window, target) example per valid starting position — every position that leaves enough room for a full window before the series ends.
+
+Formula: `examples = total_timesteps - window_size`
+
+Step 1: `1,000 - 30 = 970` valid starting positions.
 
 </details>
 
@@ -618,7 +882,11 @@ D. 1,775 (half)
 
 <details><summary>Answer</summary>
 
-**A — 7,100.** `2 × 3,550 = 7,100`.
+**A — 7,100.** A bidirectional RNN runs two independent RNNs — one forward, one backward over the sequence — and concatenates their outputs, doubling the parameter count versus a single-direction RNN.
+
+Formula: `params_bi = 2 × params_uni`
+
+Step 1: `2 × 3,550 = 7,100`.
 
 </details>
 
@@ -631,7 +899,11 @@ D. 7,100
 
 <details><summary>Answer</summary>
 
-**A — 10,650.** `3 × 3,550 = 10,650`.
+**A — 10,650.** A GRU simplifies the LSTM by merging the cell and hidden states and using only two gates (update, reset) plus a candidate state — effectively 3 weight sets instead of the LSTM's 4, giving fewer parameters for similar sequence-modeling power.
+
+Formula: `GRU_params = 3 × RNN_unit_params`
+
+Step 1: `3 × 3,550 = 10,650`.
 
 </details>
 
@@ -648,7 +920,15 @@ D. 10
 
 <details><summary>Answer</summary>
 
-**A.** `q·k = 1×3+2×1 = 5`. Scaled: `5/√2 ≈ 3.536`.
+**A.** Scaled dot-product attention measures similarity between a query and key vector via a dot product, then scales by `√d_k` to keep large dot products from pushing softmax into saturated, low-gradient regions.
+
+Formula: `score = (q·k)/√d_k`
+
+| Component | Computation | Value |
+|---|---|---|
+| q·k | 1×3 + 2×1 | 5 |
+| √d_k | √2 | 1.414 |
+| score | 5/1.414 | ≈3.536 |
 
 </details>
 
@@ -661,7 +941,11 @@ D. All tied
 
 <details><summary>Answer</summary>
 
-**A.** The highest raw score (2) maps to the highest softmax weight.
+**A.** Softmax is monotonic in its inputs — it preserves relative ordering, so the largest raw score always maps to the largest output probability (attention weight).
+
+Formula: `softmax(zᵢ)` is monotonic in `zᵢ`
+
+Step 1: highest raw score = 2 (1st key) → Step 2: highest softmax weight ≈ 0.665 → Result: **the 1st key**.
 
 </details>
 
@@ -674,7 +958,11 @@ D. 4,096
 
 <details><summary>Answer</summary>
 
-**A — 64.** `512/8 = 64`.
+**A — 64.** Multi-head attention splits the model dimension evenly across heads so each head attends within a smaller subspace, letting heads specialize while keeping total compute comparable to single-head attention.
+
+Formula: `d_head = d_model / num_heads`
+
+Step 1: `512/8 = 64`.
 
 </details>
 
@@ -687,7 +975,17 @@ D. 2,097,152
 
 <details><summary>Answer</summary>
 
-**A — 786,432.** `3 × 262,144 = 786,432`.
+**A — 786,432.** Each of the Query, Key, and Value projections is a separate learned linear transformation of the same dimension; total projection cost scales with how many such matrices exist.
+
+Formula: `total = 3 × d_model²`
+
+| Matrix | Params |
+|---|---|
+| Query | 262,144 |
+| Key | 262,144 |
+| Value | 262,144 |
+
+Total = **786,432**.
 
 </details>
 
@@ -700,7 +998,11 @@ D. 1,512
 
 <details><summary>Answer</summary>
 
-**A — 512,000.** `1,000 × 512 = 512,000`.
+**A — 512,000.** Sinusoidal positional encodings are precomputed, fixed vectors (not learned) — one per sequence position, each of dimension `d_model` — giving every input position a unique signal encoding its location.
+
+Formula: `total_values = max_seq_len × d_model`
+
+Step 1: `1,000 × 512 = 512,000`.
 
 </details>
 
@@ -713,7 +1015,11 @@ D. 5,000
 
 <details><summary>Answer</summary>
 
-**A — 10,000.** `100 × 100 = 10,000`.
+**A — 10,000.** Self-attention compares every token to every other token, so the attention-score matrix grows with the square of sequence length — the root of the transformer's quadratic complexity.
+
+Formula: `scores = n²`
+
+Step 1: `100 × 100 = 10,000`.
 
 </details>
 
@@ -726,7 +1032,11 @@ D. 200× more
 
 <details><summary>Answer</summary>
 
-**A — 4×.** `200²/100² = 40,000/10,000 = 4` — quadratic scaling means doubling the sequence quadruples the cost.
+**A — 4×.** Because attention cost scales as `O(n²)`, doubling the sequence length doesn't double the compute — it quadruples it, which is a key scalability bottleneck motivating efficient-attention research.
+
+Formula: `ratio = n₂²/n₁²`
+
+Step 1: `200² = 40,000` and `100² = 10,000` → Step 2: `40,000/10,000 = 4` — quadratic scaling means doubling the sequence quadruples the cost.
 
 </details>
 
@@ -739,7 +1049,11 @@ D. ≈15.9× larger
 
 <details><summary>Answer</summary>
 
-**A.** `175,000,000,000 / 110,000,000 ≈ 1,591`.
+**A.** Comparing parameter counts across model generations illustrates the scaling trend in modern foundation models, where capability gains have historically tracked huge increases in parameter count.
+
+Formula: `factor = params_large / params_small`
+
+Step 1: `175,000,000,000 / 110,000,000 ≈ 1,591`.
 
 </details>
 
@@ -756,7 +1070,11 @@ D. 25×
 
 <details><summary>Answer</summary>
 
-**A — 24.5×.** `784/32 = 24.5`.
+**A — 24.5×.** An autoencoder's bottleneck (latent) layer forces the network to learn a compressed representation; the compression ratio compares raw input dimensionality to that bottleneck size.
+
+Formula: `ratio = input_dim/latent_dim`
+
+Step 1: `784/32 = 24.5`.
 
 </details>
 
@@ -769,7 +1087,14 @@ D. Mean is -2 units; σ is smaller
 
 <details><summary>Answer</summary>
 
-**A.** `|2-0|=2` units away; `1.5 > 1`. The KL-divergence term in the VAE loss penalizes both deviations, pulling the learned distribution back toward the prior.
+**A.** A VAE's KL-divergence loss term pulls the learned latent distribution toward a standard normal prior; comparing `μ,σ` to `(0,1)` shows how much regularization pressure the KL term would exert.
+
+Formula: `distance = |μ - 0|`; compare `σ` to `1`
+
+| Parameter | Learned | Prior | Comparison |
+|---|---|---|---|
+| Mean μ | 2 | 0 | 2 units away |
+| Std σ | 1.5 | 1 | larger than prior |
 
 </details>
 
@@ -782,7 +1107,11 @@ D. Indicates mode collapse
 
 <details><summary>Answer</summary>
 
-**A.** 50% discriminator accuracy at convergence is exactly the desired GAN training objective.
+**A.** GAN training is framed as a minimax game between generator and discriminator; the theoretical equilibrium is reached when generated samples are indistinguishable from real data, leaving the discriminator no better than a coin flip.
+
+Formula (conceptual): at Nash equilibrium, `D_accuracy → 50%`
+
+Step 1: discriminator accuracy at convergence = 50% → Step 2: this is exactly the intended GAN training objective, not a sign of failure — **success**.
 
 </details>
 
@@ -795,7 +1124,16 @@ D. ≈0.3
 
 <details><summary>Answer</summary>
 
-**A.** `real_loss = -ln(0.9) ≈ 0.105`. `fake_loss = -ln(0.7) ≈ 0.357`. Total `≈ 0.462`.
+**A.** The discriminator's loss combines cross-entropy on real examples (wants `p→1`) and fake examples (wants `p→0`); summing both evaluates how well it currently separates the two.
+
+Formula: `loss = -log(p_real) + (-log(1 - p_fake))`
+
+| Example | p | Loss term | Value |
+|---|---|---|---|
+| Real | 0.9 | -ln(0.9) | 0.105 |
+| Fake | 0.3 | -ln(1-0.3)=-ln(0.7) | 0.357 |
+
+Total = 0.105 + 0.357 ≈ **0.462**.
 
 </details>
 
@@ -808,7 +1146,11 @@ D. 10,000
 
 <details><summary>Answer</summary>
 
-**A — 100.** `1,000/10 = 100`.
+**A — 100.** Diffusion models are trained with many small noise steps for accurate modeling, but inference can skip steps (a fast sampling schedule) to trade a little quality for drastically reduced generation time.
+
+Formula: `inference_steps = T/skip_interval`
+
+Step 1: `1,000/10 = 100`.
 
 </details>
 
@@ -821,7 +1163,11 @@ D. 2,000
 
 <details><summary>Answer</summary>
 
-**A — 2,500.** `500 × 5 = 2,500`.
+**A — 2,500.** GAN training often updates the discriminator multiple times per generator update to keep it from falling behind, since a too-weak discriminator provides poor learning signal to the generator.
+
+Formula: `D_updates = G_updates × ratio`
+
+Step 1: `500 × 5 = 2,500`.
 
 </details>
 
@@ -834,7 +1180,11 @@ D. 392
 
 <details><summary>Answer</summary>
 
-**A — 15.68.** `784 × 0.02 = 15.68`.
+**A — 15.68.** Total reconstruction error sums the per-pixel squared error over every pixel in the image, giving an aggregate measure of how well the autoencoder reconstructed the full input.
+
+Formula: `total_MSE = per_pixel_MSE × num_pixels`
+
+Step 1: `784 × 0.02 = 15.68`.
 
 </details>
 
@@ -847,7 +1197,17 @@ D. Total=0.0001; average=0.02
 
 <details><summary>Answer</summary>
 
-**A.** Total `= 0.02-0.0001 = 0.0199`. Average `≈ 0.0199/999 ≈ 0.0000199` per step.
+**A.** Diffusion models use a noise schedule (`β_t`) that typically increases across the `T` forward steps, controlling how much noise is injected at each step.
+
+Formula: `total_increase = β_T - β₁`; `avg_increment = total_increase/(T-1)`
+
+| Quantity | Value |
+|---|---|
+| β₁ | 0.0001 |
+| β_T | 0.02 |
+| Total increase = 0.02-0.0001 | 0.0199 |
+| Steps (T-1) | 999 |
+| Avg/step = 0.0199/999 | ≈0.0000199 |
 
 </details>
 
@@ -864,7 +1224,16 @@ D. 40 MB saved (fully eliminated)
 
 <details><summary>Answer</summary>
 
-**A.** `40 MB - 20 MB = 20 MB` saved.
+**A.** Mixed-precision training stores weights in a lower-precision format (e.g. 2-byte FP16) instead of full 4-byte FP32, roughly halving memory for the same parameter count.
+
+Formula: `savings = params × (bytes_FP32 - bytes_mixed)`
+
+| Format | Bytes/param | Total size |
+|---|---|---|
+| FP32 | 4 | 40 MB |
+| Mixed (2 bytes) | 2 | 20 MB |
+
+Savings = 40 - 20 = **20 MB**.
 
 </details>
 
@@ -877,7 +1246,11 @@ D. 80 hours
 
 <details><summary>Answer</summary>
 
-**A — 1.25 hours.** `10/8 = 1.25`.
+**A — 1.25 hours.** Data parallelism splits a batch across multiple GPUs that each compute gradients in parallel, ideally dividing wall-clock time by the GPU count (ignoring communication overhead).
+
+Formula: `time = time_single/num_GPUs`
+
+Step 1: `10/8 = 1.25` hours.
 
 </details>
 
@@ -890,7 +1263,18 @@ D. 1.5 hours; 8× speedup
 
 <details><summary>Answer</summary>
 
-**A.** Actual `= 1.25 + 0.25 = 1.5` hours. Speedup `= 10/1.5 ≈ 6.67×` (less than the idealized 8× due to overhead).
+**A.** Real-world parallel training incurs communication overhead (e.g. gradient synchronization) that doesn't shrink with more GPUs, so actual speedup falls short of the idealized linear speedup.
+
+Formula: `actual_time = ideal_time + overhead`; `speedup = baseline/actual_time`
+
+| Component | Value |
+|---|---|
+| Ideal time (10/8) | 1.25 h |
+| Overhead | +0.25 h |
+| Actual time | 1.5 h |
+| Speedup = 10/1.5 | ≈6.67× |
+
+Result: **1.5 hours; ≈6.67× effective speedup** (less than the idealized 8× due to overhead).
 
 </details>
 
@@ -903,7 +1287,11 @@ D. 2
 
 <details><summary>Answer</summary>
 
-**A — 3.** `24/8 = 3`.
+**A — 3.** Model parallelism splits a model too large for one device's memory across multiple GPUs; the minimum device count is total memory need divided by per-device capacity.
+
+Formula: `GPUs = ⌈model_memory/GPU_capacity⌉`
+
+Step 1: `24/8 = 3`.
 
 </details>
 
@@ -916,7 +1304,11 @@ D. 5
 
 <details><summary>Answer</summary>
 
-**A — 50.** `1,000/20 = 50`.
+**A — 50.** A fixed compute budget limits how many hyperparameter configurations can be explored, since each run consumes a chunk of that budget.
+
+Formula: `configs = total_budget/cost_per_run`
+
+Step 1: `1,000/20 = 50`.
 
 </details>
 
@@ -929,7 +1321,11 @@ D. 0.004
 
 <details><summary>Answer</summary>
 
-**A — 0.0004.** `0.001 × (400/1,000) = 0.0004`.
+**A — 0.0004.** Learning-rate warmup linearly ramps the LR from 0 up to its target value over the first N steps, avoiding unstable large updates before the optimizer state has stabilized.
+
+Formula: `LR(t) = target_LR × (t/warmup_steps)`
+
+Step 1: `400/1,000 = 0.4` → Step 2: `0.001 × 0.4 = 0.0004`.
 
 </details>
 
@@ -942,7 +1338,11 @@ D. 60
 
 <details><summary>Answer</summary>
 
-**A — 120.** `6,000 MB / 50 MB = 120`.
+**A — 120.** Available GPU memory not consumed by the model and activations limits how many samples can fit in one batch; dividing free memory by per-sample memory gives the max batch size.
+
+Formula: `max_batch = free_memory/memory_per_sample`
+
+Step 1: `6,000 MB / 50 MB = 120`.
 
 </details>
 
@@ -959,7 +1359,11 @@ D. 90%
 
 <details><summary>Answer</summary>
 
-**A — 85%.** `850/1,000 = 85%`.
+**A — 85%.** Accuracy is the simplest classification metric — the fraction of all predictions that are correct — most meaningful when classes are roughly balanced.
+
+Formula: `accuracy = correct/total`
+
+Step 1: `850/1,000 = 0.85 = 85%`.
 
 </details>
 
@@ -972,7 +1376,14 @@ D. Precision≈84.2%; recall=100%
 
 <details><summary>Answer</summary>
 
-**A.** `Precision = 80/(80+15) ≈ 84.2%`. `Recall = 80/(80+20) = 80%`.
+**A.** Precision measures how many predicted-positive instances are truly positive (false-positive cost); recall measures how many actual positives were found (false-negative cost) — together they give a fuller picture than accuracy alone, especially for imbalanced classes.
+
+Formula: `precision = TP/(TP+FP)`; `recall = TP/(TP+FN)`
+
+| Metric | Formula | Value |
+|---|---|---|
+| Precision | 80/(80+15) | ≈84.2% |
+| Recall | 80/(80+20) | 80% |
 
 </details>
 
@@ -985,7 +1396,11 @@ D. 135 pp lost
 
 <details><summary>Answer</summary>
 
-**A — 55 pp.** `95 - 40 = 55`.
+**A — 55 pp.** Catastrophic forgetting occurs when sequentially training a network on a new task overwrites weights important for an earlier task, causing a sharp performance drop on the original task.
+
+Formula: `loss = acc_before - acc_after`
+
+Step 1: `95 - 40 = 55` pp.
 
 </details>
 
@@ -998,7 +1413,11 @@ D. 300% — impossible value
 
 <details><summary>Answer</summary>
 
-**A.** `ε=0.03` out of a range of 1.0 is 3%, below the commonly cited imperceptibility threshold — a striking illustration of how small a change can completely fool a model.
+**A.** Adversarial examples exploit a model's sensitivity to small, carefully crafted input perturbations that are imperceptible to humans but can flip the model's prediction with high success rate — revealing a mismatch between human and model perception.
+
+Formula: `perturbation_% = ε × 100`
+
+Step 1: `0.03 × 100 = 3%` of the pixel range — below the commonly cited ~5% imperceptibility threshold, yet 99% attack success.
 
 </details>
 
@@ -1011,7 +1430,11 @@ D. 16×
 
 <details><summary>Answer</summary>
 
-**A — 32×.** `224/7 = 32`.
+**A — 32×.** A CNN's successive conv/pooling layers progressively shrink spatial resolution; the overall downsampling factor compares the final feature-map size to the original input size.
+
+Formula: `factor = input_size/output_size`
+
+Step 1: `224/7 = 32`.
 
 </details>
 
@@ -1024,7 +1447,11 @@ D. 672
 
 <details><summary>Answer</summary>
 
-**A — 150,528.** `224 × 224 × 3 = 150,528`.
+**A — 150,528.** A saliency map computes one gradient value per input element (pixel × channel), showing how sensitive the output class score is to each individual input value.
+
+Formula: `values = H×W×C`
+
+Step 1: `224 × 224 × 3 = 150,528`.
 
 </details>
 
@@ -1037,7 +1464,11 @@ D. 78 pp gap — severely miscalibrated
 
 <details><summary>Answer</summary>
 
-**A.** `90-78 = 12` percentage points. The model's stated confidence exceeds its actual accuracy — it is over-confident.
+**A.** Calibration measures whether stated confidence matches actual correctness rate; a well-calibrated model's "90% confident" predictions should be correct about 90% of the time, and any gap reveals over- or under-confidence.
+
+Formula: `gap = stated_confidence - actual_accuracy`
+
+Step 1: `90 - 78 = 12` percentage points → the model's stated confidence exceeds its actual accuracy, so it is **over-confident**.
 
 </details>
 
@@ -1054,7 +1485,11 @@ D. ≈9,846 words
 
 <details><summary>Answer</summary>
 
-**A — ≈98,462.** `128,000/1.3 ≈ 98,462`.
+**A — ≈98,462.** LLM context windows are measured in tokens, not words; since one English word averages more than one token, converting a token budget to a word count requires dividing by the tokens-per-word ratio.
+
+Formula: `words ≈ tokens/tokens_per_word`
+
+Step 1: `128,000/1.3 ≈ 98,462`.
 
 </details>
 
@@ -1067,7 +1502,18 @@ D. Total=7.35 billion; language=4.08%
 
 <details><summary>Answer</summary>
 
-**A.** Total `= 300M+7,000M+50M = 7,350M = 7.35B`. Language share `= 7,000/7,350 ≈ 95.2%`.
+**A.** A vision-language model combines separately-sized sub-modules — vision encoder, language model, fusion/connector — and understanding where capacity concentrates matters for both total footprint and deployment cost.
+
+Formula: `total = Σ component_params`; `share = component/total`
+
+| Component | Params |
+|---|---|
+| Vision encoder | 300M |
+| Language model | 7,000M |
+| Fusion module | 50M |
+| **Total** | **7,350M = 7.35B** |
+
+Language share = 7,000/7,350 ≈ **95.2%**.
 
 *Coverage note: the survey of computer-vision/NLP application areas and the current foundation-model landscape are conceptual overviews in the syllabus, not calculations — this module's calculable content is the parameter-scale arithmetic above.*
 
@@ -1086,7 +1532,11 @@ D. 10 million
 
 <details><summary>Answer</summary>
 
-**A — 20 million.** `50,000,000 × (1-0.6) = 20,000,000`.
+**A — 20 million.** Magnitude pruning removes the smallest-magnitude weights (assumed least important), reducing parameter count and potentially inference cost with limited accuracy loss if done carefully.
+
+Formula: `remaining = total × (1 - prune_fraction)`
+
+Step 1: `1 - 0.6 = 0.4` → Step 2: `50,000,000 × 0.4 = 20,000,000`.
 
 </details>
 
@@ -1099,7 +1549,16 @@ D. Original=400 MB; quantized=50 MB; 8×
 
 <details><summary>Answer</summary>
 
-**A.** `100M×4=400MB` (original). `100M×1=100MB` (quantized). `400/100=4×`.
+**A.** Quantization stores weights at lower numerical precision (e.g. INT8 instead of FP32), shrinking model size roughly in proportion to the byte-width reduction, often with limited accuracy impact.
+
+Formula: `size = params × bytes_per_param`
+
+| Format | Bytes/param | Size |
+|---|---|---|
+| FP32 | 4 | 400 MB |
+| INT8 | 1 | 100 MB |
+
+Reduction = 400/100 = **4×**.
 
 </details>
 
@@ -1112,7 +1571,11 @@ D. 6× smaller
 
 <details><summary>Answer</summary>
 
-**A — 20×.** `300/15 = 20`.
+**A — 20×.** Knowledge distillation trains a smaller "student" model to mimic a larger "teacher," transferring learned behavior into a far more compact model suitable for deployment.
+
+Formula: `ratio = teacher_params/student_params`
+
+Step 1: `300/15 = 20`.
 
 </details>
 
@@ -1125,7 +1588,17 @@ D. Final=5 MB; 40× smaller
 
 <details><summary>Answer</summary>
 
-**A.** After pruning: `20M×4bytes=80MB`. After quantization: `80/4=20MB`. Total reduction `= 200/20 = 10×`.
+**A.** Compression techniques can be stacked — pruning first reduces parameter count, then quantization shrinks each remaining parameter's storage — compounding the overall size reduction.
+
+Formula: `size_after_pruning = remaining_params × bytes`; `size_after_quant = size_after_pruning/quant_factor`
+
+| Stage | Params | Size |
+|---|---|---|
+| Original (FP32) | 50M | 200 MB |
+| After pruning (60% removed) | 20M | 80 MB |
+| After INT8 quantization (÷4) | 20M | 20 MB |
+
+Total reduction = 200/20 = **10×** smaller than the original.
 
 </details>
 
@@ -1138,7 +1611,16 @@ D. 50 MB headroom; 0%
 
 <details><summary>Answer</summary>
 
-**A.** Headroom `= 50-20 = 30 MB`. Usage `= 20/50 = 40%`.
+**A.** Deployment budgets (e.g. a device's storage quota) must be checked against the final compressed model size to confirm it fits, with headroom indicating the safety margin.
+
+Formula: `headroom = budget - model_size`; `usage% = model_size/budget`
+
+| Quantity | Value |
+|---|---|
+| Budget | 50 MB |
+| Model size | 20 MB |
+| Headroom = 50-20 | 30 MB |
+| Usage = 20/50 | 40% |
 
 </details>
 
@@ -1151,7 +1633,11 @@ D. 100 ms headroom — model has no latency
 
 <details><summary>Answer</summary>
 
-**A.** `100-35 = 65 ms` headroom — comfortably within budget.
+**A.** Real-time deployment requires inference latency to fit within a strict time budget; headroom shows the safety margin before the system would miss its deadline.
+
+Formula: `headroom = time_budget - inference_time`
+
+Step 1: `100 - 35 = 65 ms` headroom — comfortably within budget, so the model is **viable**.
 
 </details>
 
@@ -1164,6 +1650,15 @@ D. $2,500/day
 
 <details><summary>Answer</summary>
 
-**A.** Uncompressed `= 10,000,000×0.002 = $20,000`. Compressed `= 10,000,000×0.0005 = $5,000`. Saving `= $20,000-$5,000 = $15,000`.
+**A.** Compressed models often cost less per inference call in cloud deployment (less compute/memory), so at scale the per-call savings from compression multiply significantly across daily inference volume.
+
+Formula: `saving = (cost_uncompressed - cost_compressed) × calls`
+
+| Model | Cost/call | Total for 10M calls |
+|---|---|---|
+| Uncompressed | $0.002 | $20,000 |
+| Compressed | $0.0005 | $5,000 |
+
+Saving = $20,000 − $5,000 = **$15,000/day**.
 
 </details>

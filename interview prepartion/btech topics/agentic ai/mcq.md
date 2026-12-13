@@ -18,7 +18,16 @@ D. $0.18
 <details>
 <summary>Answer</summary>
 
-**B — $0.12.** Cost per iteration `= $0.015 + $0.005 = $0.02`. Over 6 iterations: `6 × $0.02 = $0.12`.
+**B — $0.12.** In a bounded perceive-reason-act loop, the run's total cost is simply the per-iteration cost multiplied by however many iterations actually execute — here, the full budget of 6.
+
+**Formula:** `Total cost = iterations × (LLM call cost + tool overhead)`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Cost per iteration | `$0.015 + $0.005` | $0.02 |
+| Total over 6 iterations | `6 × $0.02` | $0.12 |
+
+**Final answer: B — $0.12.**
 
 </details>
 
@@ -32,14 +41,18 @@ D. Reactive finishes faster, by 2.5 s
 <details>
 <summary>Answer</summary>
 
-**A — Reactive finishes faster, by 5 s.**
+**A — Reactive finishes faster, by 5 s.** A reactive agent acts immediately per event with no deliberation overhead, while a deliberative agent pays an upfront planning cost each batch in exchange for (hopefully) better decisions — whether batching wins depends on whether that planning overhead is smaller than what it saves.
 
-| Agent | Computation | Total time |
+**Formula:** `Reactive time = events × per-event time` and `Deliberative time = (events / batch size) × planning time + events × per-event execution time`
+
+| Agent | Calculation | Total time |
 |---|---|---|
 | Reactive | `50 × 0.2 s` | 10 s |
-| Deliberative | `(50/10) × 1.5 s` planning `+ 50 × 0.15 s` execution `= 7.5 s + 7.5 s` | 15 s |
+| Deliberative — planning | `(50 / 10) × 1.5 s` | 7.5 s |
+| Deliberative — execution | `50 × 0.15 s` | 7.5 s |
+| Deliberative — total | `7.5 s + 7.5 s` | 15 s |
 
-Difference: `15 − 10 = 5 s`, in the reactive agent's favor. (Batched planning isn't free — here its fixed per-batch planning overhead outweighs the simplicity it saves, a realistic reminder that "more deliberation" isn't automatically faster.)
+**Final answer: A — Reactive finishes faster, by `15 − 10 = 5 s`.** (Batched planning isn't free — here its fixed per-batch planning overhead outweighs the simplicity it saves, a realistic reminder that "more deliberation" isn't automatically faster.)
 
 </details>
 
@@ -57,7 +70,18 @@ D. 240
 <details>
 <summary>Answer</summary>
 
-**B — 190.** `50 (instruction) + 4 × 30 (examples) + 20 (query) = 50 + 120 + 20 = 190`.
+**B — 190.** A few-shot prompt's total input size is the fixed instruction tokens plus the demonstration tokens (per-example size × number of examples) plus the actual query — exactly the kind of token accounting used to estimate prompt cost before calling the API.
+
+**Formula:** `Total tokens = instruction + (examples × tokens per example) + query`
+
+| Component | Tokens |
+|---|---|
+| Instruction | 50 |
+| Examples (`4 × 30`) | 120 |
+| Query | 20 |
+| **Total** | **190** |
+
+**Final answer: B — 190 tokens.**
 
 </details>
 
@@ -71,15 +95,17 @@ D. $0.0180
 <details>
 <summary>Answer</summary>
 
-**C — $0.0135.**
+**C — $0.0135.** Chain-of-thought prompting trades extra output tokens for intermediate reasoning steps; the added cost is purely a function of the extra tokens produced multiplied by the per-token price.
+
+**Formula:** `Cost = output tokens × cost per token`; `Difference = Cost(CoT) − Cost(direct)`
 
 | Response | Tokens | Cost |
 |---|---|---|
-| Direct | 300 | `300 × 0.000015 = $0.0045` |
-| CoT | 1,200 | `1200 × 0.000015 = $0.0180` |
+| Direct | 300 | `300 × $0.000015 = $0.0045` |
+| CoT | 1,200 | `1,200 × $0.000015 = $0.0180` |
 | **Difference** | | `$0.0180 − $0.0045 = $0.0135` |
 
-This is the standard trade-off CoT/reasoning prompting makes: better accuracy on harder tasks, paid for in extra output tokens (and therefore extra cost and latency).
+**Final answer: C — the CoT response costs $0.0135 more.** This is the standard trade-off CoT/reasoning prompting makes: better accuracy on harder tasks, paid for in extra output tokens (and therefore extra cost and latency).
 
 </details>
 
@@ -93,7 +119,9 @@ D. $1.00
 <details>
 <summary>Answer</summary>
 
-**B — $0.50.**
+**B — $0.50.** A self-reflection loop only pays for a regeneration on the fraction of queries the critique step actually flags; total cost scales with the weighted-average number of generations per query, not a flat per-query rate.
+
+**Formula:** `Total generations = Σ (group count × generations per item in that group)`; `Total cost = total generations × cost per generation`
 
 | Group | Count | Generations each | Total generations |
 |---|---|---|---|
@@ -101,7 +129,7 @@ D. $1.00
 | Needs no regeneration (75% of 40) | 30 | 1 | 30 |
 | **Total** | 40 | | **50** |
 
-Cost `= 50 × $0.01 = $0.50`.
+**Final answer: B — `50 × $0.01 = $0.50`.**
 
 </details>
 
@@ -115,7 +143,23 @@ D. (3, 10)
 <details>
 <summary>Answer</summary>
 
-**B — (6, 10).** Each cycle contributes 2 LLM-generated steps (Thought, Action): `3 × 2 = 6` LLM generations. Each cycle also contributes 1 Observation, so the full trace has `3 cycles × 3 entries (Thought + Action + Observation) = 9` entries, plus the final answer `= 10` total trace entries.
+**B — (6, 10).** In the ReAct pattern only Thought and Action are model-generated steps; the Observation comes back from tool execution, not the LLM — so "LLM generations" and "total trace length" are two different counts that must be tallied separately.
+
+**Formula:** `LLM generations = cycles × 2 (Thought + Action)`; `Trace entries = cycles × 3 (Thought + Action + Observation) + 1 final answer`
+
+| Per cycle | LLM-generated? | Count per cycle |
+|---|---|---|
+| Thought | Yes | 1 |
+| Action | Yes | 1 |
+| Observation | No (tool output) | 1 |
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| LLM generations (3 cycles) | `3 × 2` | 6 |
+| Trace entries from cycles | `3 × 3` | 9 |
+| Plus final answer | `9 + 1` | 10 |
+
+**Final answer: B — (6 LLM generations, 10 total trace entries).**
 
 </details>
 
@@ -133,7 +177,9 @@ D. 75
 <details>
 <summary>Answer</summary>
 
-**C — 73.**
+**C — 73.** Retry logic re-attempts a failed tool call up to a fixed cap before giving up; the total number of invocation attempts is the sum, across every call, of however many tries it actually took to either succeed or exhaust the retry budget.
+
+**Formula:** `Total attempts = Σ (calls in group × attempts per call in that group)`
 
 | Outcome | Calls | Attempts each | Total attempts |
 |---|---|---|---|
@@ -141,6 +187,8 @@ D. 75
 | Succeed on attempt 2 | 7 | 2 | 14 |
 | Fail all 3, fall back | 3 | 3 | 9 |
 | **Total** | 60 | | **73** |
+
+**Final answer: C — 73 total attempts.**
 
 </details>
 
@@ -154,7 +202,17 @@ D. 236
 <details>
 <summary>Answer</summary>
 
-**C — 224.** Failing calls: `12% × 200 = 24`, each needing 2 attempts (fail + successful retry) `= 48` attempts. Succeeding calls: `200 − 24 = 176`, each needing 1 attempt. Total: `176 + 48 = 224`.
+**C — 224.** A structured call that fails validation and is retried exactly once contributes 2 attempts instead of 1; total attempts across the batch are the successes (1 attempt each) plus the failures (2 attempts each).
+
+**Formula:** `Total attempts = (successful calls × 1) + (failed calls × 2)`
+
+| Group | Count | Attempts each | Total attempts |
+|---|---|---|---|
+| Fail validation, then retry successfully (`12% × 200`) | 24 | 2 | 48 |
+| Pass on first attempt (`200 − 24`) | 176 | 1 | 176 |
+| **Total** | 200 | | **224** |
+
+**Final answer: C — 224 total tool-call attempts.**
 
 </details>
 
@@ -168,7 +226,17 @@ D. 2.60 s
 <details>
 <summary>Answer</summary>
 
-**C — 2.15 s.** Fixed overhead: `4 × 150 ms = 600 ms`. Execution time: `300 + 450 + 200 + 600 = 1,550 ms`. Total: `600 + 1,550 = 2,150 ms = 2.15 s`.
+**C — 2.15 s.** With no parallelism, a sequential tool chain's wall-clock time is the sum of every call's own execution time plus a fixed network round-trip overhead that is paid on each and every hop.
+
+**Formula:** `Total time = (calls × fixed overhead) + Σ execution times`
+
+| Component | Calculation | Result |
+|---|---|---|
+| Fixed overhead (4 calls) | `4 × 150 ms` | 600 ms |
+| Execution times | `300 + 450 + 200 + 600` | 1,550 ms |
+| **Total** | `600 + 1,550` | **2,150 ms = 2.15 s** |
+
+**Final answer: C — 2.15 s.**
 
 </details>
 
@@ -186,7 +254,16 @@ D. 90
 <details>
 <summary>Answer</summary>
 
-**B — 84.** Remaining budget `= 32,000 − 500 − 2,000 = 29,500` tokens. Full turns `= ⌊29,500 / 350⌋ = ⌊84.28...⌋ = 84` (the leftover ~100 tokens aren't enough for one more full turn).
+**B — 84.** Context-window budgeting subtracts fixed overhead (system prompt plus retrieved memory) from the total window, then floors the division by per-turn size, since a partial turn can't actually be served.
+
+**Formula:** `Full turns = ⌊(context window − fixed overhead) / tokens per turn⌋`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Remaining budget | `32,000 − 500 − 2,000` | 29,500 tokens |
+| Full turns | `⌊29,500 / 350⌋ = ⌊84.28...⌋` | 84 |
+
+**Final answer: B — 84 full turns.** (The leftover ~100 tokens aren't enough for one more full turn.)
 
 </details>
 
@@ -200,7 +277,17 @@ D. 10,000
 <details>
 <summary>Answer</summary>
 
-**D — 10,000.** A brute-force (unindexed) scan must compare the query against **every** stored vector once to find the true top-5 — the dimensionality (768) affects the cost of each individual comparison, not how many comparisons are made, and the "top-5" is just how many results are returned after all 10,000 comparisons are ranked. This O(n) scan cost is exactly why approximate nearest-neighbor indexes (HNSW, IVF, etc.) exist for large-scale vector search.
+**D — 10,000.** A brute-force (unindexed) nearest-neighbor scan must compare the query against **every** stored vector once to find the true top-k; this is the O(n) baseline cost that approximate nearest-neighbor indexes (HNSW, IVF, etc.) exist to avoid at large scale.
+
+**Formula:** `Comparisons per query = number of stored vectors (n)`, independent of embedding dimension or k.
+
+| Quantity | Value | Role |
+|---|---|---|
+| Stored vectors (n) | 10,000 | Sets comparison count |
+| Dimension | 768 | Affects cost *per* comparison, not count |
+| Top-k returned | 5 | Just how many ranked results are kept afterward |
+
+**Final answer: D — 10,000 comparisons per query.**
 
 </details>
 
@@ -214,7 +301,15 @@ D. 20 : 1
 <details>
 <summary>Answer</summary>
 
-**C — 15 : 1.** `12,000 / 800 = 15`.
+**C — 15 : 1.** A compression ratio expresses how many times larger the original content is than its compressed form — here, how much a context-compression step shrinks conversation history before it re-enters the prompt.
+
+**Formula:** `Compression ratio = original size / compressed size`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Ratio | `12,000 / 800` | 15 |
+
+**Final answer: C — 15 : 1.**
 
 </details>
 
@@ -232,7 +327,17 @@ D. 81
 <details>
 <summary>Answer</summary>
 
-**C — 27.** With branching factor `b = 3` and depth `d = 3`: leaves at the deepest level `= b^d = 3³ = 27` (level 1 has 3 nodes, level 2 has 9, level 3 has 27).
+**C — 27.** Tree-of-Thoughts search expands each node into `b` children at every level, so the node count at any depth grows exponentially with that depth — exactly the combinatorial explosion that makes pruning/beam search necessary in practice.
+
+**Formula:** `Leaves at deepest level = b^d` (branching factor raised to the depth)
+
+| Level | Nodes | Calculation |
+|---|---|---|
+| 1 | 3 | `3¹` |
+| 2 | 9 | `3²` |
+| 3 (deepest) | 27 | `3³` |
+
+**Final answer: C — 27 leaf nodes at the deepest level.**
 
 </details>
 
@@ -246,7 +351,17 @@ D. $0.25
 <details>
 <summary>Answer</summary>
 
-**B — $0.17.** Per sub-goal: `$0.02 + 2 × $0.005 = $0.03`. For 5 sub-goals: `5 × $0.03 = $0.15`. Plus the initial planning call: `$0.15 + $0.02 = $0.17`.
+**B — $0.17.** A plan-and-execute pipeline's total cost is the sum of the recurring per-subgoal cost (its own LLM call plus its tool calls) across every subgoal, plus any one-time fixed cost such as the initial planning call.
+
+**Formula:** `Total cost = (subgoals × cost per subgoal) + initial planning cost`
+
+| Component | Calculation | Result |
+|---|---|---|
+| Cost per sub-goal | `$0.02 + 2 × $0.005` | $0.03 |
+| 5 sub-goals | `5 × $0.03` | $0.15 |
+| Plus initial planning call | `$0.15 + $0.02` | $0.17 |
+
+**Final answer: B — $0.17 total.**
 
 </details>
 
@@ -264,7 +379,7 @@ D. 70
 <details>
 <summary>Answer</summary>
 
-**C — 63.**
+**C — 63.** Overlapping chunking slides a fixed-size window across the document, but because the overlapped portion is shared between neighboring chunks, each new chunk only advances the window by `chunk size − overlap`, not by the full chunk size.
 
 **Formula:** with chunk size `C` and overlap `o`, each new chunk advances the window by a step of `C − o`. Number of chunks `= ⌈(L − C) / (C − o)⌉ + 1`.
 
@@ -274,6 +389,8 @@ D. 70
 | `(L − C)` | `50,000 − 1,000 = 49,000` |
 | `(L − C) / step` | `49,000 / 800 = 61.25` |
 | `⌈61.25⌉ + 1` | `62 + 1 = 63` |
+
+**Final answer: C — 63 chunks.**
 
 </details>
 
@@ -287,7 +404,16 @@ D. 80%, 75%
 <details>
 <summary>Answer</summary>
 
-**A — 60%, 75%.** Precision `= relevant retrieved / total retrieved = 6/10 = 60%`. Recall `= relevant retrieved / total relevant in corpus = 6/8 = 75%`.
+**A — 60%, 75%.** Precision measures how much of what was retrieved is actually relevant (signal purity, denominator = retrieved count); recall measures how much of everything relevant was actually found (coverage, denominator = total relevant in the corpus) — the two use different denominators and can move independently.
+
+**Formula:** `Precision = relevant retrieved / total retrieved`; `Recall = relevant retrieved / total relevant in corpus`
+
+| Metric | Calculation | Result |
+|---|---|---|
+| Precision | `6 / 10` | 60% |
+| Recall | `6 / 8` | 75% |
+
+**Final answer: A — Precision 60%, Recall 75%.**
 
 </details>
 
@@ -301,7 +427,17 @@ D. 0.74
 <details>
 <summary>Answer</summary>
 
-**C — 0.68.** `0.4 × 0.5 = 0.20`; `0.6 × 0.8 = 0.48`; `0.20 + 0.48 = 0.68`.
+**C — 0.68.** Hybrid search fuses a sparse keyword-match signal (e.g., BM25) with a dense vector-similarity signal using a weighted sum, letting the system balance exact-term matching against semantic similarity.
+
+**Formula:** `final = (weight_keyword × keyword score) + (weight_vector × vector score)`
+
+| Term | Calculation | Result |
+|---|---|---|
+| Keyword contribution | `0.4 × 0.5` | 0.20 |
+| Vector contribution | `0.6 × 0.8` | 0.48 |
+| **Final score** | `0.20 + 0.48` | **0.68** |
+
+**Final answer: C — 0.68.**
 
 </details>
 
@@ -319,7 +455,16 @@ D. 8
 <details>
 <summary>Answer</summary>
 
-**C — 6.** Each task exchanges 2 messages (1 out, 1 back): `3 tasks × 2 = 6`.
+**C — 6.** In the orchestrator (hub-and-spoke) pattern, each task costs exactly one outbound instruction plus one inbound result, regardless of how many workers exist — message count scales linearly (O(tasks)), not with the number of workers.
+
+**Formula:** `Total messages = tasks × 2 (1 instruction + 1 result)`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Messages per task | `1 + 1` | 2 |
+| For 3 tasks | `3 × 2` | 6 |
+
+**Final answer: C — 6 total messages.**
 
 </details>
 
@@ -333,7 +478,15 @@ D. 20
 <details>
 <summary>Answer</summary>
 
-**B — 10.** Number of unordered pairs `= C(5,2) = 5×4/2 = 10`. This `O(n²)` growth in channels is exactly why large multi-agent systems favor an **orchestrator** (Module 7's "manager pattern") over a full mesh — an orchestrator keeps communication at `O(n)` channels instead.
+**B — 10.** In a fully-connected mesh every agent can message every other agent directly, so the number of distinct channels is the number of unordered pairs of agents — a quantity that grows quadratically, not linearly, with agent count.
+
+**Formula:** `Channels = C(n, 2) = n × (n − 1) / 2`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Unordered pairs among 5 agents | `5 × 4 / 2` | 10 |
+
+**Final answer: B — 10 channels.** This `O(n²)` growth in channels is exactly why large multi-agent systems favor an **orchestrator** (Module 7's "manager pattern") over a full mesh — an orchestrator keeps communication at `O(n)` channels instead.
 
 </details>
 
@@ -347,7 +500,20 @@ D. 40
 <details>
 <summary>Answer</summary>
 
-**C — 32.** Calls per task: `1 (planner) + 2 (coder) + 1 (reviewer) = 4`. For 8 tasks: `8 × 4 = 32`.
+**C — 32.** In a role-based pipeline, total agent calls scale with the fixed number of calls each role contributes per task, multiplied by how many tasks flow through the pipeline.
+
+**Formula:** `Total calls = tasks × (planner calls + coder calls + reviewer calls per task)`
+
+| Role | Calls per task |
+|---|---|
+| Planner | 1 |
+| Coder (initial + 1 revision) | 2 |
+| Reviewer | 1 |
+| **Per-task total** | **4** |
+
+For 8 tasks: `8 × 4 = 32`.
+
+**Final answer: C — 32 total agent calls.**
 
 </details>
 
@@ -367,7 +533,15 @@ D. 30
 <details>
 <summary>Answer</summary>
 
-**C — 24.** `4 workers × 6 tasks = 24` delegation calls.
+**C — 24.** In the manager (hub-and-spoke) pattern, the manager issues one delegation call to each worker it uses per task, so total delegations scale linearly with workers × tasks — the same O(n) communication advantage over a full mesh seen in Module 7.
+
+**Formula:** `Total delegations = workers × tasks` (when every worker is used every time)
+
+| Step | Calculation | Result |
+|---|---|---|
+| Delegations | `4 workers × 6 tasks` | 24 |
+
+**Final answer: C — 24 delegation calls.**
 
 </details>
 
@@ -385,7 +559,15 @@ D. 90.0%
 <details>
 <summary>Answer</summary>
 
-**B — 86.0%.** `215 / 250 = 0.86 = 86.0%`.
+**B — 86.0%.** Task success rate is the core reliability metric for agent evaluation: the fraction of attempted tasks the agent actually completed correctly.
+
+**Formula:** `Success rate = successful tasks / total tasks`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Success rate | `215 / 250` | 86.0% |
+
+**Final answer: B — 86.0%.**
 
 </details>
 
@@ -399,7 +581,15 @@ D. 2.0¢
 <details>
 <summary>Answer</summary>
 
-**C — 1.5¢.** `$1.50 / 100 runs = $0.015/run = 1.5 cents/run`.
+**C — 1.5¢.** Average cost per unit is a basic budgeting metric: total spend divided by the number of units it was spent across, here converted from dollars to cents for readability.
+
+**Formula:** `Average cost per run = total cost / number of runs`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Average cost per run | `$1.50 / 100` | $0.015 = 1.5¢ |
+
+**Final answer: C — 1.5¢ per run.**
 
 </details>
 
@@ -413,7 +603,16 @@ D. 18%, 282
 <details>
 <summary>Answer</summary>
 
-**A — 6%, 282.** Rate `= 18/300 = 6%`. Non-hallucinated `= 300 − 18 = 282`.
+**A — 6%, 282.** Hallucination rate is a core safety/reliability eval metric: the fraction of responses flagged as fabricated; its complement gives the count of responses that passed the check.
+
+**Formula:** `Hallucination rate = flagged responses / total responses`; `Non-hallucinated = total − flagged`
+
+| Metric | Calculation | Result |
+|---|---|---|
+| Hallucination rate | `18 / 300` | 6% |
+| Non-hallucinated responses | `300 − 18` | 282 |
+
+**Final answer: A — 6% hallucination rate, 282 non-hallucinated responses.**
 
 </details>
 
@@ -431,7 +630,19 @@ D. 16 s
 <details>
 <summary>Answer</summary>
 
-**C — 15 s.** Delays before each of the 4 retries: `1 + 2 + 4 + 8 = 15` seconds. (This is the geometric-series identity `2⁰+2¹+2²+2³ = 2⁴−1 = 15` — the same pattern used for the dynamic-array-resize cost question in the Data Structures MCQ file.)
+**C — 15 s.** Exponential backoff doubles the wait after each failed attempt so a struggling dependency isn't hammered with immediate retries; total wait time before eventual success is just the sum of the actual delays incurred along the way.
+
+**Formula:** `Total wait = Σ delays = 2⁰ + 2¹ + 2² + 2³ = 2⁴ − 1`
+
+| Retry | Delay |
+|---|---|
+| 1st | 1 s |
+| 2nd | 2 s |
+| 3rd | 4 s |
+| 4th | 8 s |
+| **Total** | **15 s** |
+
+**Final answer: C — 15 s.** (This is the same geometric-series identity `2⁴−1 = 15` used for the dynamic-array-resize cost question in the Data Structures MCQ file.)
 
 </details>
 
@@ -445,7 +656,17 @@ D. 15.0 s
 <details>
 <summary>Answer</summary>
 
-**B — 12.9 s.** Baseline: `6 × 2 s = 12 s`. Expected extra from the conditional branch: `0.30 × 3 s = 0.9 s`. Total expected time: `12 + 0.9 = 12.9 s`.
+**B — 12.9 s.** Expected execution time combines a deterministic baseline with the probability-weighted cost of a conditional branch — the classic `E[X] = baseline + p × extra` pattern for long-run average workflow latency.
+
+**Formula:** `Expected time = (states × fixed time) + (branch probability × branch extra time)`
+
+| Component | Calculation | Result |
+|---|---|---|
+| Deterministic baseline (6 states) | `6 × 2 s` | 12 s |
+| Expected branch extra | `0.30 × 3 s` | 0.9 s |
+| **Expected total** | `12 + 0.9` | **12.9 s** |
+
+**Final answer: B — 12.9 s.**
 
 </details>
 
@@ -463,7 +684,18 @@ D. 8
 <details>
 <summary>Answer</summary>
 
-**B — 5.** `95 / 20 = 4.75` minutes' worth of calls at the limit rate — since only whole minutes of rate-limit windows are available, 4 full minutes cover `4 × 20 = 80` calls, and the remaining `95 − 80 = 15` calls need a 5th (partial) minute. Total: **5 minutes**.
+**B — 5.** Rate limiting caps throughput to a fixed quota per time window; when the total work doesn't divide evenly into whole windows, any leftover work still needs a full extra window, so completion time rounds up, not down.
+
+**Formula:** `Minutes needed = ⌈total calls / calls per minute⌉`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Calls per minute (limit) | — | 20 |
+| Calls covered in 4 full minutes | `4 × 20` | 80 |
+| Calls remaining | `95 − 80` | 15 (needs a 5th minute) |
+| Minutes needed | `⌈95 / 20⌉ = ⌈4.75⌉` | 5 |
+
+**Final answer: B — 5 minutes.**
 
 </details>
 
@@ -477,7 +709,17 @@ D. 55
 <details>
 <summary>Answer</summary>
 
-**C — 50.** Let `n` = number of each call type (LLM calls and tool calls, in equal amounts). Total cost `= n × $0.08 + n × $0.02 = n × $0.10`. Setting `0.10n ≤ 5.00` gives `n ≤ 50`. At `n = 50`: cost `= 50 × $0.10 = $5.00`, exactly at (not over) the cap.
+**C — 50.** A cost-cap guardrail is a linear budget constraint: solving for the maximum count of paired calls means combining each pair's cost into one effective rate per unit, then dividing the total budget by that rate.
+
+**Formula:** Let `n` = number of each call type. `Total cost = n × (LLM cost + tool cost)`; cap requires `n × (LLM cost + tool cost) ≤ budget`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Combined cost per unit (1 LLM + 1 tool call) | `$0.08 + $0.02` | $0.10 |
+| Max `n` within cap | `$5.00 / $0.10` | 50 |
+| Check at `n = 50` | `50 × $0.10` | $5.00 (exactly at the cap) |
+
+**Final answer: C — 50 of each call type.**
 
 </details>
 
@@ -497,7 +739,16 @@ D. 720
 <details>
 <summary>Answer</summary>
 
-**C — 640.** Shift length: `8 × 3600 = 28,800` seconds. Conversations: `28,800 / 45 = 640`.
+**C — 640.** Throughput over a fixed duration with no idle time is just total available time divided by time per unit of work — here, shift length converted into the same units (seconds) as the per-conversation duration before dividing.
+
+**Formula:** `Conversations handled = shift length (seconds) / seconds per conversation`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Shift length | `8 × 3,600` | 28,800 s |
+| Conversations | `28,800 / 45` | 640 |
+
+**Final answer: C — approximately 640 conversations.**
 
 </details>
 

@@ -18,7 +18,18 @@ D. 5, 25
 <details>
 <summary>Answer</summary>
 
-**A.** `|z|² = 3² + 4² = 9+16 = 25`. `|z| = √25 = 5`.
+**A — |z|² = 25, |z| = 5.** The magnitude of a complex number `z = a+bi` is its distance from the origin in the complex plane, computed the same way as a 2D vector length (Pythagorean theorem); this quantity underlies the Born rule for probability amplitudes.
+
+Formula: `|z|² = a² + b²`, `|z| = √(|z|²)`
+
+| Term | Value |
+|---|---|
+| a² = 3² | 9 |
+| b² = 4² | 16 |
+| Sum = \|z\|² | 25 |
+| \|z\| = √25 | 5 |
+
+Final answer: `|z|² = 25`, `|z| = 5` → **A**.
 
 </details>
 
@@ -32,7 +43,15 @@ D. 2
 <details>
 <summary>Answer</summary>
 
-**B — 1.** `(1/√2)² + (1/√2)² = 1/2 + 1/2 = 1`. This confirms the state is validly normalized — a necessary condition for any physical quantum state (total measurement probability must sum to 1).
+**B — 1.** Normalization requires that the sum of squared amplitude magnitudes of a quantum state equal exactly 1, since each squared amplitude is a measurement probability and all outcome probabilities must sum to 1 (Born rule).
+
+Formula: `P(0) + P(1) = |α|² + |β|²`
+
+Step 1 → `|1/√2|² = 1/2`
+Step 2 → `|1/√2|² = 1/2`
+Result → `1/2 + 1/2 = 1`
+
+Final answer: sum = **1** — the state is validly normalized → **B**.
 
 </details>
 
@@ -46,7 +65,18 @@ D. 1/13
 <details>
 <summary>Answer</summary>
 
-**C — 1/√13.** Sum of squares: `2² + 3² = 4+9 = 13`. `N = 1/√13`.
+**C — 1/√13.** Any un-normalized state can be rescaled into a valid quantum state by dividing by its norm, so the squared amplitudes sum to 1; finding `N` is the standard normalization procedure applied before using a state.
+
+Formula: `N² (c₁² + c₂²) = 1` → `N = 1/√(c₁²+c₂²)`
+
+| Term | Value |
+|---|---|
+| c₁² = 2² | 4 |
+| c₂² = 3² | 9 |
+| Sum | 13 |
+| N = 1/√13 | ≈0.277 |
+
+Final answer: `N = 1/√13` → **C**.
 
 </details>
 
@@ -60,7 +90,15 @@ D. √2
 <details>
 <summary>Answer</summary>
 
-**B — 1/√2.** `⟨φ|ψ⟩ = 1×(1/√2) + 0×(1/√2) = 1/√2 ≈ 0.707`.
+**B — 1/√2.** The inner product `⟨φ|ψ⟩` measures the overlap between two quantum states; for real vectors it's the ordinary dot product, and its squared magnitude gives the transition/measurement probability between the two states.
+
+Formula: `⟨φ|ψ⟩ = Σᵢ φᵢ*ψᵢ`
+
+Step 1 → `1×(1/√2) = 1/√2`
+Step 2 → `0×(1/√2) = 0`
+Result → `1/√2 + 0 = 1/√2 ≈ 0.707`
+
+Final answer: `⟨φ|ψ⟩ = 1/√2` → **B**.
 
 </details>
 
@@ -74,7 +112,15 @@ D. −1 — orthogonal
 <details>
 <summary>Answer</summary>
 
-**A — 0, orthogonal.** `⟨0|1⟩ = 1×0 + 0×1 = 0`. A zero inner product between two distinct basis states is exactly the definition of orthogonality.
+**A — 0, orthogonal.** Two states are orthogonal exactly when their inner product is zero; orthogonal basis states represent perfectly distinguishable measurement outcomes.
+
+Formula: `⟨0|1⟩ = Σᵢ (0ᵢ)*(1ᵢ)`
+
+Step 1 → `1×0 = 0`
+Step 2 → `0×1 = 0`
+Result → `0 + 0 = 0`
+
+Final answer: `⟨0|1⟩ = 0` — the states are orthogonal → **A**.
 
 </details>
 
@@ -88,7 +134,16 @@ D. (0, 0)
 <details>
 <summary>Answer</summary>
 
-**B — (0,1), i.e. |1⟩.** `X(1,0)ᵀ = (0×1+1×0, 1×1+0×0) = (0,1)`. This confirms Pauli-X acts as the quantum "NOT" gate.
+**B — (0,1), i.e. |1⟩.** Pauli-X is the quantum analogue of a classical NOT gate: it swaps the amplitudes of `|0⟩` and `|1⟩` via matrix-vector multiplication.
+
+Formula: `X|ψ⟩`, where `X = [[0,1],[1,0]]`
+
+| Output component | Computation | Value |
+|---|---|---|
+| Row 1 | 0×1 + 1×0 | 0 |
+| Row 2 | 1×1 + 0×0 | 1 |
+
+Final answer: `X|0⟩ = (0,1) = |1⟩` → **B**.
 
 </details>
 
@@ -102,7 +157,16 @@ D. {+1,+1}; degenerate
 <details>
 <summary>Answer</summary>
 
-**A.** For a diagonal matrix, the eigenvalues are simply the diagonal entries: `+1` (eigenvector `(1,0) = |0⟩`) and `−1` (eigenvector `(0,1) = |1⟩`).
+**A.** For a diagonal matrix, the eigenvalues are just the diagonal entries, and the eigenvectors are the standard basis vectors; Pauli-Z's eigenstates `|0⟩` and `|1⟩` are the basis typically used for computational measurement.
+
+Formula: diagonal matrix `Z = [[λ₁,0],[0,λ₂]]` has eigenvalues `λ₁, λ₂` with eigenvectors `(1,0)` and `(0,1)`
+
+| Eigenvalue | Eigenvector |
+|---|---|
+| +1 | (1,0) = \|0⟩ |
+| −1 | (0,1) = \|1⟩ |
+
+Final answer: eigenvalues `{+1,−1}`; `−1` corresponds to `|1⟩` → **A**.
 
 </details>
 
@@ -116,7 +180,15 @@ D. Depends on U
 <details>
 <summary>Answer</summary>
 
-**C — 1.** Unitary operators, by definition, preserve the inner product (and hence the norm). A normalized input always stays normalized after a unitary transformation — total probability is conserved, as it must be for any valid quantum evolution.
+**C — 1.** Unitary matrices satisfy `U†U = I`, which means they preserve inner products — including a state's own norm — so any valid (unitary) quantum gate conserves total probability.
+
+Formula: `⟨ψ|U†U|ψ⟩ = ⟨ψ|I|ψ⟩ = ⟨ψ|ψ⟩`
+
+Step 1 → input norm `⟨ψ|ψ⟩ = 1` (given, normalized)
+Step 2 → `U†U = I` (unitarity condition)
+Result → output norm `= 1`
+
+Final answer: sum of squared magnitudes after `U` = **1** → **C**.
 
 </details>
 
@@ -130,7 +202,15 @@ D. 27
 <details>
 <summary>Answer</summary>
 
-**B — 8.** Tensor-product dimensions multiply: `2 × 2 × 2 = 2³ = 8`.
+**B — 8.** Combining independent qubits is done via the tensor product, and tensor-product dimensions multiply rather than add — this exponential growth is exactly why classical simulation of many qubits becomes intractable.
+
+Formula: `dim = 2ⁿ` for `n` qubits
+
+Step 1 → qubit 1: dimension 2
+Step 2 → qubit 2: dimension 2 → running product 2×2 = 4
+Step 3 → qubit 3: dimension 2 → running product 4×2 = 8
+
+Final answer: `2³ = 8` → **B**.
 
 </details>
 
@@ -144,7 +224,18 @@ D. (1, 1, 0, 0)
 <details>
 <summary>Answer</summary>
 
-**A — (0,1,0,0).** `(1,0) ⊗ (0,1) = (1×0, 1×1, 0×0, 0×1) = (0,1,0,0)`, representing the 2-qubit basis state `|01⟩`.
+**A — (0,1,0,0).** The tensor product combines two qubit vectors into a 4-dimensional joint vector by multiplying every component of the first by every component of the second, in a fixed ordering; the result is the joint basis state `|01⟩`.
+
+Formula: `(a,b) ⊗ (c,d) = (ac, ad, bc, bd)`
+
+| Component | Computation | Value |
+|---|---|---|
+| 1 | 1×0 | 0 |
+| 2 | 1×1 | 1 |
+| 3 | 0×0 | 0 |
+| 4 | 0×1 | 0 |
+
+Final answer: `|0⟩⊗|1⟩ = (0,1,0,0) = |01⟩` → **A**.
 
 </details>
 
@@ -162,7 +253,16 @@ D. 0.64, 0.36
 <details>
 <summary>Answer</summary>
 
-**A.** `P(0) = (3/5)² = 9/25 = 0.36`. `P(1) = (4/5)² = 16/25 = 0.64`. (Check: `0.36+0.64=1`. ✓)
+**A.** The Born rule says the probability of measuring a basis outcome equals the squared magnitude of its amplitude; this is the fundamental link between the abstract quantum state and observable measurement statistics.
+
+Formula: `P(0) = |α|²`, `P(1) = |β|²` for `|ψ⟩ = α|0⟩ + β|1⟩`
+
+| Outcome | Amplitude | Probability |
+|---|---|---|
+| 0 | 3/5 | (3/5)² = 9/25 = 0.36 |
+| 1 | 4/5 | (4/5)² = 16/25 = 0.64 |
+
+Final answer: `P(0) = 0.36`, `P(1) = 0.64` (sums to 1 ✓) → **A**.
 
 </details>
 
@@ -176,7 +276,15 @@ D. 0.64
 <details>
 <summary>Answer</summary>
 
-**C — 1.** Measurement **collapses** the state to the observed outcome. An immediate same-basis re-measurement, with no evolution in between, is guaranteed to reproduce that same outcome.
+**C — 1.** Measurement is not passive observation — it physically collapses the quantum state onto the observed eigenstate. Once collapsed, the state is no longer a superposition, so re-measuring in the same basis with no intervening evolution must reproduce the same result.
+
+Formula: post-measurement state `|ψ'⟩ = |0⟩` exactly, so `P(0 again) = |⟨0|0⟩|²`
+
+Step 1 → state collapses to `|0⟩` after first measurement
+Step 2 → `⟨0|0⟩ = 1`
+Result → `P = 1² = 1`
+
+Final answer: probability of `|0⟩` again = **1** → **C**.
 
 </details>
 
@@ -190,7 +298,16 @@ D. 1
 <details>
 <summary>Answer</summary>
 
-**C — 0.7.** For a diagonal density matrix, the diagonal entries are directly the measurement probabilities in that basis: `P(0) = 0.7`.
+**C — 0.7.** A diagonal density matrix represents a classical probabilistic mixture of basis states (no coherence/off-diagonal terms), so its diagonal entries are directly the measurement probabilities — no Born-rule squaring is needed since these are already probabilities, not amplitudes.
+
+Formula: `P(i) = ρᵢᵢ` for diagonal `ρ`
+
+| Basis state | Diagonal entry ρᵢᵢ |
+|---|---|
+| \|0⟩ | 0.7 |
+| \|1⟩ | 0.3 |
+
+Final answer: `P(0) = 0.7` → **C**.
 
 </details>
 
@@ -204,7 +321,14 @@ D. 0.7
 <details>
 <summary>Answer</summary>
 
-**B — 0.3.** `Tr(ρ) = 0.7 + x = 1` → `x = 0.3`.
+**B — 0.3.** Every valid density matrix must have trace 1 (total probability = 1); the trace is the sum of diagonal entries, and off-diagonal (coherence) terms don't factor into it.
+
+Formula: `Tr(ρ) = ρ₁₁ + ρ₂₂ = 1`
+
+Step 1 → `0.7 + x = 1`
+Result → `x = 1 − 0.7 = 0.3`
+
+Final answer: `x = 0.3` → **B**.
 
 </details>
 
@@ -218,7 +342,15 @@ D. 0.25
 <details>
 <summary>Answer</summary>
 
-**C — 1.** Alice's measurement of `0` collapses the entangled pair exactly to `|00⟩` — Bob's qubit is now deterministically `0`. This perfect correlation (with no classical signal exchanged) is the defining, counter-intuitive feature of entanglement.
+**C — 1.** In the Bell state `|Φ+⟩`, the two qubits' outcomes are perfectly correlated: measuring one instantly determines the other's outcome (in the same basis), because the joint state only contains the `|00⟩` and `|11⟩` terms — there is no `|01⟩` or `|10⟩` component at all. This perfect correlation, with no classical signal exchanged, is the defining feature of entanglement.
+
+Formula: `|Φ+⟩ = (1/√2)(|00⟩+|11⟩)` → after Alice measures `0`, the state collapses to `|00⟩`
+
+Step 1 → Alice measures `0` → joint state collapses to `|00⟩` (the `|11⟩` branch is eliminated)
+Step 2 → Bob's qubit, now in `|0⟩`, is deterministic
+Result → `P(Bob = 0) = 1`
+
+Final answer: **1** → **C**.
 
 </details>
 
@@ -232,7 +364,16 @@ D. 1 and 0.5
 <details>
 <summary>Answer</summary>
 
-**A.** Constructive: combined amplitude `1/2 + 1/2 = 1`, probability `1² = 1` (certainty). Destructive: combined amplitude `1/2 − 1/2 = 0`, probability `0² = 0` (never happens). This "100% vs. 0%" swing — not a modest change — is exactly what makes quantum interference such a powerful computational resource (it's what every quantum algorithm in Module 5 exploits).
+**A.** Quantum amplitudes (not probabilities) add when two paths lead to the same outcome; this interference can be constructive (amplitudes reinforce) or destructive (amplitudes cancel), and only after summing the amplitudes do you square to get the probability — this is the resource every quantum algorithm in Module 5 exploits.
+
+Formula: `P = |amplitude₁ + amplitude₂|²`
+
+| Case | Amplitude sum | Probability |
+|---|---|---|
+| Constructive | 1/2 + 1/2 = 1 | 1² = 1 |
+| Destructive | 1/2 − 1/2 = 0 | 0² = 0 |
+
+Final answer: constructive → **1** (certainty); destructive → **0** (never) → **A**.
 
 </details>
 
@@ -246,7 +387,14 @@ D. None, not even the basis states
 <details>
 <summary>Answer</summary>
 
-**A.** If the input happened to already be exactly `|0⟩` or `|1⟩`, measurement reproduces it faithfully. But for any genuine superposition (the vast majority of possible qubit states), measurement destroys the superposition information irreversibly — which is precisely the no-cloning theorem's content: no process can copy an arbitrary unknown quantum state.
+**A.** The no-cloning theorem says no process can create an identical copy of an arbitrary unknown quantum state. A measurement-based "clone" attempt only works by accident when the input is already a basis state, because measurement irreversibly collapses genuine superpositions, destroying the amplitude/phase information needed to reproduce them.
+
+Formula: n/a (conceptual) — consider input `|ψ⟩ = α|0⟩ + β|1⟩` measured and re-prepared as the observed basis state.
+
+Step 1 → if `|ψ⟩ = |0⟩` or `|1⟩` exactly → measurement outcome matches input → faithfully reproduced
+Step 2 → if `|ψ⟩` is any genuine superposition (α, β both nonzero) → measurement collapses it, superposition info is lost → not reproduced
+
+Final answer: faithful reproduction only for the **2 basis states**; general superpositions are destroyed → **A**.
 
 </details>
 
@@ -260,7 +408,15 @@ D. 4
 <details>
 <summary>Answer</summary>
 
-**B — 2.** The sender's Bell-basis measurement on their 2 qubits yields one of 4 possible outcomes, encoded in exactly 2 classical bits; the receiver uses those 2 bits to pick 1 of 4 correction operations (`I, X, Z, XZ`) to apply.
+**B — 2.** Quantum teleportation moves a qubit's unknown state using a pre-shared Bell pair plus classical communication. The sender performs a Bell-basis measurement on their two qubits, which has 4 possible outcomes; conveying "which of 4" to the receiver requires exactly 2 classical bits.
+
+Formula: classical bits needed `= log₂(number of Bell-measurement outcomes)`
+
+Step 1 → Bell-basis measurement has `4` possible outcomes
+Step 2 → `log₂4 = 2` bits needed to specify the outcome
+Result → receiver applies 1 of 4 corrections (`I, X, Z, XZ`) based on those 2 bits
+
+Final answer: **2** classical bits → **B**.
 
 </details>
 
@@ -278,7 +434,14 @@ D. 32
 <details>
 <summary>Answer</summary>
 
-**D — 32.** `2⁵ = 32`.
+**D — 32.** An `n`-qubit register's state vector has `2ⁿ` complex amplitudes because qubits combine via the tensor product; this exponential scaling is both the source of quantum computing's power and the obstacle to classical simulation.
+
+Formula: `dim = 2ⁿ`
+
+Step 1 → `n = 5`
+Result → `2⁵ = 32`
+
+Final answer: **32** → **D**.
 
 </details>
 
@@ -292,7 +455,16 @@ D. (0, 1)
 <details>
 <summary>Answer</summary>
 
-**A.** `H(1,0)ᵀ = (1/√2)(1×1+1×0, 1×1+(−1)×0) = (1/√2, 1/√2)` — the equal-superposition state `|+⟩`.
+**A.** The Hadamard gate turns a definite basis state into an equal superposition, which is the standard way to prepare the "coin flip" state used at the start of most quantum algorithms.
+
+Formula: `H|ψ⟩`, where `H = (1/√2)[[1,1],[1,-1]]`
+
+| Output component | Computation | Value |
+|---|---|---|
+| Row 1 | (1/√2)(1×1 + 1×0) | 1/√2 |
+| Row 2 | (1/√2)(1×1 + (−1)×0) | 1/√2 |
+
+Final answer: `H|0⟩ = (1/√2, 1/√2) = |+⟩` → **A**.
 
 </details>
 
@@ -306,7 +478,16 @@ D. (1, 0)
 <details>
 <summary>Answer</summary>
 
-**B — (1/√2, −1/√2), the state |−⟩.** `H(0,1)ᵀ = (1/√2)(1×0+1×1, 1×0+(−1)×1) = (1/√2, −1/√2)`.
+**B — (1/√2, −1/√2), the state |−⟩.** Applying H to |1⟩ also produces an equal-magnitude superposition, but with a relative minus sign between the two components — this phase difference is what distinguishes |−⟩ from |+⟩, even though measurement probabilities for both outcomes are identical (50/50).
+
+Formula: `H|ψ⟩`, where `H = (1/√2)[[1,1],[1,-1]]`
+
+| Output component | Computation | Value |
+|---|---|---|
+| Row 1 | (1/√2)(1×0 + 1×1) | 1/√2 |
+| Row 2 | (1/√2)(1×0 + (−1)×1) | −1/√2 |
+
+Final answer: `H|1⟩ = (1/√2, −1/√2) = |−⟩` → **B**.
 
 </details>
 
@@ -320,7 +501,15 @@ D. (0, 0)
 <details>
 <summary>Answer</summary>
 
-**A — (1,0), i.e. back to |0⟩.** The Hadamard gate is its own inverse: `H² = I`. Applying it twice returns the original state.
+**A — (1,0), i.e. back to |0⟩.** The Hadamard gate is both unitary and self-inverse (`H² = I`), so applying it twice undoes its own effect — a property frequently exploited in circuit simplification.
+
+Formula: `H(H|ψ⟩) = H²|ψ⟩ = I|ψ⟩ = |ψ⟩`
+
+Step 1 → `H|0⟩ = (1/√2, 1/√2)`
+Step 2 → `H(1/√2, 1/√2) = (1, 0)` (apply H again)
+Result → back to `|0⟩`
+
+Final answer: **(1,0) = |0⟩** → **A**.
 
 </details>
 
@@ -334,7 +523,16 @@ D. (1, 0)
 <details>
 <summary>Answer</summary>
 
-**B.** `Z(1/√2,1/√2)ᵀ = (1×1/√2+0, 0+(−1)×1/√2) = (1/√2, −1/√2)`. `Z` flips the relative phase of the `|1⟩` component only, turning `|+⟩` into `|−⟩`.
+**B.** Pauli-Z leaves `|0⟩` unchanged but flips the sign (phase) of the `|1⟩` component; applied to an equal superposition it therefore converts `|+⟩` into `|−⟩` without changing measurement probabilities in the computational basis.
+
+Formula: `Z|ψ⟩`, where `Z = [[1,0],[0,-1]]`
+
+| Output component | Computation | Value |
+|---|---|---|
+| Row 1 | 1×(1/√2) + 0 | 1/√2 |
+| Row 2 | 0 + (−1)×(1/√2) | −1/√2 |
+
+Final answer: `Z|+⟩ = (1/√2, −1/√2) = |−⟩` → **B**.
 
 </details>
 
@@ -348,7 +546,14 @@ D. |11⟩
 <details>
 <summary>Answer</summary>
 
-**D — |11⟩.** The control qubit is `1`, so the target flips: `0 → 1`.
+**D — |11⟩.** CNOT flips the target qubit if and only if the control qubit is `1`; this conditional-flip behavior is what creates entanglement when the control is in superposition.
+
+Formula: `target → target ⊕ control` (XOR)
+
+Step 1 → control = 1, target = 0
+Result → target becomes `0 ⊕ 1 = 1` → `|11⟩`
+
+Final answer: **|11⟩** → **D**.
 
 </details>
 
@@ -362,7 +567,14 @@ D. |11⟩
 <details>
 <summary>Answer</summary>
 
-**A — |00⟩, unchanged.** The control qubit is `0`, so the target is left alone.
+**A — |00⟩, unchanged.** When the control qubit is `0`, CNOT performs no action on the target — the conditional flip never triggers.
+
+Formula: `target → target ⊕ control`
+
+Step 1 → control = 0, target = 0
+Result → target stays `0 ⊕ 0 = 0` → `|00⟩`
+
+Final answer: **|00⟩** → **A**.
 
 </details>
 
@@ -376,7 +588,14 @@ D. θ=180°, φ=0°
 <details>
 <summary>Answer</summary>
 
-**A.** `cos(θ/2)=1/√2` → `θ/2=45°` → `θ=90°`. The `|1⟩` coefficient is real and positive (no imaginary phase), so `φ=0°`. This places `|+⟩` on the Bloch sphere's equator, along the positive x-axis.
+**A.** Every single-qubit pure state can be written as a point on the Bloch sphere using two angles `(θ,φ)`; `θ` sets the balance between `|0⟩` and `|1⟩` amplitudes, and `φ` sets the relative phase between them.
+
+Formula: `|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩`
+
+Step 1 → `cos(θ/2) = 1/√2` → `θ/2 = 45°` → `θ = 90°`
+Step 2 → the `|1⟩` coefficient `1/√2` is real and positive (no imaginary phase factor) → `φ = 0°`
+
+Final answer: `θ = 90°, φ = 0°` (equator, +x-axis) → **A**.
 
 </details>
 
@@ -390,7 +609,18 @@ D. 6
 <details>
 <summary>Answer</summary>
 
-**B — 4.** `H, H, CNOT, Z` — 4 gate operations.
+**B — 4.** Circuit "size" in simple gate-counting terms is just the total number of gate operations listed, regardless of which qubits they act on or whether they run in parallel.
+
+Formula: total gates = count of each listed operation
+
+| Gate | Target |
+|---|---|
+| H | qubit 1 |
+| H | qubit 2 |
+| CNOT | 1→2 |
+| Z | qubit 1 |
+
+Final answer: **4** total gate operations → **B**.
 
 </details>
 
@@ -404,7 +634,14 @@ D. |011⟩
 <details>
 <summary>Answer</summary>
 
-**B — |111⟩.** Both controls are `1`, so the target flips `0 → 1`.
+**B — |111⟩.** The Toffoli (CCNOT) gate flips its target only when both control qubits are `1`, making it a universal classical-reversible building block (e.g., for implementing AND logic reversibly).
+
+Formula: `target → target ⊕ (control₁ AND control₂)`
+
+Step 1 → control₁ = 1, control₂ = 1 → AND = 1
+Step 2 → target = 0 → flips to `0 ⊕ 1 = 1`
+
+Final answer: **|111⟩** → **B**.
 
 </details>
 
@@ -422,7 +659,14 @@ D. 8
 <details>
 <summary>Answer</summary>
 
-**B — 4.** `|Φ+⟩, |Φ−⟩, |Ψ+⟩, |Ψ−⟩`.
+**B — 4.** The Bell states form a maximally-entangled orthonormal basis for two qubits, generated from the four computational basis states by applying H and CNOT with different sign/XOR conventions.
+
+Formula: Bell basis = `{|Φ+⟩, |Φ−⟩, |Ψ+⟩, |Ψ−⟩}`
+
+Step 1 → 2 qubits → 4 computational basis states
+Step 2 → each maps to exactly one Bell state under the standard Bell-basis transformation
+
+Final answer: **4** distinct Bell states → **B**.
 
 </details>
 
@@ -436,7 +680,17 @@ D. 2
 <details>
 <summary>Answer</summary>
 
-**C — 1 bit.** `S = −(0.5×log₂0.5 + 0.5×log₂0.5) = −(0.5×(−1)+0.5×(−1)) = 1`. This maximal single-qubit entropy is exactly the signature of maximal entanglement with the other qubit.
+**C — 1 bit.** Von Neumann entropy measures how mixed (vs. pure) a quantum state is; tracing out one half of a maximally entangled pair leaves the other half maximally mixed, giving the maximum possible single-qubit entropy — this is the signature of maximal entanglement with the other qubit.
+
+Formula: `S = −Tr(ρ log₂ρ) = −Σᵢ λᵢ log₂λᵢ` (λᵢ = eigenvalues of ρ)
+
+| Eigenvalue λ | λ log₂λ |
+|---|---|
+| 0.5 | 0.5 × (−1) = −0.5 |
+| 0.5 | 0.5 × (−1) = −0.5 |
+| Sum | −1 |
+
+Final answer: `S = −(−1) = 1` bit → **C**.
 
 </details>
 
@@ -450,7 +704,14 @@ D. 4
 <details>
 <summary>Answer</summary>
 
-**B — 2.** Superdense coding is the "mirror image" of teleportation: pre-shared entanglement plus 1 transmitted qubit conveys 2 classical bits (one of 4 Bell-basis-encoded messages).
+**B — 2.** Superdense coding is the mirror-image protocol to teleportation: instead of using entanglement + 2 classical bits to send 1 qubit's state, it uses entanglement + 1 physical qubit to send 2 classical bits, by encoding one of 4 Bell-basis messages.
+
+Formula: classical bits conveyed `= log₂(number of distinguishable Bell-encoded messages) = log₂4`
+
+Step 1 → sender encodes 1 of 4 messages onto their half of the shared pair (using `I, X, Z,` or `XZ`)
+Step 2 → sends that 1 physical qubit; receiver does a joint Bell measurement to read out which of 4
+
+Final answer: **2** classical bits per 1 transmitted qubit → **B**.
 
 </details>
 
@@ -464,7 +725,14 @@ D. 1
 <details>
 <summary>Answer</summary>
 
-**B — 1/2.** Each party picks independently from 2 equally-likely bases; the probability both pick the same one is `1/2`.
+**B — 1/2.** In BB84, each party independently and randomly picks one of two conjugate measurement bases per qubit; since the choices are independent, the probability they coincidentally match follows directly from 2 equally likely options.
+
+Formula: `P(match) = 1 / (number of bases)`
+
+Step 1 → Alice picks 1 of 2 bases (50/50)
+Step 2 → Bob independently picks 1 of 2 bases (50/50); probability it matches Alice's = 1/2
+
+Final answer: **1/2** of qubits have matching bases → **B**.
 
 </details>
 
@@ -478,7 +746,15 @@ D. 2,000
 <details>
 <summary>Answer</summary>
 
-**B — 1,000.** `2,000 × 0.5 = 1,000`.
+**B — 1,000.** After the quantum transmission phase, Alice and Bob publicly compare (but don't reveal) their basis choices and discard ("sift") qubits where the bases didn't match, keeping only the matching fraction as raw key material.
+
+Formula: `raw key length ≈ (qubits sent) × P(basis match)`
+
+Step 1 → qubits sent = 2,000
+Step 2 → matching fraction ≈ 0.5 (from MCQ 32)
+Result → `2,000 × 0.5 = 1,000`
+
+Final answer: **≈1,000** raw key bits → **B**.
 
 </details>
 
@@ -492,7 +768,17 @@ D. 95%
 <details>
 <summary>Answer</summary>
 
-**B — 85.7%.** `0.95³ = 0.857375 ≈ 85.7%`.
+**B — 85.7%.** When errors on successive qubits are independent, the probability that all of them survive uncorrupted is the product of each individual survival probability — small per-qubit error rates compound multiplicatively over a sequence.
+
+Formula: `P(all survive) = fⁿ`, where `f` = per-qubit fidelity, `n` = number of qubits
+
+| Qubit | Cumulative fidelity |
+|---|---|
+| 1 | 0.95 |
+| 2 | 0.95 × 0.95 = 0.9025 |
+| 3 | 0.9025 × 0.95 = 0.857375 |
+
+Final answer: `0.95³ ≈ 85.7%` → **B**.
 
 </details>
 
@@ -506,7 +792,17 @@ D. Undefined
 <details>
 <summary>Answer</summary>
 
-**A — 0.** `S = −(1×log₂1 + 0) = −(1×0) = 0`. Every pure state has zero entropy — contrast with the maximally mixed state's entropy of `1` bit in MCQ 30.
+**A — 0.** A pure state has no uncertainty about which basis state it is (probability 1 for one outcome, 0 for the rest), so its von Neumann entropy — a measure of mixedness/uncertainty — is zero, in sharp contrast to the maximally mixed case (MCQ 30).
+
+Formula: `S = −Σᵢ λᵢ log₂λᵢ` (λᵢ = eigenvalues of ρ)
+
+| Eigenvalue λ | λ log₂λ |
+|---|---|
+| 1 | 1 × log₂1 = 1×0 = 0 |
+| 0 | 0 (by convention) |
+| Sum | 0 |
+
+Final answer: `S = 0` → **A**.
 
 </details>
 
@@ -520,7 +816,15 @@ D. 40
 <details>
 <summary>Answer</summary>
 
-**B — 10.** `40 × 0.25 = 10` expected errors — this detectable error rate is exactly how BB84 reveals the presence of an eavesdropper.
+**B — 10.** An intercept-resend eavesdropping attack forces a wrong-basis measurement/re-preparation on roughly half of intercepted qubits, introducing a detectable error rate (25% here) when Alice and Bob later compare a sample of their sifted bits — this detectable disturbance is exactly how BB84 reveals the presence of an eavesdropper.
+
+Formula: `expected errors = (bits compared) × (per-bit error probability)`
+
+Step 1 → bits compared = 40
+Step 2 → error probability per intercepted bit = 0.25
+Result → `40 × 0.25 = 10`
+
+Final answer: **≈10** expected errors → **B**.
 
 </details>
 
@@ -534,7 +838,14 @@ D. 8
 <details>
 <summary>Answer</summary>
 
-**C — 4.** 2 classical bits encode `2² = 4` possible outcomes, each mapped to one of 4 correction operations (`I, X, Z, XZ`).
+**C — 4.** The 2 classical bits from the sender's Bell measurement can take on 4 distinct combinations (00, 01, 10, 11), and the receiver maps each combination to a specific Pauli correction operation.
+
+Formula: `number of outcomes = 2^(number of classical bits) = 2²`
+
+Step 1 → 2 classical bits
+Result → `2² = 4` possible outcomes, each mapped to one of `{I, X, Z, XZ}`
+
+Final answer: **4** correction operations → **C**.
 
 </details>
 
@@ -552,7 +863,16 @@ D. Quantum: 2; classical: 2^(n-1)
 <details>
 <summary>Answer</summary>
 
-**A.** Deutsch-Jozsa needs exactly **1** quantum query regardless of `n`, versus the classical worst case of `2^(n-1)+1` queries (one more than half of all possible inputs, needed to rule out a "balanced" function in the worst arrangement).
+**A.** The Deutsch-Jozsa algorithm exploits quantum superposition and interference to determine whether a function is constant or balanced using a single oracle query, versus the classical approach, which in the worst case must query just over half of all possible inputs to rule out a balanced function.
+
+Formula: quantum queries `= 1` (always); classical worst case `= 2^(n-1) + 1`
+
+| Approach | Query count |
+|---|---|
+| Quantum (Deutsch-Jozsa) | 1 |
+| Classical (worst case) | 2^(n-1) + 1 |
+
+Final answer: quantum = **1**, classical = **2^(n-1)+1** → **A**.
 
 </details>
 
@@ -566,7 +886,14 @@ D. 16
 <details>
 <summary>Answer</summary>
 
-**C — 9.** `2³+1 = 8+1 = 9`.
+**C — 9.** Plugging a concrete bit-length into the classical worst-case formula shows how quickly the classical query cost grows — it's exponential in `n`, while the quantum algorithm stays fixed at 1 query regardless of `n`.
+
+Formula: `classical worst case = 2^(n-1) + 1`
+
+Step 1 → `n = 4` → `2^(4-1) = 2³ = 8`
+Result → `8 + 1 = 9`
+
+Final answer: **9** classical queries → **C**.
 
 </details>
 
@@ -580,7 +907,15 @@ D. 3,142
 <details>
 <summary>Answer</summary>
 
-**B — ≈785.** `√1,000,000 = 1,000`. `(π/4) × 1,000 ≈ 785.4`.
+**B — ≈785.** Grover's algorithm amplifies the amplitude of the marked item through repeated oracle + diffusion rotations; the optimal number of iterations scales as the square root of the search space size, giving a quadratic — not exponential — speedup.
+
+Formula: `iterations ≈ (π/4)√N`
+
+Step 1 → `√1,000,000 = 1,000`
+Step 2 → `(π/4) × 1,000 ≈ 0.7854 × 1,000`
+Result → `≈ 785.4`
+
+Final answer: **≈785** iterations → **B**.
 
 </details>
 
@@ -594,7 +929,15 @@ D. ~1,273×
 <details>
 <summary>Answer</summary>
 
-**C — ≈637×.** `500,000 / 785 ≈ 637`. (This is close to the canonical `√N` quadratic speedup Grover's algorithm is famous for.)
+**C — ≈637×.** Comparing Grover's query count to the classical average query count quantifies the real-world speedup for this problem size; the ratio approaches the famous `√N` quadratic speedup as `N` grows.
+
+Formula: `speedup = (classical average queries) / (Grover queries)`
+
+Step 1 → classical average = `N/2 = 500,000`
+Step 2 → Grover queries ≈ 785 (from MCQ 40)
+Result → `500,000 / 785 ≈ 637`
+
+Final answer: **≈637×** speedup → **C**.
 
 </details>
 
@@ -608,7 +951,14 @@ D. 2,048²
 <details>
 <summary>Answer</summary>
 
-**B — 4,096.** `2 × 2,048 = 4,096`.
+**B — 4,096.** Shor's algorithm needs a counting register roughly twice as large (in qubits) as the bit-length of the number being factored, to give the quantum Fourier transform enough precision to extract the period reliably.
+
+Formula: `QFT register size ≈ 2n`
+
+Step 1 → `n = 2,048` bits
+Result → `2 × 2,048 = 4,096`
+
+Final answer: **≈4,096** qubits → **B**.
 
 </details>
 
@@ -622,7 +972,14 @@ D. ≈2.1 × 10¹⁹
 <details>
 <summary>Answer</summary>
 
-**A — ≈8.59 × 10⁹.** `2,048³ = 8,589,934,592 ≈ 8.59×10⁹`. Though large in absolute terms, this is utterly dwarfed by the best classical factoring algorithm's sub-exponential cost for the same 2048-bit number — exactly why Shor's algorithm threatens RSA.
+**A — ≈8.59 × 10⁹.** Shor's runtime scaling as `O((log N)³)` — polynomial in the bit-length — is what makes it exponentially faster than the best known classical factoring algorithms, whose cost grows sub-exponentially in the bit-length instead; this gap is exactly why Shor's algorithm threatens RSA.
+
+Formula: `time ∝ (log N)³`, with `log N ≈ 2,048` (bit-length)
+
+Step 1 → `2,048² = 4,194,304`
+Step 2 → `4,194,304 × 2,048 = 8,589,934,592`
+
+Final answer: `(log N)³ ≈ 8.59 × 10⁹` → **A**.
 
 </details>
 
@@ -636,7 +993,16 @@ D. ~20 vs. ~1,048,576
 <details>
 <summary>Answer</summary>
 
-**A.** Quantum: `O(n) ≈ 20`. Classical: `2^(n/2) = 2^10 = 1,024`.
+**A.** Simon's problem shows an exponential separation between quantum and classical query complexity: the quantum algorithm needs only a linear number of queries, while any classical algorithm needs exponentially many to find the hidden period/structure.
+
+Formula: quantum queries `= O(n)`; classical lower bound `= Ω(2^(n/2))`
+
+| Approach | n = 20 |
+|---|---|
+| Quantum, O(n) | ≈20 |
+| Classical, 2^(n/2) = 2^10 | 1,024 |
+
+Final answer: quantum ≈ **20**, classical ≈ **1,024** → **A**.
 
 </details>
 
@@ -650,7 +1016,15 @@ D. 64 vs. ~16
 <details>
 <summary>Answer</summary>
 
-**A.** Classical worst case: `64`. Grover: `(π/4) × √64 = (π/4) × 8 ≈ 6.28 ≈ 6`.
+**A.** For small search spaces the quadratic Grover speedup is already visible numerically: Grover needs roughly the square root of the classical worst-case query count.
+
+Formula: classical `= N`; Grover `≈ (π/4)√N`
+
+Step 1 → classical worst case = `64`
+Step 2 → `√64 = 8`
+Step 3 → `(π/4) × 8 ≈ 6.28 ≈ 6`
+
+Final answer: classical = **64**, Grover ≈ **6** → **A**.
 
 </details>
 
@@ -664,7 +1038,17 @@ D. 100
 <details>
 <summary>Answer</summary>
 
-**C — 55.** Controlled-phase gates: `10×9/2 = 45`. Hadamards: `10`. Total: `45+10 = 55`.
+**C — 55.** The quantum Fourier transform circuit needs a controlled-phase gate between every pair of qubits (hence the `n(n-1)/2` combinatorial term) plus one Hadamard per qubit to create the superposition basis for each.
+
+Formula: `total gates = n(n-1)/2 + n`
+
+| Component | Computation | Count |
+|---|---|---|
+| Controlled-phase gates | 10×9/2 | 45 |
+| Hadamard gates | n | 10 |
+| Total | 45 + 10 | 55 |
+
+Final answer: **55** total gates → **C**.
 
 </details>
 
@@ -678,7 +1062,15 @@ D. 1/128; 256 values
 <details>
 <summary>Answer</summary>
 
-**A.** Precision: `1/2⁸ = 1/256`. Distinguishable values: `2⁸ = 256`.
+**A.** Quantum phase estimation uses ancilla ("counting") qubits to extract binary digits of an unknown phase; more ancilla qubits give both finer precision (smaller `1/2^t`) and more distinguishable phase values (`2^t`), trading circuit size for resolution.
+
+Formula: precision `= 1/2^t`; distinguishable values `= 2^t`
+
+Step 1 → `t = 8`
+Step 2 → precision `= 1/2⁸ = 1/256`
+Step 3 → distinguishable values `= 2⁸ = 256`
+
+Final answer: precision **1/256**, **256** distinguishable values → **A**.
 
 </details>
 
@@ -696,7 +1088,15 @@ D. 26%
 <details>
 <summary>Answer</summary>
 
-**C — ≈25.2%.** `258 / 1,024 ≈ 0.252`. Close to the ideal `25%` for an equal superposition over 2 qubits — the small deviation is ordinary statistical (shot) noise.
+**C — ≈25.2%.** Real hardware (and realistic simulators) estimate probabilities empirically from a finite number of repeated circuit executions ("shots"); the empirical frequency converges to the true Born-rule probability only in the limit of many shots, so small deviations from the ideal are expected statistical noise.
+
+Formula: `empirical P(outcome) = (shots with that outcome) / (total shots)`
+
+Step 1 → counts for `'01'` = 258
+Step 2 → total shots = 1,024
+Result → `258 / 1,024 ≈ 0.252`
+
+Final answer: **≈25.2%** (close to the ideal 25% for a uniform 2-qubit superposition — the small deviation is ordinary shot noise) → **C**.
 
 </details>
 
@@ -710,7 +1110,14 @@ D. 256
 <details>
 <summary>Answer</summary>
 
-**D — 256.** `2⁸ = 256`.
+**D — 256.** A full statevector simulator must track one complex amplitude per basis state, and the number of basis states for `n` qubits is `2ⁿ` — this exponential memory requirement is the core scalability limit of classical quantum simulation.
+
+Formula: `amplitudes stored = 2ⁿ`
+
+Step 1 → `n = 8`
+Result → `2⁸ = 256`
+
+Final answer: **256** complex amplitudes → **D**.
 
 </details>
 
@@ -724,7 +1131,16 @@ D. 1 gate, 2 qubits
 <details>
 <summary>Answer</summary>
 
-**B — 2 gates, 2 qubits.**
+**B — 2 gates, 2 qubits.** The canonical Bell-pair preparation circuit is minimal: one Hadamard creates superposition on the first qubit, and one CNOT then entangles it with the second — together producing `|Φ+⟩`.
+
+Formula: gate count = number of listed operations; qubit count = number of distinct wires touched
+
+| Gate | Acts on |
+|---|---|
+| H | qubit 1 |
+| CNOT | qubit 1 (control), qubit 2 (target) |
+
+Final answer: **2 gates**, acting across **2 qubits** → **B**.
 
 </details>
 
@@ -738,7 +1154,14 @@ D. 9
 <details>
 <summary>Answer</summary>
 
-**C — 6.** `3 iterations × 2 blocks/iteration = 6`.
+**C — 6.** Each Grover iteration consists of one oracle call (marks the target) followed by one diffusion operator (amplifies its amplitude); the total circuit size is simply the iteration count times 2 blocks per iteration.
+
+Formula: `total blocks = iterations × 2`
+
+Step 1 → iterations for `N=16` ≈ `(π/4)√16 ≈ 3.14 → 3` (rounded)
+Step 2 → `3 × 2 = 6`
+
+Final answer: **6** oracle+diffusion blocks → **C**.
 
 </details>
 
@@ -752,7 +1175,15 @@ D. 400
 <details>
 <summary>Answer</summary>
 
-**B — 100.** `1,600 / 16 = 100`.
+**B — 100.** Applying Hadamard to every qubit of an all-zero register produces a perfectly uniform superposition over all `2ⁿ` basis states; over many shots, each outcome is expected to occur with equal frequency.
+
+Formula: `expected count per outcome = total shots / number of outcomes`
+
+Step 1 → outcomes = `2⁴ = 16`
+Step 2 → shots = 1,600
+Result → `1,600 / 16 = 100`
+
+Final answer: **≈100** occurrences per outcome → **B**.
 
 </details>
 
@@ -766,7 +1197,14 @@ D. 40
 <details>
 <summary>Answer</summary>
 
-**A — 4.** Depth is the critical-path length, not the raw gate count — it's the metric that matters for decoherence exposure time, since gates on different qubits running in parallel don't add to it.
+**A — 4.** "Depth" counts the longest sequential chain of dependent gates (the critical path), not the raw total gate count — gates acting on different qubits in parallel don't add to it. This distinction matters because depth, not gate count, drives decoherence exposure time.
+
+Formula: `depth = length of the longest sequential dependency chain`
+
+Step 1 → total gates = 10 (not the relevant quantity)
+Step 2 → longest sequential chain through the circuit = 4 (parallel gates on other qubits don't extend it)
+
+Final answer: **depth = 4** → **A**.
 
 </details>
 
@@ -784,7 +1222,14 @@ D. 99.9%
 <details>
 <summary>Answer</summary>
 
-**B — ≈95.1%.** `0.999⁵⁰ ≈ 0.9512 ≈ 95.1%`. Even a tiny per-gate error rate compounds significantly over many gates — exactly the motivation for error correction (Module 7's core topic).
+**B — ≈95.1%.** Independent per-gate error probabilities compound multiplicatively across a sequence of gates, so even a very small individual error rate can produce a surprisingly large cumulative failure probability over many operations — the core motivation for error correction (Module 7's central topic).
+
+Formula: `P(all correct) = fⁿ`, `f` = per-gate fidelity, `n` = number of gates
+
+Step 1 → `f = 0.999`, `n = 50`
+Step 2 → `0.999^50 ≈ 0.9512`
+
+Final answer: **≈95.1%** probability all 50 gates apply error-free → **B**.
 
 </details>
 
@@ -798,7 +1243,15 @@ D. 1,000,000
 <details>
 <summary>Answer</summary>
 
-**C — 100,000.** `100 × 1,000 = 100,000`.
+**C — 100,000.** Surface-code quantum error correction encodes one noise-resilient "logical" qubit using many physical qubits working together; near-term estimates put this overhead around 1,000 physical qubits per logical qubit, which is why fault-tolerant machines need to scale to very large physical qubit counts.
+
+Formula: `physical qubits = logical qubits × overhead per logical qubit`
+
+Step 1 → logical qubits = 100
+Step 2 → overhead ≈ 1,000 physical qubits per logical qubit
+Result → `100 × 1,000 = 100,000`
+
+Final answer: **≈100,000** physical qubits → **C**.
 
 </details>
 
@@ -812,7 +1265,15 @@ D. 100,000
 <details>
 <summary>Answer</summary>
 
-**B — 2,000.** `100 / 0.05 = 2,000`.
+**B — 2,000.** `T2` is the characteristic time over which a qubit's phase coherence decays; dividing it by the time a single gate takes gives a rough budget for how many sequential gates can run before decoherence dominates.
+
+Formula: `gate budget ≈ T2 / (gate time)`
+
+Step 1 → `T2 = 100 μs`
+Step 2 → gate time = `0.05 μs`
+Result → `100 / 0.05 = 2,000`
+
+Final answer: **≈2,000** gates → **B**.
 
 </details>
 
@@ -826,7 +1287,14 @@ D. 63.2%
 <details>
 <summary>Answer</summary>
 
-**B — 36.8%.** `e^(−1) ≈ 0.368`. This `e⁻¹` value at `t=T1` is the defining numeric property of exponential decay — it's where `T1` and `T2` get their name as "characteristic times."
+**B — 36.8%.** `T1` characterizes exponential energy-relaxation decay; evaluating the decay curve exactly at `t = T1` always gives `e⁻¹`, which is why `T1` (and similarly `T2`) are defined as the time at which the surviving probability/coherence has dropped to about 36.8% — the defining numeric property of exponential decay.
+
+Formula: `P(coherent at t) ≈ e^(−t/T1)`
+
+Step 1 → `t = T1` → exponent `= −T1/T1 = −1`
+Step 2 → `e^(−1) ≈ 0.368`
+
+Final answer: **≈36.8%** coherent at `t = T1` → **B**.
 
 </details>
 
@@ -840,7 +1308,15 @@ D. Exactly at threshold
 <details>
 <summary>Answer</summary>
 
-**A.** `0.3% < 1%` — below threshold (good). Margin: `1% − 0.3% = 0.7` percentage points.
+**A.** Error-correction threshold theorems guarantee that, below a certain per-gate error rate, adding more physical qubits/code distance can suppress logical error rates arbitrarily — so operating below threshold (and by how much) is a key hardware viability metric.
+
+Formula: `margin = threshold − measured error rate`
+
+Step 1 → threshold = 1%, measured = 0.3%
+Step 2 → `0.3% < 1%` → below threshold
+Result → `1% − 0.3% = 0.7` percentage points
+
+Final answer: below threshold by **0.7 percentage points** → **A**.
 
 </details>
 
@@ -854,7 +1330,14 @@ D. 95%
 <details>
 <summary>Answer</summary>
 
-**B — ≈81.9%.** `0.999²⁰⁰ ≈ 0.8186 ≈ 81.9%`.
+**B — ≈81.9%.** Just as with fidelity accumulation (MCQ 54), the overall success probability of a multi-gate circuit is the per-gate fidelity raised to the power of the total gate count — larger circuits need higher per-gate fidelity to remain practically useful.
+
+Formula: `P(success) = f^(gate count)`
+
+Step 1 → `f = 0.999`, gates = 200
+Step 2 → `0.999^200 ≈ 0.8186`
+
+Final answer: **≈81.9%** overall success probability → **B**.
 
 </details>
 
@@ -868,7 +1351,14 @@ D. ~1,000×
 <details>
 <summary>Answer</summary>
 
-**C — ≈333×.** `10,000 ns / 30 ns ≈ 333`.
+**C — ≈333×.** Different hardware platforms have very different native gate speeds; trapped-ion gates are typically much slower than superconducting-qubit gates, though often with correspondingly higher fidelity — a key architectural trade-off.
+
+Formula: `ratio = (trapped-ion gate time) / (superconducting gate time)`
+
+Step 1 → convert units: `10 μs = 10,000 ns`
+Step 2 → `10,000 ns / 30 ns ≈ 333`
+
+Final answer: **≈333×** slower → **C**.
 
 </details>
 
@@ -882,7 +1372,14 @@ D. ~5×
 <details>
 <summary>Answer</summary>
 
-**C — ≈2.24×.** `√5 ≈ 2.236`.
+**C — ≈2.24×.** Averaging independent noisy measurement runs reduces statistical (shot) noise following the standard-error-of-the-mean scaling, which improves only with the square root of the number of runs — a diminishing-returns relationship, not a linear one.
+
+Formula: `reduction factor = √k`
+
+Step 1 → `k = 5`
+Step 2 → `√5 ≈ 2.236`
+
+Final answer: **≈2.24×** reduction in standard error → **C**.
 
 </details>
 
@@ -900,7 +1397,14 @@ D. 3,168 bits; ~12.4× smaller
 <details>
 <summary>Answer</summary>
 
-**A.** `3,168 bytes × 8 = 25,344` bits. `25,344 / 2,048 ≈ 12.4×` larger — illustrating the real-world key-size cost of post-quantum security.
+**A.** Post-quantum (lattice-based) cryptographic schemes typically need substantially larger keys than classical schemes like RSA to achieve comparable security margins against both classical and quantum attacks — a real deployment cost of the transition.
+
+Formula: `bits = bytes × 8`; `ratio = (PQ key bits) / (RSA key bits)`
+
+Step 1 → `3,168 bytes × 8 = 25,344` bits
+Step 2 → `25,344 / 2,048 ≈ 12.4`
+
+Final answer: **25,344 bits**, **≈12.4× larger** than RSA-2048 → **A**.
 
 </details>
 
@@ -914,7 +1418,14 @@ D. 25
 <details>
 <summary>Answer</summary>
 
-**C — 10.** `5 × 2 = 10`.
+**C — 10.** QAOA (Quantum Approximate Optimization Algorithm) alternates problem and mixing layers, each controlled by a pair of tunable angles `(γ, β)` that a classical optimizer adjusts; more layers (`p`) generally improve solution quality at the cost of more parameters to optimize.
+
+Formula: `total parameters = p × 2`
+
+Step 1 → `p = 5` layers
+Step 2 → `5 × 2 = 10`
+
+Final answer: **10** tunable parameters → **C**.
 
 </details>
 
@@ -928,7 +1439,14 @@ D. 16
 <details>
 <summary>Answer</summary>
 
-**B — 4.** `log₂16 = 4`. This exponential compression (vs. the 16 qubits a naive 1-feature-per-qubit encoding would need) is the core appeal of amplitude encoding for quantum machine learning.
+**B — 4.** Amplitude encoding packs `2ⁿ` classical feature values into the amplitudes of an `n`-qubit state, giving exponential compression compared to a naive one-qubit-per-feature scheme (which would need 16 qubits here) — this compression is a core appeal of amplitude encoding for quantum machine learning.
+
+Formula: `n = log₂(number of features)`
+
+Step 1 → features = 16
+Step 2 → `log₂16 = 4`
+
+Final answer: **4** qubits → **B**.
 
 </details>
 
@@ -942,7 +1460,14 @@ D. ≈2×50 = 100
 <details>
 <summary>Answer</summary>
 
-**A — ≈1.13 × 10¹⁵.** `2⁵⁰ ≈ 1,125,899,906,842,624`. This intractable scaling for even a modest molecule is precisely why quantum simulation (rather than classical simulation) is one of quantum computing's most anticipated applications.
+**A — ≈1.13 × 10¹⁵.** Classically representing a quantum many-body system (like a molecule's electronic structure) requires storing amplitudes over its full Hilbert space, which grows exponentially with the number of spin-orbitals — a scaling wall that classical computers hit quickly, motivating quantum simulation as one of quantum computing's most anticipated applications.
+
+Formula: `Hilbert space dimension = 2ⁿ`
+
+Step 1 → `n = 50` spin-orbitals
+Step 2 → `2^50 = 1,125,899,906,842,624`
+
+Final answer: **≈1.13 × 10¹⁵** → **A**.
 
 </details>
 
@@ -956,6 +1481,15 @@ D. Both 10× better
 <details>
 <summary>Answer</summary>
 
-**A.** Heisenberg: `1/N = 1/100`, a `100×` improvement over `N=1`. Standard quantum limit: `1/√N = 1/10`, only a `10×` improvement. This quadratic advantage (`100×` vs `10×`) is the central promise of quantum-enhanced sensing.
+**A.** Quantum-enhanced sensing with `N` entangled probes can reach the Heisenberg limit, where precision improves as `1/N`; without entanglement, classical/standard-quantum-limit sensing only improves as `1/√N` — the gap between these two scalings is the central quantum advantage in metrology.
+
+Formula: improvement over a single probe `= 1 / (scaling at N)`, i.e. Heisenberg `= N`, standard `= √N`
+
+| Approach | Scaling | Improvement over N=1 |
+|---|---|---|
+| Heisenberg limit | 1/N | N = 100× |
+| Standard quantum limit | 1/√N | √N = 10× |
+
+Final answer: Heisenberg **100×** better, standard **10×** better → **A**.
 
 </details>

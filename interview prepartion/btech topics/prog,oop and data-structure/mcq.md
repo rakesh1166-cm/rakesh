@@ -334,7 +334,17 @@ D. 13
 <details>
 <summary>Answer</summary>
 
-**C — 11.** `3 * 4 = 12`; `6 / 2 = 3`. Then `2 + 12 - 3 = 11`.
+**C — 11.** Operator precedence determines the order sub-expressions are evaluated in a mixed arithmetic expression: multiplication/division bind tighter than addition/subtraction, and operators of equal precedence group left-to-right.
+
+Formula: evaluate `*`/`/` terms first, then combine with `+`/`-` left to right.
+
+| Step | Sub-expression | Result |
+|---|---|---|
+| 1 | `3 * 4` | 12 |
+| 2 | `6 / 2` | 3 |
+| 3 | `2 + 12 - 3` | 11 |
+
+Final answer: `x = 11`.
 
 </details>
 
@@ -348,7 +358,17 @@ D. x=7, y=11
 <details>
 <summary>Answer</summary>
 
-**A.** `x++` evaluates to `5` (post-increment: use old value, then increment), leaving `x=6`. `++x` increments first to `7`, then evaluates to `7` (pre-increment: increment, then use new value). `y = 5 + 7 = 12`. Final `x = 7`.
+**A.** Pre- and post-increment differ in *when* the increment happens relative to the value used in the expression: post-increment (`x++`) yields the old value then increments; pre-increment (`++x`) increments first then yields the new value.
+
+Formula: `y = (x++) + (++x)`, tracking `x` after each step.
+
+| Step | Expression | Value used | x after |
+|---|---|---|---|
+| 1 | `x++` | 5 (old value) | 6 |
+| 2 | `++x` | 7 (new value) | 7 |
+| 3 | `y = 5 + 7` | 12 | 7 |
+
+Final answer: `x = 7`, `y = 12`.
 
 </details>
 
@@ -362,7 +382,17 @@ D. 3, 1
 <details>
 <summary>Answer</summary>
 
-**A.** `17 / 5 = 3` (truncated, since `5×3=15≤17<20=5×4`). `17 % 5 = 17 − 15 = 2`.
+**A.** Integer division in C/Java-style languages truncates toward zero (drops the fractional part), and `%` returns the remainder consistent with that truncated quotient, satisfying `a = (a/b)*b + (a%b)`.
+
+Formula: `17 / 5` (truncated) and `17 % 5 = 17 − 5×(17/5)`.
+
+| Step | Calculation | Result |
+|---|---|---|
+| 1 | `17 / 5` (truncated) | 3 |
+| 2 | `5 × 3` | 15 |
+| 3 | `17 − 15` | 2 |
+
+Final answer: `17 / 5 = 3`, `17 % 5 = 2`.
 
 </details>
 
@@ -376,7 +406,13 @@ D. 1 evaluated; error thrown
 <details>
 <summary>Answer</summary>
 
-**A.** `(a != 0)` evaluates to `false`. Short-circuit `&&` never evaluates the right operand once the left is `false` — so `10/a` is never reached, and no division-by-zero error occurs. Only 1 sub-expression is evaluated.
+**A.** Short-circuit evaluation means `&&` stops as soon as the left operand is `false`, since the overall result is already determined — the right operand is never evaluated, which is exactly the idiom used to guard risky operations (like division) behind a safety check.
+
+Formula: `(a != 0) && (10/a > 1)`, left operand decides whether the right one runs.
+
+Step 1 → Step 2 → Result: Evaluate `a != 0` → `false` (since `a = 0`) → `&&` short-circuits, `10/a` is skipped, no error, 1 sub-expression evaluated.
+
+Final answer: 1 sub-expression evaluated; no error thrown.
 
 </details>
 
@@ -390,7 +426,19 @@ D. 10
 <details>
 <summary>Answer</summary>
 
-**B — 4.** `i` takes the values `10, 7, 4, 1` (all `> 0`, so the loop body runs for each), then `i` becomes `-2`, which fails the condition. 4 iterations → `count = 4`.
+**B — 4.** A `for` loop with a step runs its body once for every value the loop variable takes while the condition holds, so counting iterations means tracing the variable through each step until the condition fails.
+
+Formula: `i = 10; i > 0; i -= 3` — list the values of `i` that satisfy `i > 0`.
+
+| Iteration | i (before check) | i > 0? | count after |
+|---|---|---|---|
+| 1 | 10 | yes | 1 |
+| 2 | 7 | yes | 2 |
+| 3 | 4 | yes | 3 |
+| 4 | 1 | yes | 4 |
+| 5 | −2 | no — loop ends | 4 |
+
+Final answer: `count = 4`.
 
 </details>
 
@@ -404,7 +452,13 @@ D. Returns 11; global x becomes 11
 <details>
 <summary>Answer</summary>
 
-**A.** The local `x` **shadows** the global one inside `f()` — `f()` returns `5 + 1 = 6` using its own local copy, and never touches the global `x`, which remains `10`.
+**A.** Variable shadowing: when a function declares a local variable with the same name as a global one, every reference to that name inside the function resolves to the local copy, and the global variable is left completely untouched unless explicitly declared `global`/`nonlocal`.
+
+Formula: `f()` returns its local `x + 1`; the global `x` is a separate variable.
+
+Step 1 → Step 2 → Result: Local `x = 5` (shadows global) → `f()` returns `5 + 1 = 6` → global `x` never referenced, stays `10`.
+
+Final answer: `f()` returns `6`; global `x` stays `10`.
 
 </details>
 
@@ -418,7 +472,17 @@ D. 73
 <details>
 <summary>Answer</summary>
 
-**B — 57.** `arr[2] = 15`. `len(arr)-1 = 5`, `arr[5] = 42`. `15 + 42 = 57`.
+**B — 57.** Array indexing retrieves an element by its position; with 0-based indexing, the last valid index of an array of length `n` is `n−1`, which is the standard way to reach the final element.
+
+Formula: `arr[2] + arr[len(arr)-1]`.
+
+| Step | Expression | Value |
+|---|---|---|
+| 1 | `arr[2]` | 15 |
+| 2 | `len(arr)-1 = 6-1 = 5` → `arr[5]` | 42 |
+| 3 | `15 + 42` | 57 |
+
+Final answer: `57`.
 
 </details>
 
@@ -432,7 +496,17 @@ D. "cdefgh", length 6
 <details>
 <summary>Answer</summary>
 
-**A.** Indices `2,3,4,5` are `c,d,e,f` → `"cdef"`, length `6−2=4`.
+**A.** String slicing extracts a sub-range of characters; with Python-style `[start:end]` semantics, the start index is included and the end index is excluded, so the slice contains `end − start` characters.
+
+Formula: `s[2:6]` on `s = "abcdefgh"`.
+
+| Index | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| Char | a | b | c | d | e | f | g | h |
+
+Selected range (indices 2–5): `c, d, e, f` → `"cdef"`, length `6 − 2 = 4`.
+
+Final answer: `"cdef"`, length 4.
 
 </details>
 
@@ -446,7 +520,19 @@ D. 15
 <details>
 <summary>Answer</summary>
 
-**C — 9.** Let `C(n)` be the total call count. `C(0)=C(1)=1`; `C(n)=1+C(n-1)+C(n-2)` for `n>1`. `C(2)=1+1+1=3`. `C(3)=1+3+1=5`. `C(4)=1+5+3=9`.
+**C — 9.** This is a tree-recursion branching pattern (like a simplified Fibonacci call tree): each call that doesn't hit the base case spawns 2 more calls, so the total call count satisfies a recurrence built from smaller sub-calls, plus 1 for itself.
+
+Formula: `C(n) = 1 + C(n-1) + C(n-2)` for `n > 1`, with `C(0) = C(1) = 1`.
+
+| n | C(n) calculation | C(n) |
+|---|---|---|
+| 0 | base case | 1 |
+| 1 | base case | 1 |
+| 2 | `1 + C(1) + C(0) = 1+1+1` | 3 |
+| 3 | `1 + C(2) + C(1) = 1+3+1` | 5 |
+| 4 | `1 + C(3) + C(2) = 1+5+3` | 9 |
+
+Final answer: `f(4)` makes `9` total calls.
 
 </details>
 
@@ -460,7 +546,17 @@ D. 15
 <details>
 <summary>Answer</summary>
 
-**B — 0.** `(int)7.9 = 7` and `(int)(-7.9) = -7` (truncation toward zero drops the fractional part without rounding down for negatives, unlike `floor()`, which would give `-8` and produce the wrong answer, `-1`, in option A). `7 + (-7) = 0`.
+**B — 0.** Truncating casts (C-style) convert a float to an int by discarding the fractional part toward zero — not rounding, and not flooring — so a negative value truncates up toward zero while a positive value truncates down toward zero.
+
+Formula: `(int)7.9 + (int)(-7.9)` under truncation-toward-zero.
+
+| Step | Expression | Truncation rule | Result |
+|---|---|---|---|
+| 1 | `(int)7.9` | drop `.9` | 7 |
+| 2 | `(int)(-7.9)` | drop `.9` toward zero (not floor, which would give −8) | −7 |
+| 3 | `7 + (-7)` | sum | 0 |
+
+Final answer: `0`.
 
 </details>
 
@@ -478,7 +574,19 @@ D. 1,000
 <details>
 <summary>Answer</summary>
 
-**B — 8,000.** `1,000 objects × 8 bytes/object = 8,000` bytes. Each object has its own independent copy of the instance fields — they are never shared across objects.
+**B — 8,000.** Each object instance gets its own independent copy of every instance field — fields are never shared between objects — so total memory scales linearly with the number of objects created.
+
+Formula: `total bytes = number of objects × bytes per object`.
+
+| Quantity | Value |
+|---|---|
+| Fields per object | 2 (`x`, `y`) |
+| Bytes per field | 4 |
+| Bytes per object | 2 × 4 = 8 |
+| Objects created | 1,000 |
+| Total bytes | 1,000 × 8 = 8,000 |
+
+Final answer: `8,000` bytes.
 
 </details>
 
@@ -492,7 +600,17 @@ D. 3
 <details>
 <summary>Answer</summary>
 
-**B — 1.** Only `Box(int size)` has a matching parameter list (1 int argument); the other two require 0 or 2 arguments respectively.
+**B — 1.** Constructor overload resolution picks the constructor whose parameter list matches the number (and type) of arguments supplied at the call site; a call binds to exactly one overload, chosen at compile time.
+
+Formula: match argument count/types of `new Box(5)` against each constructor's signature.
+
+| Constructor | Parameters | Matches `Box(5)`? |
+|---|---|---|
+| `Box()` | none | No (0 args needed, 1 given) |
+| `Box(int size)` | 1 int | Yes |
+| `Box(int length, int width)` | 2 ints | No (2 args needed, 1 given) |
+
+Final answer: `1` constructor matches.
 
 </details>
 
@@ -506,7 +624,18 @@ D. 4
 <details>
 <summary>Answer</summary>
 
-**A — 1.** With no overrides anywhere in `B` or `C`, there's only ever `A`'s single implementation — `D` inherits it unambiguously through either path. (Diamond inheritance only becomes ambiguous when multiple paths provide *conflicting* implementations — see the next question.)
+**A — 1.** In diamond inheritance, if no subclass along either path overrides the inherited method, there is only ever the original base-class implementation to find — both inheritance paths lead back to the same single method body, so there's no ambiguity. (Diamond inheritance only becomes ambiguous when multiple paths provide *conflicting* implementations — see the next question.)
+
+Formula: count distinct method bodies reachable by `D`.
+
+| Class | Overrides `m()`? | Implementation available |
+|---|---|---|
+| A | defines `m()` | A's version |
+| B | no | (uses A's version) |
+| C | no | (uses A's version) |
+| D | — | only A's version exists |
+
+Final answer: `1` distinct implementation.
 
 </details>
 
@@ -520,7 +649,17 @@ D. 4
 <details>
 <summary>Answer</summary>
 
-**B — 2.** `B`'s version and `C`'s version both reach `D` through separate inheritance paths, with no single, obvious "correct" one to use — this is exactly the classic diamond-inheritance ambiguity problem (which is why many languages either forbid multiple inheritance of implementation, like Java pre-default-methods, or require explicit disambiguation, like C++'s virtual inheritance or explicit scope resolution).
+**B — 2.** When multiple intermediate classes in a diamond hierarchy each override the same method differently, both overridden versions reach the bottom class through separate inheritance paths with no inherent priority between them — this is the classic diamond-inheritance ambiguity problem (which is why many languages either forbid multiple inheritance of implementation, like Java pre-default-methods, or require explicit disambiguation, like C++'s virtual inheritance or explicit scope resolution).
+
+Formula: count distinct overriding implementations reachable by `D`.
+
+| Class | Overrides `m()`? | Implementation |
+|---|---|---|
+| B | yes | B's version |
+| C | yes | C's version |
+| D | inherits both paths | 2 candidates, ambiguous |
+
+Final answer: `2` candidate implementations (ambiguous).
 
 </details>
 
@@ -534,7 +673,16 @@ D. 10
 <details>
 <summary>Answer</summary>
 
-**C — 5.** One getter per field: `5` public accessor methods.
+**C — 5.** Encapsulation exposes controlled access to private data through accessor methods; a read-only design (getters only, no setters) still adds one public method per field to the class's public interface.
+
+Formula: `public methods = getters per field × number of fields`.
+
+| Field | Getter | Setter |
+|---|---|---|
+| Field 1–5 (private) | 1 each | 0 (read-only) |
+| Total | 5 | 0 |
+
+Final answer: `5` public methods.
 
 </details>
 
@@ -548,7 +696,17 @@ D. 9
 <details>
 <summary>Answer</summary>
 
-**C — 3.** Runtime (dynamic) dispatch resolves each call to that specific object's own overridden `area()` — since all three override it differently, all three distinct implementations run, once each.
+**C — 3.** Runtime (dynamic) polymorphism resolves each method call to the *actual* object's own class at the moment of the call, not a shared/compile-time type — so a loop over mixed subtypes executes each one's distinct override.
+
+Formula: count distinct `area()` bodies invoked across the loop.
+
+| Object | Overrides `area()`? | Implementation run |
+|---|---|---|
+| Circle | yes | Circle's `area()` |
+| Square | yes | Square's `area()` |
+| Triangle | yes | Triangle's `area()` |
+
+Final answer: `3` different implementations execute, once each.
 
 </details>
 
@@ -566,7 +724,17 @@ D. They are equal
 <details>
 <summary>Answer</summary>
 
-**A — A, by 4.** `6 − 2 = 4` more direct dependencies. Higher coupling means more classes must change in lockstep whenever `A`'s dependencies change.
+**A — A, by 4.** Coupling measures how many other classes a given class directly depends on; higher coupling means more classes must be understood and updated together whenever a dependency changes, which is why design principles favor reducing direct dependencies (e.g., via interfaces/DI).
+
+Formula: `difference = dependencies(A) − dependencies(B)`.
+
+| Class | Direct dependencies |
+|---|---|
+| A | 6 |
+| B | 2 |
+| Difference | 6 − 2 = 4 |
+
+Final answer: `A` has higher coupling, by `4` dependencies.
 
 </details>
 
@@ -580,7 +748,19 @@ D. 7
 <details>
 <summary>Answer</summary>
 
-**C — 5.** `private` (4): accessible only within the declaring class — 0 accessible. Default/package-private (1): accessible only within the same package — 0 accessible (different package here). `protected` (3): accessible to subclasses even across packages — all 3 accessible. `public` (2): accessible everywhere — both accessible. Total: `3 + 2 = 5`.
+**C — 5.** Java's access modifiers define a hierarchy of visibility: `private` (same class only), default/package-private (same package only), `protected` (same package + subclasses anywhere), and `public` (everywhere) — a subclass in a different package only gets through on `protected` and `public`.
+
+Formula: sum fields visible to a subclass in a different package.
+
+| Modifier | Count | Visible to subclass in different package? | Contributes |
+|---|---|---|---|
+| private | 4 | No | 0 |
+| default/package-private | 1 | No (different package) | 0 |
+| protected | 3 | Yes | 3 |
+| public | 2 | Yes | 2 |
+| **Total** | 10 | — | **5** |
+
+Final answer: `5` fields accessible.
 
 </details>
 
@@ -594,7 +774,17 @@ D. 8 and 0
 <details>
 <summary>Answer</summary>
 
-**A — 5 and 3.** The audit's own grouping (5 order-processing methods, 3 notification methods) directly determines the split along the single-responsibility boundary.
+**A — 5 and 3.** The Single Responsibility Principle says a class should have only one reason to change; splitting a class means grouping its methods by the responsibility (reason to change) they serve, so the audit's grouping directly becomes the split.
+
+Formula: methods per responsibility, as identified by the audit.
+
+| Responsibility | Methods |
+|---|---|
+| Order processing | 5 |
+| Email notification | 3 |
+| **Total** | 8 |
+
+Final answer: `5` methods to one class, `3` to the other.
 
 </details>
 
@@ -608,7 +798,17 @@ D. 100
 <details>
 <summary>Answer</summary>
 
-**B — 50.** Composition creates a genuinely separate contained object per owner: `50` cars → `50` independent `Engine` instances (contrast with inheritance, which shares a class definition rather than creating per-instance sub-objects).
+**B — 50.** Composition ("has-a") creates a genuinely separate, owned sub-object per container instance — unlike inheritance, which shares a class *definition* rather than allocating a new object — so each container gets its own independent contained object.
+
+Formula: `total Engine objects = number of Car objects × Engines per Car`.
+
+| Quantity | Value |
+|---|---|
+| Cars created | 50 |
+| Engines per Car | 1 |
+| Total Engines | 50 × 1 = 50 |
+
+Final answer: `50` `Engine` objects.
 
 </details>
 
@@ -626,7 +826,17 @@ D. 2; A → C (skipping B)
 <details>
 <summary>Answer</summary>
 
-**A.** Constructor chaining always runs from the **root ancestor down**: `A`'s constructor runs first, then `B`'s, then `C`'s own body — ensuring every level of the hierarchy is properly initialized before the subclass adds its own setup.
+**A.** Constructor chaining guarantees that a subclass's parent is fully initialized before the subclass's own constructor body runs, since the implicit (or explicit `super()`) call to the parent constructor always executes first — this propagates all the way up to the root of the hierarchy.
+
+Formula: chain order runs root-to-leaf: `A → B → C`.
+
+| Step | Constructor running | Why |
+|---|---|---|
+| 1 | `A()` | Root ancestor, no further parent |
+| 2 | `B()` | Calls `A()` first, then runs own body |
+| 3 | `C()` | Calls `B()` first, then runs own body |
+
+Final answer: `3` constructors run, in order `A → B → C`.
 
 </details>
 
@@ -640,7 +850,16 @@ D. 20 and 20
 <details>
 <summary>Answer</summary>
 
-**A — 10 and 10.** Each of the 10 constructions runs the constructor once, and each constructor execution calls the helper once: `10` and `10`.
+**A — 10 and 10.** Each object creation triggers exactly one execution of its class's constructor; any method that constructor calls internally — like a helper — runs once per construction too, since nothing here loops or batches calls.
+
+Formula: `total calls = number of objects × calls per construction`.
+
+| Quantity | Per object | × 10 objects |
+|---|---|---|
+| Constructor executions | 1 | 10 |
+| Helper-method calls | 1 | 10 |
+
+Final answer: `10` constructor executions, `10` helper calls.
 
 </details>
 
@@ -654,7 +873,18 @@ D. 0; same for all instances
 <details>
 <summary>Answer</summary>
 
-**A.** A `static` field has exactly **one** shared copy at the class level — all 7 constructions increment the *same* counter to `7`, and every instance "sees" that identical shared value (there's no per-instance copy to differ).
+**A.** A `static` field belongs to the class itself, not to any individual instance — there is exactly one shared copy in memory, so every construction that modifies it (and every instance that reads it) is operating on that same single value.
+
+Formula: `count` after `n` constructions, each incrementing the one shared field by 1.
+
+| Construction # | Shared `count` after |
+|---|---|
+| 1 | 1 |
+| 2 | 2 |
+| ... | ... |
+| 7 | 7 |
+
+Final answer: `count = 7`, identical when read from any of the 7 instances.
 
 </details>
 
@@ -668,7 +898,19 @@ D. all ids = 5; total = 5
 <details>
 <summary>Answer</summary>
 
-**A.** The shared static counter starts at `0` and is pre-incremented before being assigned to each object's `id`, giving `1, 2, 3, 4, 5` in creation order. `totalCreated` ends at `5`, having been incremented once per construction, same as the counter.
+**A.** This mixes a static field (one shared copy, used here to generate sequential IDs) with an instance field (`id`, one independent copy per object that captures the counter's value *at the time of construction*) — pre-increment means the counter is bumped before being read/assigned.
+
+Formula: `id = ++staticCounter` (pre-increment: increment, then use), applied at each construction.
+
+| Object # | staticCounter before | ++staticCounter (new value) | id assigned | totalCreated after |
+|---|---|---|---|---|
+| 1 | 0 | 1 | 1 | 1 |
+| 2 | 1 | 2 | 2 | 2 |
+| 3 | 2 | 3 | 3 | 3 |
+| 4 | 3 | 4 | 4 | 4 |
+| 5 | 4 | 5 | 5 | 5 |
+
+Final answer: ids `1–5` in creation order; `totalCreated = 5`.
 
 </details>
 
@@ -682,7 +924,17 @@ D. 100
 <details>
 <summary>Answer</summary>
 
-**D — 100.** Every local object that goes out of scope gets its destructor called — all 100, since none escaped the function's scope.
+**D — 100.** In languages with deterministic (stack-based, non-GC) destruction, every local object's destructor runs automatically when that object goes out of scope — there's no "escape hatch" for an object that was never returned or stored elsewhere.
+
+Formula: `destructor calls = number of local objects that go out of scope`.
+
+| Quantity | Value |
+|---|---|
+| Local objects created | 100 |
+| Objects returned/stored (escaped scope) | 0 |
+| Objects destroyed on function return | 100 |
+
+Final answer: `100` destructor calls.
 
 </details>
 
@@ -696,7 +948,13 @@ D. 141
 <details>
 <summary>Answer</summary>
 
-**A — 42, unchanged.** A true copy constructor produces an **independent** object — modifying the copy can never affect the original, unlike simply assigning a reference to the same object.
+**A — 42, unchanged.** A (deep) copy constructor builds a fully independent object with its own copies of the data — not a reference to the same object — so mutating the copy afterward cannot possibly reach back and change the original.
+
+Formula: independence check — does a write to `copy.value` alias `original.value`?
+
+Step 1 → Step 2 → Result: `original.value = 42` → deep copy constructor creates `copy` as an independent object → `copy.value` set to `99` affects only `copy`; `original.value` remains `42`.
+
+Final answer: `original.value = 42` (unaffected).
 
 </details>
 
@@ -710,7 +968,16 @@ D. Neither
 <details>
 <summary>Answer</summary>
 
-**C — both.** A shallow copy duplicates the reference *value* (the pointer), not the array it points to — both objects still point at the **same** underlying array object, so a mutation through either reference is visible through both. (A deep copy, by contrast, would clone the array itself, making the two fully independent — as in MCQ M4.6.)
+**C — both.** A shallow copy duplicates only the reference *value* (the pointer/address) stored in the field — it does not clone the object that reference points to — so both the original and the copy end up pointing at the exact same underlying array in memory.
+
+Formula: shallow copy duplicates the pointer, not the pointee.
+
+| Field copied | What's duplicated | Shared after copy? |
+|---|---|---|
+| 3 primitive fields | the actual values | No — independent copies |
+| 1 reference field (array) | only the pointer | Yes — both point to same array |
+
+Final answer: both objects are affected, since they share the same underlying array (contrast with the deep copy in M4.6).
 
 </details>
 
@@ -724,7 +991,17 @@ D. 12
 <details>
 <summary>Answer</summary>
 
-**C — 7.** Both the 3 base-class constructions and the 4 subclass constructions (each running the inherited base constructor as part of chaining) increment the **same** shared static field: `3 + 4 = 7`.
+**C — 7.** A `static` field has one copy shared across the base class *and every subclass that inherits it* — and since constructor chaining means every subclass construction also runs the base constructor, both base-class and subclass instantiations increment that same single counter.
+
+Formula: `instanceCount = (base-class constructions) + (subclass constructions)`.
+
+| Source | Constructions | Increments to shared field |
+|---|---|---|
+| Base-class objects | 3 | 3 |
+| Subclass objects (each also runs base constructor) | 4 | 4 |
+| **Total** | 7 | **7** |
+
+Final answer: `instanceCount = 7`.
 
 </details>
 
@@ -738,7 +1015,17 @@ D. Not eligible; 3 remain
 <details>
 <summary>Answer</summary>
 
-**A.** With `1` live reference still pointing to it, the object remains **reachable** and is therefore not eligible for collection — reference-counting GC only reclaims an object once its count drops to `0`.
+**A.** Reference-counting garbage collection tracks how many live references point to an object and only reclaims it once that count reaches exactly zero — as long as at least one reference remains, the object is still reachable and must be kept alive.
+
+Formula: `eligible for collection ⟺ reference count == 0`.
+
+| Step | References | Count |
+|---|---|---|
+| Start | 3 variables reference the object | 3 |
+| 2 reassigned/nulled | 2 removed | 3 − 2 = 1 |
+| Eligibility check | count ≠ 0 | Not eligible |
+
+Final answer: not eligible; `1` reference remains.
 
 </details>
 
@@ -756,7 +1043,17 @@ D. "A"; 1 executes
 <details>
 <summary>Answer</summary>
 
-**A.** The `try` block runs `print('A')`, then throws. The matching `catch` runs `print('B')`. `finally` **always** runs regardless of whether an exception was thrown or caught: `print('C')`. Output: `"ABC"`, all 3 statements execute.
+**A.** `try`/`catch`/`finally` guarantees two things: a matching `catch` runs when an exception is thrown inside `try`, and `finally` runs *unconditionally* afterward — whether or not an exception occurred, and whether or not it was caught — making it the standard place for cleanup code.
+
+Formula: trace execution order through `try → catch → finally`.
+
+| Step | Block | Action | Output so far |
+|---|---|---|---|
+| 1 | try | `print('A')`, then throws | "A" |
+| 2 | catch (matches) | `print('B')` | "AB" |
+| 3 | finally (always runs) | `print('C')` | "ABC" |
+
+Final answer: output `"ABC"`; all 3 print statements execute.
 
 </details>
 
@@ -770,7 +1067,13 @@ D. This is a compile error
 <details>
 <summary>Answer</summary>
 
-**B — 2.** A `return` inside `finally` **replaces** any pending return value (or even a pending exception!) from the `try` block — a well-known Java/C#/Python gotcha, and a strong reason style guides discourage `return` (or anything with a side effect that swallows control flow) inside `finally`.
+**B — 2.** A `return` statement inside `finally` unconditionally overrides any pending return value (or even a pending, uncaught exception!) from the `try`/`catch` blocks, because `finally` always gets the last word on how the method actually exits — this is a well-documented gotcha across Java/C#/Python.
+
+Formula: whichever `return` executes *last*, in `finally`, wins.
+
+Step 1 → Step 2 → Result: `try` sets up a pending return of `1` → `finally` executes its own `return 2`, which discards the pending value → method returns `2`.
+
+Final answer: the function returns `2` (not `1`).
 
 </details>
 
@@ -784,7 +1087,17 @@ D. 'A' printed; 1 checked
 <details>
 <summary>Answer</summary>
 
-**A.** The 1st catch (`ArithmeticException`) doesn't match `NullPointerException` — skipped (checked, no match). The 2nd catch matches exactly — executes, printing `'B'`. The 3rd catch is never reached. 2 catch blocks were checked in total before the match.
+**A.** Multiple `catch` blocks are checked top-to-bottom in source order; the first block whose declared exception type matches the thrown object's actual type (or a supertype of it) runs, and the rest are skipped — matching requires an exact or supertype match, not just "being an exception."
+
+Formula: check each `catch` in order until a type match is found.
+
+| Catch block checked | Declared type | Matches `NullPointerException`? | Outcome |
+|---|---|---|---|
+| 1st | `ArithmeticException` | No | Skipped |
+| 2nd | `NullPointerException` | Yes | Runs — prints `'B'` |
+| 3rd | `Exception` | (never reached) | Not checked |
+
+Final answer: `'B'` is printed; `2` catch blocks were checked before the match.
 
 </details>
 
@@ -798,7 +1111,17 @@ D. 0
 <details>
 <summary>Answer</summary>
 
-**B — 2.** `h()`'s frame and `g()`'s frame both unwind abnormally as the exception propagates upward, since neither has a matching catch; `f()`'s frame is where handling finally occurs (it doesn't "unwind" — it catches).
+**B — 2.** When an exception has no matching handler in the current function, the runtime "unwinds" that function's stack frame (discarding it) and re-raises the exception in the caller — this repeats up the call chain until a frame with a matching `catch` is found, which does not itself unwind.
+
+Formula: count frames between the throw site and the catching frame, exclusive of the catcher.
+
+| Frame | Has try/catch for this exception? | Outcome |
+|---|---|---|
+| `h()` (throws) | No | Unwound |
+| `g()` (calls h) | No | Unwound |
+| `f()` (calls g) | Yes | Catches — does not unwind |
+
+Final answer: `2` stack frames (`g` and `h`) are unwound before `f()` catches it.
 
 </details>
 
@@ -812,7 +1135,17 @@ D. 0
 <details>
 <summary>Answer</summary>
 
-**C — 3.** Catching a type also catches **all of its subclasses**, due to polymorphic exception matching — so catching the base `AppException` handles instances of any of the 3 types in this hierarchy.
+**C — 3.** Exception handling matches polymorphically: a `catch` block declared for a base exception type also matches any object whose actual class is a *subclass* of that type, because a subclass instance "is-a" instance of its ancestor types too.
+
+Formula: a `catch(AppException e)` matches any type `T` where `T` is `AppException` or a subclass of it.
+
+| Thrown type | Is it `AppException` or a subclass? | Caught by `catch(AppException)`? |
+|---|---|---|
+| `AppException` | itself | Yes |
+| `ValidationException` | subclass of `AppException` | Yes |
+| `FieldRequiredException` | subclass of `ValidationException`, which is a subclass of `AppException` | Yes |
+
+Final answer: all `3` types would be caught.
 
 </details>
 
@@ -826,7 +1159,17 @@ D. 3
 <details>
 <summary>Answer</summary>
 
-**D — 3.** Try-with-resources (or an equivalent `finally`-based cleanup) guarantees closure **regardless** of whether an exception interrupts the normal flow — all 3 resources close properly.
+**D — 3.** Try-with-resources (or an equivalent `finally`-based pattern) ties a resource's cleanup to the enclosing block's exit, *regardless* of whether that exit is normal or triggered by an exception — so every resource that was successfully opened is guaranteed to be closed.
+
+Formula: cleanup guarantee applies independently to each of the `n` opened resources.
+
+| Resource | Opened? | Exception interrupts before explicit close? | Still closed by try-with-resources? |
+|---|---|---|---|
+| 1 | Yes | Yes | Yes |
+| 2 | Yes | Yes | Yes |
+| 3 | Yes | Yes | Yes |
+
+Final answer: all `3` resources are still guaranteed to be closed.
 
 </details>
 
@@ -840,7 +1183,16 @@ D. Neither runs; the program crashes
 <details>
 <summary>Answer</summary>
 
-**A.** Since the thrown type doesn't match the inner catch's declared type, the inner catch is skipped entirely, and the exception propagates outward to the matching outer catch, which handles it.
+**A.** A `catch` block only intercepts exceptions whose type matches (or is a supertype of) its declared type — if the thrown type doesn't match the inner catch, the inner catch is skipped entirely and the exception keeps propagating outward until it finds a matching handler, here the outer one.
+
+Formula: match thrown type against each enclosing `catch`, innermost first.
+
+| Handler checked | Declared type matches thrown type? | Runs? |
+|---|---|---|
+| Inner catch | No | Skipped |
+| Outer catch | Yes | Runs — handles it |
+
+Final answer: the inner catch does not run; the outer catch handles it.
 
 </details>
 
@@ -854,7 +1206,16 @@ D. "XY", but only if an exception occurs
 <details>
 <summary>Answer</summary>
 
-**A — "XY".** `finally` runs **every time**, whether or not an exception occurred and whether or not a `catch` even exists — confirming it's unconditional cleanup, not exception-dependent cleanup.
+**A — "XY".** `finally` is unconditional cleanup: it executes after the `try` block finishes, whether that happens normally or via an exception, and *even if there is no `catch` block at all* — its execution is tied to the `try`, not to whether an exception occurred.
+
+Formula: trace execution order through `try → finally` (no exception, no catch).
+
+| Step | Block | Action | Output so far |
+|---|---|---|---|
+| 1 | try | `print('X')`, completes normally | "X" |
+| 2 | finally (always runs) | `print('Y')` | "XY" |
+
+Final answer: output `"XY"`.
 
 </details>
 
@@ -872,7 +1233,20 @@ D. [99, 5, 15, 20], length 4
 <details>
 <summary>Answer</summary>
 
-**A.** Trace: `[5]` → `[5,10]` → `[5,10,15]` → remove value `10` → `[5,15]` → `[5,15,20]` → insert value `99` at index `1` → `[5,99,15,20]`. Length `4`.
+**A.** List operations like `append`, `remove` (by value), and `insert` (at index) each mutate the list's contents and length in a well-defined, order-sensitive way — tracing them step by step through the sequence of operations is the reliable way to get the final state right.
+
+Formula: apply each operation in order, updating the list.
+
+| Step | Operation | List after |
+|---|---|---|
+| 1 | `append(5)` | [5] |
+| 2 | `append(10)` | [5, 10] |
+| 3 | `append(15)` | [5, 10, 15] |
+| 4 | `remove(10)` | [5, 15] |
+| 5 | `append(20)` | [5, 15, 20] |
+| 6 | `insert(1, 99)` | [5, 99, 15, 20] |
+
+Final answer: `[5, 99, 15, 20]`, length `4`.
 
 </details>
 
@@ -886,7 +1260,18 @@ D. 5, 2
 <details>
 <summary>Answer</summary>
 
-**A.** Intersection: `{4,5}`, size `2`. Union (inclusion-exclusion): `|A|+|B|-|A∩B| = 5+4-2 = 7`.
+**A.** Set union (`A∪B`) collects every element in either set with no duplicates, while intersection (`A∩B`) collects only elements common to both; the inclusion-exclusion formula relates their sizes by subtracting the double-counted overlap.
+
+Formula: `|A∪B| = |A| + |B| − |A∩B|`.
+
+| Quantity | Value |
+|---|---|
+| `A∩B` (common elements) | {4, 5} → size 2 |
+| `|A|` | 5 |
+| `|B|` | 4 |
+| `|A∪B| = 5 + 4 − 2` | 7 |
+
+Final answer: `|A∪B| = 7`, `|A∩B| = 2`.
 
 </details>
 
@@ -900,7 +1285,19 @@ D. 3 pairs; d['a']=1
 <details>
 <summary>Answer</summary>
 
-**A.** Trace: `{a:1}` → `{a:1,b:2}` → `{a:3,b:2}` (overwrite) → `{a:3,b:2,c:4}` → delete `b` → `{a:3,c:4}`. Final: `2` pairs, `d['a']=3`.
+**A.** A dictionary (hash map) stores key-value pairs; assigning to an existing key *overwrites* its value without changing the pair count, while assigning a new key adds a pair and `del` removes one — tracing these operations in order gives the final state.
+
+Formula: apply each operation in order, updating the dictionary.
+
+| Step | Operation | Dictionary after |
+|---|---|---|
+| 1 | `d['a']=1` | {a:1} |
+| 2 | `d['b']=2` | {a:1, b:2} |
+| 3 | `d['a']=3` (overwrite) | {a:3, b:2} |
+| 4 | `d['c']=4` | {a:3, b:2, c:4} |
+| 5 | `del d['b']` | {a:3, c:4} |
+
+Final answer: `2` pairs remain; `d['a'] = 3`.
 
 </details>
 
@@ -914,7 +1311,16 @@ D. 12
 <details>
 <summary>Answer</summary>
 
-**B — 6.** One successful call per element: `6`. The 7th call is the one that signals there are no more elements.
+**B — 6.** An iterator produces one value per successful `next()` call, for each element in the underlying collection, and then signals exhaustion (e.g., raises `StopIteration`) on the call *after* the last element — the signal itself doesn't return a value.
+
+Formula: `successful calls = number of elements`; the next call after that signals exhaustion.
+
+| Call # | Element returned | Outcome |
+|---|---|---|
+| 1–6 | elements 1 through 6 | success |
+| 7 | none | exhaustion signal |
+
+Final answer: `6` successful `next()` calls before exhaustion.
 
 </details>
 
@@ -928,7 +1334,16 @@ D. 0; erasure means the elements are lost
 <details>
 <summary>Answer</summary>
 
-**A.** Each instance independently holds its own elements (`5` and `3` — generics don't share storage between distinct instances), but with type erasure, the compiled `Stack` class carries no runtime record of `<Integer>` vs. `<String>` — the type parameter only exists at compile time for type-checking.
+**A.** Generic type erasure (Java-style) means the compiler uses type parameters like `<Integer>`/`<String>` only to type-check code at compile time; at runtime, all instantiations of a generic class compile down to the same raw class with no stored record of which type parameter was used — but each *instance* still independently manages its own stored elements.
+
+Formula: elements stored ≠ type-parameter information retained.
+
+| Instance | Elements pushed | Elements held at runtime | `<T>` visible at runtime? |
+|---|---|---|---|
+| `Stack<Integer>` | 5 | 5 | No |
+| `Stack<String>` | 3 | 3 | No |
+
+Final answer: `5` and `3` elements respectively; not distinguishable at runtime.
 
 </details>
 
@@ -942,7 +1357,19 @@ D. 16
 <details>
 <summary>Answer</summary>
 
-**D — 16.** Capacity `4` holds elements 1–4 (full after the 4th); the 5th triggers a resize to `8`, which holds elements 5–8 (full after the 8th); the 9th triggers a resize to `16`, which comfortably holds elements 9 and 10. Final capacity: `16`.
+**D — 16.** A dynamic array (like Java's `ArrayList`) starts with a fixed capacity and, once full, allocates a new backing array at double the size (amortized O(1) doubling) — each resize happens only when an insert would otherwise overflow the current capacity.
+
+Formula: capacity doubles whenever the next insert would exceed it.
+
+| Elements added | Capacity in effect | Resize triggered? |
+|---|---|---|
+| 1–4 | 4 | — (fills capacity 4) |
+| 5th | resize → 8 | Yes, before inserting |
+| 5–8 | 8 | — (fills capacity 8) |
+| 9th | resize → 16 | Yes, before inserting |
+| 9–10 | 16 | — (comfortably fits) |
+
+Final answer: final capacity `16`.
 
 </details>
 
@@ -956,7 +1383,20 @@ D. 2, 1 dequeued; remaining [3, 4]
 <details>
 <summary>Answer</summary>
 
-**A.** Trace: `[1]` → `[1,2]` → `[1,2,3]` → dequeue returns `1`, queue `[2,3]` → enqueue `4`, `[2,3,4]` → dequeue returns `2`, queue `[3,4]`. Dequeued in order: `1, 2`. Remaining: `[3,4]`.
+**A.** A queue is FIFO (first-in, first-out): `enqueue` adds to the back, `dequeue` removes and returns from the front — so the order values come out matches the order they went in, regardless of other enqueues happening in between.
+
+Formula: apply each operation in order, updating the queue (front on the left).
+
+| Step | Operation | Queue after | Dequeued value |
+|---|---|---|---|
+| 1 | `enqueue(1)` | [1] | — |
+| 2 | `enqueue(2)` | [1, 2] | — |
+| 3 | `enqueue(3)` | [1, 2, 3] | — |
+| 4 | `dequeue()` | [2, 3] | 1 |
+| 5 | `enqueue(4)` | [2, 3, 4] | — |
+| 6 | `dequeue()` | [3, 4] | 2 |
+
+Final answer: dequeued in order `1, 2`; remaining `[3, 4]`.
 
 </details>
 
@@ -976,7 +1416,17 @@ D. 2 vs. 51; array wins by 51
 <details>
 <summary>Answer</summary>
 
-**A.** Array: fixed `2`. Linked list: `50+1=51`. Difference: `51−2=49`.
+**A.** Arrays offer constant-time (`O(1)`) indexed access because the address of any element can be computed directly from the base address and index, while a singly-linked list must walk pointer-by-pointer from the head to reach index `k`, making access cost grow linearly with `k`.
+
+Formula: array cost is fixed; linked-list cost is `k + 1` operations for index `k`.
+
+| Structure | Cost formula | For k=50 |
+|---|---|---|
+| Array | fixed | 2 |
+| Linked list | `k + 1` | 50 + 1 = 51 |
+| Difference (array's advantage) | — | 51 − 2 = 49 |
+
+Final answer: array costs `2`, linked list costs `51`; array wins by `49`.
 
 </details>
 
@@ -990,7 +1440,21 @@ D. D, C, B
 <details>
 <summary>Answer</summary>
 
-**A.** Trace: `[A]` → `[A,B]` → pop → `B`, `[A]` → `[A,C]` → `[A,C,D]` → pop → `D`, `[A,C]` → pop → `C`, `[A]`. Popped, in order: `B, D, C`.
+**A.** A stack is LIFO (last-in, first-out): `push` adds to the top, `pop` removes and returns the top element — so the most recently pushed value is always the next one popped, making order tracking essential to get right.
+
+Formula: apply each operation in order, updating the stack (top on the right).
+
+| Step | Operation | Stack after | Popped value |
+|---|---|---|---|
+| 1 | `push(A)` | [A] | — |
+| 2 | `push(B)` | [A, B] | — |
+| 3 | `pop()` | [A] | B |
+| 4 | `push(C)` | [A, C] | — |
+| 5 | `push(D)` | [A, C, D] | — |
+| 6 | `pop()` | [A, C] | D |
+| 7 | `pop()` | [A] | C |
+
+Final answer: popped in order `B, D, C`.
 
 </details>
 
@@ -1004,7 +1468,17 @@ D. 7 and 17 collide at index 1
 <details>
 <summary>Answer</summary>
 
-**A.** `12 mod 5 = 2`, `7 mod 5 = 2`, `17 mod 5 = 2` — all three are congruent mod 5 (each pair differs by a multiple of 5), so all three collide at the same index.
+**A.** Hashing maps keys to table slots via a hash function; two keys *collide* when the function maps them to the same index, which under modulo hashing happens whenever the keys are congruent modulo the table size (i.e., differ by a multiple of the table size).
+
+Formula: `h(k) = k mod 5` for each key, then group by resulting index.
+
+| Key | h(k) = k mod 5 | Index |
+|---|---|---|
+| 12 | 12 mod 5 | 2 |
+| 7 | 7 mod 5 | 2 |
+| 17 | 17 mod 5 | 2 |
+
+Final answer: all three keys collide, at index `2`.
 
 </details>
 
@@ -1018,7 +1492,19 @@ D. 16
 <details>
 <summary>Answer</summary>
 
-**C — 15.** A perfect binary tree with `L` levels has `2^0 + 2^1 + ... + 2^(L-1) = 2^L − 1` nodes. For `L=4`: `2⁴ − 1 = 15`.
+**C — 15.** A "perfect" binary tree is completely filled at every level; level `i` (root = level 1) holds `2^(i-1)` nodes, so the total node count across `L` levels is a geometric series that sums to `2^L − 1`.
+
+Formula: `total nodes = 2^0 + 2^1 + ... + 2^(L-1) = 2^L − 1`.
+
+| Level | Nodes at this level |
+|---|---|
+| 1 | 2^0 = 1 |
+| 2 | 2^1 = 2 |
+| 3 | 2^2 = 4 |
+| 4 | 2^3 = 8 |
+| **Total** | 1+2+4+8 = **15** (= 2^4 − 1) |
+
+Final answer: `15` total nodes.
 
 </details>
 
@@ -1032,7 +1518,16 @@ D. ~100,000 (list) vs. ~100,000 (hash set)
 <details>
 <summary>Answer</summary>
 
-**A.** List: `100,000 lookups × 10,000 comparisons each (worst case) = 1,000,000,000`. Hash set: roughly `1` comparison per lookup on average, so `~100,000` total. This billion-vs-hundred-thousand gap (roughly **10,000×**) is exactly why "choosing the right data structure" is one of the highest-leverage decisions in programming.
+**A.** The choice of data structure directly determines the asymptotic cost of core operations: an unsorted list requires scanning up to every element per membership check (`O(n)`), while a hash set computes a slot directly from the key and checks it in roughly constant time (`O(1)` average) — a gap that compounds dramatically as the number of lookups and items both grow.
+
+Formula: `total comparisons = lookups × cost per lookup`.
+
+| Structure | Cost per lookup (worst case) | Lookups | Total comparisons |
+|---|---|---|---|
+| Unsorted list | O(n) = 10,000 | 100,000 | 100,000 × 10,000 = 1,000,000,000 |
+| Hash set | O(1) ≈ 1 | 100,000 | ≈ 100,000 |
+
+Final answer: `~1,000,000,000` (list) vs. `~100,000` (hash set) — roughly a `10,000×` gap, exactly why "choosing the right data structure" is one of the highest-leverage decisions in programming.
 
 </details>
 
@@ -1050,7 +1545,17 @@ D. 1,000,000
 <details>
 <summary>Answer</summary>
 
-**A — 499,500.** `C(1000,2) = 1000×999/2 = 499,500`.
+**A — 499,500.** A nested loop that compares every element to every element *after* it (not to itself, and not double-counting pairs) performs exactly `C(n,2)` comparisons — the number of unique pairs choosable from `n` items — regardless of whether any duplicates are actually found.
+
+Formula: `C(n,2) = n(n-1)/2`.
+
+| Quantity | Value |
+|---|---|
+| n | 1,000 |
+| n × (n−1) | 1,000 × 999 = 999,000 |
+| ÷ 2 | 999,000 / 2 = 499,500 |
+
+Final answer: `499,500` comparisons.
 
 </details>
 
@@ -1064,7 +1569,18 @@ D. 1,000,000
 <details>
 <summary>Answer</summary>
 
-**B — 1,000.** One insert-and-check operation per element: `1,000` total — roughly **500× fewer** operations than the nested-loop approach in MCQ M8.1, for the identical task.
+**B — 1,000.** A hash set reduces duplicate detection from pairwise comparison to a single insert-and-check per element — since each element is checked against the set (not against every other element individually) and the set itself provides near-constant-time lookup.
+
+Formula: `total operations = 1 insert-and-check per element × number of elements`.
+
+| Quantity | Value |
+|---|---|
+| Elements | 1,000 |
+| Operations per element | 1 |
+| Total operations | 1,000 |
+| vs. M8.1's nested-loop count (499,500) | ≈ 500× fewer |
+
+Final answer: `1,000` total set operations.
 
 </details>
 
@@ -1078,7 +1594,17 @@ D. 1,000,200
 <details>
 <summary>Answer</summary>
 
-**B — 1,000,000.** `200 lookups × 5,000 comparisons each (worst case) = 1,000,000`.
+**B — 1,000,000.** Repeating a linear search for each of several lookup keys multiplies the per-search worst-case cost by the number of searches, since nothing is cached or indexed between calls — this is the "repeated linear search" anti-pattern that precomputed structures (like M8.4) are designed to avoid.
+
+Formula: `total comparisons = lookups × list size (worst case per lookup)`.
+
+| Quantity | Value |
+|---|---|
+| Lookups | 200 |
+| List size (worst case per lookup) | 5,000 |
+| Total comparisons | 200 × 5,000 = 1,000,000 |
+
+Final answer: `1,000,000` total comparisons.
 
 </details>
 
@@ -1092,7 +1618,18 @@ D. 5,200 ops; ~19× better
 <details>
 <summary>Answer</summary>
 
-**A.** `5,000 (one-time inserts) + 200 (lookups) = 5,200` total operations. Improvement: `1,000,000 / 5,200 ≈ 192×`.
+**A.** Paying a one-time upfront cost to build a hash set converts each subsequent lookup from `O(n)` (scan the whole list) to `O(1)` average (direct computed access) — amortizing the one-time build cost across all the lookups that follow makes it dramatically cheaper overall when there are many repeated lookups.
+
+Formula: `total ops = one-time inserts + (lookups × O(1) each)`; improvement `= old total / new total`.
+
+| Step | Operation | Count |
+|---|---|---|
+| 1 | Build hash set (inserts) | 5,000 |
+| 2 | Perform lookups | 200 |
+| **Total** | — | **5,200** |
+| Improvement vs. M8.3 (1,000,000) | 1,000,000 / 5,200 | ≈ 192× |
+
+Final answer: `5,200` total operations; roughly `192×` better than M8.3.
 
 </details>
 
@@ -1106,7 +1643,17 @@ D. 55 s
 <details>
 <summary>Answer</summary>
 
-**B — ≈49.95 s.** Without caching: `1,000 × 50 ms = 50,000 ms = 50 s`. With caching: `50 ms` (computed once) plus negligible lookup cost. Wasted time: `50,000 − 50 = 49,950 ms ≈ 49.95 s`.
+**B — ≈49.95 s.** Recomputing an expensive, side-effect-free result inside a loop instead of caching it once wastes time proportional to `(iterations − 1) × cost per computation` — the first computation is unavoidable either way, but every repeat after that is pure waste.
+
+Formula: `wasted time = (without caching) − (with caching)`.
+
+| Approach | Calculation | Time |
+|---|---|---|
+| Without caching | 1,000 × 50 ms | 50,000 ms = 50 s |
+| With caching | computed once | 50 ms (≈0 s) |
+| Wasted | 50,000 − 50 | 49,950 ms ≈ 49.95 s |
+
+Final answer: `≈49.95 s` wasted.
 
 </details>
 
@@ -1120,7 +1667,18 @@ D. 100,000,000
 <details>
 <summary>Answer</summary>
 
-**C — 50,005,000.** Total copies `= Σ i` for `i = 1` to `10,000 = 10,000 × 10,001 / 2 = 50,005,000`. This `O(n²)` pattern is exactly why languages with immutable strings provide a mutable buffer type (`StringBuilder`, a list joined at the end, etc.) for building strings in a loop.
+**C — 50,005,000.** Repeated concatenation onto an immutable string is a classic `O(n²)` trap: each concatenation step must copy the *entire* string built so far (which keeps growing) plus the one new character, so the total copying work across `n` steps is the sum of an arithmetic series, not a simple multiple of `n`.
+
+Formula: `total characters copied = Σ i` for `i = 1` to `n = n(n+1)/2`.
+
+| Quantity | Value |
+|---|---|
+| n | 10,000 |
+| n + 1 | 10,001 |
+| n × (n+1) | 10,000 × 10,001 = 100,010,000 |
+| ÷ 2 | 100,010,000 / 2 = 50,005,000 |
+
+Final answer: `50,005,000` characters copied in total. This `O(n²)` pattern is exactly why languages with immutable strings provide a mutable buffer type (`StringBuilder`, a list joined at the end, etc.) for building strings in a loop.
 
 </details>
 
@@ -1134,7 +1692,17 @@ D. ~10,000×
 <details>
 <summary>Answer</summary>
 
-**C — ~5,000×.** `50,005,000 / 10,000 ≈ 5,000.5`, so roughly 5,000 times fewer operations — a dramatic, memorable illustration of why accidentally-quadratic code becomes catastrophically slow as input size grows, even though it "looks fine" on small inputs.
+**C — ~5,000×.** Replacing an `O(n²)` pattern (like M8.6's naive concatenation) with an `O(n)` mutable-buffer approach doesn't just save a constant factor — the speedup itself grows with `n`, because the quadratic approach's cost scales with `n²` while the linear one scales with `n`, so their ratio scales with `n` too.
+
+Formula: `speedup ≈ old operation count / new operation count`.
+
+| Approach | Character copies |
+|---|---|
+| O(n²) (M8.6) | 50,005,000 |
+| O(n) buffer-based | ≈10,000 |
+| Ratio | 50,005,000 / 10,000 ≈ 5,000.5 |
+
+Final answer: roughly `~5,000×` fewer operations — a dramatic, memorable illustration of why accidentally-quadratic code becomes catastrophically slow as input size grows, even though it "looks fine" on small inputs.
 
 </details>
 
@@ -1152,7 +1720,16 @@ D. 10
 <details>
 <summary>Answer</summary>
 
-**A — 1.** The entire point of Singleton is to guarantee exactly one instance exists, regardless of how many times `getInstance()` is called — later calls just return the already-created instance.
+**A — 1.** The Singleton pattern's defining guarantee is that a class has exactly one instance for the lifetime of the program; `getInstance()` creates that instance only on the first call and returns the same cached instance on every subsequent call, no matter how many times it's invoked.
+
+Formula: `instances created = 1`, regardless of call count (single-threaded, no reset).
+
+| Call # | Instance exists already? | Action |
+|---|---|---|
+| 1 | No | Create instance |
+| 2–10 | Yes | Return existing instance |
+
+Final answer: `1` instance ever created.
 
 </details>
 
@@ -1166,7 +1743,18 @@ D. 15 objects; 1 class
 <details>
 <summary>Answer</summary>
 
-**A.** Each call creates exactly 1 new object: `15` total. Across all calls, only 3 distinct classes (`Circle`, `Square`, `Triangle`) are ever instantiated.
+**A.** The Factory pattern centralizes object creation behind a single creation method; each call still produces exactly one new object (factories don't share or pool instances by default here), but the *variety* of classes produced depends only on how many distinct types were requested.
+
+Formula: `objects created = total factory calls`; `distinct classes = distinct types requested`.
+
+| Type requested | Calls | Class instantiated |
+|---|---|---|
+| "circle" | 6 | Circle |
+| "square" | 5 | Square |
+| "triangle" | 4 | Triangle |
+| **Total** | **15** | **3 distinct classes** |
+
+Final answer: `15` objects created, across `3` distinct classes.
 
 </details>
 
@@ -1180,7 +1768,17 @@ D. 64
 <details>
 <summary>Answer</summary>
 
-**B — 8.** One `update()` call per registered observer: `8`.
+**B — 8.** The Observer pattern notifies every registered observer whenever the subject's state changes — a single state change triggers exactly one `update()` call per observer, not per pair or per combination of observers.
+
+Formula: `update() calls per notification = number of registered observers`.
+
+| Quantity | Value |
+|---|---|
+| Registered observers | 8 |
+| State changes | 1 |
+| `update()` calls | 8 × 1 = 8 |
+
+Final answer: `8` total `update()` calls.
 
 </details>
 
@@ -1194,7 +1792,17 @@ D. 64
 <details>
 <summary>Answer</summary>
 
-**B — 40.** `8 observers × 5 state changes = 40` total `update()` calls.
+**B — 40.** Since each state change independently triggers a full notification round to every registered observer, the total call count across multiple changes is simply the per-change cost multiplied by the number of changes — observers don't get "skipped" or batched across separate notifications.
+
+Formula: `total calls = observers × state changes`.
+
+| Quantity | Value |
+|---|---|
+| Observers | 8 |
+| State changes | 5 |
+| Total `update()` calls | 8 × 5 = 40 |
+
+Final answer: `40` total `update()` calls.
 
 </details>
 
@@ -1208,7 +1816,18 @@ D. 7
 <details>
 <summary>Answer</summary>
 
-**C — 4.** The chain has 4 layers total (the base `Coffee` plus its 3 decorators), and each layer's `cost()` calls the next one inward before adding its own contribution — 1 call per layer, `4` total.
+**C — 4.** The Decorator pattern wraps an object in layers, where each decorator's method implementation calls the *wrapped* object's same method before (or after) adding its own behavior — so calling the method on the outermost layer triggers a chain of calls, one per layer, down to the innermost base object.
+
+Formula: `total calls in the chain = base object + number of decorators`.
+
+| Layer (outermost to innermost) | Calls `cost()` on |
+|---|---|
+| Whip (outermost) | Sugar |
+| Sugar | Milk |
+| Milk | Coffee (base) |
+| Coffee (base) | — (returns its own cost) |
+
+Final answer: `4` total `cost()` calls (1 base + 3 decorators).
 
 </details>
 
@@ -1222,7 +1841,17 @@ D. 7
 <details>
 <summary>Answer</summary>
 
-**B — 5.** `20 calls / 4 segments = 5` calls per segment.
+**B — 5.** The Strategy pattern lets a context swap its algorithm at runtime; if a fixed total number of calls is evenly divided across the segments between swaps, each segment's call count is just the total divided by the number of segments.
+
+Formula: `calls per segment = total calls / number of segments`.
+
+| Quantity | Value |
+|---|---|
+| Total `sort()` calls | 20 |
+| Segments (before 1st swap + after each of 3 swaps) | 4 |
+| Calls per segment | 20 / 4 = 5 |
+
+Final answer: `5` calls per segment.
 
 </details>
 
@@ -1236,7 +1865,17 @@ D. 24
 <details>
 <summary>Answer</summary>
 
-**C — 12.** A pure pass-through adapter forwards every call exactly once: `12` calls to `print()` → `12` calls to `oldPrint()`.
+**C — 12.** The Adapter pattern translates calls from a new interface to an old (incompatible) one; a pure pass-through adapter forwards every single call 1-to-1 with no batching, caching, or deduplication, so the number of calls to the wrapped legacy method exactly equals the number of calls made to the adapter.
+
+Formula: `oldPrint() calls = print() calls` (1-to-1 forwarding, no batching).
+
+| Quantity | Value |
+|---|---|
+| Client calls to `print()` | 12 |
+| Forwarding ratio | 1 : 1 |
+| Calls to `oldPrint()` | 12 |
+
+Final answer: `12` calls to `oldPrint()`.
 
 </details>
 
@@ -1254,7 +1893,19 @@ D. 90 lines after; 0 saved
 <details>
 <summary>Answer</summary>
 
-**A.** After: `15 (shared function) + 6×1 (call sites) = 21` lines. Saved: `90 − 21 = 69` lines.
+**A.** DRY ("Don't Repeat Yourself") refactoring extracts duplicated logic into a single shared function; the savings come from replacing every duplicated full copy with a short call site, so the new total is the shared function's size plus one small call per former duplicate.
+
+Formula: `lines after = shared function size + (call sites × lines per call)`; `saved = lines before − lines after`.
+
+| Quantity | Value |
+|---|---|
+| Lines before (6 × 15) | 90 |
+| Shared function (written once) | 15 |
+| Call sites (6 × 1 line) | 6 |
+| Lines after (15 + 6) | 21 |
+| Lines saved (90 − 21) | 69 |
+
+Final answer: `21` lines after refactoring; `69` lines saved.
 
 </details>
 
@@ -1268,7 +1919,17 @@ D. 9
 <details>
 <summary>Answer</summary>
 
-**B — 5.** `4 decision points + 1 = 5`.
+**B — 5.** Cyclomatic complexity approximates how many independent paths exist through a function's control flow; the simplified formula counts each decision point (branch) as adding one more possible path beyond the single straight-line path that exists with zero branches.
+
+Formula: `complexity = decision points + 1`.
+
+| Quantity | Value |
+|---|---|
+| Independent `if` statements (decision points) | 4 |
+| Base path (no branches) | 1 |
+| Complexity (4 + 1) | 5 |
+
+Final answer: cyclomatic complexity `5`.
 
 </details>
 
@@ -1282,7 +1943,18 @@ D. 7
 <details>
 <summary>Answer</summary>
 
-**B — 4.** `3 decision points + 1 = 4`.
+**B — 4.** Loops count as decision points too (each represents a branch between "continue looping" and "exit the loop"), so the same `decision points + 1` formula applies regardless of whether the branching comes from conditionals or loop constructs.
+
+Formula: `complexity = decision points + 1`.
+
+| Decision point | Count |
+|---|---|
+| `if` statements | 2 |
+| `for` loop | 1 |
+| Total decision points | 3 |
+| Complexity (3 + 1) | 4 |
+
+Final answer: cyclomatic complexity `4`.
 
 </details>
 
@@ -1296,7 +1968,18 @@ D. 70%; 3 untested
 <details>
 <summary>Answer</summary>
 
-**A.** Coverage: `9/12 = 75%`. Untested: `12 − 9 = 3`.
+**A.** Test coverage measures what fraction of a codebase's units (here, functions) are exercised by at least one test; it's expressed as a simple ratio of tested units to total units, with the untested count being the complement.
+
+Formula: `coverage % = (tested functions / total functions) × 100`; `untested = total − tested`.
+
+| Quantity | Value |
+|---|---|
+| Total functions | 12 |
+| Functions covered | 9 |
+| Coverage (9/12 × 100) | 75% |
+| Untested (12 − 9) | 3 |
+
+Final answer: `75%` coverage; `3` functions untested.
 
 </details>
 
@@ -1310,7 +1993,18 @@ D. 80%
 <details>
 <summary>Answer</summary>
 
-**C — 75%.** `(8 − 2) / 8 = 6/8 = 75%` of the speculative features went unused — exactly the risk YAGNI ("You Aren't Gonna Need It") warns against.
+**C — 75%.** YAGNI ("You Aren't Gonna Need It") warns against building speculative functionality before it's actually needed, because speculative features that never get used represent pure wasted effort — this question quantifies that risk as a simple percentage of unused-to-built features.
+
+Formula: `wasted % = (built − used) / built × 100`.
+
+| Quantity | Value |
+|---|---|
+| Speculative features built | 8 |
+| Features actually used | 2 |
+| Unused (8 − 2) | 6 |
+| Wasted % (6/8 × 100) | 75% |
+
+Final answer: `75%` of the speculative work was wasted.
 
 </details>
 
@@ -1324,6 +2018,17 @@ D. 80%
 <details>
 <summary>Answer</summary>
 
-**D — 80%.** `480 / 600 = 80%`.
+**D — 80%.** Code reuse measures how much of a module's effective functionality comes from calling existing shared code versus writing new code from scratch; higher reuse percentages generally indicate less duplicated effort and lower long-term maintenance burden.
+
+Formula: `reuse % = reused lines / total effective lines × 100`.
+
+| Quantity | Value |
+|---|---|
+| New code | 120 |
+| Reused code (from shared library) | 480 |
+| Total effective lines (120 + 480) | 600 |
+| Reuse % (480/600 × 100) | 80% |
+
+Final answer: `80%` of the module comes from reuse.
 
 </details>

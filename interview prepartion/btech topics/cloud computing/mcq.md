@@ -20,7 +20,17 @@ D. $2.88
 <details>
 <summary>Answer</summary>
 
-**B — $1.15.** Duration in seconds: `2 × 3600 = 7,200 s`. Cost: `4 vCPUs × 7,200 s × $0.00004 = $1.152 ≈ $1.15`.
+**B — $1.15.** Measured-service billing charges only for actual resource-seconds consumed, so cost scales directly with usage rather than a flat rate.
+
+Formula: `Cost = vCPUs × duration (s) × price per vCPU-second`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Duration in seconds | 2 h × 3,600 s/h | 7,200 s |
+| Total vCPU-seconds | 4 vCPUs × 7,200 s | 28,800 vCPU-s |
+| Cost | 28,800 × $0.00004 | $1.152 |
+
+Final answer: **$1.15** (rounded).
 
 </details>
 
@@ -34,7 +44,13 @@ D. 256
 <details>
 <summary>Answer</summary>
 
-**C — 128.** `32 physical cores × 4 (oversubscription ratio) = 128 vCPUs`. This is exactly what "resource pooling" means in practice: the provider pools physical capacity and allocates it to tenants at a ratio higher than 1:1, betting that not every vCPU is maxed out simultaneously.
+**C — 128.** Resource pooling lets a provider allocate more virtual capacity than physical capacity exists, betting that tenants rarely peak simultaneously.
+
+Formula: `vCPUs allocatable = physical cores × oversubscription ratio`
+
+Step 1: 32 physical cores → Step 2: × 4 (ratio) → Result: 128 vCPUs.
+
+Final answer: **128 vCPUs** — exactly what "resource pooling" means in practice.
 
 </details>
 
@@ -54,7 +70,16 @@ D. 34
 <details>
 <summary>Answer</summary>
 
-**B — 30.** Usable RAM: `128 − 8 = 120 GB`. VMs: `120 / 4 = 30`.
+**B — 30.** VM density depends on how much RAM remains after hypervisor overhead is subtracted from total host memory.
+
+Formula: `VMs = (Total RAM − Overhead) / RAM per VM`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Usable RAM | 128 GB − 8 GB | 120 GB |
+| VM count | 120 GB / 4 GB per VM | 30 |
+
+Final answer: **30 VMs**.
 
 </details>
 
@@ -68,7 +93,16 @@ D. 128
 <details>
 <summary>Answer</summary>
 
-**C — 124.** Usable RAM: `64 − 2 = 62 GB`. Containers: `62 / 0.5 = 124`. (Notice containers pack roughly 4× denser here than the VM example in MCQ 3, for a similar host size — this gap is exactly why containers are favored for high-density workloads.)
+**C — 124.** Container density follows the same usable-memory logic as VM density, but containers carry far less per-instance overhead, so far more fit on the same host.
+
+Formula: `Containers = (Total RAM − Overhead) / RAM per container`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Usable RAM | 64 GB − 2 GB | 62 GB |
+| Container count | 62 GB / 0.5 GB per container | 124 |
+
+Final answer: **124 containers** (roughly 4× denser than the VM example in MCQ 3 on a similar-size host — exactly why containers are favored for high-density workloads).
 
 </details>
 
@@ -82,7 +116,17 @@ D. 27 GB
 <details>
 <summary>Answer</summary>
 
-**B — 9 GB.** Reserved: `10% × 300 = 30 GB`. Remaining: `300 − 30 = 270 GB`. Per VM: `270 / 30 = 9 GB`.
+**B — 9 GB.** Hypervisor overhead must be carved out of total memory before the remainder is split evenly among guest VMs.
+
+Formula: `RAM per VM = (Total RAM − Reserved overhead) / Number of VMs`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Reserved overhead | 10% × 300 GB | 30 GB |
+| Remaining RAM | 300 GB − 30 GB | 270 GB |
+| RAM per VM | 270 GB / 30 VMs | 9 GB |
+
+Final answer: **9 GB per VM**.
 
 </details>
 
@@ -100,7 +144,13 @@ D. Impossible to determine
 <details>
 <summary>Answer</summary>
 
-**A — S1.** Requests cycle `S1, S2, S3, S1, S2, S3, S1, ...`. Request #7's server `= ((7 − 1) mod 3) + 1`-th server in the list `= (6 mod 3) + 1 = 0 + 1 =` 1st server `= S1`.
+**A — S1.** Round robin assigns requests to servers in a fixed repeating order, so the server for a given request number depends only on its position modulo the number of servers.
+
+Formula: `Server index = ((request number − 1) mod N) + 1`
+
+Step 1: (7 − 1) mod 3 = 6 mod 3 = 0 → Step 2: 0 + 1 = 1st server → Result: S1.
+
+Final answer: **S1**.
 
 </details>
 
@@ -114,7 +164,17 @@ D. S1=5, S2=4, S3=3
 <details>
 <summary>Answer</summary>
 
-**B — S1=6, S2=4, S3=2.** Each server's share `= (its weight / total weight) × total requests`. `S1: (3/6)×12=6`; `S2: (2/6)×12=4`; `S3: (1/6)×12=2`. Check: `6+4+2=12`. ✓
+**B — S1=6, S2=4, S3=2.** Weighted round robin distributes requests proportionally to each server's configured weight rather than evenly.
+
+Formula: `Requests to server = (server weight / total weight) × total requests`
+
+| Server | Weight | Share | Requests |
+|---|---|---|---|
+| S1 | 3 | 3/6 | 6 |
+| S2 | 2 | 2/6 | 4 |
+| S3 | 1 | 1/6 | 2 |
+
+Final answer: **S1=6, S2=4, S3=2** (sums to 12, checks out).
 
 </details>
 
@@ -128,7 +188,13 @@ D. 10
 <details>
 <summary>Answer</summary>
 
-**C — 8.** `⌈1500 / 200⌉ = ⌈7.5⌉ = 8`. Seven servers would only cover `7 × 200 = 1,400` req/s — short of the 1,500 req/s peak — so an 8th server is required even though it runs under-utilized.
+**C — 8.** Horizontal capacity planning requires rounding up to the next whole server, since a fractional server can't be provisioned.
+
+Formula: `Servers needed = ⌈Peak load / Per-server capacity⌉`
+
+Step 1: 1,500 / 200 = 7.5 → Step 2: round up → Result: 8 servers.
+
+Final answer: **8 servers** (7 servers would only cover 1,400 req/s, short of the 1,500 req/s peak).
 
 </details>
 
@@ -142,7 +208,13 @@ D. 16,000 req/s
 <details>
 <summary>Answer</summary>
 
-**C — 8,000 req/s.** `2,000 req/s × 4 (vCPU multiplier) = 8,000 req/s`. (In practice, vertical scaling rarely stays perfectly linear due to contention and single-node bottlenecks — this question isolates the idealized arithmetic the "linear scaling" assumption implies.)
+**C — 8,000 req/s.** Under the idealized assumption of linear scaling, throughput scales directly with added compute capacity.
+
+Formula: `New capacity = Original capacity × scaling factor`
+
+Step 1: scaling factor = 16 vCPU / 4 vCPU = 4× → Step 2: 2,000 req/s × 4 → Result: 8,000 req/s.
+
+Final answer: **8,000 req/s** (in practice, vertical scaling rarely stays perfectly linear due to contention and single-node bottlenecks — this isolates the idealized "linear scaling" arithmetic).
 
 </details>
 
@@ -156,7 +228,22 @@ D. 74% — yes
 <details>
 <summary>Answer</summary>
 
-**B — 71.6%, yes.** Average `= (65+72+78+69+74)/5 = 358/5 = 71.6%`. Since `71.6% > 70%`, the policy triggers scale-out — even though 2 of the 5 individual samples (`65%`, `69%`) were below the threshold; it's the **window average** that's evaluated, not any single sample.
+**B — 71.6%, yes.** Auto-scaling policies typically evaluate the average over a sliding window rather than reacting to any single sample, smoothing out brief spikes or dips.
+
+Formula: `Average = Sum of samples / Number of samples`
+
+| Sample | CPU % |
+|---|---|
+| 1 | 65 |
+| 2 | 72 |
+| 3 | 78 |
+| 4 | 69 |
+| 5 | 74 |
+| **Sum** | **358** |
+
+Average = 358 / 5 = 71.6%.
+
+Final answer: **71.6%, which exceeds the 70% threshold → triggers scale-out** (even though 2 of the 5 individual samples, 65% and 69%, were below threshold; it's the window average that's evaluated, not any single sample).
 
 </details>
 
@@ -170,7 +257,13 @@ D. 8 total, 4 added
 <details>
 <summary>Answer</summary>
 
-**B — 7 total, 3 added.** Total instances needed: `5,600 / 800 = 7`. New instances added: `7 − 4 = 3`.
+**B — 7 total, 3 added.** Auto-scaling sizes the fleet to keep per-instance load at a target level, so needed instance count scales with total load.
+
+Formula: `Instances needed = Total load / Target load per instance`
+
+Step 1: 5,600 / 800 = 7 total instances → Step 2: 7 − 4 existing = 3 new instances.
+
+Final answer: **7 total instances, 3 added**.
 
 </details>
 
@@ -184,7 +277,15 @@ D. Chosen randomly among all three
 <details>
 <summary>Answer</summary>
 
-**B — S2.** "Least connections" always routes to whichever server currently has the **fewest** active connections — here, `S2` with 3, versus `S1`'s 5 and `S3`'s 8.
+**B — S2.** "Least connections" load balancing always routes the next request to whichever backend currently holds the fewest active connections, aiming for even real-time load.
+
+| Server | Active connections |
+|---|---|
+| S1 | 5 |
+| S2 | 3 |
+| S3 | 8 |
+
+Final answer: **S2** (fewest connections, at 3).
 
 </details>
 
@@ -198,7 +299,13 @@ D. 8
 <details>
 <summary>Answer</summary>
 
-**B — 5.** Minimum for peak load: `⌈2,000 / 500⌉ = 4`. N+1 redundancy adds one spare: `4 + 1 = 5`.
+**B — 5.** N+1 redundancy provisions one spare server beyond the bare minimum needed for peak load, so a single server failure doesn't cause an outage.
+
+Formula: `Total servers = ⌈Peak load / Per-server capacity⌉ + 1`
+
+Step 1: ⌈2,000 / 500⌉ = 4 (minimum for peak) → Step 2: 4 + 1 spare → Result: 5.
+
+Final answer: **5 servers**.
 
 </details>
 
@@ -212,7 +319,16 @@ D. Cannot be determined from the given information
 <details>
 <summary>Answer</summary>
 
-**C — identical.** Vertical: `$1.60/hr ÷ 3,200 req/s = $0.0005` per req/s. Horizontal: `$1.60/hr ÷ 3,200 req/s = $0.0005` per req/s. Both give the **same** cost-efficiency here — a reminder that scaling direction, by itself, isn't automatically cheaper; the actual deciding factors are things like per-instance overhead, licensing costs, and operational complexity, not raw unit economics.
+**C — identical.** Cost-efficiency compares total cost against total delivered capacity; scaling direction alone (vertical vs. horizontal) doesn't inherently change that ratio when the underlying price-per-resource is linear.
+
+Formula: `Cost per req/s = Hourly cost / Throughput (req/s)`
+
+| Approach | Hourly cost | Throughput | Cost per req/s |
+|---|---|---|---|
+| Vertical (1× 32-vCPU) | $1.60 | 3,200 req/s | $0.0005 |
+| Horizontal (4× 8-vCPU) | $1.60 | 3,200 req/s | $0.0005 |
+
+Final answer: **Both cost $0.0005 per req/s — identical** (a reminder that scaling direction, by itself, isn't automatically cheaper; the actual deciding factors are per-instance overhead, licensing costs, and operational complexity, not raw unit economics).
 
 </details>
 
@@ -230,7 +346,13 @@ D. 86.4 minutes
 <details>
 <summary>Answer</summary>
 
-**C — 43.2 minutes.** Allowed downtime `= (1 − availability) × total minutes = 0.001 × 43,200 = 43.2` minutes — the commonly cited "~43 minutes a month" for three-nines SLAs.
+**C — 43.2 minutes.** An SLA's "allowed downtime" is simply the complement of its uptime percentage, applied across the full period length.
+
+Formula: `Allowed downtime = (1 − availability) × total minutes in period`
+
+Step 1: 1 − 0.999 = 0.001 → Step 2: 0.001 × 43,200 min → Result: 43.2 minutes.
+
+Final answer: **43.2 minutes/month** — the commonly cited "~43 minutes a month" for three-nines SLAs.
 
 </details>
 
@@ -244,7 +366,13 @@ D. 8.76 hours
 <details>
 <summary>Answer</summary>
 
-**B — 0.88 hours.** Downtime `= 0.0001 × 525,600 = 52.56` minutes `= 52.56 / 60 ≈ 0.876 ≈ 0.88` hours. (Option D, 8.76 hours, is the correct figure for **three** nines (99.9%), not four — a common mix-up between adjacent "nines" tiers.)
+**B — 0.88 hours.** Each additional "nine" in an SLA cuts the allowed downtime by roughly 10×, since downtime is simply the uptime shortfall applied across the period.
+
+Formula: `Downtime = (1 − availability) × total minutes in year`
+
+Step 1: 1 − 0.9999 = 0.0001 → Step 2: 0.0001 × 525,600 min = 52.56 min → Step 3: 52.56 / 60 ≈ 0.876 hr.
+
+Final answer: **≈0.88 hours/year** (Option D, 8.76 hours, is the three-nines (99.9%) figure instead — a common mix-up between adjacent "nines" tiers).
 
 </details>
 
@@ -258,7 +386,13 @@ D. 99.00%
 <details>
 <summary>Answer</summary>
 
-**B — 99.70%.** For components in series, overall availability is the **product** of the individual availabilities (the path is only up if every component is up): `0.999³ = 0.997002999 ≈ 99.70%`. Chaining dependent components always **reduces** overall availability below any single component's own number — the more components in series, the lower it goes.
+**B — 99.70%.** For components arranged in series (all dependent), the path is only "up" if every single component is up simultaneously, so overall availability is the product of the individual availabilities.
+
+Formula: `A_series = A1 × A2 × A3`
+
+Step 1: 0.999 × 0.999 = 0.998001 → Step 2: × 0.999 = 0.997002999.
+
+Final answer: **≈99.70%** — chaining dependent components always reduces overall availability below any single component's own number; the more components in series, the lower it goes.
 
 </details>
 
@@ -272,7 +406,13 @@ D. 90.25%
 <details>
 <summary>Answer</summary>
 
-**C — 99.75%.** `P(both down) = 0.05 × 0.05 = 0.0025`. System availability `= 1 − 0.0025 = 0.9975 = 99.75%`. This is the mirror image of MCQ 17: putting components in **parallel** (redundancy) *raises* availability above any single component's own number, exactly opposite to chaining them in series.
+**C — 99.75%.** For redundant (parallel) components, the system is down only if *all* of them fail simultaneously, so failure probabilities multiply rather than availabilities.
+
+Formula: `A_parallel = 1 − P(all down) = 1 − (1 − A1)(1 − A2)`
+
+Step 1: P(both down) = 0.05 × 0.05 = 0.0025 → Step 2: 1 − 0.0025 = 0.9975.
+
+Final answer: **99.75%** — the mirror image of MCQ 17: parallel redundancy raises availability above either component alone, exactly opposite to chaining them in series.
 
 </details>
 
@@ -286,7 +426,13 @@ D. 1 hour lost — meets RPO
 <details>
 <summary>Answer</summary>
 
-**A — 3 hours lost, meets RPO.** Data loss equals the time elapsed since the last backup: `3 hours`. Since `3 ≤ 4` (the RPO target), this incident stays within the promised recovery point objective — though a failure occurring 3 hours and 59 minutes after a backup would come much closer to violating it, which is exactly why RPO is a **worst-case** budget, not an average.
+**A — 3 hours lost, meets RPO.** Recovery Point Objective (RPO) bounds how much data loss is tolerable, measured as elapsed time since the last successful backup at the moment of failure.
+
+Formula: `Data loss = Time elapsed since last backup`
+
+Step 1: failure occurs 3 h after last backup → Step 2: compare to RPO target of 4 h → 3 h ≤ 4 h.
+
+Final answer: **3 hours lost, within the 4-hour RPO** — though a failure at 3h59m would come much closer to violating it, which is exactly why RPO is a worst-case budget, not an average.
 
 </details>
 
@@ -300,7 +446,13 @@ D. 60 minutes
 <details>
 <summary>Answer</summary>
 
-**C — 45 minutes.** `2h 45m − 2h 00m = 45` minutes over target.
+**C — 45 minutes.** Recovery Time Objective (RTO) overshoot is simply the gap between actual recovery time and the promised target.
+
+Formula: `Overshoot = Actual recovery time − RTO target`
+
+Step 1: 2h 45m − 2h 00m → Result: 45 minutes.
+
+Final answer: **45 minutes over target**.
 
 </details>
 
@@ -314,7 +466,17 @@ D. 108.0 minutes
 <details>
 <summary>Answer</summary>
 
-**B — 64.8 minutes.** SLA-allowed downtime: `(1 − 0.9995) × 43,200 = 0.0005 × 43,200 = 21.6` min. Actual downtime: `(1 − 0.9980) × 43,200 = 0.0020 × 43,200 = 86.4` min. Excess over the promise: `86.4 − 21.6 = 64.8` minutes — this is the figure an SLA-credit calculation would actually be based on, not the raw 86.4 minutes of total downtime.
+**B — 64.8 minutes.** An SLA credit is typically based on downtime *beyond* what was contractually promised, not on total downtime, so both the allowed and actual downtime must be computed first.
+
+Formula: `Excess downtime = Actual downtime − SLA-allowed downtime`, where `downtime = (1 − availability) × total minutes`
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| SLA-allowed downtime | (1 − 0.9995) × 43,200 | 21.6 min |
+| Actual downtime | (1 − 0.9980) × 43,200 | 86.4 min |
+| Excess over promise | 86.4 − 21.6 | 64.8 min |
+
+Final answer: **64.8 minutes** — the figure an SLA-credit calculation would actually use, not the raw 86.4-minute total.
 
 </details>
 
@@ -328,7 +490,13 @@ D. 30 minutes
 <details>
 <summary>Answer</summary>
 
-**C — 10 minutes.** The minority side is blocked for the **entire duration of the partition**, regardless of what fraction of total traffic it normally handles — the 30% figure describes how much *traffic* is affected, not how long the *outage* lasts. This is a deliberate trap: multiplying `10 × 0.30 = 3` (option A) misapplies a traffic-share percentage to a time duration, which is a common error when reasoning about CAP trade-offs numerically.
+**C — 10 minutes.** Under CAP theorem, a CP system sacrifices availability during a partition: the minority side is blocked for writes for the partition's *entire* duration, regardless of how much traffic it normally handles.
+
+Formula: `Minority write-downtime = full partition duration (independent of traffic share)`
+
+Step 1: partition lasts 10 minutes → Step 2: minority side blocked for all 10 minutes (the 30% figure describes affected traffic volume, not outage duration).
+
+Final answer: **10 minutes** — multiplying 10 × 0.30 = 3 (option A) misapplies a traffic-share percentage to a time duration, a common error when reasoning about CAP trade-offs numerically.
 
 </details>
 
@@ -342,7 +510,18 @@ D. 99.99%
 <details>
 <summary>Answer</summary>
 
-**A — 99.85%.** App tier (parallel/redundant, as in MCQ 18): `1 − (0.02 × 0.02) = 1 − 0.0004 = 0.9996 = 99.96%`. Overall (series across tiers, as in MCQ 17): `0.999 × 0.9996 × 0.9999 ≈ 0.99850 = 99.85%`. The redundant app tier (99.96%) is actually the **most** available tier here, slightly *below* the DB tier (99.99%) but above the web tier (99.9%) — yet the overall system still ends up below all three individual tiers, since series composition always multiplies availabilities down.
+**A — 99.85%.** This combines both composition rules seen earlier: redundant instances within a tier combine in parallel (MCQ 18), while independent tiers chain in series (MCQ 17).
+
+Formula: `A_app = 1 − (1 − A)²` then `A_system = A_web × A_app × A_db`
+
+| Tier | Calculation | Availability |
+|---|---|---|
+| Web | given | 99.90% |
+| App (2× redundant) | 1 − (0.02 × 0.02) = 1 − 0.0004 | 99.96% |
+| DB | given | 99.99% |
+| **Overall (series)** | 0.999 × 0.9996 × 0.9999 | **≈99.85%** |
+
+Final answer: **≈99.85%** — the app tier (99.96%) sits above the web tier but below the DB tier, yet the overall system still ends up below all three individual tiers, since series composition always multiplies availabilities down.
 
 </details>
 
@@ -356,7 +535,13 @@ D. 30.0 minutes
 <details>
 <summary>Answer</summary>
 
-**B — 13.2 minutes.** Total budget: `43.2` minutes. Remaining: `43.2 − 30 = 13.2` minutes.
+**B — 13.2 minutes.** An error budget is the total allowed downtime under an SLO; as incidents consume downtime, the remaining budget shrinks until it reaches zero (breach).
+
+Formula: `Remaining budget = Total budget − Downtime already used`
+
+Step 1: total budget = 43.2 min (from MCQ 15) → Step 2: 43.2 − 30 → Result: 13.2 min.
+
+Final answer: **13.2 minutes remaining**.
 
 </details>
 
@@ -374,7 +559,17 @@ D. $7.50
 <details>
 <summary>Answer</summary>
 
-**B — $2.50.** GB-seconds per invocation: `0.5 GB × 0.3 s = 0.15` GB-s. Total GB-seconds: `1,000,000 × 0.15 = 150,000` GB-s. Cost: `150,000 × $0.0000166667 ≈ $2.50`.
+**B — $2.50.** FaaS compute billing is metered in GB-seconds — memory allocated multiplied by execution duration — then multiplied by invocation count and unit price.
+
+Formula: `Cost = memory (GB) × duration (s) × invocations × price per GB-s`
+
+| Step | Calculation | Result |
+|---|---|---|
+| GB-seconds per invocation | 0.5 GB × 0.3 s | 0.15 GB-s |
+| Total GB-seconds | 1,000,000 × 0.15 | 150,000 GB-s |
+| Compute cost | 150,000 × $0.0000166667 | ≈$2.50 |
+
+Final answer: **≈$2.50**.
 
 </details>
 
@@ -388,7 +583,17 @@ D. $4.50
 <details>
 <summary>Answer</summary>
 
-**B — $2.70.** Request cost: `(1,000,000 / 1,000,000) × $0.20 = $0.20`. Total: `$2.50 (compute) + $0.20 (requests) = $2.70`.
+**B — $2.70.** FaaS billing typically has two components — compute (GB-seconds) and a flat per-request charge — both of which must be summed for the true total cost.
+
+Formula: `Total cost = Compute cost + (Invocations / 1,000,000) × price per million requests`
+
+| Component | Calculation | Cost |
+|---|---|---|
+| Compute (from MCQ 25) | — | $2.50 |
+| Requests | (1,000,000/1,000,000) × $0.20 | $0.20 |
+| **Total** | $2.50 + $0.20 | **$2.70** |
+
+Final answer: **$2.70/month**.
 
 </details>
 
@@ -402,7 +607,13 @@ D. 50,000 invocations/s
 <details>
 <summary>Answer</summary>
 
-**C — 5,000 invocations/s.** Max throughput `= concurrency limit / duration per invocation = 1,000 / 0.2 s = 5,000` invocations/s. (This is Little's Law in disguise: `concurrency = throughput × latency`, rearranged to solve for throughput.)
+**C — 5,000 invocations/s.** This is Little's Law (`concurrency = throughput × latency`) rearranged: a hard concurrency ceiling, combined with how long each invocation holds a slot, caps sustained throughput.
+
+Formula: `Max throughput = Concurrency limit / Duration per invocation`
+
+Step 1: duration = 200 ms = 0.2 s → Step 2: 1,000 / 0.2 → Result: 5,000 invocations/s.
+
+Final answer: **5,000 invocations/s**.
 
 </details>
 
@@ -416,7 +627,17 @@ D. 2.00 s
 <details>
 <summary>Answer</summary>
 
-**B — 1.35 s.** `1 cold invocation (400 ms) + 19 warm invocations (19 × 50 ms = 950 ms) = 1,350 ms = 1.35 s`.
+**B — 1.35 s.** Cold starts add one-time latency only to the first invocation after idle; once "warm," subsequent invocations in the same burst run much faster.
+
+Formula: `Total time = 1 cold invocation + (N − 1) warm invocations`
+
+| Invocation type | Count | Time each | Subtotal |
+|---|---|---|---|
+| Cold | 1 | 400 ms | 400 ms |
+| Warm | 19 | 50 ms | 950 ms |
+| **Total** | 20 | — | **1,350 ms** |
+
+Final answer: **1.35 s**.
 
 </details>
 
@@ -430,7 +651,13 @@ D. ~20×
 <details>
 <summary>Answer</summary>
 
-**C — ~14.6×.** `$36.50 / $2.50 ≈ 14.6`. (This comparison only favors serverless because the workload is **intermittent/bursty** relative to its real compute needs — for a workload that keeps a VM busy nearly 100% of the time, the always-on VM is typically the cheaper option instead.)
+**C — ~14.6×.** Comparing serverless to always-on infrastructure requires comparing their actual monthly costs for the same workload, not sticker rates per hour.
+
+Formula: `Cost ratio = Always-on monthly cost / Serverless monthly cost`
+
+Step 1: always-on = $0.05/hr × 730 hr ≈ $36.50/month → Step 2: serverless ≈ $2.50/month (from MCQ 25) → Step 3: $36.50 / $2.50 ≈ 14.6.
+
+Final answer: **≈14.6× cheaper** — this only holds because the workload is intermittent/bursty relative to its real compute needs; a workload that keeps a VM busy nearly 100% of the time typically favors the always-on VM instead.
 
 </details>
 
@@ -448,7 +675,13 @@ D. $20.48
 <details>
 <summary>Answer</summary>
 
-**B — $47.10.** `2,048 GB × $0.023/GB = $47.104 ≈ $47.10`.
+**B — $47.10.** Object storage billing is simply a flat per-GB-month rate applied to the total stored volume.
+
+Formula: `Cost = Storage volume (GB) × price per GB/month`
+
+Step 1: 2 TB = 2,048 GB → Step 2: 2,048 × $0.023 → Result: $47.104.
+
+Final answer: **≈$47.10/month**.
 
 </details>
 
@@ -462,7 +695,13 @@ D. 100
 <details>
 <summary>Answer</summary>
 
-**A — 0.** Loss probability per object: `1 − 0.99999999999 = 0.00000000001 = 10⁻¹¹`. Expected lost objects: `1,000,000 × 10⁻¹¹ = 10⁻⁵ = 0.00001`, which rounds to **0**. This is exactly what "11 nines" is meant to convey in practice: you'd need roughly **10 billion** objects stored for a year before expecting to lose even a single one, on average.
+**A — 0.** "Durability" (unlike availability) measures the probability that stored data survives over time; "11 nines" implies an astronomically small per-object loss probability.
+
+Formula: `Expected lost objects = Total objects × (1 − durability)`
+
+Step 1: loss probability = 1 − 0.99999999999 = 10⁻¹¹ → Step 2: 1,000,000 × 10⁻¹¹ = 0.00001 → Step 3: rounds to 0.
+
+Final answer: **0 expected losses** — you'd need roughly 10 billion objects stored for a year before expecting to lose even a single one, on average.
 
 </details>
 
@@ -476,7 +715,17 @@ D. 164 ms
 <details>
 <summary>Answer</summary>
 
-**B — 56 ms.** Weighted average: `(0.80 × 20) + (0.20 × 200) = 16 + 40 = 56` ms.
+**B — 56 ms.** Average CDN latency is a traffic-weighted blend of fast cache-hit responses and slow cache-miss (origin fetch) responses, weighted by the hit ratio.
+
+Formula: `Average latency = (hit ratio × hit latency) + (miss ratio × miss latency)`
+
+| Outcome | Probability | Latency | Contribution |
+|---|---|---|---|
+| Cache hit | 0.80 | 20 ms | 16 ms |
+| Cache miss | 0.20 | 200 ms | 40 ms |
+| **Total** | — | — | **56 ms** |
+
+Final answer: **56 ms**.
 
 </details>
 
@@ -490,7 +739,13 @@ D. 48 MB/s
 <details>
 <summary>Answer</summary>
 
-**B — 12 MB/s.** `3,000 IOPS × 4 KB = 12,000 KB/s = 12 MB/s` (using the stated `1 MB = 1,000 KB` simplification).
+**B — 12 MB/s.** IOPS and per-operation size together determine sustained throughput — more operations per second, or larger operations, both raise throughput.
+
+Formula: `Throughput = IOPS × size per operation`
+
+Step 1: 3,000 IOPS × 4 KB = 12,000 KB/s → Step 2: convert using 1 MB = 1,000 KB → Result: 12 MB/s.
+
+Final answer: **12 MB/s**.
 
 </details>
 
@@ -504,7 +759,13 @@ D. 96%
 <details>
 <summary>Answer</summary>
 
-**C — 76%.** Reduction `= (250 − 60) / 250 = 190 / 250 = 0.76 = 76%`.
+**C — 76%.** Percentage latency reduction measures how much of the original latency was eliminated, relative to the original baseline.
+
+Formula: `Reduction % = (Original latency − New latency) / Original latency`
+
+Step 1: 250 − 60 = 190 ms saved → Step 2: 190 / 250 = 0.76.
+
+Final answer: **76% reduction**.
 
 </details>
 
@@ -518,7 +779,13 @@ D. 2,000 GB
 <details>
 <summary>Answer</summary>
 
-**C — 1,500 GB.** `500 GB × 3 replicas = 1,500 GB` total consumed — the file's logical size stays 500 GB, but the physical storage billed/consumed is 3× that.
+**C — 1,500 GB.** Replication for durability stores multiple full copies of data, so physical storage consumed scales directly with the replication factor, even though the logical (user-visible) size stays constant.
+
+Formula: `Total storage consumed = Logical size × replication factor`
+
+Step 1: 500 GB × 3 replicas → Result: 1,500 GB.
+
+Final answer: **1,500 GB total consumed** — the file's logical size stays 500 GB, but the physical storage billed/consumed is 3× that.
 
 </details>
 
@@ -538,7 +805,16 @@ D. 20 vCPUs/tenant; 25 tenants
 <details>
 <summary>Answer</summary>
 
-**B — 25 vCPUs/tenant; 20 tenants.** Per-tenant cap: `5% × 500 = 25` vCPUs. Tenants at full quota simultaneously: `500 / 25 = 20`.
+**B — 25 vCPUs/tenant; 20 tenants.** Multi-tenancy quotas cap each tenant's share of a shared resource pool as a percentage, which also implicitly caps how many tenants can run at full quota simultaneously.
+
+Formula: `Per-tenant cap = quota % × total capacity`; `Max simultaneous full-quota tenants = total capacity / per-tenant cap`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Per-tenant cap | 5% × 500 vCPUs | 25 vCPUs |
+| Tenants at full quota | 500 / 25 | 20 |
+
+Final answer: **25 vCPUs/tenant; 20 tenants**.
 
 </details>
 
@@ -552,7 +828,13 @@ D. 450
 <details>
 <summary>Answer</summary>
 
-**C — 300.** `20 connections/instance × 15 instances = 300`. This is exactly the kind of number a "max connections" setting on the database server needs to account for — under-provisioning it relative to `instances × pool size` is a common cause of connection-exhaustion incidents during auto-scaling events.
+**C — 300.** 12-factor apps externalize config like connection-pool size per instance; at auto-scaled peak, the aggregate demand on the database is the per-instance setting multiplied by the instance count.
+
+Formula: `Max total connections = Connections per instance × instance count`
+
+Step 1: 20 connections/instance × 15 instances → Result: 300.
+
+Final answer: **300 connections** — under-provisioning a database's max-connections setting relative to this product is a common cause of connection-exhaustion incidents during auto-scaling.
 
 </details>
 
@@ -566,7 +848,16 @@ D. 90
 <details>
 <summary>Answer</summary>
 
-**B — 70.** Simple sum would double-count the shared permissions: `40 + 25 + 15 = 80`, then subtract the 10 counted twice (once in each of the first two policies): `80 − 10 = 70`.
+**B — 70.** Counting distinct permissions across overlapping policies requires inclusion-exclusion: a naive sum double-counts permissions granted by more than one policy.
+
+Formula: `Distinct total = Sum of individual policy counts − Overlap counted twice`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Naive sum | 40 + 25 + 15 | 80 |
+| Minus double-counted overlap | 80 − 10 | 70 |
+
+Final answer: **70 distinct effective permissions**.
 
 </details>
 
@@ -584,7 +875,17 @@ D. $525.60
 <details>
 <summary>Answer</summary>
 
-**B — $350.40.** On-demand annual cost: `8,760 × $0.10 = $876.00`. Reserved annual cost: `8,760 × $0.06 = $525.60`. Savings: `$876.00 − $525.60 = $350.40`.
+**B — $350.40.** Reserved pricing trades a lower hourly rate for a commitment; savings are the difference in total annual spend between on-demand and reserved rates.
+
+Formula: `Savings = (On-demand rate − Reserved rate) × hours in period`
+
+| Pricing | Rate | Annual cost (× 8,760 hr) |
+|---|---|---|
+| On-demand | $0.10/hr | $876.00 |
+| Reserved | $0.06/hr | $525.60 |
+| **Savings** | — | **$350.40** |
+
+Final answer: **$350.40/year saved**.
 
 </details>
 
@@ -598,7 +899,17 @@ D. $13
 <details>
 <summary>Answer</summary>
 
-**B — $7.** On-demand: `100 × $0.10 = $10`. Spot: `100 × $0.03 = $3`. Savings: `$10 − $3 = $7`.
+**B — $7.** Spot instances offer steep discounts over on-demand pricing in exchange for possible interruption; savings scale with the rate difference and total hours used.
+
+Formula: `Savings = (On-demand rate − Spot rate) × instance-hours`
+
+| Pricing | Rate | Cost (× 100 hr) |
+|---|---|---|
+| On-demand | $0.10/hr | $10 |
+| Spot | $0.03/hr | $3 |
+| **Savings** | — | **$7** |
+
+Final answer: **$7 saved** (ignoring interruption/retry costs).
 
 </details>
 
@@ -612,7 +923,13 @@ D. 5,000 hours
 <details>
 <summary>Answer</summary>
 
-**C — 3,333 hours.** Set the two costs equal: `200 + 0.04h = 0.10h` → `200 = 0.06h` → `h = 200 / 0.06 ≈ 3,333.3` hours. Below this usage level, on-demand is cheaper; above it, the reserved instance's upfront fee has paid for itself.
+**C — 3,333 hours.** A break-even point is where two cost structures — one with upfront plus a lower variable cost, one with no upfront but a higher variable cost — produce equal total cost; beyond that point, the lower-variable-cost option wins.
+
+Formula: `Upfront + rate1 × h = rate2 × h`, solved for `h`
+
+Step 1: 200 + 0.04h = 0.10h → Step 2: 200 = 0.06h → Step 3: h = 200 / 0.06 ≈ 3,333.3.
+
+Final answer: **≈3,333 hours** — below this, on-demand is cheaper; above it, the reserved instance's upfront fee has paid for itself.
 
 </details>
 
@@ -626,7 +943,17 @@ D. On-prem is cheaper, by $4,400
 <details>
 <summary>Answer</summary>
 
-**B — on-prem is cheaper, by $2,400.** Cloud total: `$550 × 48 = $26,400`. On-prem total: `$24,000`. Difference: `$26,400 − $24,000 = $2,400`, in on-prem's favor — for this specific usage pattern (full utilization, no scaling flexibility needed). This is exactly why "lift-and-shift to the cloud" isn't automatically cheaper: the TCO comparison depends entirely on the utilization and flexibility the workload actually needs.
+**B — on-prem is cheaper, by $2,400.** Comparing CapEx (one upfront payment) to OpEx (recurring monthly charge) requires normalizing both to the same total time horizon.
+
+Formula: `Cloud total = monthly rate × months`; compare to CapEx total
+
+| Option | Calculation | Total (4 yr / 48 mo) |
+|---|---|---|
+| Cloud (OpEx) | $550 × 48 | $26,400 |
+| On-prem (CapEx) | upfront | $24,000 |
+| **Difference** | $26,400 − $24,000 | **$2,400 (on-prem cheaper)** |
+
+Final answer: **On-prem cheaper by $2,400**, for this specific usage pattern (full utilization, no scaling flexibility needed) — exactly why "lift-and-shift to the cloud" isn't automatically cheaper; the TCO comparison depends entirely on the utilization and flexibility the workload actually needs.
 
 </details>
 
@@ -640,7 +967,13 @@ D. 70 weeks
 <details>
 <summary>Answer</summary>
 
-**B — 8 weeks.** When work happens fully in **parallel**, total project time is the **maximum** of the individual track durations, not their sum: `max(2 weeks, 8 weeks) = 8 weeks`. Summing all the per-app durations (`15×2 + 5×8 = 30+40 = 70` weeks, option D) would only be correct if the teams worked **sequentially** on one application at a time — the opposite of the "parallel, unlimited teams" assumption stated here.
+**B — 8 weeks.** When independent work streams run fully in parallel with unlimited capacity, total project duration is bounded by the longest track, not the sum of all tracks.
+
+Formula: `Total timeline = max(track durations)`, not sum
+
+Step 1: rehost track = 2 weeks → Step 2: refactor track = 8 weeks → Step 3: max(2, 8) = 8.
+
+Final answer: **8 weeks** — summing all per-app durations (`15×2 + 5×8 = 70` weeks, option D) would only be correct if teams worked sequentially on one application at a time, the opposite of the "parallel, unlimited teams" assumption stated here.
 
 </details>
 
@@ -654,7 +987,17 @@ D. $51
 <details>
 <summary>Answer</summary>
 
-**B — $39.** Provider A: `500 × $0.012 = $6`. Provider B: `500 × $0.09 = $45`. Difference: `$45 − $6 = $39`.
+**B — $39.** Egress cost comparisons multiply the per-GB rate by the data volume transferred, then compare totals across providers.
+
+Formula: `Monthly cost = Egress volume (GB) × price per GB`
+
+| Provider | Rate | Cost (× 500 GB) |
+|---|---|---|
+| A | $0.012/GB | $6 |
+| B | $0.09/GB | $45 |
+| **Difference** | — | **$39** |
+
+Final answer: **$39/month difference**.
 
 </details>
 
@@ -668,7 +1011,13 @@ D. 76%
 <details>
 <summary>Answer</summary>
 
-**B — 24%.** Savings: `$2,628 − $2,000 = $628`. Percentage: `$628 / $2,628 ≈ 0.2390 ≈ 24%`.
+**B — 24%.** Reserved-instance savings percentage expresses the upfront-commitment discount as a fraction of the equivalent on-demand cost it replaces.
+
+Formula: `Savings % = (On-demand-equivalent cost − Reserved cost) / On-demand-equivalent cost`
+
+Step 1: savings = $2,628 − $2,000 = $628 → Step 2: $628 / $2,628 ≈ 0.239.
+
+Final answer: **≈24% savings**.
 
 </details>
 
@@ -682,7 +1031,17 @@ D. Reserved is cheaper, by $12
 <details>
 <summary>Answer</summary>
 
-**A — on-demand is cheaper, by $88.** On-demand monthly cost: `6 × 20 × $0.10 = $12`. Reserved: flat `$100`. Difference: `$100 − $12 = $88`, in on-demand's favor. **Lesson:** reserved/flat pricing only pays off at **high utilization** — at low, bursty usage (as here), pay-as-you-go on-demand pricing wins decisively (compare with MCQ 39 and 41, where high/continuous utilization instead favored reserved pricing).
+**A — on-demand is cheaper, by $88.** Flat/reserved pricing only beats pay-as-you-go when utilization is high enough to make the flat fee worthwhile; at low, bursty usage, metered on-demand pricing wins.
+
+Formula: `On-demand cost = hourly rate × hours/day × days/month`; compare to flat reserved fee
+
+| Option | Calculation | Monthly cost |
+|---|---|---|
+| On-demand | $0.10 × 6 hr × 20 days | $12 |
+| Reserved (flat) | — | $100 |
+| **Difference** | $100 − $12 | **$88 (on-demand cheaper)** |
+
+Final answer: **On-demand cheaper by $88/month** (compare with MCQ 39 and 41, where high/continuous utilization instead favored reserved pricing).
 
 </details>
 
@@ -700,7 +1059,13 @@ D. 16,777,216
 <details>
 <summary>Answer</summary>
 
-**C — 65,536.** Total addresses `= 2^(32 − prefix) = 2^(32−16) = 2^16 = 65,536`.
+**C — 65,536.** CIDR notation's prefix length determines how many bits are reserved for the network portion, leaving the rest for host addressing; total addresses double with each bit freed up.
+
+Formula: `Total addresses = 2^(32 − prefix length)`
+
+Step 1: 32 − 16 = 16 → Step 2: 2^16 → Result: 65,536.
+
+Final answer: **65,536 addresses**.
 
 </details>
 
@@ -714,7 +1079,17 @@ D. 250
 <details>
 <summary>Answer</summary>
 
-**B — 251.** Total addresses: `2^(32−24) = 256`. Usable: `256 − 5 = 251` (the cloud-specific 5-address reservation, rather than the traditional on-prem convention of reserving only 2 — see MCQ 50).
+**B — 251.** Cloud providers reserve a fixed number of addresses per subnet for infrastructure purposes (network address, router, DNS, reserved, broadcast), reducing the usable pool below the raw CIDR total.
+
+Formula: `Usable hosts = Total addresses − Reserved addresses`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Total addresses | 2^(32−24) | 256 |
+| Cloud reservation | − 5 | — |
+| Usable | 256 − 5 | 251 |
+
+Final answer: **251 usable addresses** (cloud providers reserve 5, vs. the traditional on-prem convention of reserving only 2 — see MCQ 50).
 
 </details>
 
@@ -728,7 +1103,13 @@ D. 1,024
 <details>
 <summary>Answer</summary>
 
-**C — 256.** Number of subnets `= 2^(new prefix − old prefix) = 2^(24−16) = 2^8 = 256`.
+**C — 256.** Subnetting a larger CIDR block into smaller equal-size blocks multiplies the subnet count by a power of 2 equal to the difference in prefix lengths.
+
+Formula: `Number of subnets = 2^(new prefix − old prefix)`
+
+Step 1: 24 − 16 = 8 → Step 2: 2^8 → Result: 256.
+
+Final answer: **256 subnets**.
 
 </details>
 
@@ -742,7 +1123,16 @@ D. 32 total, 30 usable
 <details>
 <summary>Answer</summary>
 
-**A — 64 total, 62 usable.** Total: `2^(32−26) = 2^6 = 64`. Usable: `64 − 2 = 62` (traditional 2-address reservation — contrast with the cloud-specific 5-address reservation in MCQ 48).
+**A — 64 total, 62 usable.** The traditional (non-cloud) subnetting convention reserves only the network address and broadcast address, leaving the rest usable — a smaller reservation than cloud providers typically apply.
+
+Formula: `Total = 2^(32 − prefix)`; `Usable = Total − 2`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Total addresses | 2^(32−26) | 64 |
+| Usable addresses | 64 − 2 | 62 |
+
+Final answer: **64 total, 62 usable** (contrast with the cloud-specific 5-address reservation in MCQ 48).
 
 </details>
 
@@ -756,7 +1146,13 @@ D. 32
 <details>
 <summary>Answer</summary>
 
-**C — 16.** `2^(24−20) = 2^4 = 16`.
+**C — 16.** Splitting a CIDR block into smaller equal-size subnets produces a subnet count that's a power of 2, based on how many additional prefix bits are used.
+
+Formula: `Number of subnets = 2^(new prefix − old prefix)`
+
+Step 1: 24 − 20 = 4 → Step 2: 2^4 → Result: 16.
+
+Final answer: **16 subnets**.
 
 </details>
 
@@ -770,7 +1166,17 @@ D. /25
 <details>
 <summary>Answer</summary>
 
-**B — /23.** `/24` gives `256 − 2 = 254` usable — not enough. `/23` gives `2^(32−23) − 2 = 512 − 2 = 510` usable — just enough (and the smallest block, i.e., the highest prefix number / least address waste, that still satisfies the requirement). `/22` (`1,022` usable) also satisfies the requirement but wastes far more address space than necessary.
+**B — /23.** Choosing the smallest sufficient subnet means finding the highest prefix number (smallest block) whose usable-address count still meets the requirement, minimizing wasted address space.
+
+Formula: `Usable = 2^(32 − prefix) − 2`
+
+| Prefix | Total | Usable | Meets 500? |
+|---|---|---|---|
+| /24 | 256 | 254 | No |
+| /23 | 512 | 510 | Yes (smallest that fits) |
+| /22 | 1,024 | 1,022 | Yes, but wastes more space |
+
+Final answer: **/23** — 510 usable addresses, just enough, with the least address waste among the options that satisfy the requirement.
 
 </details>
 
@@ -784,7 +1190,13 @@ D. 65,535
 <details>
 <summary>Answer</summary>
 
-**B — 64,512.** Count of an inclusive integer range `[a, b]` is `b − a + 1`: `65,535 − 1,024 + 1 = 64,512`.
+**B — 64,512.** Counting an inclusive integer range of port numbers requires adding 1 after subtracting the endpoints, since both bounds are included.
+
+Formula: `Count = upper bound − lower bound + 1`
+
+Step 1: 65,535 − 1,024 = 64,511 → Step 2: + 1 → Result: 64,512.
+
+Final answer: **64,512 ports**.
 
 </details>
 
@@ -798,7 +1210,20 @@ D. 1,024 addresses; 3.125%
 <details>
 <summary>Answer</summary>
 
-**A — 1,024 addresses; 1.56%.** Addresses consumed: `256 (/24) + 256 (/24) + 512 (/23) = 1,024`. `/16` total: `65,536`. Percentage: `1,024 / 65,536 = 1/64 = 0.015625 ≈ 1.56%`.
+**A — 1,024 addresses; 1.56%.** Combined subnet footprint sums each subnet's total address count, then expresses that as a fraction of the parent VPC's total address space.
+
+Formula: `% of VPC = (Sum of subnet address counts) / (VPC total addresses)`
+
+| Subnet | Prefix | Addresses |
+|---|---|---|
+| Public | /24 | 256 |
+| Private | /24 | 256 |
+| Database | /23 | 512 |
+| **Total consumed** | — | **1,024** |
+
+VPC total (`/16`) = 65,536. Percentage = 1,024 / 65,536 = 1/64 ≈ 1.56%.
+
+Final answer: **1,024 addresses; ≈1.56% of the VPC**.
 
 </details>
 
@@ -812,7 +1237,16 @@ D. 16
 <details>
 <summary>Answer</summary>
 
-**B — 4.** AZ level: `32 / 2 AZs = 16` requests per AZ. Instance level: `16 / 4 instances = 4` requests per instance.
+**B — 4.** Two-level round robin divides traffic evenly first across top-level groups (AZs), then evenly again within each group across its members (instances).
+
+Formula: `Requests per instance = Total requests / (AZs × instances per AZ)`
+
+| Level | Calculation | Result |
+|---|---|---|
+| Per AZ | 32 requests / 2 AZs | 16 per AZ |
+| Per instance | 16 / 4 instances | 4 per instance |
+
+Final answer: **4 requests per instance**.
 
 </details>
 
@@ -830,7 +1264,16 @@ D. 210 minutes
 <details>
 <summary>Answer</summary>
 
-**C — 180 minutes.** Per run: `3 + 7 + 2 = 12` min. For 15 runs: `15 × 12 = 180` min (= 3 hours).
+**C — 180 minutes.** Sequential pipeline stages add up per run, and with no overlap between runs, total time across multiple runs is simply per-run time multiplied by run count.
+
+Formula: `Total time = (stage durations summed) × number of runs`
+
+| Step | Calculation | Result |
+|---|---|---|
+| Per-run duration | 3 + 7 + 2 | 12 min |
+| Total for 15 runs | 12 × 15 | 180 min |
+
+Final answer: **180 minutes (3 hours)**.
 
 </details>
 
@@ -844,7 +1287,17 @@ D. 11 minutes
 <details>
 <summary>Answer</summary>
 
-**B — 4 minutes.** Original (sequential): `3 + 7 + 4 + 2 = 16` min. New (test ∥ lint): `3 + max(7, 4) + 2 = 3 + 7 + 2 = 12` min. Savings: `16 − 12 = 4` min — the lint stage's 4 minutes become "free" since it finishes well within the 7 minutes test already takes.
+**B — 4 minutes.** Running independent stages in parallel reduces total pipeline duration from the sum of their durations to just the longest one among them, since the others finish "for free" within that time.
+
+Formula: `Parallel-stage time = max(stage durations)`, not their sum
+
+| Pipeline | Calculation | Duration |
+|---|---|---|
+| Original (sequential) | 3 + 7 + 4 + 2 | 16 min |
+| New (test ∥ lint) | 3 + max(7,4) + 2 | 12 min |
+| **Savings** | 16 − 12 | **4 min** |
+
+Final answer: **4 minutes saved per run** — the lint stage's 4 minutes become "free" since it finishes well within the 7 minutes test already takes.
 
 </details>
 
@@ -858,7 +1311,13 @@ D. 1/day — yes, elite
 <details>
 <summary>Answer</summary>
 
-**A — 1.5/day, yes.** `45 deployments / 30 days = 1.5` deployments/day, which exceeds the `≥ 1/day` elite threshold.
+**A — 1.5/day, yes.** DORA's deployment frequency metric averages deployments over a period to classify delivery performance; "elite" performance requires averaging at least one deploy per day.
+
+Formula: `Deployment frequency = Total deployments / Total days`
+
+Step 1: 45 / 30 = 1.5 deployments/day → Step 2: compare to elite threshold of ≥1/day.
+
+Final answer: **1.5/day — qualifies as elite** (exceeds the ≥1/day threshold).
 
 </details>
 
@@ -872,7 +1331,16 @@ D. MTTR = 1.5 hr; MTBF = 2,160 hr
 <details>
 <summary>Answer</summary>
 
-**A — MTTR = 1.5 hr; MTBF = 718.5 hr.** MTTR: `4.5 hr total downtime / 3 incidents = 1.5 hr/incident`. MTBF (using the stated formula, which nets out downtime from the elapsed period): `(2,160 − 4.5) / 3 = 2,155.5 / 3 = 718.5` hr. (A simplified textbook version that ignores the small downtime correction would instead give `2,160 / 3 = 720` hr, option B — close, but not exact under the formula as stated; always check which convention a given question is using.)
+**A — MTTR = 1.5 hr; MTBF = 718.5 hr.** MTTR measures average recovery time per incident; MTBF (as defined here) measures average uptime between failures, computed from elapsed time net of downtime.
+
+Formula: `MTTR = Total downtime / Number of incidents`; `MTBF = (Total elapsed time − Total downtime) / Number of incidents`
+
+| Metric | Calculation | Result |
+|---|---|---|
+| MTTR | 4.5 hr / 3 incidents | 1.5 hr |
+| MTBF | (2,160 − 4.5) / 3 = 2,155.5 / 3 | 718.5 hr |
+
+Final answer: **MTTR = 1.5 hr; MTBF = 718.5 hr** (a simplified version ignoring the downtime correction would give 720 hr instead, option B — close but not exact under the formula as stated; always check which convention a question uses).
 
 </details>
 
@@ -886,7 +1354,13 @@ D. $1.50
 <details>
 <summary>Answer</summary>
 
-**A — $45.** Steady-state volume held: `50 GB/day × 30 days = 1,500 GB`. Cost: `1,500 × $0.03 = $45`.
+**A — $45.** At steady state, a fixed-retention log policy always holds exactly "daily volume × retention days" worth of data, and storage cost scales with that steady-state volume.
+
+Formula: `Monthly cost = (Daily log volume × retention days) × price per GB/month`
+
+Step 1: 50 GB/day × 30 days = 1,500 GB held → Step 2: 1,500 × $0.03 → Result: $45.
+
+Final answer: **$45/month**.
 
 </details>
 
@@ -900,6 +1374,12 @@ D. 85%
 <details>
 <summary>Answer</summary>
 
-**A — 15%.** True positives: `200 − 170 = 30`. Precision: `30 / 200 = 15%`. This is a realistic illustration of "alert fatigue": at 15% precision, an on-call engineer is wrong (chasing a false alarm) roughly 5 times out of 6.
+**A — 15%.** Alert precision measures what fraction of fired alerts were real (true positive) issues versus noise (false positives) — a core signal of alert-system quality and on-call "alert fatigue."
+
+Formula: `Precision = True positives / Total alerts fired`
+
+Step 1: true positives = 200 − 170 = 30 → Step 2: 30 / 200 = 0.15.
+
+Final answer: **15% precision** — an on-call engineer is wrong, chasing a false alarm, roughly 5 times out of 6 at this precision.
 
 </details>
