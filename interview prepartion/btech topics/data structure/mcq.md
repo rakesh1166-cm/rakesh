@@ -1,4 +1,4 @@
-# Data Structures — MCQ Quiz (Recursion, Stacks)
+# Data Structures — MCQ Quiz (Recursion, Stacks, Sorting, Trees)
 
 > Open this file in **Markdown preview** (`Ctrl+Shift+V` in VS Code) so the answers stay hidden until you click **Answer**.
 
@@ -730,5 +730,703 @@ D. 10
 | **Total** | **10** |
 
 **Formula:** a **reverse-sorted** array is insertion sort's worst case — every key must shift past *all* earlier elements, making exactly `size(size−1)/2` comparisons for a bucket of that size (the same `n(n−1)/2` formula as MCQ 29's quicksort worst case, and MCQ 25's selection sort count). Summing the nonempty buckets: `3 + 6 + 1 = 10`.
+
+</details>
+
+## Binary Trees & BST Fundamentals
+
+**38.** Maximum nodes by height. A binary tree's height is the number of edges on the longest root-to-leaf path (a single node has height 0). What is the **maximum** number of nodes possible in a binary tree of height 3?
+
+A. 7
+B. 8
+C. 15
+D. 16
+
+<details>
+<summary>Answer</summary>
+
+**C — 15.** A binary tree is "full" at every level when it holds the maximum possible nodes: level 0 has `2⁰ = 1` node, level 1 has `2¹ = 2`, ..., level h has `2ʰ` nodes.
+
+**Formula:** maximum nodes for height `h` = `2⁰ + 2¹ + ... + 2ʰ = 2^(h+1) − 1`. For `h = 3`: `2⁴ − 1 = 16 − 1 = 15`.
+
+</details>
+
+**39.** Minimum nodes by height. Using the same height definition, what is the **minimum** number of nodes possible in a binary tree of height 6?
+
+A. 6
+B. 7
+C. 12
+D. 64
+
+<details>
+<summary>Answer</summary>
+
+**B — 7.** The minimum case is a completely **skewed** tree (every node has exactly one child), so each level adds exactly one node.
+
+**Formula:** minimum nodes for height `h` = `h + 1` (one node per level, from level 0 to level h). For `h = 6`: `6 + 1 = 7`.
+
+</details>
+
+**40.** Full binary tree — leaf count. In a **full** binary tree (every node has either 0 or 2 children), there are 15 internal nodes (nodes with 2 children). How many leaf nodes does the tree have?
+
+A. 14
+B. 15
+C. 16
+D. 30
+
+<details>
+<summary>Answer</summary>
+
+**C — 16.**
+
+**Formula:** for any full binary tree, `L = I + 1`, where `L` = number of leaf nodes and `I` = number of internal (2-child) nodes. This follows by induction: adding one internal node (splitting a leaf into two children) always increases both `I` and `L` by exactly... actually it converts 1 leaf into 1 internal node + 2 new leaves, a **net leaf gain of +1** for each **+1** internal node, preserving `L = I + 1`. For `I = 15`: `L = 15 + 1 = 16`.
+
+</details>
+
+**41.** Counting distinct shapes. How many **structurally distinct** binary trees can be formed with 5 nodes (unlabeled, counting only shape)?
+
+A. 32
+B. 42
+C. 120
+D. 16
+
+<details>
+<summary>Answer</summary>
+
+**B — 42.**
+
+**Formula:** the number of distinct binary tree shapes with `n` nodes is the `n`-th **Catalan number**: `Cₙ = (2n)! / ((n+1)! · n!)`. The sequence is `C₀=1, C₁=1, C₂=2, C₃=5, C₄=14, C₅=42, ...`. For `n = 5`: `C₅ = 42`.
+
+</details>
+
+## Tree Traversals
+
+All three traversal questions below use this binary tree:
+
+```
+        1
+      /   \
+     2     3
+    / \   / \
+   4   5 6   7
+```
+
+**42.** What is the **preorder** traversal (root, left, right) of the tree above?
+
+A. 1, 2, 4, 5, 3, 6, 7
+B. 4, 2, 5, 1, 6, 3, 7
+C. 4, 5, 2, 6, 7, 3, 1
+D. 1, 2, 3, 4, 5, 6, 7
+
+<details>
+<summary>Answer</summary>
+
+**A — 1, 2, 4, 5, 3, 6, 7.** Visit root first, then recurse left, then right: `1` → left subtree `(2, 4, 5)` → right subtree `(3, 6, 7)`.
+(Option B is inorder, option C is postorder, option D is level-order — all for the same tree.)
+
+</details>
+
+**43.** What is the **postorder** traversal (left, right, root) of the same tree?
+
+A. 1, 2, 4, 5, 3, 6, 7
+B. 4, 5, 2, 6, 7, 3, 1
+C. 4, 2, 5, 1, 6, 3, 7
+D. 1, 2, 3, 4, 5, 6, 7
+
+<details>
+<summary>Answer</summary>
+
+**B — 4, 5, 2, 6, 7, 3, 1.** Recurse left, then right, then visit root last: left subtree gives `4, 5, 2`, right subtree gives `6, 7, 3`, then the root `1` is visited at the very end.
+
+</details>
+
+**44.** Tree construction. A binary tree has **inorder** traversal `D B E A F C G` and **preorder** traversal `A B D E C F G`. What is its **postorder** traversal?
+
+A. D E B F G C A
+B. D B E F C G A
+C. B D E C F G A
+D. A B D E C F G
+
+<details>
+<summary>Answer</summary>
+
+**A — D E B F G C A.**
+
+**How to solve (standard technique):** the first element of preorder is always the root. Find that root in inorder — everything to its left is the left subtree's inorder, everything to its right is the right subtree's inorder. Recurse.
+
+- Root = `A` (first of preorder). In inorder `D B E | A | F C G`, left subtree inorder = `D B E`, right subtree inorder = `F C G`.
+- Left subtree (3 nodes) takes the next 3 preorder elements: `B D E`. Right subtree takes the rest: `C F G`.
+- Recurse on left: inorder `D B E`, preorder `B D E` → root `B`, left inorder `D`, right inorder `E` → `B` has left child `D`, right child `E`.
+- Recurse on right: inorder `F C G`, preorder `C F G` → root `C`, left inorder `F`, right inorder `G` → `C` has left child `F`, right child `G`.
+
+Reconstructed tree:
+
+```
+          A
+        /   \
+       B     C
+      / \   / \
+     D   E F   G
+```
+
+Postorder (left, right, root) = left subtree's postorder (`D, E, B`) + right subtree's postorder (`F, G, C`) + root (`A`) = **`D E B F G C A`**.
+
+</details>
+
+**45.** Concept check. For a **Binary Search Tree**, which traversal visits the nodes in strictly ascending (sorted) order?
+
+A. Preorder
+B. Inorder
+C. Postorder
+D. Level-order
+
+<details>
+<summary>Answer</summary>
+
+**B — Inorder.** This is the single most-tested BST fact in exams: because a BST keeps every left subtree `<` the node `<` every right subtree, visiting left → node → right (inorder) always produces keys in increasing order. This property is the basis of "validate a BST" and "find the k-th smallest element" problems.
+
+</details>
+
+## BST Operations (Insertion, Deletion, Search)
+
+**46.** Insertion order versus preorder. Keys `50, 30, 70, 20, 40, 60, 80` are inserted **in that order** into an empty BST (no rebalancing). What is the **preorder** traversal of the resulting tree?
+
+A. 20, 30, 40, 50, 60, 70, 80
+B. 50, 30, 20, 40, 70, 60, 80
+C. 50, 70, 30, 80, 60, 40, 20
+D. 20, 40, 30, 60, 80, 70, 50
+
+<details>
+<summary>Answer</summary>
+
+**B — 50, 30, 20, 40, 70, 60, 80.** Tracing each insertion (go left if smaller, right if bigger) builds:
+
+```
+          50
+        /    \
+      30      70
+     /  \    /  \
+   20   40  60   80
+```
+
+**Key insight:** when keys are inserted one by one into an initially empty BST with **no rotations**, the preorder traversal of the final tree always **reproduces the exact insertion order** — because preorder visits each node (in the order it was created as a root of its subtree) before its children, which is exactly the order nodes were inserted. (Option A is the inorder/sorted order; it would be the answer only if the question asked for inorder.)
+
+</details>
+
+**47.** Deletion with two children. Using the same BST from the previous question, delete the root `50` (which has two children) using the **inorder-successor** method (replace it with the smallest key in its right subtree). What value becomes the new root?
+
+A. 40
+B. 60
+C. 70
+D. 80
+
+<details>
+<summary>Answer</summary>
+
+**B — 60.** The inorder successor of `50` is the **leftmost (smallest) node in its right subtree**. The right subtree is rooted at `70`, with left child `60` — so `60` is the smallest value there (it has no further left child). `60` is copied up to replace `50` at the root, and the original `60` leaf is then removed from its old position:
+
+```
+          60
+        /    \
+      30      70
+     /  \        \
+   20   40        80
+```
+
+(Deleting via the **inorder predecessor** instead — the largest key in the left subtree, here `40` — is equally valid and would make `40` the new root; the question specifies the successor method to pin down a single answer.)
+
+</details>
+
+**48.** Worst-case search. What is the worst-case time complexity of searching for a key in a BST with `n` nodes?
+
+A. O(1)
+B. O(log n), always
+C. O(n), in the worst case
+D. O(n log n)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(n).** A BST's search cost is proportional to its **height**, not directly to `n`. If keys are inserted in sorted order (or any order that produces a completely **skewed** tree, degenerating into a linked list), the height becomes `n − 1`, making search O(n) in the worst case. O(log n) only holds when the tree stays **balanced** — which plain BST insertion does **not** guarantee (that guarantee is exactly what AVL/Red-Black trees add).
+
+</details>
+
+## AVL Trees (Balanced BST)
+
+**49.** Rotation identification. Insert `10, 20, 30` (in that order) into an empty **AVL tree**. Which rotation is needed immediately after inserting `30`, and what is the new root?
+
+A. Single Right Rotation; root = 10
+B. Single Left Rotation; root = 20
+C. Left-Right Rotation; root = 20
+D. Right-Left Rotation; root = 30
+
+<details>
+<summary>Answer</summary>
+
+**B — Single Left Rotation; root = 20.** After inserting `10` then `20`, the tree `10 → right child 20` is still balanced (balance factor `−1`, allowed). Inserting `30` as the right child of `20` creates an imbalance at node `10`: its balance factor becomes `−2` (empty left subtree vs. right subtree of height 1). Since the new node was inserted into the **right subtree of the right child** ("RR case"), the fix is a single **left rotation** at `10`, promoting `20` to the root:
+
+```
+  10                    20
+    \                  /  \
+     20      →       10    30
+       \
+        30
+```
+
+</details>
+
+**50.** Balance factor range. In an AVL tree, the balance factor of a node is defined as `height(left subtree) − height(right subtree)`. For the tree to remain valid (AVL-balanced), what values must every node's balance factor be restricted to?
+
+A. 0 only
+B. −1, 0, or +1
+C. −2 to +2
+D. Any integer, as long as it's the same at every node
+
+<details>
+<summary>Answer</summary>
+
+**B — −1, 0, or +1.** This is the **definition** of AVL balance: as soon as an insertion or deletion pushes any node's balance factor to `−2` or `+2`, a rotation (single or double) must be applied to restore it to the `{−1, 0, +1}` range. This guarantees height stays `O(log n)`.
+
+</details>
+
+**51.** Minimum nodes in an AVL tree. The minimum number of nodes in an AVL tree of height `h` follows the recurrence `N(h) = N(h−1) + N(h−2) + 1`, with `N(0) = 1` and `N(−1) = 0`. What is the minimum number of nodes in an AVL tree of height 3?
+
+A. 7
+B. 8
+C. 12
+D. 15
+
+<details>
+<summary>Answer</summary>
+
+**A — 7.**
+
+| h | N(h) | Computation |
+|---|---|---|
+| −1 | 0 | (given) |
+| 0 | 1 | (given) |
+| 1 | 2 | N(0) + N(−1) + 1 = 1 + 0 + 1 |
+| 2 | 4 | N(1) + N(0) + 1 = 2 + 1 + 1 |
+| 3 | 7 | N(2) + N(1) + 1 = 4 + 2 + 1 |
+
+This recurrence is structurally the **Fibonacci recurrence shifted by a constant** — it's exactly what makes an AVL tree's worst-case height provably `O(log n)` (specifically, about `1.44 log₂(n)`), unlike a plain BST which can degrade to `O(n)`.
+
+</details>
+
+## Red-Black Trees
+
+**52.** Which of the following is **NOT** a valid property of a Red-Black tree?
+
+A. Every node is colored either red or black
+B. The root is always black
+C. A red node can have a red child
+D. Every path from a node to its descendant NULL leaves contains the same number of black nodes
+
+<details>
+<summary>Answer</summary>
+
+**C — "A red node can have a red child" is false.** The actual Red-Black property is the opposite: **a red node's children must both be black** (equivalently, no two red nodes can appear consecutively on any path — "no red-red violation"). This property, combined with (D) ("black-height" is uniform on every path), is what bounds the tree's height to at most `2·log₂(n+1)`.
+
+</details>
+
+**53.** Height bound. A Red-Black tree has `n = 15` nodes. Using the standard bound `height ≤ 2·log₂(n + 1)`, what is the maximum possible height?
+
+A. 4
+B. 6
+C. 8
+D. 15
+
+<details>
+<summary>Answer</summary>
+
+**C — 8.** `log₂(n + 1) = log₂(16) = 4`. So `height ≤ 2 × 4 = 8`. This bound comes directly from the Red-Black properties: the **shortest** root-to-leaf path has at least half the black nodes of the **longest** one (since no path can have two reds in a row), which caps the height at roughly double the minimum (`log₂(n+1)`) possible height.
+
+</details>
+
+## Heaps (Min-Heap / Max-Heap / Build-Heap)
+
+**54.** Valid heap check. Which of the following level-order (0-indexed) arrays represents a valid **max-heap**?
+
+A. [50, 30, 40, 10, 20, 35, 25]
+B. [50, 40, 30, 10, 20, 25, 35]
+C. [30, 50, 40, 10, 20, 35, 25]
+D. [50, 30, 40, 45, 20, 35, 25]
+
+<details>
+<summary>Answer</summary>
+
+**A — `[50, 30, 40, 10, 20, 35, 25]`.** Check every parent `i` against its children at `2i+1` and `2i+2`:
+
+| Array | Violation |
+|---|---|
+| A | idx0=50≥30,40; idx1=30≥10,20; idx2=40≥35,25 — **all pass, valid** |
+| B | idx2=30, but child idx6=35 > 30 — **violation** |
+| C | idx0=30, but child idx1=50 > 30 (root isn't the max) — **violation** |
+| D | idx1=30, but child idx3=45 > 30 — **violation** |
+
+A max-heap requires **every** parent to be `≥` both of its children, at every level — one failing pair anywhere invalidates the whole structure.
+
+</details>
+
+**55.** Build-heap complexity. Building a binary heap from an unsorted array of `n` elements, using **bottom-up** heapify (sift-down starting from the last internal node up to the root), takes:
+
+A. O(n log n) — same as n calls to sift-down, each costing O(log n)
+B. O(n) — most nodes are near the bottom and need very few sift-down swaps
+C. O(log n) — independent of n
+D. O(n²) — every node is compared against every other node
+
+<details>
+<summary>Answer</summary>
+
+**B — O(n).** This is a classic exam "trick": naively multiplying "n calls" by "O(log n) per call" overestimates the cost, because most nodes live near the **bottom** of the tree and have a very short distance left to sift down. Precisely: `n/2` nodes (the leaves) do **zero** work, `n/4` nodes sift down at most 1 level, `n/8` at most 2 levels, and so on. Summing `Σ (n / 2^(k+1)) × k` over all levels converges to `O(n)`, **not** `O(n log n)`.
+
+</details>
+
+## Tries (Prefix Trees)
+
+**56.** In a trie (prefix tree) storing a set of strings over a fixed alphabet, what is the time complexity to search for a string of length `L`, **regardless** of how many strings `n` are stored in the trie?
+
+A. O(1)
+B. O(L)
+C. O(log n), where n = number of stored strings
+D. O(n · L)
+
+<details>
+<summary>Answer</summary>
+
+**B — O(L).** A trie search walks down exactly `L` edges (one per character of the search string), following child pointers directly indexed by character — it never needs to compare against other stored strings. This is the key advantage tries have over a hash set or sorted array for prefix-based operations (autocomplete, spell-check): lookup cost depends only on the **query length**, not on how many strings (`n`) are stored.
+
+</details>
+
+## Segment Trees & Fenwick Trees (BIT)
+
+**57.** For an array of `n` elements, a segment tree built for range-sum queries supports both range-query and point-update operations in what time complexity, and what array size is typically allocated for its array-based representation?
+
+A. O(n) per operation; size n
+B. O(log n) per operation; size about 4n
+C. O(√n) per operation; size 2n
+D. O(n log n) per operation; size n²
+
+<details>
+<summary>Answer</summary>
+
+**B — O(log n) per operation; size about 4n.** Both a range-sum **query** and a single-element **update** only need to touch the `O(log n)` nodes on the path(s) from the root down to the relevant leaf/leaves, since the tree has height `O(log n)`. The array-based representation commonly over-allocates `4n` slots (rather than the tight `2n` that applies only when `n` is an exact power of 2) so index arithmetic (`2i`, `2i+1`) never runs out of bounds for arbitrary `n`. A **Fenwick tree (Binary Indexed Tree)** achieves the same `O(log n)` update/query bounds for prefix sums with just `n+1` array slots — more memory-efficient, at the cost of being usable only for operations (like sum) that have an inverse.
+
+</details>
+
+## Asymptotic Notation & Growth Rates
+
+**58.** Which of the following correctly lists these functions in **increasing** order of asymptotic growth rate?
+
+A. log n < n < n log n < n² < 2ⁿ
+B. n < log n < n log n < 2ⁿ < n²
+C. log n < n log n < n < n² < 2ⁿ
+D. 2ⁿ < n² < n log n < n < log n
+
+<details>
+<summary>Answer</summary>
+
+**A — `log n < n < n log n < n² < 2ⁿ`.** This is the standard growth-rate hierarchy every complexity question assumes:
+
+| Rank | Growth | Example algorithm |
+|---|---|---|
+| 1 (slowest) | `log n` | Binary search |
+| 2 | `n` | Linear scan |
+| 3 | `n log n` | Merge sort, quick sort (average) |
+| 4 | `n²` | Bubble/selection/insertion sort |
+| 5 (fastest-growing) | `2ⁿ` | Naive recursive Fibonacci, subset enumeration |
+
+Each option D is exactly this list reversed (decreasing), and B and C scramble the middle terms — a common distractor pattern.
+
+</details>
+
+**59.** Which of the following correctly defines `f(n) = Θ(g(n))`?
+
+A. There exist positive constants `c` and `n₀` such that `f(n) ≤ c·g(n)` for all `n ≥ n₀`
+B. There exist positive constants `c₁, c₂, n₀` such that `c₁·g(n) ≤ f(n) ≤ c₂·g(n)` for all `n ≥ n₀`
+C. There exists a positive constant `c` such that `f(n) ≥ c·g(n)` for all `n ≥ n₀`
+D. `f(n) = g(n)` for all `n`
+
+<details>
+<summary>Answer</summary>
+
+**B.** This is the formal definition of **Big-Theta** (a *tight* bound — `f(n)` is sandwiched between a lower and an upper multiple of `g(n)`). Option A is the definition of **Big-O** (upper bound only); option C is the definition of **Big-Omega** (lower bound only); option D is far too strict (exact equality, not asymptotic). Remembering `Θ = O ∩ Ω` (both bounds must hold) is the fastest way to answer this style of question.
+
+</details>
+
+**60.** What is the tight asymptotic bound for `f(n) = 3n² + 50n log n + 1000`?
+
+A. O(n)
+B. O(n log n)
+C. O(n²)
+D. O(n³)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(n²).** When adding terms of different growth rates, only the **dominant** (fastest-growing) term survives asymptotically — constants and lower-order terms are dropped. Here `n²` grows faster than `n log n`, which grows faster than the constant `1000`, so `f(n) = Θ(n²)`.
+
+</details>
+
+**61.** If an algorithm's running time is `T(n) = 5n³ + 2ⁿ`, what is its tight asymptotic bound?
+
+A. Θ(n³)
+B. Θ(2ⁿ)
+C. Θ(n³ + 2ⁿ)
+D. Θ(n³ · 2ⁿ)
+
+<details>
+<summary>Answer</summary>
+
+**B — Θ(2ⁿ).** Exponential functions **always** eventually outgrow any polynomial, no matter the polynomial's degree or coefficient. So the `2ⁿ` term dominates `5n³` for large `n`, and the tight bound keeps only that dominant term: `Θ(2ⁿ)`. (Option C keeps both terms, which is technically a valid but non-tight/non-simplified bound — exams expect the simplified dominant-term answer.)
+
+</details>
+
+**62.** What are the best-case and worst-case time complexities of **linear search** on an unsorted array of `n` elements, respectively?
+
+A. O(1) best, O(n) worst
+B. O(n) best, O(n) worst
+C. O(1) best, O(log n) worst
+D. O(log n) best, O(n) worst
+
+<details>
+<summary>Answer</summary>
+
+**A — O(1) best, O(n) worst.** Best case: the target is the very **first** element checked → found in one comparison, O(1). Worst case: the target is the **last** element, or not present at all → every one of the `n` elements must be checked, O(n). (There is no way to do better than O(n) worst case without first sorting the array or using an auxiliary structure like a hash set.)
+
+</details>
+
+**63.** For sufficiently large `n`, which grows faster: `n¹⁰⁰` (a fixed-degree polynomial) or `2ⁿ` (exponential)?
+
+A. `n¹⁰⁰` always grows faster, since the exponent 100 is so large
+B. `2ⁿ` eventually overtakes `n¹⁰⁰`, for sufficiently large `n`
+C. They grow at exactly the same asymptotic rate
+D. It depends on the base of the logarithm used
+
+<details>
+<summary>Answer</summary>
+
+**B — `2ⁿ` eventually overtakes `n¹⁰⁰`.** This is a frequently-tested conceptual trap: **any** exponential function `cⁿ` (for `c > 1`) eventually exceeds **any** polynomial function `n^k`, no matter how large the fixed exponent `k` is — it just takes a (possibly astronomically) large `n` for the crossover to happen. Asymptotic analysis cares only about behavior as `n → ∞`, not about which function is larger for small/practical `n`.
+
+</details>
+
+## Loop Complexity Analysis
+
+**64.** What is the time complexity of the following loop?
+
+```
+i = 1
+while i < n:
+    i = i * 2
+```
+
+A. O(n)
+B. O(log n)
+C. O(n log n)
+D. O(√n)
+
+<details>
+<summary>Answer</summary>
+
+**B — O(log n).** Since `i` **doubles** every iteration (`1, 2, 4, 8, 16, ...`), it takes exactly `⌈log₂ n⌉` iterations to reach or exceed `n`. Any loop where the control variable is **multiplied or divided** by a constant factor each iteration (rather than incremented/decremented) runs in O(log n) — this is the same reasoning behind binary search's complexity.
+
+</details>
+
+**65.** What is the time complexity of the following nested loop?
+
+```
+for i in range(n):
+    for j in range(i):
+        print(i, j)
+```
+
+A. O(n)
+B. O(n log n)
+C. O(n²)
+D. O(2ⁿ)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(n²).** The inner loop's bound depends on the outer loop's variable `i`, so the total number of `print` calls is `0 + 1 + 2 + ... + (n−1) = n(n−1)/2`.
+
+**Formula:** `n(n−1)/2 = O(n²)` — dropping the `/2` constant and the lower-order `−n/2` term leaves the dominant `n²` behavior. This "triangular" loop-bound pattern (inner loop depends on outer index) is one of the most common complexity-analysis questions.
+
+</details>
+
+**66.** What is the time complexity of three independent nested loops, each running from `0` to `n−1`?
+
+```
+for i in range(n):
+    for j in range(n):
+        for k in range(n):
+            ...
+```
+
+A. O(n)
+B. O(n²)
+C. O(n³)
+D. O(3n)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(n³).** Each loop runs `n` times **independently** of the others (unlike MCQ 65, where the inner bound depended on the outer index), so the total number of iterations of the innermost statement is `n × n × n = n³`. In general, `k` independent nested loops each running `n` times give O(nᵏ).
+
+</details>
+
+**67.** What is the time complexity of the following loop, where `k` is a fixed constant (does not grow with `n`)?
+
+```
+i = 0
+while i < n:
+    i = i + k
+```
+
+A. O(n)
+B. O(log n)
+C. O(n/k), which is a fundamentally different (smaller) complexity class than O(n)
+D. O(k)
+
+<details>
+<summary>Answer</summary>
+
+**A — O(n).** The loop runs `n/k` times. Since `k` is a **constant** (independent of `n`), `n/k` is just `n` scaled by a constant factor — and Big-O notation **drops constant factors**. So `O(n/k) = O(n)` for any fixed `k`; it is *not* a smaller complexity class (option C is a common misconception — only dividing by a quantity that itself **grows with `n`**, like `i = i + i` or `i = i * 2`, changes the complexity class, as in MCQ 64).
+
+</details>
+
+**68.** A dynamic array starts with capacity 1 and **doubles** its capacity (copying all existing elements) whenever it becomes full. What is the **amortized** time complexity of a single `push_back`, over a sequence of `n` insertions?
+
+A. O(n)
+B. O(log n)
+C. O(1)
+D. O(n²)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(1) amortized.** Individual resizes are expensive (O(k) to copy k elements), but they happen **rarely** — only at insertion counts `1, 2, 4, 8, ..., n` (geometric spacing).
+
+| Resize at insertion # | Elements copied |
+|---|---|
+| 1 | 1 |
+| 2 | 2 |
+| 4 | 4 |
+| 8 | 8 |
+| ... | ... |
+| n/2 | n/2 |
+| **Total copying cost** | `1+2+4+...+n/2 ≈ n` |
+
+Total cost for `n` insertions = `n` (the appends themselves) + `≈ n` (all resize copies, a geometric series summing to about `2n`) = **O(n) total**, so the **average (amortized) cost per insertion** is `O(n)/n = O(1)`. This is the standard justification for why Python's `list.append()` and Java's `ArrayList.add()` are documented as O(1) amortized, not O(n).
+
+</details>
+
+**69.** What is the space complexity (due to the call stack) of computing `factorial(n)` using simple recursion, with no tail-call optimization?
+
+A. O(1)
+B. O(log n)
+C. O(n)
+D. O(n²)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(n).** Each recursive call `factorial(n) → factorial(n−1) → ... → factorial(0)` adds one more stack frame **before** any of them returns, so at the deepest point there are `n + 1` frames alive simultaneously. An **iterative** version of the same function uses only O(1) auxiliary space (a single loop variable and accumulator) — recursion trades extra space for simpler code whenever it isn't optimized into a loop by the compiler/interpreter.
+
+</details>
+
+## Recursive Complexity — Master Theorem
+
+The Master theorem solves recurrences of the form `T(n) = a·T(n/b) + f(n)` by comparing `f(n)` to `n^(log_b a)`:
+
+| Case | Condition | Result |
+|---|---|---|
+| 1 | `f(n) = O(n^(log_b a − ε))` for some `ε > 0` | `T(n) = Θ(n^log_b a)` |
+| 2 | `f(n) = Θ(n^log_b a)` | `T(n) = Θ(n^log_b a · log n)` |
+| 3 | `f(n) = Ω(n^(log_b a + ε))` for some `ε > 0`, plus a regularity condition | `T(n) = Θ(f(n))` |
+
+**70.** Using the Master theorem, what is the time complexity of `T(n) = 2T(n/2) + n`?
+
+A. Θ(n)
+B. Θ(n log n)
+C. Θ(n²)
+D. Θ(log n)
+
+<details>
+<summary>Answer</summary>
+
+**B — Θ(n log n).** Here `a = 2`, `b = 2`, so `n^log_b a = n^log₂2 = n¹ = n`. Since `f(n) = n = Θ(n^log_b a)`, this is **Case 2**, giving `T(n) = Θ(n¹ · log n) = Θ(n log n)`. This is exactly **merge sort's** recurrence: split into 2 halves (`a=2, b=2`), then do O(n) work to merge (`f(n)=n`).
+
+</details>
+
+**71.** What is the time complexity of `T(n) = 4T(n/2) + n`?
+
+A. Θ(n)
+B. Θ(n log n)
+C. Θ(n²)
+D. Θ(n³)
+
+<details>
+<summary>Answer</summary>
+
+**C — Θ(n²).** Here `a = 4`, `b = 2`, so `n^log_b a = n^log₂4 = n²`. Since `f(n) = n` grows **polynomially slower** than `n²` (i.e., `f(n) = O(n^(2−ε))` for `ε=1`), this is **Case 1**, giving `T(n) = Θ(n^log_b a) = Θ(n²)` — the `f(n) = n` work term is asymptotically irrelevant; the recursive branching dominates.
+
+</details>
+
+**72.** What is the time complexity of `T(n) = T(n/2) + 1`?
+
+A. Θ(1)
+B. Θ(log n)
+C. Θ(n)
+D. Θ(n log n)
+
+<details>
+<summary>Answer</summary>
+
+**B — Θ(log n).** Here `a = 1`, `b = 2`, so `n^log_b a = n^log₂1 = n⁰ = 1`. Since `f(n) = 1 = Θ(n^log_b a)`, this is **Case 2**, giving `T(n) = Θ(n⁰ · log n) = Θ(log n)`. This is exactly **binary search's** recurrence: halve the search space (`a=1, b=2`), doing O(1) work per call (`f(n)=1`) to compare and decide which half to recurse into.
+
+</details>
+
+**73.** Which Master theorem case applies when `f(n)` grows polynomially **faster** than `n^log_b a` (i.e., `f(n) = Ω(n^(log_b a + ε))` for some `ε > 0`), and the regularity condition holds?
+
+A. Case 1: `T(n) = Θ(n^log_b a)`
+B. Case 2: `T(n) = Θ(n^log_b a · log n)`
+C. Case 3: `T(n) = Θ(f(n))`
+D. The Master theorem cannot be applied
+
+<details>
+<summary>Answer</summary>
+
+**C — Case 3: `T(n) = Θ(f(n))`.** When the "combine" work `f(n)` at each level **dominates** the cost of the recursive subcalls, the total running time is governed entirely by that top-level work, so `T(n) = Θ(f(n))` — the recursive calls contribute only a lower-order amount by comparison. (The "regularity condition," `a·f(n/b) ≤ c·f(n)` for some `c<1`, is a technical requirement that rules out pathological `f(n)` for which this intuition breaks down — rarely tested in detail, but its name is sometimes asked.)
+
+</details>
+
+## Best / Average / Worst Case & Space Complexity
+
+**74.** What is the **best-case** time complexity of standard insertion sort, when run on an array that is **already sorted**?
+
+A. O(1)
+B. O(n)
+C. O(n log n)
+D. O(n²)
+
+<details>
+<summary>Answer</summary>
+
+**B — O(n).** On an already-sorted array, every key needs exactly **one** comparison against its immediate predecessor (which is never greater), so no shifting ever happens — just `n − 1` comparisons total, giving O(n). This is why insertion sort is called **adaptive**: its running time improves automatically on nearly-sorted input, unlike selection sort, which always makes O(n²) comparisons regardless of input order (see MCQ 25).
+
+</details>
+
+**75.** Which has the better (lower) **auxiliary space** complexity: an iterative loop-based `factorial(n)`, or a recursive one (with no tail-call optimization)?
+
+A. Iterative: O(1); Recursive: O(n), due to the call stack
+B. Both are O(1)
+C. Both are O(n)
+D. Iterative: O(n); Recursive: O(1)
+
+<details>
+<summary>Answer</summary>
+
+**A — Iterative: O(1); Recursive: O(n).** An iterative version keeps just one loop variable and one running product — constant extra space, regardless of `n`. A recursive version (see MCQ 69) builds up `n` stack frames before any multiplication happens, costing O(n) extra space. Both have the **same time complexity** (O(n)) — this question is specifically about the **space** trade-off recursion introduces.
 
 </details>
