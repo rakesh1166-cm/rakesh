@@ -2184,3 +2184,265 @@ D. 4
 **C — 2.** The 4-Queens problem has exactly **2** solutions (one being the mirror image of the other): queens at columns `(2, 4, 1, 3)` and `(3, 1, 4, 2)` for rows `1–4`. This small case is the standard example used to introduce backtracking's structure: try placing a queen in each row, **prune** (backtrack) immediately whenever a placement conflicts with an already-placed queen, and only continue deeper when no conflict exists — far more efficient than generating and checking all `4⁴ = 256` raw placements (or even all `4! = 24` one-queen-per-row-and-column arrangements) one by one. (By contrast, the frequently-cited 8-Queens problem has **92** total solutions.)
 
 </details>
+
+## Queues
+
+**122.** Circular queue — rear index. A circular queue has capacity 5 (indices `0`–`4`). Currently `front = 2`, `rear = 4`. After one more successful `enqueue`, what is the new `rear` index?
+
+A. 0
+B. 1
+C. 4
+D. 5
+
+<details>
+<summary>Answer</summary>
+
+**A — 0.**
+
+**Formula:** `rear = (rear + 1) mod capacity`. Here: `(4 + 1) mod 5 = 5 mod 5 = 0`. This **wraparound** via the modulo operation is exactly what makes a circular queue "circular" — once `rear` reaches the last index, the next enqueue wraps it back to index `0` (reusing slots freed by earlier dequeues), instead of reporting a premature overflow the way a simple linear array-queue would (see MCQ 124).
+
+</details>
+
+**123.** Circular queue — full condition. A circular queue has capacity `n = 6`, using the common convention "full when `(rear + 1) mod n == front`" (this convention sacrifices one slot to distinguish full from empty). If `front = 3`, what must `rear` equal for the queue to be considered full?
+
+A. 1
+B. 2
+C. 3
+D. 4
+
+<details>
+<summary>Answer</summary>
+
+**B — 2.**
+
+**Formula:** full ⟺ `(rear + 1) mod n = front` ⟺ `rear = (front − 1 + n) mod n`. Here: `(3 − 1 + 6) mod 6 = 8 mod 6 = 2`. With this convention, the queue can hold at most `n − 1 = 5` elements at once (one slot is deliberately left empty) — the price paid for being able to tell "full" and "empty" apart using only `front`/`rear`, without a separate element-count variable.
+
+</details>
+
+**124.** Array-based (non-circular) linear queue. `front = 2`, `rear = 5` in a linear array-queue of capacity 8 (indices `0`–`7`, no wraparound). How many elements are currently held, and how many more successful enqueues are possible before the queue reports "full" — even though earlier dequeues may have freed up low-indexed slots?
+
+A. 4 elements; 2 more enqueues possible
+B. 4 elements; 5 more enqueues possible
+C. 3 elements; 3 more enqueues possible
+D. 6 elements; 1 more enqueue possible
+
+<details>
+<summary>Answer</summary>
+
+**A — 4 elements; 2 more enqueues possible.** Elements held = `rear − front + 1 = 5 − 2 + 1 = 4`. Since this queue does **not** wrap around, `rear` can only advance up to index `7` (the last valid slot): that's `7 − 5 = 2` more successful enqueues (filling indices `6` and `7`). After that, `rear` would need index `8` — out of bounds — so the queue reports **overflow**, even though indices `0` and `1` are sitting completely free. This exact "wasted space" problem is the textbook motivation for the **circular queue** (MCQ 122–123), which reclaims those freed front slots instead of abandoning them.
+
+</details>
+
+**125.** Deque trace. Starting from an empty deque, perform: `insertRear(10)`, `insertRear(20)`, `insertFront(5)`, `insertRear(30)`, `deleteFront()`, `insertFront(1)`. What is the final deque content, from front to rear?
+
+A. [1, 10, 20, 30]
+B. [10, 20, 30, 1]
+C. [1, 5, 10, 20, 30]
+D. [5, 10, 20, 30]
+
+<details>
+<summary>Answer</summary>
+
+**A — `[1, 10, 20, 30]`.**
+
+| Operation | Deque (front → rear) |
+|---|---|
+| Start | `[]` |
+| `insertRear(10)` | `[10]` |
+| `insertRear(20)` | `[10, 20]` |
+| `insertFront(5)` | `[5, 10, 20]` |
+| `insertRear(30)` | `[5, 10, 20, 30]` |
+| `deleteFront()` (removes `5`) | `[10, 20, 30]` |
+| `insertFront(1)` | `[1, 10, 20, 30]` |
+
+A **deque** (double-ended queue) uniquely supports O(1) insertion/deletion at **both** ends — generalizing both a stack (using only one end) and a queue (using `insertRear`/`deleteFront`).
+
+</details>
+
+**126.** Priority queue extraction order. Elements with priorities `5, 1, 8, 3, 9` are inserted one by one into a **min-priority-queue** (min-heap, lower value = higher priority). What is the order in which `extract-min` would return them?
+
+A. 5, 1, 8, 3, 9 (insertion order)
+B. 1, 3, 5, 8, 9
+C. 9, 8, 5, 3, 1
+D. 1, 5, 3, 8, 9
+
+<details>
+<summary>Answer</summary>
+
+**B — 1, 3, 5, 8, 9.** Regardless of insertion order, a min-priority-queue's `extract-min` always returns the **currently smallest** remaining element — so repeated extraction naturally produces the values in **ascending sorted order**. (This is exactly how **heap sort** works: push everything into a heap, then repeatedly extract the min/max — see the Heap Sort section earlier in this file.)
+
+</details>
+
+**127.** BFS "frontier" size. A BFS traversal from a source discovers `1` node at distance `0`, `3` nodes at distance `1`, `5` nodes at distance `2`, and `2` nodes at distance `3`. What is the size of the **widest** BFS frontier (the largest number of nodes found at any single distance/level)?
+
+A. 1
+B. 3
+C. 5
+D. 11 (the sum of all levels)
+
+<details>
+<summary>Answer</summary>
+
+**C — 5.** The widest frontier is simply the **maximum** count across all levels: `max(1, 3, 5, 2) = 5` (occurring at distance 2). This matters practically because a BFS queue's peak size roughly tracks the widest frontier it must hold while transitioning between levels — a graph that "fans out" heavily at some level (like a near-complete bipartite structure) needs correspondingly more queue memory at that point, even though the total node count (option D, `11`) is irrelevant to this peak.
+
+</details>
+
+**128.** Round Robin scheduling. Processes `P1, P2, P3` (burst times `4, 3, 5` respectively, all arriving at time `0`) are scheduled with **Round Robin**, quantum `= 2`, using a FIFO circular ready queue initially ordered `P1, P2, P3`. At what time does `P2` complete?
+
+A. 6
+B. 8
+C. 9
+D. 11
+
+<details>
+<summary>Answer</summary>
+
+**C — 9.**
+
+| Time slice | Runs | Remaining burst after slice | Ready queue after |
+|---|---|---|---|
+| 0–2 | P1 (4 → 2) | P1:2 | P2, P3, P1 |
+| 2–4 | P2 (3 → 1) | P2:1 | P3, P1, P2 |
+| 4–6 | P3 (5 → 3) | P3:3 | P1, P2, P3 |
+| 6–8 | P1 (2 → 0) | **P1 completes at t=8** | P2, P3 |
+| 8–9 | P2 (1 → 0) | **P2 completes at t=9** | P3 |
+| 9–11 | P3 (3 → 1) | P3:1 | P3 |
+| 11–12 | P3 (1 → 0) | **P3 completes at t=12** | — |
+
+Round Robin cycles through the ready queue (itself commonly implemented as a **circular queue** — hence this topic's link to Queues), giving each process at most `quantum = 2` time units per turn before rotating to the next. `P2` only needed one more unit (`1`) in its second turn, finishing at `t = 9`.
+
+</details>
+
+## Searching Algorithms
+
+**129.** Binary search trace. Searching for `target = 23` in the sorted array `[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]` (0-indexed, 10 elements), using `mid = (low + high) // 2`, how many comparisons does it take to find `23`?
+
+A. 2
+B. 3
+C. 4
+D. 5
+
+<details>
+<summary>Answer</summary>
+
+**B — 3.**
+
+| Comparison | low | high | mid | arr[mid] | vs. 23 | Action |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 9 | 4 | 16 | 16 < 23 | search right: low = 5 |
+| 2 | 5 | 9 | 7 | 56 | 56 > 23 | search left: high = 6 |
+| 3 | 5 | 6 | 5 | 23 | **match!** | found at index 5 |
+
+Each comparison **halves** the remaining search space, which is why binary search reaches a 10-element array's answer in just 3–4 comparisons instead of up to 10 for linear search.
+
+</details>
+
+**130.** Binary search — worst case. What is the maximum number of comparisons binary search ever needs on a sorted array of `1000` elements?
+
+A. 9
+B. 10
+C. 11
+D. 1000
+
+<details>
+<summary>Answer</summary>
+
+**B — 10.**
+
+**Formula:** worst-case comparisons `= ⌊log₂ n⌋ + 1` (equivalently `⌈log₂(n+1)⌉`). For `n = 1000`: `log₂(1000) ≈ 9.97`, so `⌊9.97⌋ + 1 = 9 + 1 = 10`. Each comparison can only eliminate **half** the remaining candidates, so the search space shrinks `1000 → 500 → 250 → ... → 1`, taking exactly `⌈log₂ 1000⌉ = 10` halvings in the worst case.
+
+</details>
+
+**131.** First/last occurrence. In the array `[2, 4, 4, 4, 4, 8, 8, 10]` (0-indexed, 8 elements), using the binary-search variants for first and last occurrence of `4`, what are the resulting indices `(first, last)`?
+
+A. (1, 3)
+B. (1, 4)
+C. (2, 4)
+D. (0, 4)
+
+<details>
+<summary>Answer</summary>
+
+**B — (1, 4).** The array is `index: 0=2, 1=4, 2=4, 3=4, 4=4, 5=8, 6=8, 7=10` — so `4` occupies indices `1` through `4`. The "first occurrence" binary search variant, upon finding a match, keeps searching the **left** half (`high = mid − 1`) to check for an even earlier match; the "last occurrence" variant keeps searching the **right** half (`low = mid + 1`) instead — both still run in O(log n), just with one extra direction of continued search after a match, rather than stopping immediately.
+
+</details>
+
+**132.** Search in a rotated sorted array. The sorted array `[1,2,3,4,5,6,7]` is rotated to become `[4,5,6,7,1,2,3]`. Using the modified binary search for rotated arrays, at which index (0-indexed) is `target = 6` found?
+
+A. 1
+B. 2
+C. 3
+D. 4
+
+<details>
+<summary>Answer</summary>
+
+**B — index 2.**
+
+| Step | low | high | mid | arr[mid] | Which half is sorted? | Is 6 in that sorted half's range? | Action |
+|---|---|---|---|---|---|---|---|
+| 1 | 0 | 6 | 3 | 7 | left `[4..7]` sorted (`arr[0]=4 ≤ arr[3]=7`) | `4 ≤ 6 < 7` → yes | search left: high = 2 |
+| 2 | 0 | 2 | 1 | 5 | left `[4,5]` sorted | `4 ≤ 6`? yes, but `6 ≤ 5`? no → not in range | search right: low = 2 |
+| 3 | 2 | 2 | 2 | 6 | — | **match!** | found at index 2 |
+
+At each step, the algorithm first figures out **which half is contiguous/sorted** (comparing `arr[low]` to `arr[mid]`), then checks whether the target falls within that sorted half's value range — if yes, recurse there; if no, it must be in the other (rotated) half. This keeps the search at O(log n) despite the rotation.
+
+</details>
+
+**133.** Finding the rotation point. The sorted array `[1,2,3,4,5,6,7]` was rotated to produce `[5,6,7,1,2,3,4]`. What is the index of the minimum element (equivalently, how many positions was the array left-rotated by)?
+
+A. 2
+B. 3
+C. 4
+D. 5
+
+<details>
+<summary>Answer</summary>
+
+**B — index 3.** The minimum element (`1`) sits at index `3` in `[5,6,7,1,2,3,4]` — meaning the original array was left-rotated by exactly 3 positions. This is found via a binary-search variant too: at each step, compare `arr[mid]` to `arr[high]`; if `arr[mid] > arr[high]`, the minimum must be in the right half (`low = mid + 1`); otherwise it's in the left half including `mid` (`high = mid`) — converging on the single "dip" point in O(log n), without ever needing a linear O(n) scan.
+
+</details>
+
+**134.** Searching a row-and-column sorted matrix. In a matrix where every **row** is sorted left-to-right and every **column** is sorted top-to-bottom, the standard O(m+n) "staircase search" starts at which corner, and moves in which directions?
+
+A. Starts top-left; moves right if the target is larger, down if smaller
+B. Starts top-right; moves left if the target is smaller, down if the target is larger
+C. Starts bottom-left; moves up if smaller, right if larger
+D. No shortcut exists; every element must be checked
+
+<details>
+<summary>Answer</summary>
+
+**B — starts top-right; moves left if smaller, down if larger.** The top-right corner is the only cell where moving in **one** direction strictly decreases values (left) and moving in the **other** strictly increases them (down) — making every comparison eliminate either a whole row or a whole column. Example, searching for `target = 8`:
+
+```
+ 1   4   7  [11]  ← start top-right: 11 > 8 → move left
+ 2   5  [8]  12   ← row1,col2: 8 = 8 → found!
+ 3   6   9   16
+10  13  14   17
+```
+
+`11 > 8` → move left to `7`; `7 < 8` → move down to `8` → **match**, in just 3 comparisons (versus checking all 16 cells individually). Each comparison discards an entire row or column, giving O(m + n) total — far better than a brute-force O(m × n) scan.
+
+</details>
+
+**135.** Sort-then-search trade-off. An array has `n = 1000` elements, and you must run `q = 100` search queries on it. Compare: (i) sort once — O(n log n) — then do `q` binary searches at O(log n) each, versus (ii) skip sorting and do all `q` searches via linear search at O(n) each. Using `log₂(1000) ≈ 10`, which approach does fewer total elementary operations, and by roughly what factor?
+
+A. Linear search directly is faster, by about 9×
+B. Sort-then-binary-search is faster, by roughly 9×
+C. Both approaches take almost exactly the same number of operations
+D. Linear search is always faster, regardless of how large `q` is
+
+<details>
+<summary>Answer</summary>
+
+**B — sort-then-search wins by roughly 9×.**
+
+| Approach | Formula | Computation |
+|---|---|---|
+| (i) Sort once + q binary searches | `n log n + q · log n` | `1000×10 + 100×10 = 10,000 + 1,000 = 11,000` |
+| (ii) q linear searches, unsorted | `q · n` | `100 × 1000 = 100,000` |
+
+Ratio: `100,000 / 11,000 ≈ 9.1×` fewer operations for approach (i). **General rule:** paying a one-time `O(n log n)` sorting cost is worth it whenever the array will be searched **many** times afterward (`q` large) — the larger `q` grows, the more the fixed sorting cost is "amortized away," while repeated linear search keeps paying its full `O(n)` cost on every single query with no such discount.
+
+</details>
