@@ -1,0 +1,80 @@
+================================================================================
+THEORY OF COMPUTATION, COMPILERS AND ARCHITECTURE - SYLLABUS
+================================================================================
+
+Module 1: Automata theory - finite automata
+  - Deterministic Finite Automata (DFA) and Non-deterministic Finite
+    Automata (NFA)
+  - NFA to DFA conversion (subset construction)
+  - Minimization of DFA
+  - Regular expressions and their equivalence to finite automata
+
+Module 2: Regular languages
+  - Regular grammars
+  - Closure properties of regular languages
+  - Pumping lemma for regular languages
+  - Applications: lexical analysis, pattern matching
+
+Module 3: Context-free languages
+  - Context-Free Grammars (CFGs): derivations, parse trees
+  - Ambiguity in grammars
+  - Chomsky Normal Form and Greibach Normal Form (overview)
+  - Pushdown Automata (PDA) and their equivalence to CFGs
+  - Pumping lemma for context-free languages
+
+Module 4: Turing machines and decidability
+  - Turing machine model and variations (overview)
+  - Church-Turing thesis
+  - Decidability and undecidability (halting problem)
+  - Recursive and recursively enumerable languages
+  - Reducibility between problems
+
+Module 5: Complexity theory (linked to Algorithm Complexity syllabus)
+  - Chomsky hierarchy of languages
+  - P versus NP (conceptual overview)
+  - Relationship between automata theory and compiler design
+
+Module 6: Compiler design - lexical and syntax analysis
+  - Phases of a compiler: lexical, syntax, semantic analysis,
+    intermediate code generation, optimization, code generation
+  - Lexical analysis: tokens, lexemes, and the role of finite automata
+  - Syntax analysis: top-down parsing (recursive descent, LL(1)) and
+    bottom-up parsing (LR, SLR, LALR) overview
+
+Module 7: Compiler design - semantic analysis and intermediate code
+  - Syntax-directed translation
+  - Symbol tables
+  - Type checking
+  - Intermediate representations: three-address code, syntax trees
+
+Module 8: Compiler design - optimization and code generation
+  - Basic blocks and control flow graphs
+  - Common code optimization techniques (constant folding, dead code
+    elimination, loop optimization, overview)
+  - Target code generation
+  - Register allocation (overview)
+
+Module 9: Computer organization basics
+  - Von Neumann architecture
+  - CPU components: ALU, control unit, registers
+  - Instruction cycle: fetch, decode, execute
+  - Instruction formats and addressing modes
+
+Module 10: Pipelining and performance
+  - Instruction pipelining: stages and hazards (structural, data,
+    control)
+  - Pipeline hazard resolution techniques (forwarding, stalling,
+    branch prediction overview)
+  - Superscalar and out-of-order execution (conceptual overview)
+
+Module 11: Memory hierarchy and I/O
+  - Cache memory: mapping techniques, replacement policies
+  - Main memory organization
+  - Secondary storage basics
+  - I/O interfacing and interrupt-driven I/O (overview)
+
+Module 12: Instruction Set Architecture (ISA)
+  - RISC versus CISC architectures
+  - Instruction set design trade-offs
+  - Assembly language basics (conceptual, for understanding compiler
+    code generation output)

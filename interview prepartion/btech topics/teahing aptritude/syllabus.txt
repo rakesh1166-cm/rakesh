@@ -1,0 +1,60 @@
+================================================================================
+TEACHING APTITUDE - SYLLABUS
+================================================================================
+
+Module 1: Teaching: concept and objectives
+  - Concept, nature, and characteristics of teaching
+  - Teaching as a profession
+  - Objectives and levels of teaching (memory, understanding, reflective)
+  - Teacher characteristics and professional ethics
+
+Module 2: Learner characteristics
+  - Individual differences among learners
+  - Cognitive, affective, and psychomotor domains
+  - Factors affecting learning: motivation, environment, readiness
+  - Theories of learning (overview: behaviorism, constructivism)
+
+Module 3: Factors affecting teaching
+  - Teacher-related factors
+  - Learner-related factors
+  - Support material and infrastructure
+  - Institutional and environmental factors
+
+Module 4: Methods of teaching
+  - Teacher-centered versus learner-centered methods
+  - Lecture method, discussion method, demonstration method
+  - Modern methods: flipped classroom, project-based learning,
+    collaborative learning
+  - Choosing an appropriate method based on context
+
+Module 5: Teaching aids and ICT in education
+  - Traditional teaching aids (blackboard, charts, models)
+  - ICT tools: LMS platforms, MOOCs, digital whiteboards
+  - Advantages and limitations of ICT-based teaching
+  - Blended learning approaches
+
+Module 6: Evaluation systems
+  - Formative versus summative evaluation
+  - Objective, subjective, and practical evaluation types
+  - Characteristics of a good evaluation tool (validity, reliability,
+    objectivity)
+  - Continuous and Comprehensive Evaluation (CCE), overview
+
+Module 7: Classroom management and communication
+  - Principles of effective classroom management
+  - Communication: verbal and non-verbal
+  - Barriers to effective communication and how to overcome them
+  - Handling diverse classrooms (inclusive education, overview)
+
+Module 8: Higher education system (India-focused, overview)
+  - Structure of higher education (UG, PG, doctoral levels)
+  - Role of regulatory bodies (UGC, AICTE, NAAC, NBA) at a conceptual
+    level
+  - National Education Policy (NEP) highlights relevant to teaching
+
+Module 9: Research aptitude (foundational overview)
+  - Meaning, types, and objectives of research
+  - Steps of research
+  - Thesis/dissertation writing basics
+  - This links directly to the "Allied Topics, Teaching and Research"
+    syllabus for deeper research-methodology coverage

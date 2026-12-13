@@ -1,0 +1,64 @@
+================================================================================
+MATHS FOR AI, ML AND DATA SCIENCE - SYLLABUS
+================================================================================
+
+Module 1: Linear algebra foundations
+  - Scalars, vectors, matrices, tensors
+  - Matrix operations: addition, multiplication, transpose, inverse
+  - Rank, determinant, and trace of a matrix
+  - Vector spaces, basis, and dimension
+
+Module 2: Linear algebra for ML
+  - Eigenvalues and eigenvectors
+  - Singular Value Decomposition (SVD)
+  - Principal Component Analysis (PCA) derivation using eigen/SVD
+  - Norms (L1, L2, Frobenius) and their use in regularization
+
+Module 3: Calculus for optimization
+  - Derivatives, partial derivatives, and gradients
+  - Chain rule (basis for backpropagation)
+  - Jacobian and Hessian matrices (conceptual)
+  - Convex versus non-convex functions
+
+Module 4: Optimization techniques
+  - Gradient descent and its variants
+  - Constrained optimization and Lagrange multipliers (conceptual)
+  - Convex optimization basics
+  - Local minima, saddle points, and global minima in non-convex
+    landscapes
+
+Module 5: Probability theory
+  - Random variables, probability distributions (discrete and
+    continuous)
+  - Joint, marginal, and conditional probability
+  - Bayes' theorem and its applications
+  - Expectation, variance, covariance, correlation
+
+Module 6: Statistics for data science
+  - Descriptive statistics (mean, median, mode, variance)
+  - Sampling distributions and the Central Limit Theorem
+  - Hypothesis testing: null/alternate hypothesis, p-values, Type I/II
+    errors
+  - Confidence intervals
+
+Module 7: Information theory basics
+  - Entropy and information gain
+  - Cross-entropy and KL divergence
+  - Relevance to loss functions (cross-entropy loss) and decision trees
+
+Module 8: Discrete mathematics for computer science
+  - Set theory, relations, and functions
+  - Combinatorics: permutations and combinations
+  - Graph theory basics (relevant to algorithms and networks)
+  - Propositional and predicate logic
+
+Module 9: Linear algebra and probability in deep learning
+  - Matrix calculus for backpropagation
+  - Probabilistic interpretation of loss functions (MLE, MAP)
+  - Softmax as a probability distribution
+  - Regularization as a Bayesian prior (conceptual link)
+
+Module 10: Applied mathematical problem solving
+  - Translating a real-world ML problem into a mathematical formulation
+  - Common interview questions combining probability, linear algebra,
+    and optimization

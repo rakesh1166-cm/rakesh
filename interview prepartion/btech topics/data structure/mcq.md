@@ -1430,3 +1430,275 @@ D. Iterative: O(n); Recursive: O(1)
 **A — Iterative: O(1); Recursive: O(n).** An iterative version keeps just one loop variable and one running product — constant extra space, regardless of `n`. A recursive version (see MCQ 69) builds up `n` stack frames before any multiplication happens, costing O(n) extra space. Both have the **same time complexity** (O(n)) — this question is specifically about the **space** trade-off recursion introduces.
 
 </details>
+
+## Linked List Fundamentals (Singly / Doubly / Circular)
+
+**76.** What is the worst-case time complexity of accessing an arbitrary element (by index) in a singly linked list of `n` nodes?
+
+A. O(1), same as an array
+B. O(log n)
+C. O(n), since there is no random access — you must traverse from the head
+D. O(n²)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(n).** Unlike an array, a linked list has no direct indexing: reaching the `k`-th node requires following `next` pointers one at a time, starting from the head. In the worst case (`k` near the end), this costs O(n) — the single biggest practical trade-off a linked list makes against arrays (see MCQ 92).
+
+</details>
+
+**77.** In a **doubly** linked list, each node additionally stores a pointer to:
+
+A. The head node only
+B. The previous node, in addition to the next node
+C. A random other node (skip-list style)
+D. The tail node only
+
+<details>
+<summary>Answer</summary>
+
+**B — The previous node.** This extra `prev` pointer is what lets a doubly linked list be traversed in **both directions** and lets a node be deleted in O(1) given only a reference to it (no need to search for its predecessor, unlike in a singly linked list) — at the cost of one extra pointer's worth of memory per node.
+
+</details>
+
+**78.** In a **circular** singly linked list, what does the `next` pointer of the LAST node point to?
+
+A. NULL, same as a regular (non-circular) singly linked list
+B. The head (first) node
+C. Itself
+D. The second-to-last node
+
+<details>
+<summary>Answer</summary>
+
+**B — The head node.** This is exactly what makes it "circular": there is no NULL terminator, so traversal can loop back to the start indefinitely — useful for things like round-robin CPU scheduling or a circular playlist, where processing needs to continuously cycle back to the first element.
+
+</details>
+
+**79.** Which type of linked list lets you reach the head node again starting a traversal from **any** node, without ever hitting NULL?
+
+A. Singly linked list (non-circular)
+B. Doubly linked list (non-circular)
+C. Circular linked list (singly or doubly)
+D. None of these
+
+<details>
+<summary>Answer</summary>
+
+**C — Circular linked list.** Because the last node's `next` wraps back to the head (and, in a circular doubly linked list, the head's `prev` wraps back to the tail), repeatedly following `next` from **any** starting node eventually cycles back through the whole list and returns to that same node — there's no NULL to stop at.
+
+</details>
+
+## Insertion, Deletion & Traversal
+
+**80.** You already hold a reference to node `p` in a singly linked list. What is the time complexity to insert a new node immediately **after** `p`?
+
+A. O(1)
+B. O(n)
+C. O(log n)
+D. O(n²)
+
+<details>
+<summary>Answer</summary>
+
+**A — O(1).** Since you already have `p`, inserting after it needs only: `new_node.next = p.next`, then `p.next = new_node` — two pointer assignments, no traversal required. This is precisely why linked lists are preferred over arrays when insertions happen at a known, already-referenced position (see MCQ 91).
+
+</details>
+
+**81.** You are given only a reference to node `p` in a singly linked list (NOT a reference to its previous node), and `p` is not the last node. How can you still effectively "delete" `p` in O(1) time?
+
+A. Traverse from the head to find the previous node first — this is unavoidable, no shortcut exists
+B. Copy the data from `p.next` into `p`, then delete the node `p.next` instead (bypassing it) — this makes `p` effectively hold the next node's value
+C. Set `p = NULL` directly
+D. This is never possible in a singly linked list
+
+<details>
+<summary>Answer</summary>
+
+**B — Copy `p.next`'s data into `p`, then delete `p.next`.** This classic trick works because you don't actually need to remove the literal node `p` — you just need the **value** at position `p` to disappear from the sequence. Overwriting `p`'s data with its successor's data, then unlinking the (now-duplicate) successor node, achieves exactly that in O(1), with no traversal. (It fails only if `p` is the **last** node, since there's no `p.next` to copy from — in that case, O(n) traversal from the head is genuinely unavoidable.)
+
+</details>
+
+**82.** What is the time complexity to insert a new node at the **head** of a singly linked list?
+
+A. O(1)
+B. O(n)
+C. O(log n)
+D. Depends on the list's current length
+
+<details>
+<summary>Answer</summary>
+
+**A — O(1).** `new_node.next = head`, then `head = new_node` — two constant-time pointer updates, regardless of how many nodes already exist. This is another classic linked-list advantage over a plain array, where inserting at the front requires shifting every existing element (O(n)).
+
+</details>
+
+**83.** What is the time complexity to insert a new node at the **tail** of a singly linked list that does **NOT** maintain a separate `tail` pointer?
+
+A. O(1)
+B. O(n), because you must traverse the entire list to find the last node
+C. O(log n)
+D. O(n²)
+
+<details>
+<summary>Answer</summary>
+
+**B — O(n).** Without a cached `tail` reference, the only way to find the last node is to walk `next` pointers all the way from the head until you hit NULL — an O(n) traversal. **This is exactly why most practical linked-list implementations maintain a separate `tail` pointer**, updated on every insertion/deletion: doing so brings tail-insertion back down to O(1), at the minor cost of keeping that extra pointer in sync.
+
+</details>
+
+## Linked List Reversal
+
+**84.** What is the time and space complexity of **iteratively** reversing a singly linked list of `n` nodes (using three pointers: `prev`, `curr`, `next`)?
+
+A. O(n) time, O(1) space
+B. O(n) time, O(n) space
+C. O(n²) time, O(1) space
+D. O(log n) time, O(1) space
+
+<details>
+<summary>Answer</summary>
+
+**A — O(n) time, O(1) space.** Each node is visited exactly once to flip its `next` pointer (O(n) time), and only three pointer variables are used throughout, regardless of list length (O(1) auxiliary space) — no extra array, stack, or recursion is needed.
+
+</details>
+
+**85.** What is the space complexity of reversing a singly linked list **recursively** (not iteratively)?
+
+A. O(1)
+B. O(n), due to the recursive call stack
+C. O(log n)
+D. O(n²)
+
+<details>
+<summary>Answer</summary>
+
+**B — O(n).** Just like recursive `factorial` (MCQ 69), a recursive reversal makes one call per node before any of them returns, building up `n` stack frames at the deepest point. This is a direct, frequently-tested trade-off: recursive reversal is arguably more elegant to write, but the iterative version (MCQ 84) is strictly better on space.
+
+</details>
+
+**86.** The singly linked list `1 → 2 → 3 → 4 → 5 → NULL` is reversed iteratively using the standard `prev`/`curr`/`next` algorithm. What is the resulting list?
+
+A. 5 → 4 → 3 → 2 → 1 → NULL
+B. 1 → 2 → 3 → 4 → 5 → NULL (unchanged)
+C. 5 → 3 → 1 → 2 → 4 → NULL
+D. NULL (the list is destroyed)
+
+<details>
+<summary>Answer</summary>
+
+**A — `5 → 4 → 3 → 2 → 1 → NULL`.**
+
+| Step | `curr` (before) | Action | Reversed portion so far |
+|---|---|---|---|
+| 1 | 1 | save `next=2`; `1.next = prev(NULL)`; `prev=1`; `curr=2` | `1 → NULL` |
+| 2 | 2 | save `next=3`; `2.next = prev(1)`; `prev=2`; `curr=3` | `2 → 1 → NULL` |
+| 3 | 3 | save `next=4`; `3.next = prev(2)`; `prev=3`; `curr=4` | `3 → 2 → 1 → NULL` |
+| 4 | 4 | save `next=5`; `4.next = prev(3)`; `prev=4`; `curr=5` | `4 → 3 → 2 → 1 → NULL` |
+| 5 | 5 | save `next=NULL`; `5.next = prev(4)`; `prev=5`; `curr=NULL` → loop ends | `5 → 4 → 3 → 2 → 1 → NULL` |
+
+The loop exits once `curr` becomes `NULL`; `prev` (now `5`) is returned as the new head.
+
+</details>
+
+## Fast & Slow Pointer Technique
+
+**87.** In Floyd's cycle detection algorithm ("tortoise and hare"), the slow pointer moves 1 step and the fast pointer moves 2 steps per iteration, both starting at the head. If the list **contains a cycle**, what is guaranteed?
+
+A. The fast pointer will reach NULL before the slow pointer
+B. The fast and slow pointers will eventually meet at some node inside the cycle
+C. The two pointers will never meet, which is how you confirm a cycle exists
+D. The slow pointer will always reach the cycle's start node first
+
+<details>
+<summary>Answer</summary>
+
+**B — They will eventually meet inside the cycle.** Once both pointers have entered the cycle, the fast pointer gains on the slow pointer by 1 net step every iteration (relative speed difference). Since the cycle has finite length, this gap must eventually hit exactly `0 mod cycle_length` — guaranteeing a meeting. (If there's **no** cycle, the fast pointer instead reaches NULL first, which is how the algorithm reports "no cycle.")
+
+</details>
+
+**88.** What is the standard technique to find the **middle** node of a singly linked list in a single pass, without first counting the list's length?
+
+A. Use two pointers, both starting at the head, moving at the same speed
+B. Use a slow pointer (1 step) and a fast pointer (2 steps); when the fast pointer reaches the end, the slow pointer is at the middle
+C. Reverse the list first, then take its new head
+D. Push every node onto a stack, then access the middle by index
+
+<details>
+<summary>Answer</summary>
+
+**B — Slow/fast pointers, 1 step vs. 2 steps.** By the time the fast pointer (moving twice as fast) reaches the end of the list, the slow pointer has covered exactly half the distance — landing it on the middle node, in a **single pass** and O(1) extra space. (Option D also works, but needs O(n) extra space for the stack — strictly worse than the two-pointer technique.)
+
+</details>
+
+**89.** What is the time and space complexity of Floyd's cycle detection algorithm on a linked list with `n` nodes?
+
+A. O(n) time, O(n) space
+B. O(n) time, O(1) space
+C. O(n²) time, O(1) space
+D. O(log n) time, O(1) space
+
+<details>
+<summary>Answer</summary>
+
+**B — O(n) time, O(1) space.** The meeting (if a cycle exists) happens within at most one full traversal of the list/cycle, giving O(n) time, while only two pointer variables are used — O(1) space. This is the key advantage Floyd's algorithm has over the "obvious" alternative of storing every visited node in a hash set (which also works, in O(n) time, but costs O(n) **extra space**).
+
+</details>
+
+**90.** A linked list has a cycle. Slow and fast pointers (1 step vs. 2 steps per iteration) meet at some node inside the cycle. How do you then find the **exact starting node** of the cycle?
+
+A. It's impossible to find the exact start node without extra memory
+B. Reset one pointer to the head; keep the other at the meeting point. Move both pointers 1 step at a time — they will meet exactly at the cycle's start node
+C. The meeting point found in phase one IS always the start of the cycle
+D. Count the total number of nodes visited so far and divide by two
+
+<details>
+<summary>Answer</summary>
+
+**B — Reset one pointer to the head, then advance both one step at a time.** This is Floyd's algorithm's well-known **second phase**. If the non-cycle prefix has length `k` and the meeting point is `m` steps into the cycle (of length `C`), the math works out (from the distances traveled by slow and fast before meeting) that walking `k` more steps from **both** the head and the meeting point lands on the **same node** — which must be the cycle's start. This "reset-and-walk-together" trick is one of the most frequently asked linked-list interview follow-ups.
+
+</details>
+
+## Linked List vs. Array Trade-offs
+
+**91.** Which operation is generally **faster** in a linked list compared to a dynamic array, assuming you already hold a direct reference to the relevant position?
+
+A. Random access by index
+B. Insertion or deletion at an arbitrary, already-known position
+C. Cache-friendly sequential traversal
+D. Binary search
+
+<details>
+<summary>Answer</summary>
+
+**B — Insertion/deletion at a known position.** A linked list does this in O(1) (just re-link a couple of pointers — see MCQ 80), while an array must **shift** every subsequent element to keep things contiguous, costing O(n). The other three options (A, C, D) are all areas where **arrays** win instead, due to contiguous memory and true random access.
+
+</details>
+
+**92.** Which of the following is a key **disadvantage** of a linked list compared to an array?
+
+A. O(n) insertion at the head
+B. No random access — accessing the k-th element takes O(n) time instead of O(1)
+C. A fixed size that cannot grow once created
+D. It cannot be traversed in order
+
+<details>
+<summary>Answer</summary>
+
+**B — No random access.** This is the single biggest linked-list weakness (directly reinforcing MCQ 76): every indexed access requires an O(n) pointer-chasing traversal from the head, whereas an array computes any index's memory address directly in O(1). (Option A is false — head insertion is linked lists' O(1) strength, not a weakness; option C describes a static array's limitation, not a linked list's; option D is simply false.)
+
+</details>
+
+**93.** In terms of memory usage, why does a linked list typically use **more** memory per element than an array storing the same data type?
+
+A. Linked lists use dynamic memory allocation, which is inherently slower
+B. Each linked list node stores one or more extra pointers (`next`, and `prev` for a doubly linked list) alongside the data, while an array stores only the raw data, packed contiguously
+C. Arrays are always cached by the CPU, while linked lists never are
+D. Linked lists require sorting the data first before storage
+
+<details>
+<summary>Answer</summary>
+
+**B — Extra pointer overhead per node.** A singly linked list node needs `data + 1 pointer`; a doubly linked list node needs `data + 2 pointers` — all on top of the actual payload. An array, by contrast, is a contiguous block holding **only** the raw data, with no per-element bookkeeping. This overhead also hurts **cache locality**: array elements sit next to each other in memory (fast sequential access), while linked-list nodes can be scattered anywhere on the heap (frequent cache misses during traversal).
+
+</details>

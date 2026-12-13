@@ -1,0 +1,70 @@
+================================================================================
+SOFTWARE ENGINEERING AND SYSTEM DESIGN - SYLLABUS
+================================================================================
+
+Module 1: Software engineering fundamentals
+  - What is software engineering; software crisis and the need for
+    engineering discipline
+  - Software Development Life Cycle (SDLC) models: waterfall, iterative,
+    spiral, V-model
+  - Agile methodologies: Scrum, Kanban, XP (overview)
+
+Module 2: Requirements engineering
+  - Functional versus non-functional requirements
+  - Requirement elicitation techniques
+  - Software Requirements Specification (SRS) document
+  - Use case diagrams and user stories
+
+Module 3: Software design principles
+  - Modularity, abstraction, cohesion, and coupling
+  - SOLID principles
+  - Design patterns: Singleton, Factory, Observer, Strategy, Adapter,
+    Decorator (overview)
+  - UML diagrams: class, sequence, activity, state diagrams (overview)
+
+Module 4: Software testing
+  - Levels of testing: unit, integration, system, acceptance
+  - Testing types: black-box, white-box, regression, performance
+  - Test case design techniques (equivalence partitioning, boundary
+    value analysis)
+  - Test-Driven Development (TDD) basics
+
+Module 5: Software project management
+  - Effort and cost estimation (overview: COCOMO)
+  - Risk management in software projects
+  - Software configuration management and version control
+  - Software quality assurance and metrics
+
+Module 6: System design fundamentals
+  - Functional versus non-functional requirements in system design
+    (scalability, availability, consistency, latency)
+  - Back-of-the-envelope estimation (traffic, storage, bandwidth)
+  - Vertical versus horizontal scaling
+
+Module 7: Building blocks of distributed systems (linked to Distributed
+Systems syllabus)
+  - Load balancers
+  - Caching strategies (write-through, write-back, cache invalidation)
+  - Content Delivery Networks (CDNs)
+  - Message queues and asynchronous processing
+  - Database replication and sharding (overview)
+
+Module 8: High-level system design patterns
+  - Client-server and microservices architecture
+  - API design (REST, GraphQL overview)
+  - Rate limiting
+  - Consistent hashing
+  - CAP theorem in system design context
+
+Module 9: Designing specific systems (common interview problems)
+  - URL shortener
+  - Rate limiter
+  - Chat/messaging application
+  - News feed / notification system
+  - Distributed file storage system
+
+Module 10: Reliability, monitoring, and DevOps basics
+  - Logging, metrics, and alerting
+  - CI/CD pipeline concepts
+  - Fault tolerance and graceful degradation
+  - Blue-green and canary deployments (overview)

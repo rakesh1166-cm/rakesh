@@ -1,0 +1,72 @@
+================================================================================
+OPERATING SYSTEMS - SYLLABUS
+================================================================================
+
+Module 1: OS fundamentals
+  - What is an operating system; goals and functions
+  - Types of OS: batch, time-sharing, distributed, real-time
+  - System calls and the user mode/kernel mode boundary
+  - OS structure: monolithic, microkernel, layered (overview)
+
+Module 2: Processes
+  - Process concept, process states, and the process control block (PCB)
+  - Process creation and termination
+  - Context switching
+  - Threads versus processes; multithreading models
+
+Module 3: CPU scheduling
+  - Scheduling criteria: throughput, turnaround time, waiting time,
+    response time
+  - Scheduling algorithms: FCFS, SJF, priority, round robin, multilevel
+    queue
+  - Preemptive versus non-preemptive scheduling
+  - Real-time scheduling (overview: rate monotonic, EDF)
+
+Module 4: Process synchronization
+  - Critical section problem
+  - Peterson's solution (conceptual)
+  - Semaphores and mutexes
+  - Classic synchronization problems: producer-consumer, readers-writers,
+    dining philosophers
+  - Monitors (conceptual)
+
+Module 5: Deadlocks
+  - Necessary conditions for deadlock
+  - Resource allocation graph
+  - Deadlock prevention, avoidance (Banker's algorithm), detection, and
+    recovery
+
+Module 6: Memory management
+  - Contiguous memory allocation: fixed and variable partitioning
+  - Fragmentation: internal and external
+  - Paging and segmentation
+  - Page table structures (single-level, multi-level, inverted)
+
+Module 7: Virtual memory
+  - Demand paging
+  - Page replacement algorithms: FIFO, LRU, Optimal, Clock
+  - Thrashing and working set model
+  - Translation Lookaside Buffer (TLB)
+
+Module 8: File systems
+  - File concept, attributes, and operations
+  - File allocation methods: contiguous, linked, indexed
+  - Directory structures
+  - Free space management
+  - Disk scheduling algorithms: FCFS, SSTF, SCAN, C-SCAN
+
+Module 9: I/O management
+  - I/O hardware and software layers
+  - Interrupts, polling, and DMA
+  - Buffering, caching, and spooling
+
+Module 10: Protection and security
+  - Access control and protection domains
+  - Authentication mechanisms (overview)
+  - Common OS-level security threats (overview)
+
+Module 11: Distributed and modern OS concepts
+  - Basics of distributed operating systems
+  - Virtualization and hypervisors (overview)
+  - Containers versus virtual machines (conceptual, linked to Cloud
+    Computing and Distributed Systems topics)

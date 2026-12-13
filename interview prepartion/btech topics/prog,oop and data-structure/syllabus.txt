@@ -1,0 +1,63 @@
+================================================================================
+PROGRAMMING, OOP AND DATA STRUCTURES - SYLLABUS
+================================================================================
+
+Module 1: Programming fundamentals
+  - Variables, data types, and operators
+  - Control structures: conditionals and loops
+  - Functions/methods: parameters, return values, scope
+  - Arrays and basic string handling
+
+Module 2: Object-Oriented Programming (OOP) core concepts
+  - Classes and objects
+  - Encapsulation and data hiding
+  - Inheritance: single, multiple (or interfaces), hierarchical
+  - Polymorphism: compile-time (overloading) and run-time (overriding)
+  - Abstraction: abstract classes and interfaces
+
+Module 3: OOP design principles
+  - SOLID principles (overview)
+  - Composition versus inheritance
+  - Coupling and cohesion
+  - Access modifiers and encapsulation best practices
+
+Module 4: Constructors, destructors, and object lifecycle
+  - Constructor overloading and initialization
+  - Copy constructors / copy semantics (language-dependent)
+  - Destructors and resource cleanup (or garbage collection, depending
+    on language)
+  - Static versus instance members
+
+Module 5: Exception handling
+  - Try/catch/finally (or equivalent) constructs
+  - Custom exceptions
+  - Exception hierarchies and best practices for error handling
+
+Module 6: Generics/templates and collections
+  - Generic programming concepts
+  - Built-in collection types (lists, sets, maps/dictionaries)
+  - Iterators and iteration protocols
+
+Module 7: Data structures overview (linked to the Data Structures
+syllabus for full depth)
+  - Arrays, linked lists, stacks, queues
+  - Trees and graphs (overview)
+  - Hashing (overview)
+  - Choosing the right data structure for a problem
+
+Module 8: Complexity awareness while coding
+  - Writing code with time/space complexity in mind
+  - Recognizing inefficient patterns (e.g., nested loops, repeated
+    linear search)
+  - Trade-offs between readability and performance
+
+Module 9: Design patterns (introductory)
+  - Creational patterns: Singleton, Factory
+  - Structural patterns: Adapter, Decorator (overview)
+  - Behavioral patterns: Observer, Strategy (overview)
+
+Module 10: Clean code and software craftsmanship
+  - Naming conventions and readability
+  - DRY, KISS, YAGNI principles
+  - Code reuse and modularity
+  - Unit testing basics (linked to Software Engineering syllabus)
