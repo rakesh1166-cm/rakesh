@@ -2446,3 +2446,221 @@ D. Linear search is always faster, regardless of how large `q` is
 Ratio: `100,000 / 11,000 ≈ 9.1×` fewer operations for approach (i). **General rule:** paying a one-time `O(n log n)` sorting cost is worth it whenever the array will be searched **many** times afterward (`q` large) — the larger `q` grows, the more the fixed sorting cost is "amortized away," while repeated linear search keeps paying its full `O(n)` cost on every single query with no such discount.
 
 </details>
+
+## Complexity Analysis — Exact Operation Counts (Numerical Supplement)
+
+> The existing Module 1 questions above (MCQs 58–75) mostly ask you to *pick a Big-O/Theta class* for an abstract `n`. The questions below instead plug in **concrete numbers** and ask for an **exact count**, matching the "numerical MCQ" format used throughout the rest of this file.
+
+**136.** Doubling loop — exact iteration count. `i = 1`; `while i < n: i = i * 2`. For `n = 1024`, how many times does the loop body execute?
+
+A. 9
+B. 10
+C. 11
+D. 1024
+
+<details>
+<summary>Answer</summary>
+
+**B — 10.** Trace the values of `i` that satisfy `i < 1024` just before doubling: `1, 2, 4, 8, 16, 32, 64, 128, 256, 512` — that's 10 values, each triggering one loop execution. After the 10th execution `i` becomes `1024`, and `1024 < 1024` is false, so the loop stops. Since `1024 = 2^10` is an exact power of two, the count is exactly `log₂(1024) = 10`, with no rounding needed.
+
+</details>
+
+**137.** Triangular nested loop — exact count. `for i in range(8): for j in range(i): count += 1`. What is the final value of `count`?
+
+A. 21
+B. 28
+C. 36
+D. 56
+
+<details>
+<summary>Answer</summary>
+
+**B — 28.** The inner loop runs exactly `i` times for each outer value, so `count = 0 + 1 + 2 + 3 + 4 + 5 + 6 + 7 = 28`.
+
+**Formula:** `Σ i` for `i = 0` to `n−1` `= n(n−1)/2`. For `n = 8`: `8 × 7 / 2 = 28`.
+
+</details>
+
+**138.** Recursion tree — total cost with an explicit base case. For `T(n) = 3·T(n/3) + n`, with base case `T(1) = 1`, use a recursion tree to find the exact total cost for `n = 27`.
+
+A. 81
+B. 108
+C. 135
+D. 216
+
+<details>
+<summary>Answer</summary>
+
+**B — 108.**
+
+| Level | Subproblem size | Number of subproblems | Cost per subproblem | Level total |
+|---|---|---|---|---|
+| 0 (root) | 27 | 1 | `f(27) = 27` | 27 |
+| 1 | 9 | 3 | `f(9) = 9` | 27 |
+| 2 | 3 | 9 | `f(3) = 3` | 27 |
+| 3 (base case) | 1 | 27 | `T(1) = 1` | 27 |
+| **Total** | | | | **108** |
+
+Because `a = b = 3`, every level's total "combine" cost works out to exactly `n = 27` (this is the signature of Master theorem **Case 2**, `T(n) = Θ(n log_b n)`). There are `log₃(27) + 1 = 3 + 1 = 4` levels (root through base case), so total cost `= 27 × 4 = 108`. (If the question excluded the explicit base-case cost of 27, the "pure" `Θ(n log₃ n)` value would be `27 × 3 = 81` — option A — which is why the base-case assumption must be stated.)
+
+</details>
+
+**139.** Dynamic array doubling — total elements copied. An array starts at capacity 1 and doubles its capacity (copying every existing element into the new block) whenever a `push_back` arrives with the array already full. Starting empty, exactly 16 successful `push_back` calls are made, with no deletions. How many element-copies happen in total, across all resizes (not counting the 16 new elements being appended)?
+
+A. 15
+B. 16
+C. 30
+D. 31
+
+<details>
+<summary>Answer</summary>
+
+**A — 15.**
+
+| Resize happens before inserting # | Old capacity → new capacity | Elements copied |
+|---|---|---|
+| 2nd element | 1 → 2 | 1 |
+| 3rd element | 2 → 4 | 2 |
+| 5th element | 4 → 8 | 4 |
+| 9th element | 8 → 16 | 8 |
+| **Total** | | **15** |
+
+Resizes happen only when the array is already exactly full, which — starting from capacity 1 and doubling — occurs right before inserting elements `2, 3, 5, 9, ...` (i.e., right after crossing each power of 2). Elements 10–16 fit inside capacity 16 with no further resize. Summing the copies: `1 + 2 + 4 + 8 = 15`, matching the identity `2⁰ + 2¹ + ... + 2^(k−1) = 2^k − 1` for `n = 16 = 2⁴`: `2⁴ − 1 = 15`.
+
+</details>
+
+**140.** Recursive call count. For `T(n) = T(n/2) + 1`, starting at `n = 64` and halving down to the base case `n = 1`, how many total recursive calls are made (including the initial call and the final base-case call)?
+
+A. 6
+B. 7
+C. 8
+D. 64
+
+<details>
+<summary>Answer</summary>
+
+**B — 7.** The call chain is `64 → 32 → 16 → 8 → 4 → 2 → 1` — six halving steps, producing **7** distinct calls in total (count the stops, not just the steps between them: 7 numbers in that chain). This is the same off-by-one care needed in MCQ 5 (`factorial(5)`, 6 calls) and MCQ 4 (Tower of Hanoi stack depth) — "number of halvings" (`log₂ 64 = 6`) is one less than "number of calls" (7).
+
+</details>
+
+**141.** Loop trace — conditional counter. `count = 0`; `for i in range(1, 38): if i % 2 == 0: count += 1`. What is the final value of `count`? (`range(1, 38)` produces `i = 1, 2, ..., 37`.)
+
+A. 17
+B. 18
+C. 19
+D. 37
+
+<details>
+<summary>Answer</summary>
+
+**B — 18.** The even values in `1..37` are `2, 4, 6, ..., 36` — that's `36 / 2 = 18` values. **Formula:** the count of even numbers in `1..n` is `⌊n/2⌋`. For `n = 37`: `⌊37/2⌋ = 18`.
+
+</details>
+
+## Arrays — Address Calculation (Column-Major) & String Tracing (Numerical Supplement)
+
+**142.** Address calculation (column-major order). A 2D array `A[0..4][0..7]` (5 rows, 8 columns) is stored in **column-major** order, each element takes 8 bytes, and the base address is `2000`. What is the address of `A[2][5]`?
+
+A. 2168
+B. 2176
+C. 2216
+D. 2240
+
+<details>
+<summary>Answer</summary>
+
+**C — 2216.**
+
+**Formula (column-major, 0-indexed):** `Address(A[i][j]) = Base + (j × num_rows + i) × element_size`.
+
+| Term | Value |
+|---|---|
+| `j × num_rows` | `5 × 5 = 25` |
+| `+ i` | `25 + 2 = 27` |
+| `× element_size` | `27 × 8 = 216` |
+| `+ Base` | `2000 + 216 = 2216` |
+
+Unlike row-major order (MCQ 104), column-major order stores all of column `j`'s elements contiguously before column `j+1` begins — so you first "skip past" `j` complete columns (`j × num_rows` elements), then move `i` more elements down within the target column.
+
+</details>
+
+**143.** Palindrome check — comparison count. A two-pointer palindrome check on a string of length 15 starts with `left = 0`, `right = 14`, compares `s[left]` with `s[right]`, and advances `left += 1`, `right -= 1` after each comparison, stopping once `left >= right`. If the string genuinely is a palindrome (so the check never exits early), how many character comparisons are performed in total?
+
+A. 6
+B. 7
+C. 8
+D. 15
+
+<details>
+<summary>Answer</summary>
+
+**B — 7.** The compared index pairs are `(0,14), (1,13), (2,12), (3,11), (4,10), (5,9), (6,8)` — seven pairs — after which `left = 7` and `right = 7`, so `left >= right` and the loop stops (the single middle character at index 7 never needs to be compared against itself). **Formula:** for a string of length `n`, the two-pointer palindrome check makes exactly `⌊n/2⌋` comparisons. For `n = 15`: `⌊15/2⌋ = 7`.
+
+</details>
+
+## Loop Complexity with Conditionals (Big-O Supplement)
+
+> MCQs 64–67 analyzed loops **without** any branching inside them. The three questions below add an `if` condition inside the loop body and ask for the overall time complexity — the recurring exam point is that **a conditional check inside a loop is still O(1) work per iteration**, so it never changes the loop's own complexity class by itself.
+
+**144.** What is the time complexity of the following loop, which scans an array of `n` elements?
+
+```
+count = 0
+for i in range(n):
+    if arr[i] % 2 == 0:
+        count += 1
+```
+
+A. O(1)
+B. O(n)
+C. O(n²)
+D. O(log n)
+
+<details>
+<summary>Answer</summary>
+
+**B — O(n).** The `for` loop still runs exactly `n` times, no matter how many (or how few) elements actually satisfy `arr[i] % 2 == 0`. The `if` check and the `count += 1` are both O(1) work done **inside** each iteration — they add a constant factor, not a new factor of `n`. A frequent exam trap is assuming a conditional "skips work" and therefore lowers the complexity — it doesn't, because the loop still has to **visit** every element to test the condition in the first place.
+
+</details>
+
+**145.** What is the time complexity of the following nested loop, which counts index pairs summing to a target value?
+
+```
+count = 0
+for i in range(n):
+    for j in range(n):
+        if arr[i] + arr[j] == target:
+            count += 1
+```
+
+A. O(n)
+B. O(n log n)
+C. O(n²)
+D. O(n³)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(n²).** The two independent loops together run `n × n = n²` times (exactly as in MCQ 66's independent-loop reasoning), and the `if` comparison inside is still just O(1) work per pair — it doesn't add an extra loop or an extra factor of `n`. This is the classic brute-force "two-sum" pattern: O(n²) time with the nested-loop-plus-check approach, versus O(n) time if you instead used a hash set to check for the complement of `arr[i]` as you go (trading the inner loop for an O(1) average hash lookup — see the Hashing section, MCQ 100).
+
+</details>
+
+**146.** What is the **worst-case** time complexity of the following loop, which searches for a target value and stops early if found?
+
+```
+for i in range(n):
+    if arr[i] == target:
+        break
+```
+
+A. O(1)
+B. O(n)
+C. O(log n)
+D. O(n²)
+
+<details>
+<summary>Answer</summary>
+
+**B — O(n).** An `if` condition that triggers a `break` can make the **best case** O(1) (target found immediately at `i = 0`) — but worst-case analysis must assume the *least* favorable input: here, that the target is at the very last position, or missing entirely, forcing the loop to run all `n` iterations before stopping. This is exactly linear search's best/worst-case split from MCQ 62 — a conditional `break` changes the **best-case** complexity, but never improves the **worst-case** bound by itself; only a fundamentally different algorithm (like binary search on sorted data) can do that.
+
+</details>
