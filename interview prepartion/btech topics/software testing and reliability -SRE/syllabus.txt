@@ -1,0 +1,68 @@
+================================================================================
+SOFTWARE TESTING AND RELIABILITY (SRE) - SYLLABUS
+================================================================================
+
+Module 1: Testing fundamentals
+  - What software testing is, and why it matters
+  - Verification versus validation
+  - Levels of testing: unit, integration, system, acceptance (UAT)
+
+Module 2: Testing pyramid and test strategy
+  - The testing pyramid: unit, integration, and end-to-end (E2E) tests
+  - Why more unit tests than E2E tests (speed, cost, flakiness, pinpointing
+    failures)
+  - Balancing test-suite composition against CI feedback speed
+
+Module 3: Testing techniques (black-box, white-box, grey-box)
+  - Black-box, white-box, and grey-box testing compared
+  - Equivalence partitioning (EP)
+  - Boundary value analysis (BVA)
+
+Module 4: Testing types and TDD
+  - Smoke testing, sanity testing, and regression testing
+  - Test-Driven Development (TDD): red-green-refactor
+  - Mocking, stubbing, and fakes in unit testing
+
+Module 5: Code coverage and code quality
+  - Statement, branch, and path coverage
+  - Why 100% coverage does not guarantee no bugs
+  - Defect density and other code-quality metrics
+
+Module 6: Defect management and test automation in CI/CD
+  - The defect (bug) life cycle
+  - Test automation's role in a CI/CD pipeline
+  - Automation ROI: manual versus automated test execution cost over time
+
+Module 7: Non-functional testing
+  - Performance and load testing
+  - Stress testing
+  - Security testing (overview)
+
+Module 8: SRE fundamentals and the four golden signals
+  - What SRE is (Google's definition); SRE versus traditional Ops versus
+    DevOps
+  - The four golden signals of monitoring: latency, traffic, errors,
+    saturation
+
+Module 9: SLIs, SLOs, SLAs, and error budgets
+  - Service Level Indicators (SLIs), Objectives (SLOs), and Agreements
+    (SLAs) - the exact relationship between the three
+  - Error budgets: calculating and spending them
+  - Balancing reliability against feature-release velocity
+
+Module 10: Toil, on-call, and incident management
+  - What "toil" is, and why SRE teams try to minimize it
+  - On-call practices: severity levels and escalation
+  - Mean Time To Detect/Acknowledge/Resolve (MTTD/MTTA/MTTR) and Mean Time
+    Between Failures (MTBF)
+  - Blameless postmortems and incident culture
+
+Module 11: Capacity planning, load testing, and chaos engineering
+  - Capacity planning and load testing from an SRE perspective
+  - Chaos engineering: deliberately injecting failure to test resilience
+  - Runbooks/playbooks for incident response
+
+Module 12: Progressive delivery and the reliability-velocity trade-off
+  - Canary releases and progressive rollouts as risk-reduction techniques
+  - The reliability-versus-velocity trade-off
+  - How error budgets resolve that trade-off in practice

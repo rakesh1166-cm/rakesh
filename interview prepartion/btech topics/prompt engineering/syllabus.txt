@@ -1,0 +1,70 @@
+================================================================================
+PROMPT ENGINEERING - SYLLABUS (Beginner to Advanced)
+================================================================================
+
+Start with writing clear prompts, then learn to supply the right context,
+verify the output, and build repeatable workflows. Token usage is one module
+within the broader subject.
+
+Module 1: LLM and Prompt Fundamentals
+  - What a large language model does and why answers can vary
+  - Instructions, context, input data, examples, and expected output
+  - System and user instructions, and what happens when instructions conflict
+  - Common failure modes such as ambiguity, missing information, and
+    unsupported claims
+  Practice: Rewrite "Explain sorting" into a clear prompt for a beginner who
+  needs a worked example with comparison and swap counts.
+
+Module 2: Prompt Design Patterns
+  - Zero-shot and few-shot prompting
+  - Using examples to teach a format or decision rule
+  - Specifying scope, audience, constraints, and success criteria
+  - Breaking a large request into smaller tasks
+  Practice: Generate five numerical stack MCQs with and without one worked
+  example. Check whether the example improves the format and difficulty.
+
+Module 3: Structured Outputs and Reusable Templates
+  - Requesting Markdown tables, JSON, code, and fixed answer formats
+  - Using variables such as {subject}, {module}, and {question_count}
+  - Handling missing fields and validating output against a schema
+  - Separating instructions from the text or data being processed
+  Practice: Build one reusable MCQ prompt that works for Data Structures,
+  Operating Systems, and Computer Networks.
+
+Module 4: Token Usage and Context Management
+  - Tokenization, input tokens, output tokens, and context windows
+  - Choosing relevant excerpts from files and long conversations
+  - Setting an output budget without losing important explanations
+  - Measuring tokens per usable result, including retries
+  Practice: Generate five sorting MCQs using the whole question bank as
+  context, then repeat with only the sorting section. Compare token usage
+  and answer quality.
+
+Module 5: Research, Grounding, and RAG
+  - Asking the model to use supplied sources and cite its evidence
+  - Distinguishing verified facts from assumptions
+  - Retrieval-augmented generation (RAG), where the model receives relevant
+    passages before answering
+  - Handling conflicting sources and instructions embedded in retrieved
+    documents
+  Practice: Use past papers to identify recurring sorting question patterns,
+  then generate original numerical MCQs from those patterns.
+
+Module 6: Coding, Tool Use, and Agents
+  - Writing prompts for Claude Code or Codex to inspect, edit, and verify a
+    project
+  - Defining which files can change and how to check the result
+  - Tool calling, arguments, tool results, and multi-step workflows
+  - Handling failed steps and requesting approval for consequential actions
+  Practice: Prompt a coding agent to read syllabus.txt, identify missing
+  numerical MCQs, update mcq.md, and check the resulting changes for
+  duplicate questions or incorrect answers.
+
+Module 7: Prompt Testing and Improvement
+  - Creating test cases with expected answers
+  - Checking correctness, completeness, format, and source support
+  - Comparing prompts using the same inputs and model settings
+  - Tracking token cost, latency, and retries alongside quality
+  Practice: Give two prompt versions the same five numerical problems.
+  Compare how many answers are correct, how many need revision, and how
+  many tokens each version uses.

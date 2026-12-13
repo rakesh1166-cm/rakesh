@@ -1,0 +1,77 @@
+================================================================================
+DISTRIBUTED SYSTEMS - SYLLABUS
+================================================================================
+
+Module 1: Foundations of distributed systems
+  - What makes a system "distributed"; goals (transparency, scalability,
+    fault tolerance, concurrency)
+  - Challenges: partial failure, no global clock, network unreliability
+  - Centralized versus decentralized versus peer-to-peer architectures
+
+Module 2: Communication
+  - Remote Procedure Call (RPC) and Remote Method Invocation (RMI)
+  - Message passing: synchronous versus asynchronous
+  - Request-reply protocols; marshalling/serialization
+  - Publish-subscribe and message queues
+
+Module 3: Time, clocks, and event ordering
+  - Why a global clock doesn't exist in distributed systems
+  - Physical clock synchronization: NTP, clock drift and skew
+  - Logical clocks: Lamport timestamps
+  - Vector clocks and causal ordering; happened-before relation
+
+Module 4: Coordination and mutual exclusion
+  - Distributed mutual exclusion: centralized, token-ring, and
+    Ricart-Agrawala algorithms
+  - Leader/coordinator election: Bully algorithm, Ring algorithm
+  - Distributed locks and lease-based coordination
+
+Module 5: Consistency models and the CAP theorem
+  - Strong consistency, eventual consistency, causal consistency
+  - CAP theorem: Consistency, Availability, Partition tolerance trade-offs
+  - PACELC extension
+  - Read-your-writes, monotonic reads, and other session guarantees
+
+Module 6: Replication and quorum systems
+  - Why replicate: availability and fault tolerance
+  - Primary-backup (master-slave) replication
+  - Multi-master replication and conflict resolution
+  - Quorum-based replication: read quorum, write quorum, and the
+    R + W > N rule
+
+Module 7: Consensus protocols
+  - The consensus problem and its necessity in distributed systems
+  - Paxos: roles (proposer, acceptor, learner) and majority quorums
+  - Raft: leader election, log replication, and terms
+  - Byzantine fault tolerance (BFT) basics
+
+Module 8: Distributed transactions
+  - ACID properties in a distributed setting
+  - Two-Phase Commit (2PC) and its blocking problem
+  - Three-Phase Commit (3PC)
+  - Saga pattern for long-running distributed transactions
+
+Module 9: Fault tolerance and failure detection
+  - Failure models: crash, omission, Byzantine
+  - Heartbeat mechanisms and failure detectors
+  - Checkpointing and rollback recovery
+  - Replication for fault tolerance; quorum-based availability
+
+Module 10: Distributed storage and consistent hashing
+  - Distributed file systems (GFS/HDFS architecture concepts)
+  - Consistent hashing and virtual nodes
+  - Data partitioning/sharding strategies
+  - Distributed hash tables (DHTs)
+
+Module 11: Scalability, load balancing, and distributed computing
+  - Horizontal scaling in distributed systems
+  - Load balancing algorithms in a distributed context
+  - Distributed computing frameworks: MapReduce, distributed task
+    scheduling
+  - Amdahl's Law and Gustafson's Law for parallel speedup
+
+Module 12: Security in distributed systems
+  - Authentication and authorization across distributed nodes
+  - Secure communication (TLS) between distributed components
+  - Byzantine fault tolerance as a security mechanism
+  - Common attack vectors: replay attacks, man-in-the-middle, Sybil attacks
