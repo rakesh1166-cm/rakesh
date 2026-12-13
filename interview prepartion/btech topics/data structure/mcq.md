@@ -1702,3 +1702,485 @@ D. Linked lists require sorting the data first before storage
 **B — Extra pointer overhead per node.** A singly linked list node needs `data + 1 pointer`; a doubly linked list node needs `data + 2 pointers` — all on top of the actual payload. An array, by contrast, is a contiguous block holding **only** the raw data, with no per-element bookkeeping. This overhead also hurts **cache locality**: array elements sit next to each other in memory (fast sequential access), while linked-list nodes can be scattered anywhere on the heap (frequent cache misses during traversal).
 
 </details>
+
+## Hashing
+
+**94.** Division method. Using the hash function `h(k) = k mod m` with table size `m = 7`, at which index does key `k = 45` hash?
+
+A. 2
+B. 3
+C. 4
+D. 5
+
+<details>
+<summary>Answer</summary>
+
+**B — 3.** `45 mod 7`: `7 × 6 = 42`, remainder `45 − 42 = 3`. So `h(45) = 3`.
+
+</details>
+
+**95.** Collision detection. Using `h(k) = k mod 7`, do keys `18` and `32` collide, and if so, at which index?
+
+A. No collision; 18 → 4, 32 → 3
+B. Yes, collision at index 4
+C. Yes, collision at index 3
+D. No collision; both map to indices beyond the table size
+
+<details>
+<summary>Answer</summary>
+
+**B — Yes, collision at index 4.**
+
+| Key | Computation | Index |
+|---|---|---|
+| 18 | `18 mod 7 = 18 − 14` | 4 |
+| 32 | `32 mod 7 = 32 − 28` | 4 |
+
+Both keys map to the **same** index — a collision is inevitable here by the **pigeonhole principle**: whenever two keys are congruent mod `m` (differ by a multiple of `m`; here `32 − 18 = 14 = 2×7`), they always hash to the same slot under the division method.
+
+</details>
+
+**96.** Linear probing trace. Insert keys `10, 17, 24, 31` (in that order) into a hash table of size `m = 7` using `h(k) = k mod 7`, resolving collisions with **linear probing**. At which index does `31` finally get placed?
+
+A. 3
+B. 4
+C. 5
+D. 6
+
+<details>
+<summary>Answer</summary>
+
+**D — 6.**
+
+| Key | `h(k) = k mod 7` | Probe sequence | Final slot |
+|---|---|---|---|
+| 10 | 3 | slot 3 is empty | **3** |
+| 17 | 3 | slot 3 full → try 4 (empty) | **4** |
+| 24 | 3 | slot 3 full → 4 full → try 5 (empty) | **5** |
+| 31 | 3 | slot 3 full → 4 full → 5 full → try 6 (empty) | **6** |
+
+All four keys are congruent mod 7 (`10, 17, 24, 31` each differ by exactly `7`), so they collide **every single time** and linear probing pushes them into consecutive slots `3, 4, 5, 6` — a textbook illustration of **primary clustering**.
+
+</details>
+
+**97.** Compared to linear probing, quadratic probing primarily helps reduce which problem?
+
+A. Secondary clustering, which it eliminates entirely
+B. Primary clustering (long runs of consecutive filled slots)
+C. Load factor growth
+D. Hash function computation time
+
+<details>
+<summary>Answer</summary>
+
+**B — Primary clustering.** Linear probing's fixed `+1, +2, +3, ...` step means once a run of filled slots forms, it only keeps growing (every key landing anywhere in that run must probe through the whole thing). Quadratic probing's `+1, +4, +9, +16, ...` jumps spread keys out faster, breaking up long runs — but it can still suffer **secondary clustering** (keys that collide on their *first* probe share the *same* probe sequence from then on), which only **double hashing** (MCQ 98) effectively eliminates.
+
+</details>
+
+**98.** Double hashing. Using `h₁(k) = k mod 7` and `h₂(k) = 5 − (k mod 5)`, what is the probe **step size** for key `k = 23`?
+
+A. 1
+B. 2
+C. 3
+D. 5
+
+<details>
+<summary>Answer</summary>
+
+**B — 2.** `h₂(23) = 5 − (23 mod 5) = 5 − 3 = 2`. In double hashing, the probe sequence is `idx_i = (h₁(k) + i·h₂(k)) mod m` for `i = 0, 1, 2, ...` — so this key's probe sequence advances by `2` slots each time it collides, rather than linear probing's fixed `+1` or quadratic probing's `+1, +4, +9, ...`. (The common choice `h₂(k) = R − (k mod R)`, with `R` a prime smaller than `m`, guarantees `h₂(k)` is never `0` — a zero step size would make the probe sequence loop on the same slot forever.)
+
+</details>
+
+**99.** Load factor / rehashing. A hash table has `m = 10` slots and rehashes whenever its load factor would exceed `0.7`. After how many successful insertions does it **first** trigger a rehash?
+
+A. 7
+B. 8
+C. 10
+D. 14
+
+<details>
+<summary>Answer</summary>
+
+**B — 8.** Rehashing triggers at the smallest `n` such that `n/m > 0.7`, i.e., `n > 0.7 × 10 = 7`. So `n = 7` keeps load factor at exactly `0.7` (not yet over the threshold), and it's the **8th** insertion (`n = 8`, load factor `0.8 > 0.7`) that first crosses it.
+
+**Formula:** trigger point `n = ⌊L × m⌋ + 1`, where `L` = max load factor. Here: `⌊0.7 × 10⌋ + 1 = 7 + 1 = 8`.
+
+</details>
+
+**100.** Which of the following operations is generally **NOT** well-suited to a plain hash table (i.e., doesn't benefit from its O(1) average-time hashing)?
+
+A. Checking set membership
+B. Key-value lookups (dictionaries/maps)
+C. Maintaining elements in sorted order while supporting fast insertion
+D. Frequency counting
+
+<details>
+<summary>Answer</summary>
+
+**C — Maintaining sorted order.** A hash table deliberately scatters keys across buckets based on their hash value, with **no relationship** to their actual ordering — so it cannot efficiently answer "what's the smallest/next key?" or produce elements in sorted order. That job belongs to an ordered structure instead, such as a **balanced BST** (AVL/Red-Black) or a sorted array/skip list. Options A, B, and D are precisely the classic hashing use cases covered in `question_answer.md` FAQ 35.3 (sets, maps, frequency counting) — all genuinely O(1) average-case with a hash table.
+
+</details>
+
+## Arrays & Strings
+
+**101.** What is the key difference between a **static** array and a **dynamic** array?
+
+A. A static array can resize at runtime; a dynamic array cannot
+B. A static array has a fixed size determined at creation time; a dynamic array can grow at runtime, typically by reallocating a larger block and copying elements over
+C. Static arrays use linked nodes; dynamic arrays use contiguous memory
+D. There is no real difference — the terms are interchangeable
+
+<details>
+<summary>Answer</summary>
+
+**B.** A static array (e.g., a plain C array, or Java's `int[]`) is allocated once at a fixed size and cannot grow. A dynamic array (e.g., Python's `list`, Java's `ArrayList`, C++'s `vector`) starts with some capacity and, once full, allocates a **new, larger** block (commonly double the size) and copies all existing elements over — which is exactly the resizing behavior analyzed in the amortized-doubling question earlier in this file (Complexity Analysis, MCQ 68): O(n) for an individual resize, but O(1) **amortized** per insertion overall.
+
+</details>
+
+**102.** Inserting a new element at the **beginning** of an array containing `n` elements requires shifting how many existing elements, in the worst case?
+
+A. 0
+B. 1
+C. n (every existing element shifts right by one position)
+D. log n
+
+<details>
+<summary>Answer</summary>
+
+**C — n.** To make room at index `0`, every one of the `n` existing elements must move one slot to the right (to avoid overwriting data), making head-insertion O(n) in an array — in sharp contrast to a linked list, where head-insertion is O(1) (see the Linked Lists section, MCQ 82). Insertion/deletion at the **end** of an array, by contrast, needs no shifting at all (O(1), ignoring occasional resize cost).
+
+</details>
+
+**103.** What is the best achievable **worst-case** time complexity for searching a specific value in a **sorted** array?
+
+A. O(1)
+B. O(log n), via binary search
+C. O(n)
+D. O(n log n)
+
+<details>
+<summary>Answer</summary>
+
+**B — O(log n).** Sorting unlocks **binary search**: each comparison eliminates half of the remaining candidates, so the search space shrinks geometrically, giving `O(log n)` worst-case comparisons. (Without sorting, the best you can guarantee is `O(n)` linear search — see the Complexity Analysis section, MCQ 62 — sorting the array first, if it's reused for many searches, is often worth that one-time `O(n log n)` cost.)
+
+</details>
+
+**104.** Address calculation (row-major order). A 2D array `A[0..9][0..19]` (10 rows, 20 columns) is stored in **row-major** order, each element takes 4 bytes, and the base address is `1000`. What is the address of `A[3][5]`?
+
+A. 1240
+B. 1260
+C. 1280
+D. 1220
+
+<details>
+<summary>Answer</summary>
+
+**B — 1260.**
+
+**Formula (row-major, 0-indexed):** `Address(A[i][j]) = Base + (i × num_cols + j) × element_size`.
+
+| Term | Value |
+|---|---|
+| `i × num_cols` | `3 × 20 = 60` |
+| `+ j` | `60 + 5 = 65` |
+| `× element_size` | `65 × 4 = 260` |
+| `+ Base` | `1000 + 260 = 1260` |
+
+In row-major order, all of row `i`'s elements are stored contiguously before row `i+1` begins — so you first "skip past" `i` complete rows (`i × num_cols` elements), then move `j` more elements within the target row, before converting that element offset into a byte offset.
+
+</details>
+
+**105.** In languages where strings are **immutable** (e.g., Python, Java), what actually happens when you execute `s = s + "x"`?
+
+A. The original string object is modified in place, in memory
+B. A completely new string object is created (holding the concatenated value), and the variable `s` is simply rebound to point to it
+C. This operation is disallowed and raises an error
+D. Only the last character of the existing string is modified in place
+
+<details>
+<summary>Answer</summary>
+
+**B.** "Immutable" means the string object itself, once created, can **never** be changed — every operation that looks like it "modifies" a string (concatenation, replacement, case conversion, etc.) actually builds a **brand-new** string object and leaves the original untouched. The variable `s` is just a reference/pointer, which gets reassigned to point at this new object. This is also why repeatedly concatenating strings in a loop (`s = s + x` many times) is inefficient — each iteration allocates an entirely new string, copying all prior characters again.
+
+</details>
+
+**106.** What is the time and space complexity of reversing a string of length `n` **in place**, using the two-pointer technique (swap characters from both ends, moving inward)?
+
+A. O(n) time, O(1) extra space
+B. O(n) time, O(n) extra space
+C. O(n²) time, O(1) space
+D. O(log n) time, O(1) space
+
+<details>
+<summary>Answer</summary>
+
+**A — O(n) time, O(1) extra space.** Two pointers start at opposite ends and swap characters while moving toward the center, meeting after exactly `n/2` swaps (O(n) time), using only the two pointer variables as extra memory (O(1) space) — no auxiliary array or buffer needed. (In a language with truly **immutable** strings, like Python, you'd first need to convert the string into a mutable sequence such as a character list — but the algorithm's own time/space complexity remains the same.)
+
+</details>
+
+**107.** What is the worst-case time complexity of the **naive (brute-force)** substring search algorithm, searching for a pattern of length `m` within a text of length `n`?
+
+A. O(n)
+B. O(m)
+C. O(n × m)
+D. O(n + m)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(n × m).** The naive algorithm tries each of the `n − m + 1` possible starting positions in the text, and at each one, compares up to `m` characters before confirming a match or mismatch — giving `O(n × m)` in the worst case (e.g., searching for `"aaaa...ab"` inside a text of all `a`'s, where nearly every position requires a long partial comparison before failing). Option D, `O(n + m)`, is instead the complexity of the much faster **KMP (Knuth-Morris-Pratt)** algorithm, which uses a precomputed "failure function" to avoid re-examining characters it has already matched.
+
+</details>
+
+## Graphs
+
+**108.** Representations. For a graph with `V` vertices and `E` edges, what is the space complexity of an **adjacency matrix** versus an **adjacency list**, respectively?
+
+A. O(V + E) matrix; O(V²) list
+B. O(V²) matrix; O(V + E) list
+C. O(V²) for both
+D. O(V + E) for both
+
+<details>
+<summary>Answer</summary>
+
+**B — O(V²) matrix; O(V + E) list.** An adjacency matrix always allocates a full `V × V` grid, regardless of how many edges actually exist, while an adjacency list only stores an entry for each vertex plus one (or two, for undirected) entries per actual edge. The difference is dramatic for **sparse** graphs:
+
+| Example: V = 1000, E = 2000 | Adjacency matrix | Adjacency list |
+|---|---|---|
+| Cells/entries stored | `1000² = 1,000,000` | `V + 2E = 1000 + 4000 = 5000` |
+
+Matrices only become competitive for **dense** graphs (E close to `V²`), which is why adjacency lists are the default choice for most real-world (typically sparse) graphs.
+
+</details>
+
+**109.** Directed vs. undirected density. For a **simple** graph (no self-loops, no multi-edges) with `V` vertices, what is the maximum possible number of edges in the **undirected** case, versus the **directed** case?
+
+A. `V(V−1)/2` undirected; `V(V−1)` directed
+B. `V²` for both
+C. `V(V−1)` undirected; `V(V−1)/2` directed
+D. `V − 1` for both (tree only)
+
+<details>
+<summary>Answer</summary>
+
+**A — `V(V−1)/2` undirected; `V(V−1)` directed.** An undirected edge between `u` and `v` is a single unordered pair `{u,v}`, so the maximum is "choose 2 vertices from V," `C(V,2) = V(V−1)/2`. A directed graph instead allows **both** `(u→v)` and `(v→u)` as distinct edges, doubling the count to `V(V−1)`. (Option D describes a **tree**'s edge count, `V−1` — the *minimum* needed to keep an undirected graph connected, not a maximum.)
+
+</details>
+
+**110.** Traversals. Consider the undirected graph with edges `{1-2, 1-3, 2-4, 3-4, 4-5}`. Starting from vertex `1` and always visiting the smallest-numbered unvisited neighbor first, what are the **BFS** and **DFS** traversal orders, respectively?
+
+A. BFS: 1, 2, 3, 4, 5 — DFS: 1, 2, 4, 3, 5
+B. BFS: 1, 2, 4, 3, 5 — DFS: 1, 2, 3, 4, 5
+C. BFS: 1, 3, 2, 4, 5 — DFS: 1, 2, 3, 4, 5
+D. BFS: 1, 2, 3, 4, 5 — DFS: 1, 2, 3, 4, 5
+
+<details>
+<summary>Answer</summary>
+
+**A.** Adjacency lists (ascending order): `1:[2,3]`, `2:[1,4]`, `3:[1,4]`, `4:[2,3,5]`, `5:[4]`.
+
+**BFS (queue, level by level):**
+
+| Step | Dequeue & visit | Enqueue (unvisited neighbors) | Queue after |
+|---|---|---|---|
+| 1 | 1 | 2, 3 | [2, 3] |
+| 2 | 2 | 4 | [3, 4] |
+| 3 | 3 | (4 already queued) | [4] |
+| 4 | 4 | 5 | [5] |
+| 5 | 5 | — | [] |
+
+BFS order: **1, 2, 3, 4, 5** (visits everything at distance 1 from `1` before anything at distance 2).
+
+**DFS (recursive, dives into the smallest unvisited neighbor first):** from `1` → `2` (smallest neighbor) → from `2`, `1` is visited, so go to `4` → from `4`, `2` is visited, so go to `3` (next smallest unvisited) → from `3`, both neighbors (`1`, `4`) are visited, **backtrack** to `4` → from `4`, visit the remaining neighbor `5`.
+
+DFS order: **1, 2, 4, 3, 5** (plunges as deep as possible before backtracking — notice `3` is reached much later than in BFS, via `4` rather than directly from `1`).
+
+</details>
+
+**111.** Shortest path. Which statement correctly contrasts **Dijkstra's** and **Bellman-Ford's** algorithms for single-source shortest paths?
+
+A. Dijkstra works correctly with negative edge weights; Bellman-Ford does not
+B. Dijkstra runs in O((V+E) log V) with a min-heap but gives incorrect results if any edge weight is negative; Bellman-Ford runs in O(V × E) but correctly handles negative edges and can also detect negative-weight cycles
+C. Both algorithms have identical time complexity and handle negative weights equally well
+D. Bellman-Ford only works on undirected graphs; Dijkstra only works on directed graphs
+
+<details>
+<summary>Answer</summary>
+
+**B.** Dijkstra is a **greedy** algorithm: once it pops a vertex from the priority queue, it permanently finalizes that vertex's distance, assuming no shorter path can appear later. A **negative** edge discovered afterward could still shorten that "finalized" distance, breaking correctness — so Dijkstra requires all edge weights to be non-negative. Bellman-Ford instead **relaxes every edge, `V−1` times** (guaranteed sufficient for any shortest path, which has at most `V−1` edges), costing `O(V × E)` but correctly handling negative weights — and a cheap extra (`V`-th) round of relaxation that still manages to shorten a distance reveals a **negative-weight cycle**.
+
+</details>
+
+**112.** Minimum Spanning Tree. Kruskal's algorithm processes edges in ascending order of weight. How does it decide whether to include an edge connecting vertices `u` and `v`?
+
+A. It always includes the edge, then removes any cycles afterward
+B. It includes the edge only if `u` and `v` currently belong to **different** components — checked (and then merged) via a Union-Find structure; including an edge between vertices already in the same component would create a cycle
+C. It includes the edge only if it's the very first edge considered
+D. It checks whether `u` and `v` are adjacent in the original input graph
+
+<details>
+<summary>Answer</summary>
+
+**B.** Kruskal's greedily takes the cheapest remaining edge and asks **Union-Find**: "are `u` and `v` already connected (same set)?" via `find(u)` and `find(v)`. If they're in different sets, the edge safely joins two separate components without forming a cycle, so it's added and the two sets are merged (`union(u, v)`); if they're already in the **same** set, adding this edge would create a cycle, so it's skipped. This is precisely why Union-Find (MCQ 114) is the data structure of choice for Kruskal's cycle-avoidance check.
+
+</details>
+
+**113.** Topological sorting & cycle detection. Topological sorting (a linear vertex ordering such that every directed edge `u → v` has `u` appearing before `v`) is possible **if and only if** the graph is:
+
+A. Undirected and connected
+B. A Directed Acyclic Graph (DAG) — a graph containing a cycle has no valid topological order
+C. A complete graph
+D. Weighted
+
+<details>
+<summary>Answer</summary>
+
+**B — a DAG.** If the graph has a directed cycle `a → b → c → a`, no linear ordering can place `a` before `b`, `b` before `c`, **and** `c` before `a` simultaneously — a logical contradiction. This is exactly why topological sort algorithms (Kahn's BFS-based approach, or DFS with finish-time ordering) **double as cycle detectors**: Kahn's algorithm fails to process all `V` vertices if a cycle exists (some vertices never reach in-degree 0), and DFS-based detection flags a cycle the moment it finds a **back edge** (an edge to an ancestor still on the current recursion stack).
+
+</details>
+
+## Union-Find (Disjoint Set Union)
+
+**114.** A Disjoint Set Union (Union-Find) structure uses **both** path compression (in `find`) and union by rank/size (in `union`). What is the resulting amortized time complexity of a single `find` or `union` operation, for `n` elements?
+
+A. O(log n)
+B. O(n)
+C. O(α(n)), where α is the inverse Ackermann function — effectively constant for any practically imaginable `n`
+D. O(n log n)
+
+<details>
+<summary>Answer</summary>
+
+**C — O(α(n)).** Using **either** optimization alone (path compression, or union by rank) already gets you to `O(log n)` amortized; combining **both** pushes the bound down to `O(α(n))`, where `α` is the inverse Ackermann function — a function that grows so slowly it is less than `5` for any `n` you could ever actually construct (e.g., even `n` as large as the number of atoms in the observable universe). In practice, this is treated as **"effectively constant time"** — the standard justification for why Kruskal's algorithm's overall complexity is dominated by its `O(E log E)` edge-sorting step, not by the Union-Find operations.
+
+</details>
+
+## Algorithm Design Techniques
+
+**115.** Greedy algorithms. Which statement correctly distinguishes **Fractional Knapsack** from **0/1 Knapsack**?
+
+A. Fractional Knapsack is correctly solved by a greedy strategy (always take the item with the highest value/weight ratio first, taking a fraction if needed); 0/1 Knapsack is **not**, in general, solvable optimally by this same greedy strategy
+B. Both are correctly solved by the same greedy value/weight-ratio strategy
+C. 0/1 Knapsack is greedy-solvable, but Fractional Knapsack requires full DP
+D. Neither can ever be solved greedily — both always require DP
+
+<details>
+<summary>Answer</summary>
+
+**A.** In **Fractional** Knapsack, you're allowed to take any fraction of an item, so greedily filling the sack with the highest-ratio items first (taking a partial amount of the last one that doesn't fully fit) is provably optimal. In **0/1** Knapsack, items are all-or-nothing — greedily grabbing the best ratio first can lock in a choice that blocks a better combination later (e.g., a high-ratio item might be *just* too big to leave room for two other items that together beat it). This forces 0/1 Knapsack into full dynamic programming (MCQ 118) to guarantee optimality. This Fractional-vs-0/1 contrast is one of the most frequently tested "why greedy works here but not there" questions.
+
+</details>
+
+**116.** Divide and conquer. Which of the following is **NOT** a defining step of the standard divide-and-conquer paradigm?
+
+A. Divide the problem into smaller subproblems of the same type
+B. Conquer (solve) each subproblem recursively, with a base case for trivially small inputs
+C. Combine the subproblem solutions into a solution for the original problem
+D. Memoize overlapping subproblem results to avoid recomputing them
+
+<details>
+<summary>Answer</summary>
+
+**D.** Classic divide-and-conquer (merge sort, quick sort, binary search) assumes its subproblems are **independent** — they never overlap, so there is nothing to memoize or reuse. **Memoization** (caching results to avoid recomputation) only becomes necessary — and is the defining feature of **dynamic programming** — exactly when subproblems *do* overlap (e.g., naive recursive Fibonacci recomputes `fib(2)` many times). This "do the subproblems overlap?" question is the standard way exams distinguish D&C from DP.
+
+</details>
+
+**117.** Memoization vs. tabulation. What is the key difference between **memoization** (top-down DP) and **tabulation** (bottom-up DP)?
+
+A. Memoization uses recursion and caches results as they're computed on demand (solving only the subproblems actually needed); tabulation iteratively fills a table starting from the smallest subproblems, typically computing all of them
+B. Tabulation always uses less memory than memoization, with no trade-offs
+C. Memoization cannot be used for problems with overlapping subproblems
+D. There is no practical difference — the two terms are synonyms
+
+<details>
+<summary>Answer</summary>
+
+**A.** **Memoization** keeps the natural recursive structure of the problem but wraps it in a cache (array/hash map), so a subproblem is computed once and reused if asked for again — it may skip subproblems the recursion never actually visits. **Tabulation** instead builds a table bottom-up in a loop, from base cases up to the final answer, and conventionally fills in **every** entry along the way (even some the final answer doesn't strictly need) — but avoids recursion's call-stack overhead entirely, which matters for very deep recursions that might otherwise overflow the stack.
+
+</details>
+
+**118.** 0/1 Knapsack (numeric). Items have `(weight, value)` pairs `(2,3)`, `(3,4)`, `(4,5)`, `(5,6)`. Knapsack capacity = 5. What is the maximum achievable value?
+
+A. 6
+B. 7
+C. 8
+D. 9
+
+<details>
+<summary>Answer</summary>
+
+**B — 7.** Using the 0/1 Knapsack DP recurrence `dp[i][w] = max(dp[i−1][w], value[i] + dp[i−1][w − weight[i]])`:
+
+| After considering item | Items available | Best value achievable at capacity 5 |
+|---|---|---|
+| 0 | none | 0 |
+| 1 | (2,3) | 3 |
+| 2 | (2,3), (3,4) | **7** — take both: weight `2+3=5`, value `3+4=7` |
+| 3 | + (4,5) | still 7 (adding item 3 doesn't improve on taking both items 1 & 2) |
+| 4 | + (5,6) | still 7 (item 4 alone gives only 6, worse than items 1+2 together) |
+
+Taking items `(2,3)` and `(3,4)` together exactly fills the capacity (`2+3=5`) for a combined value of `7` — better than any single item alone (the best single item, `(5,6)`, only gives `6`).
+
+</details>
+
+**119.** Longest Common Subsequence (numeric). What is the length of the LCS of the strings `ABCBDAB` and `BDCABA`?
+
+A. 3
+B. 4
+C. 5
+D. 6
+
+<details>
+<summary>Answer</summary>
+
+**B — 4.** This is a standard textbook LCS example. Using the recurrence `LCS[i][j] = LCS[i−1][j−1] + 1` if characters match, else `max(LCS[i−1][j], LCS[i][j−1])`, the DP table resolves to a common subsequence of length 4 — for example, **`BCBA`** or **`BDAB`**, both of which appear (in order, not necessarily contiguously) within both strings:
+
+```
+ABCBDAB
+ B C B A   ← one valid LCS: B-C-B-A (length 4)
+
+BDCABA
+B   C A  B A  ← rearranged view: B, (D skipped), C, (A skipped), B, A
+```
+
+A **subsequence** need not be contiguous — it only has to preserve relative order — which is what lets both `BCBA` and `BDAB` be extracted from each string despite their different surrounding letters.
+
+</details>
+
+**120.** Edit Distance (numeric). Using the standard Levenshtein edit distance (insertion, deletion, and substitution each cost 1), what is the minimum number of operations to transform `"kitten"` into `"sitting"`?
+
+A. 2
+B. 3
+C. 4
+D. 5
+
+<details>
+<summary>Answer</summary>
+
+**B — 3.** This is the single most commonly cited edit-distance example in textbooks:
+
+| Step | Operation | Result |
+|---|---|---|
+| Start | — | `kitten` |
+| 1 | Substitute `k` → `s` | `sitten` |
+| 2 | Substitute `e` → `i` | `sittin` |
+| 3 | Insert `g` at the end | `sitting` |
+
+Three operations transform `kitten` into `sitting`, and no shorter sequence of insert/delete/substitute operations can do it — matching the DP recurrence `dp[i][j] = dp[i−1][j−1]` if characters match, else `1 + min(dp[i−1][j], dp[i][j−1], dp[i−1][j−1])` (delete, insert, substitute).
+
+</details>
+
+**121.** Backtracking (N-Queens). How many distinct solutions exist for the classic **4-Queens** problem (placing 4 queens on a 4×4 chessboard so that no two attack each other along any row, column, or diagonal)?
+
+A. 0
+B. 1
+C. 2
+D. 4
+
+<details>
+<summary>Answer</summary>
+
+**C — 2.** The 4-Queens problem has exactly **2** solutions (one being the mirror image of the other): queens at columns `(2, 4, 1, 3)` and `(3, 1, 4, 2)` for rows `1–4`. This small case is the standard example used to introduce backtracking's structure: try placing a queen in each row, **prune** (backtrack) immediately whenever a placement conflicts with an already-placed queen, and only continue deeper when no conflict exists — far more efficient than generating and checking all `4⁴ = 256` raw placements (or even all `4! = 24` one-queen-per-row-and-column arrangements) one by one. (By contrast, the frequently-cited 8-Queens problem has **92** total solutions.)
+
+</details>
