@@ -1,0 +1,174 @@
+================================================================================
+FLUTTER / MOBILE APP DEVELOPMENT - SYLLABUS
+================================================================================
+
+Module 1: Dart language essentials
+  - Variables, null safety (sound null safety, late, required), var/final/const
+  - Collections (List, Set, Map) and collection-if/for, spread operator
+  - Functions: named/positional/optional params, arrow functions, closures
+  - Classes, constructors (named, factory, const), mixins, extensions
+  - Abstract classes and interfaces (implicit interfaces), enums (incl. enhanced enums)
+  - Generics, typedefs, extension methods
+  - Error handling: try/catch, custom exceptions
+
+Module 2: Flutter fundamentals and widget tree
+  - Widgets as configuration: StatelessWidget vs StatefulWidget
+  - Widget tree, Element tree, and RenderObject tree (the three trees)
+  - build() method, BuildContext, widget lifecycle (initState, didChangeDependencies,
+    didUpdateWidget, dispose)
+  - Keys (ValueKey, ObjectKey, GlobalKey) and when they matter
+  - Layout widgets: Row/Column/Stack/Flex, Expanded/Flexible, Container,
+    ConstrainedBox, MediaQuery, LayoutBuilder
+  - const constructors and widget rebuild cost
+
+Module 3: State management
+  - setState and its limits in a real product
+  - InheritedWidget / InheritedModel as the underlying mechanism
+  - Provider / ChangeNotifier pattern
+  - Riverpod (providers, AsyncValue, ref.watch vs ref.read, code generation)
+  - BLoC / Cubit pattern (events, states, streams) for larger apps
+  - GetX / MobX (overview, trade-offs vs BLoC/Riverpod)
+  - Choosing a state management approach for a product: scale, team size,
+    testability, boilerplate trade-offs
+
+Module 4: Navigation and routing
+  - Navigator 1.0 (push/pop, named routes) vs Navigator 2.0 (Router, Page API)
+  - Declarative routing with go_router / auto_route
+  - Nested navigation, bottom nav + tabs with preserved state (IndexedStack)
+  - Deep linking and app links (universal links / app links setup)
+  - Passing data between screens, route guards (auth-gated routes)
+
+Module 5: Networking and data layer
+  - HTTP clients: http package vs Dio (interceptors, retry, timeouts)
+  - REST API integration, JSON serialization (json_serializable, freezed)
+  - GraphQL client usage (overview)
+  - WebSockets / real-time data (chat, live updates)
+  - Repository pattern: abstracting data sources from UI
+  - Error handling and retry/backoff strategies for network calls
+  - Caching responses, offline-first data strategy
+
+Module 6: Local storage and persistence
+  - SharedPreferences for simple key-value data
+  - SQLite via sqflite for relational local data
+  - Hive / Isar for fast NoSQL local storage
+  - flutter_secure_storage for tokens/credentials
+  - File system access (path_provider) for caching files/images
+  - Choosing a storage layer based on data shape and query needs
+
+Module 7: App architecture for a real product
+  - Clean Architecture layers: presentation, domain, data
+  - MVVM / MVC patterns adapted to Flutter
+  - Feature-first vs layer-first folder structure for scaling a codebase
+  - Dependency injection: get_it, injectable, Riverpod providers as DI
+  - Use cases / interactors, repositories, and entities separation
+  - Environment configuration: dev/staging/prod flavors, .env handling
+
+Module 8: Asynchronous programming and isolates
+  - Future, async/await, FutureBuilder
+  - Stream, StreamBuilder, StreamController, broadcast streams
+  - Combining streams (rxdart overview: debounce, combineLatest)
+  - Isolates for CPU-heavy work (compute(), avoiding UI jank)
+  - Event loop, microtask queue, and why heavy sync work blocks frames
+
+Module 9: Forms, validation, and user input
+  - Form widget, TextFormField, FormState, validation patterns
+  - Focus management, TextEditingController, input formatters
+  - Gesture handling: GestureDetector, InkWell, drag/swipe gestures
+  - Debouncing search input, handling keyboard overlap (resizeToAvoidBottomInset)
+
+Module 10: Animations and custom UI
+  - Implicit animations (AnimatedContainer, AnimatedOpacity, TweenAnimationBuilder)
+  - Explicit animations (AnimationController, Tween, CurvedAnimation)
+  - Hero animations for screen transitions
+  - CustomPainter and CustomClipper for bespoke UI
+  - Lottie / Rive for designer-authored animations
+  - Slivers and CustomScrollView for complex scrolling effects
+
+Module 11: Platform integration and native features
+  - Platform channels (MethodChannel, EventChannel) to call native Android/iOS code
+  - Permission handling (camera, location, storage, notifications)
+  - Camera, image picker, and file upload flows
+  - Location services and maps integration (google_maps_flutter)
+  - Push notifications (Firebase Cloud Messaging, local notifications)
+  - Background execution (WorkManager on Android, background fetch on iOS)
+  - Biometric auth (local_auth)
+
+Module 12: Testing
+  - Unit tests (business logic, repositories, view models)
+  - Widget tests (pumping widgets, finder APIs, interacting with UI in tests)
+  - Golden tests for visual regression
+  - Integration tests (integration_test package, end-to-end flows)
+  - Mocking dependencies (mockito / mocktail), testing async code and streams
+  - Test coverage as a product-quality gate
+
+Module 13: Performance optimization
+  - Avoiding unnecessary rebuilds: const widgets, selective Consumer/Selector use
+  - ListView.builder vs ListView, lazy loading, pagination
+  - Image caching and sizing (cached_network_image, cacheWidth/cacheHeight)
+  - Flutter DevTools: widget rebuild profiler, timeline, memory, frame rendering
+  - Reducing app startup time (deferred components, lazy initialization)
+  - Shader compilation jank and precompiling shaders for release
+
+Module 14: Build, release, and CI/CD
+  - Build flavors / schemes for dev, staging, production
+  - App signing (Android keystore, iOS provisioning profiles/certificates)
+  - Versioning (pubspec version/build number) and changelogs
+  - Code obfuscation and split-debug-info for release builds
+  - CI/CD pipelines (Codemagic, GitHub Actions, Fastlane) for automated
+    build/test/deploy
+  - Play Store and App Store submission process, staged rollouts
+
+Module 15: Advanced Flutter concepts
+  - Custom RenderObjects and the layout/paint protocol (when widgets aren't enough)
+  - InheritedWidget internals and building your own dependency-propagation widget
+  - Building and publishing your own Flutter package/plugin (federated plugins)
+  - Flutter Engine overview: Skia/Impeller rendering pipeline, how a frame is produced
+  - FFI (dart:ffi) for calling native C libraries directly
+  - Multi-module / monorepo apps with Melos, shared packages across apps
+  - Responsive and adaptive design across phone/tablet/foldable/desktop/web
+  - Internationalization (intl, ARB files) and RTL layout support
+  - Accessibility (Semantics widget, screen reader support, focus traversal)
+  - Flutter for Web and Desktop: differences from mobile, platform-specific code
+
+Module 16: Product-level concerns and ecosystem
+  - Firebase integration (Auth, Firestore, Crashlytics, Remote Config, Analytics)
+  - Crash reporting and error monitoring in production (Sentry/Crashlytics)
+  - Analytics and feature flags for data-driven product decisions
+  - Security: SSL pinning, secure token storage, obfuscation, jailbreak/root detection
+  - App size optimization (tree-shaking, deferred components, asset optimization)
+  - In-app purchases and subscriptions (in_app_purchase, RevenueCat)
+  - A/B testing and gradual feature rollout within an app
+  - Monitoring app performance post-release (Firebase Performance, APM tools)
+
+Module 17: Database connectivity, CRUD workflows, and AI agent integration
+  - Direct backend-as-a-service database connections: Firebase Firestore/
+    Realtime Database SDK, Supabase Flutter SDK (reading/writing documents
+    directly from the app, without a custom backend)
+  - Designing a full CRUD feature end-to-end: Create (form + validation +
+    submit), Read (list + detail screens, pagination/infinite scroll),
+    Update (pre-filled edit form, partial updates), Delete (confirmation
+    dialog, optimistic removal, undo pattern)
+  - REST CRUD with Dio/http: mapping GET/POST/PUT/PATCH/DELETE to the four
+    operations, idempotency keys for safe retries, handling 409/422
+    validation errors in the UI
+  - GraphQL CRUD (queries for Read, mutations for Create/Update/Delete)
+    via graphql_flutter, cache updates after a mutation
+  - Optimistic UI updates for CRUD actions (update local state immediately,
+    roll back on failure) vs pessimistic (wait for server confirmation)
+  - Offline-first CRUD: queuing writes locally (Hive/Isar/sqflite) and
+    syncing to the server/BaaS when connectivity returns, conflict resolution
+  - Calling an AI agent/LLM from the app: REST calls to OpenAI/Gemini/
+    Claude-style APIs, streaming responses (SSE/chunked) into a chat UI
+    token-by-token
+  - Handling an AI agent's tool/function calls from the client: the agent
+    requests a CRUD action (e.g. "create a task"), the app executes it
+    against its own API/database, and returns the result to the agent
+  - Guardrails for agent-triggered writes: confirmation prompts before an
+    AI agent performs a destructive CRUD action (update/delete) on
+    the user's data
+  - On-device AI (no network round-trip): TensorFlow Lite, Google ML Kit,
+    on-device Gemini Nano for offline inference (classification, OCR,
+    smart replies)
+  - Security for both database and AI calls: never embedding API keys/DB
+    credentials directly in the app bundle — proxy through your own backend,
+    use short-lived tokens (Firebase Auth custom claims, signed URLs)

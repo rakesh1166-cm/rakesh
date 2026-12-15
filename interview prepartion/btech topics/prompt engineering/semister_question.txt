@@ -1,0 +1,125 @@
+================================================================================
+PROMPT ENGINEERING - SEMESTER THEORY QUESTION BANK
+================================================================================
+
+Exam level: Not specified in the input - using a neutral university level
+(suitable for a B.Tech elective or M.Tech foundational course), with
+short-answer questions testing definitions/principles and long-answer
+questions extending into comparisons, illustration, and discussion of
+trade-offs.
+
+Questions per module: Not specified - set at 3 short-answer and 3
+long-answer questions per module, based on each module's topic breadth.
+
+================================================================================
+Module 1 — LLM and Prompt Fundamentals
+================================================================================
+
+Short-answer questions
+1. Define a large language model (LLM) and state why its responses can vary for the same prompt. — 2
+2. List the components typically present in a well-formed prompt (instructions, context, input data, examples) and state the purpose of each in one line. — 2
+3. Define "ambiguity" as a prompt failure mode and give one example. — 2
+
+Long-answer questions
+1. Explain how a large language model generates its response and discuss why identical prompts can produce different outputs across runs. — 5
+2. Differentiate between system instructions and user instructions, and explain what happens when the two conflict. — 5
+3. Discuss the common failure modes in prompting — ambiguity, missing information, and unsupported claims — with a suitable example for each, and describe how a well-written prompt can reduce them. — 10
+4. Explain why a large language model is often described as a "next-token prediction machine," illustrating how this underlies its text-generation process. — 5
+5. Explain the three standard prompting roles — system, user, and assistant — and describe the distinct purpose of each in a conversation with an LLM. — 5
+
+================================================================================
+Module 2 — Prompt Design Patterns
+================================================================================
+
+Short-answer questions
+1. Define zero-shot prompting and few-shot prompting. — 2
+2. State the purpose of specifying success criteria in a prompt. — 2
+3. Define "task decomposition" in the context of prompt design. — 2
+4. Define chain-of-thought prompting and state the typical instruction used to trigger it (for example, "think step by step"). — 2
+5. Define role prompting. — 2
+
+Long-answer questions
+1. Differentiate between zero-shot and few-shot prompting based on example requirement, output reliability, and cost. — 5
+2. Illustrate, using a suitable example, how providing examples in a prompt teaches a model a specific output format or decision rule. — 5
+3. Discuss how specifying scope, audience, constraints, and success criteria improves prompt output quality, and explain with an example how breaking a large request into smaller tasks helps achieve a more reliable result. — 10
+4. Compare zero-shot prompting, few-shot prompting, chain-of-thought prompting, and role prompting, and justify which technique is suitable for a given task scenario. — 10
+
+================================================================================
+Module 3 — Structured Outputs and Reusable Templates
+================================================================================
+
+Short-answer questions
+1. Define a reusable prompt template and give one example of a template variable. — 2
+2. State why instructions should be kept separate from the text or data being processed in a prompt. — 2
+3. Define schema validation in the context of LLM-generated output. — 2
+
+Long-answer questions
+1. Explain the different structured output formats (Markdown tables, JSON, code, fixed answer formats) that a prompt can request, with an example of a prompt producing each. — 5
+2. Describe the steps involved in designing a reusable prompt template using variables such as {subject}, {module}, and {question_count}, and explain how missing fields should be handled. — 5
+3. Discuss why separating instructions from the input text or data is important for a prompt's reliability and security, illustrating your answer with an example of what can go wrong when this separation is missing. — 10
+
+================================================================================
+Module 4 — Token Usage and Context Management
+================================================================================
+
+Short-answer questions
+1. Define tokenization and state the difference between input tokens and output tokens. — 2
+2. Define "context window" in relation to a large language model. — 2
+3. State why an output budget needs to be set when designing a prompt. — 2
+4. Define a token in the context of generative AI, and state how it differs from a word. — 2
+5. Define the temperature parameter and state what it controls during text generation. — 2
+6. Define the max_tokens parameter in an LLM API call. — 2
+
+Long-answer questions
+1. Explain the concept of a context window and describe the consequences of exceeding it during a long conversation. — 5
+2. Differentiate between using an entire document and a relevant excerpt as context for a prompt, and discuss the trade-offs of each approach. — 5
+3. Describe how "tokens per usable result" is measured, including the effect of retries, and discuss why this measurement is important for managing the cost of an LLM-based application. — 10
+4. Illustrate, with examples, why different kinds of text cost different numbers of tokens — such as a common word costing a single token, a compound word like "unhappiness" splitting into two tokens ("un" + "happiness"), and a JSON object costing noticeably more tokens than an equivalent plain-text sentence. — 5
+5. Discuss why an AI engineer must pay attention to token usage, covering its effect on cost, response speed, and context-window limits. — 5
+6. Illustrate, using a comparison table of context window sizes (in tokens) across different LLMs, how context-window capacity varies between models, and explain the consequence of exceeding this limit. — 5
+7. Discuss, with examples, the kinds of prompts or tasks for which the temperature parameter should be kept low versus kept high. — 5
+8. Explain the effect of setting the max_tokens parameter too high or too low for a given task. — 5
+9. Discuss the four factors — system prompt, user prompt, temperature, and max tokens — that an LLM API engineer must configure carefully when making a model call, and explain the role each factor plays. — 10
+
+================================================================================
+Module 5 — Research, Grounding, and RAG
+================================================================================
+
+Short-answer questions
+1. Define Retrieval-Augmented Generation (RAG). — 2
+2. Differentiate between a verified fact and an assumption in the context of a model's response. — 2
+3. State one reason why a model should be asked to cite its evidence. — 2
+
+Long-answer questions
+1. Explain the working of a Retrieval-Augmented Generation (RAG) pipeline with a suitable example. — 5
+2. Discuss how a prompt should instruct a model to handle conflicting information from multiple supplied sources. — 5
+3. Describe the risks associated with instructions embedded inside retrieved documents, and discuss the precautions a prompt or system should take to handle such cases. — 10
+4. Explain how a limited context window is one of the reasons for using Retrieval-Augmented Generation (RAG) instead of supplying an entire document directly as context to the model. — 5
+
+================================================================================
+Module 6 — Coding, Tool Use, and Agents
+================================================================================
+
+Short-answer questions
+1. Define tool calling in the context of an LLM-based coding agent. — 2
+2. State why it is necessary to define which files an agent is allowed to change before it begins a task. — 2
+3. Define a multi-step workflow for an agent. — 2
+
+Long-answer questions
+1. Explain, with a suitable example, how a prompt can direct a coding agent to inspect, edit, and verify a software project. — 5
+2. Differentiate between an autonomous agent action and an action that requires human approval, with reference to consequential changes. — 5
+3. Discuss the components of a tool call (arguments and tool results), and describe how an agent-based workflow should handle a failed step within a multi-step task. — 10
+
+================================================================================
+Module 7 — Prompt Testing and Improvement
+================================================================================
+
+Short-answer questions
+1. Define a test case for evaluating a prompt. — 2
+2. List two criteria, other than correctness, used to evaluate the quality of a prompt's output. — 2
+3. State why token cost and latency should be tracked alongside output quality. — 2
+
+Long-answer questions
+1. Explain the process of creating test cases with expected answers for evaluating a prompt, covering correctness, completeness, format, and source support. — 5
+2. Compare two prompt versions using the same input and model settings, and discuss the criteria you would use to decide which version is better suited for production use. — 5
+3. Discuss how token cost, latency, and retries should be tracked alongside output quality when improving a prompt, and illustrate with an example how a prompt change might improve one metric while worsening another. — 10

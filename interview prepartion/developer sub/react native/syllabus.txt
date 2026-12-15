@@ -1,0 +1,146 @@
+================================================================================
+REACT NATIVE / MOBILE APP PRODUCT DEVELOPMENT - SYLLABUS
+================================================================================
+
+Module 1: JavaScript/TypeScript essentials for React Native
+  - ES6+ features: destructuring, spread/rest, arrow functions, modules
+  - Async JS: Promises, async/await, event loop basics
+  - TypeScript in RN: interfaces, types, generics, typing props/state
+
+Module 2: React fundamentals
+  - Components, JSX, props vs state
+  - Hooks: useState, useEffect, useRef, useMemo, useCallback
+  - Custom hooks for reusable logic
+  - Component composition and lifting state up
+
+Module 3: React Native core concepts
+  - Core components: View, Text, Image, ScrollView, FlatList/SectionList
+  - The bridge architecture (old architecture): JS thread, native thread,
+    shadow thread, and why it caused performance bottlenecks
+  - The New Architecture: Fabric renderer and TurboModules (overview)
+  - Metro bundler, how JS is packaged and loaded
+
+Module 4: Navigation
+  - React Navigation: stack, tab, and drawer navigators
+  - Passing params between screens, nested navigators
+  - Deep linking and universal links configuration
+  - Authentication flow patterns (conditional navigators for logged in/out)
+
+Module 5: State management
+  - Local state with useState/useReducer
+  - Context API for cross-cutting state, avoiding prop drilling
+  - Redux Toolkit for larger apps: slices, thunks, RTK Query for data fetching
+  - Lightweight alternatives: Zustand, Jotai, Recoil
+  - Choosing a state approach based on app complexity
+
+Module 6: Styling and layout
+  - Flexbox in React Native (default column direction, flex properties)
+  - StyleSheet.create, style composition, platform-specific styles
+  - Responsive design: Dimensions API, PixelRatio, percentage-based layouts
+  - Safe area handling (notches, status bars) with react-native-safe-area-context
+
+Module 7: Networking and data layer
+  - fetch / axios for REST calls, error handling patterns
+  - React Query (TanStack Query) or SWR for caching, background refetch,
+    optimistic updates
+  - GraphQL client integration (Apollo) overview
+  - Handling offline/online state and request retries
+
+Module 8: Local storage and persistence
+  - AsyncStorage for simple key-value persistence
+  - MMKV for high-performance key-value storage
+  - SQLite (react-native-sqlite-storage) or WatermelonDB/Realm for relational
+    or object data
+  - Secure storage for tokens (react-native-keychain / encrypted storage)
+
+Module 9: Forms and user input
+  - Formik or React Hook Form for form state and validation
+  - Validation schemas (Yup/Zod)
+  - Gesture handling with react-native-gesture-handler
+  - Keyboard handling (KeyboardAvoidingView, keyboard dismiss patterns)
+
+Module 10: Native modules and platform integration
+  - Native Modules vs Turbo Modules (bridging JS to native Swift/Kotlin code)
+  - Platform-specific code (Platform.OS, .ios.js/.android.js file conventions)
+  - Permissions handling (camera, location, notifications)
+  - Camera/image picker, location services, maps integration
+  - Push notifications (Firebase Cloud Messaging / Notifee)
+
+Module 11: Animations and gestures
+  - Animated API basics (Animated.Value, timing, spring)
+  - React Native Reanimated for performant, UI-thread-driven animations
+  - Gesture Handler for swipe/drag/pinch interactions
+  - Lottie for designer-authored animations
+
+Module 12: Testing
+  - Unit testing with Jest (components, hooks, utility functions)
+  - React Native Testing Library for component behavior tests
+  - End-to-end testing with Detox or Maestro
+  - Mocking native modules in tests
+
+Module 13: Performance optimization
+  - FlatList optimization: keyExtractor, getItemLayout, windowSize,
+    removeClippedSubviews
+  - Avoiding unnecessary re-renders: React.memo, useMemo/useCallback
+  - Hermes JS engine benefits (faster startup, smaller bundle)
+  - Reducing bridge traffic between JS and native (batching, Reanimated
+    worklets running on UI thread)
+  - Profiling with Flipper / React DevTools, identifying jank
+
+Module 14: Build and release
+  - Expo managed workflow vs bare React Native workflow — trade-offs
+  - EAS Build for cloud builds, app signing (Android keystore, iOS certs/
+    provisioning profiles)
+  - Over-the-air updates (CodePush / Expo Updates) and their limits
+    (JS-only changes, not native code)
+  - CI/CD pipelines for mobile (Fastlane, GitHub Actions, Bitrise)
+
+Module 15: Advanced React Native concepts
+  - New Architecture deep dive: Fabric renderer, TurboModules, JSI (JavaScript
+    Interface) for synchronous native calls without the bridge
+  - Writing a native module in Swift/Kotlin and exposing it to JS
+  - Expo Modules API for building config plugins and native modules
+  - Code-push/OTA strategy and versioning native vs JS releases together
+  - Monorepo setups (Nx/Turborepo) for sharing code between RN apps and web
+
+Module 16: Product-level concerns
+  - Firebase integration (Auth, Firestore, Crashlytics, Analytics, Remote Config)
+  - Crash reporting and error monitoring in production
+  - In-app purchases and subscriptions (react-native-iap / RevenueCat)
+  - A/B testing and feature flags for gradual rollout
+  - App security: certificate pinning, jailbreak/root detection, secure
+    storage of sensitive data
+  - App size optimization (Hermes bytecode, image/asset optimization,
+    removing unused native modules)
+
+Module 17: Database connectivity, CRUD workflows, and AI agent integration
+  - Direct backend-as-a-service connections: Firebase (Firestore/Realtime
+    Database) RN SDK, Supabase RN client — reading/writing data directly
+    from the app, with security rules enforced server-side
+  - Designing a full CRUD feature end-to-end: Create (form + validation +
+    submit), Read (FlatList + detail screen, pagination/infinite scroll),
+    Update (pre-filled edit form, partial updates), Delete (confirmation
+    alert, optimistic removal from the list, undo pattern)
+  - CRUD with React Query / RTK Query: queries for Read, mutations for
+    Create/Update/Delete, automatic cache invalidation/refetch after a
+    mutation, optimistic updates with rollback on error
+  - GraphQL CRUD via Apollo Client (queries/mutations, cache updates)
+  - Offline-first CRUD: queuing writes locally (AsyncStorage/MMKV/
+    WatermelonDB) while offline and syncing to the server when
+    connectivity returns, basic conflict resolution strategies
+  - Calling an AI agent/LLM from the app: REST calls to OpenAI/Gemini/
+    Claude-style APIs, consuming a streamed response (SSE or chunked
+    fetch) and rendering tokens incrementally in a chat UI
+  - Handling an AI agent's tool/function calls from the client: the agent
+    requests a CRUD action, the app executes it against its own API, and
+    returns the result to continue the agent's reasoning loop
+  - Guardrails for agent-triggered writes: confirmation prompts before an
+    AI agent performs a destructive CRUD action (update/delete) on the
+    user's data
+  - Voice-driven AI interaction: speech-to-text input feeding an agent,
+    text-to-speech for responses (on-device or cloud APIs)
+  - On-device AI (no network round-trip): TensorFlow Lite / ML Kit for RN,
+    for offline inference (classification, OCR, smart suggestions)
+  - Security for both database and AI calls: never embedding API keys/DB
+    credentials in the app bundle (extractable from the compiled app) —
+    proxy all such calls through your own backend with short-lived tokens

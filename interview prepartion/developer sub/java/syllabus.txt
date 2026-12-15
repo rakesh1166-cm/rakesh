@@ -1,0 +1,113 @@
+================================================================================
+JAVA / BACKEND PRODUCT DEVELOPMENT - SYLLABUS
+================================================================================
+
+Module 1: Core Java language essentials
+  - OOP in Java: classes, interfaces, abstract classes, access modifiers
+  - Collections framework: List/Set/Map implementations, Comparable/Comparator
+  - Generics, wildcards, bounded type parameters
+  - Exception handling: checked vs unchecked, try-with-resources, custom exceptions
+  - Modern Java features: var, records, sealed classes/interfaces, pattern
+    matching for switch, text blocks (Java 14-21)
+  - Immutability and effectively final variables
+
+Module 2: JVM internals and memory model
+  - Class loading (bootstrap/extension/application loaders, classpath)
+  - JVM memory areas: heap, stack, metaspace, method area
+  - Garbage collection: generational GC, G1, ZGC (overview of when each applies)
+  - JIT compilation, bytecode, and how source becomes machine code
+  - Common memory issues: memory leaks, OutOfMemoryError types, heap dumps
+
+Module 3: Concurrency and multithreading
+  - Thread lifecycle, Runnable vs Thread, thread safety
+  - synchronized, volatile, locks (ReentrantLock), the Java Memory Model
+  - Executor framework: thread pools, Callable/Future, CompletableFuture chaining
+  - Concurrent collections (ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue)
+  - Virtual threads (Project Loom) for high-throughput I/O-bound workloads
+  - Common pitfalls: deadlocks, race conditions, livelocks
+
+Module 4: Streams and functional-style Java
+  - Stream API: map/filter/reduce/collect, lazy evaluation
+  - Optional for null-safety, method references, functional interfaces
+  - Parallel streams and when they actually help (vs hurt)
+  - Collectors: grouping, partitioning, custom collectors
+
+Module 5: Building a REST API with Spring Boot
+  - Spring IoC container and dependency injection (constructor vs field injection)
+  - Spring MVC: controllers, request mapping, request/response bodies
+  - Bean validation (@Valid, custom validators), global exception handling
+  - Configuration: application.yml/properties, profiles (dev/staging/prod)
+  - Spring Boot auto-configuration and starters
+
+Module 6: Spring Data and persistence
+  - JPA/Hibernate: entities, relationships (OneToMany, ManyToMany), fetch
+    strategies (lazy vs eager)
+  - Spring Data repositories, derived query methods, @Query/JPQL
+  - Transactions: @Transactional, propagation, isolation levels
+  - The N+1 query problem and how to avoid it (fetch joins, entity graphs)
+  - Database migrations with Flyway/Liquibase
+
+Module 7: Security
+  - Spring Security filter chain, authentication vs authorization
+  - JWT-based stateless auth, OAuth2/OpenID Connect integration
+  - Role-based and permission-based access control
+  - CORS, CSRF protection, password hashing (BCrypt)
+  - Securing APIs: rate limiting, input validation, preventing injection attacks
+
+Module 8: Microservices architecture
+  - Service decomposition strategies, bounded contexts (DDD overview)
+  - Inter-service communication: REST, gRPC, async messaging
+  - Service discovery (Eureka/Consul) and API gateways
+  - Resilience patterns: circuit breaker, retry, bulkhead (Resilience4j)
+  - Centralized configuration (Spring Cloud Config)
+  - Distributed transactions: Saga pattern, eventual consistency
+
+Module 9: Messaging and event-driven systems
+  - Message brokers: Kafka (topics, partitions, consumer groups) vs RabbitMQ
+    (exchanges, queues, routing)
+  - Event-driven architecture: producers/consumers, event sourcing overview
+  - Idempotency and at-least-once vs exactly-once delivery considerations
+
+Module 10: Caching
+  - Caching layers: in-process (Caffeine) vs distributed (Redis)
+  - Spring Cache abstraction (@Cacheable, @CacheEvict)
+  - Cache invalidation strategies, TTL, cache stampede prevention
+
+Module 11: Testing
+  - JUnit 5: test lifecycle, parameterized tests, assertions
+  - Mockito for mocking dependencies, argument captors
+  - Integration testing with Spring Boot Test, MockMvc / WebTestClient
+  - Testcontainers for real database/broker integration tests
+  - Contract testing (Spring Cloud Contract / Pact) for microservices
+
+Module 12: Build tools and project structure
+  - Maven vs Gradle: dependency management, build lifecycle, plugins
+  - Multi-module projects, shared libraries, versioning strategy
+  - Dependency conflict resolution
+
+Module 13: Observability and production readiness
+  - Structured logging (SLF4J/Logback), correlation IDs across services
+  - Metrics with Micrometer, exporting to Prometheus/Grafana
+  - Distributed tracing (OpenTelemetry/Zipkin)
+  - Spring Boot Actuator: health checks, readiness/liveness probes
+
+Module 14: Advanced Java concepts
+  - Reflection API and annotation processing
+  - Custom annotations and compile-time code generation
+  - Classloaders and dynamic class loading in frameworks
+  - Bytecode manipulation basics (ASM/ByteBuddy, how proxies/AOP work)
+  - JVM profiling and tuning (heap/GC tuning, flight recorder, async-profiler)
+  - GraalVM native image: faster startup, smaller footprint, trade-offs
+
+Module 15: Design patterns and architecture in practice
+  - Creational, structural, behavioral patterns as used in Spring (Factory,
+    Singleton, Proxy, Strategy, Template Method, Observer)
+  - Layered architecture vs hexagonal/clean architecture in a Spring app
+  - CQRS overview and when it's worth the complexity
+
+Module 16: Deployment and DevOps for Java applications
+  - Containerizing a Spring Boot app (Dockerfile, multi-stage builds, layered jars)
+  - CI/CD pipelines (build, test, scan, deploy) for Java services
+  - Deploying to Kubernetes: readiness/liveness probes, resource limits, HPA
+  - Blue-green/canary deployments, feature flags, zero-downtime releases
+  - JVM tuning for containers (memory limits, container-aware GC settings)

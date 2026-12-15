@@ -3379,3 +3379,47 @@ Frequency map: {'the': 3, 'quick': 1, 'brown': 1, 'fox': 2, 'jumps': 1, 'over': 
 Most frequent word: [('the', 3)]
 First repeated word: the
 ```
+
+---
+
+## Formula Quick-Reference Summary
+
+A condensed cheat-sheet of the key closed-form results from the Recursion, Stack, and Sorting sections above (Questions 3–5).
+
+#### Recursion (Question 5)
+
+| Problem | Formula | Notes |
+|---|---|---|
+| Factorial — total function calls | `n + 1` | `n` recursive calls down to `factorial(n)...factorial(1)` plus the base-case call `factorial(0)` |
+| Fibonacci — total recursion-tree nodes (naive `fib(n)`) | `Calls(n) = 2·F(n+1) − 1` | `F` is the standard Fibonacci sequence; e.g. `fib(5)`: `F(6)=8 → Calls(5) = 2×8−1 = 15` (matches the 15-node tree drawn above) |
+| Fibonacci — time complexity | `O(2ⁿ)` | Each call branches into 2 more calls, with heavy repeated (overlapping) subproblems |
+| Tower of Hanoi — minimum moves | `2ⁿ − 1` | From the recurrence `T(n) = 2·T(n−1) + 1`; e.g. `n=3 → 7` moves, matching the trace above |
+| Tower of Hanoi — time complexity | `O(2ⁿ)` | Exactly `2ⁿ − 1` moves required |
+| Tower of Hanoi — max simultaneous stack calls (depth) | `n + 1` | The `n` nested calls `hanoi(n)…hanoi(1)` plus the base-case call `hanoi(0)` |
+
+#### Stack (Question 3)
+
+- Worked trace — `push(10), push(20), push(30), pop(), push(40), pop(), pop()`: the 3 popped values, in order, are **30, 40, 20**; `peek()` after the final `pop()` returns **10** (the one element left on the stack).
+- Final `top` index after a sequence of successful pushes/pops (0-indexed array, `top` starts at `-1`): `top_final = −1 + (number of pushes) − (number of pops)`. After `n` successful pushes with no pops: `top = n − 1`.
+- Elements currently held, given `top`: `count = top + 1`.
+- Given `top` and `capacity`: free slots remaining `= capacity − (top + 1)`; once total push *attempts* exceed `capacity`, the excess attempts are overflows (`overflow count = attempts − capacity`, when positive).
+- Overflow/underflow counting: simulate the operation sequence — an **overflow** is any `push` attempted while already full (`top == capacity − 1`); an **underflow** is any `pop` attempted while already empty (`top == −1`); both are failed ops that leave the stack unchanged, so count them as you trace through.
+
+#### Balanced Brackets (Stack Application)
+
+- Maximum number of opening brackets sitting in the stack at any one time = the deepest level of *unclosed* nesting reached during the scan (track a running stack size and take its max).
+- First mismatch is detected the moment a **closing** bracket is scanned and either (a) the stack is empty (nothing to match it to), or (b) the top of the stack is an opening bracket of a **different** type than the closing one — whichever happens first, scanning left to right.
+
+#### Postfix / Prefix / Infix Evaluation (Question 4)
+
+- Postfix: evaluate by scanning **left to right** (operand → push; operator → pop two, compute, push result).
+- Prefix: evaluate by scanning **right to left** (operand → push; operator → pop two, compute in the opposite pop order, push result).
+- Infix: must follow operator **precedence** and **associativity** rules to evaluate or convert correctly (no fixed scan direction alone is enough).
+- Precedence (high → low): `^` (power) → `*`, `/` (multiplication/division) → `+`, `-` (addition/subtraction). Associativity: `^` is right-to-left; `*`, `/`, `+`, `-` are left-to-right.
+
+#### Sorting (Question 28)
+
+- Bubble sort: each pass compares **adjacent pairs**, starting from the 1st element and moving rightward, swapping whenever out of order; total swaps/comparisons depend on the specific input (trace it to count exactly).
+- Optimized (early-exit) bubble sort: once a full pass makes **zero swaps**, the array is sorted and it stops — but that confirming pass still needs `n − 1` comparisons before it can conclude this.
+- Selection sort: repeatedly scan the remaining unsorted suffix to find its minimum, then swap it into place; number of comparisons on `n` elements = `n(n − 1) / 2`.
+- Insertion sort: take each next element and insert it into its correct position within the already-sorted portion built up so far (shifting larger elements right to make room), rather than building a separate new array.

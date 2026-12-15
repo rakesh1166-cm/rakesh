@@ -1,0 +1,139 @@
+================================================================================
+ANGULAR / WEB PRODUCT DEVELOPMENT - SYLLABUS
+================================================================================
+
+Module 1: TypeScript essentials for Angular
+  - Types, interfaces, type unions/intersections, generics
+  - Decorators (how @Component/@Injectable work under the hood)
+  - Classes, access modifiers, readonly, enums
+  - Modules and namespaces, strict mode benefits
+
+Module 2: Angular fundamentals
+  - Components: template, class, metadata, selector
+  - Data binding: interpolation, property binding, event binding, two-way
+    binding (ngModel)
+  - Structural directives (*ngIf, *ngFor) and attribute directives (ngClass,
+    ngStyle)
+  - Pipes: built-in pipes, creating custom pipes, pure vs impure pipes
+  - NgModules: declarations, imports, exports, providers (and why standalone
+    is replacing this model)
+
+Module 3: Component architecture and lifecycle
+  - Lifecycle hooks: ngOnInit, ngOnChanges, ngAfterViewInit, ngOnDestroy
+  - Component communication: @Input/@Output, EventEmitter
+  - ViewChild/ContentChild for querying child components/DOM
+  - Content projection with ng-content, template references (#ref)
+
+Module 4: Services and dependency injection
+  - Creating injectable services, providedIn: 'root' vs module-level providers
+  - Injection hierarchy (root injector, module injector, component injector)
+  - Singleton vs per-component service instances
+  - InjectionTokens for configuration values and interfaces
+
+Module 5: Routing and navigation
+  - RouterModule setup, route configuration, route parameters/query params
+  - Route guards: CanActivate, CanDeactivate, CanLoad/CanMatch
+  - Lazy loading feature modules for faster initial load
+  - Resolvers for pre-fetching data before navigation
+  - Nested/child routes, named router outlets
+
+Module 6: Forms
+  - Template-driven forms vs Reactive forms — when to use each
+  - FormBuilder, FormGroup, FormControl, FormArray
+  - Built-in validators and writing custom validators (sync and async)
+  - Cross-field validation, dynamic form controls
+
+Module 7: RxJS and reactive programming
+  - Observables vs Promises, subscribing/unsubscribing (memory leak prevention)
+  - Common operators: map, filter, switchMap, mergeMap, debounceTime,
+    combineLatest, catchError
+  - Subjects: Subject, BehaviorSubject, ReplaySubject
+  - async pipe to avoid manual subscription management
+
+Module 8: State management
+  - Component-level state vs shared state via services
+  - BehaviorSubject-based lightweight state stores
+  - NgRx: store, actions, reducers, selectors, effects (for larger apps)
+  - Angular Signals as the modern reactivity primitive (signal, computed, effect)
+  - Choosing a state approach based on app size and team familiarity
+
+Module 9: HTTP and API integration
+  - HttpClient: GET/POST/PUT/DELETE, typed responses
+  - HTTP interceptors: auth token injection, error handling, logging
+  - Handling loading/error states cleanly in components
+  - Caching strategies for HTTP responses
+
+Module 10: Signals and modern Angular reactivity (Angular 16+)
+  - signal(), computed(), effect() fundamentals
+  - Migrating from RxJS/Zone-based change detection toward signals
+  - Signal-based inputs/outputs and model() for two-way binding
+
+Module 11: Standalone components and modern Angular syntax
+  - Standalone components/directives/pipes (no NgModule required)
+  - New control-flow syntax: @if, @for, @switch
+  - Deferred loading with @defer for performance-critical sections
+  - Bootstrapping a standalone application
+
+Module 12: Performance optimization
+  - Change detection strategies: Default vs OnPush
+  - trackBy functions for *ngFor / @for to avoid unnecessary DOM churn
+  - Lazy loading modules/routes, code splitting
+  - Virtual scrolling (CDK) for large lists
+  - Zone.js overhead and zoneless change detection (experimental)
+
+Module 13: Testing
+  - Unit testing with Jasmine/Karma (or Jest), TestBed configuration
+  - Testing components, services, and pipes in isolation
+  - Mocking HTTP calls (HttpClientTestingModule)
+  - End-to-end testing with Cypress or Playwright
+
+Module 14: Styling and UI libraries
+  - Component style encapsulation (ViewEncapsulation modes)
+  - Angular Material / PrimeNG / Tailwind integration
+  - Theming and design tokens, responsive layout patterns
+
+Module 15: Build and deployment
+  - Angular CLI: builds, schematics, workspace configuration
+  - Environment files and build-time configuration
+  - Production build optimizations (AOT compilation, tree-shaking, budgets)
+  - Server-Side Rendering (SSR) with Angular Universal; hydration
+
+Module 16: Advanced Angular concepts
+  - Custom structural directives and attribute directives
+  - Dynamic component creation (ViewContainerRef, ComponentFactoryResolver
+    successor APIs)
+  - Custom decorators and metadata reflection
+  - Micro-frontends with Module Federation
+  - Internationalization (i18n) and locale-aware formatting
+  - Accessibility (ARIA attributes, focus management, CDK a11y module)
+  - Security: XSS/CSRF protections Angular provides by default, DomSanitizer
+    usage and risks of bypassing it
+
+Module 17: Database connectivity, CRUD workflows, and AI agent integration
+  - Direct backend-as-a-service connections from the browser: AngularFire
+    (Firestore/Realtime Database), Supabase JS client — reading/writing
+    data directly, with security rules enforced server-side
+  - Designing a full CRUD feature end-to-end: Create (reactive form +
+    validation + submit), Read (list + detail views, pagination via
+    query params), Update (pre-filled edit form, PATCH for partial updates),
+    Delete (confirmation modal, optimistic removal from the list, undo)
+  - A generic CRUD service pattern with HttpClient + RxJS: one reusable
+    service (get/getById/create/update/delete) consumed by multiple
+    feature components, reducing duplicated HTTP logic
+  - GraphQL CRUD via Apollo Angular: queries for Read, mutations for
+    Create/Update/Delete, and updating the Apollo cache after a mutation
+    so the UI reflects changes without a full refetch
+  - Optimistic UI updates (update the store/signal immediately, roll back
+    on error) vs pessimistic updates (wait for the server response)
+  - Calling an AI agent/LLM from an Angular service: REST calls to OpenAI/
+    Gemini/Claude-style APIs, consuming a streamed response (Server-Sent
+    Events or a ReadableStream) and rendering tokens incrementally in a
+    chat component
+  - Handling an AI agent's tool/function calls: the agent requests a CRUD
+    action, the Angular service executes it against your own API, and the
+    result is sent back to continue the agent's reasoning loop
+  - Guardrails for agent-triggered writes: a confirmation step before an
+    AI agent is allowed to perform a destructive CRUD action on user data
+  - Security: never calling AI provider or database APIs with an API key
+    embedded in the Angular bundle (it is always visible to the client) —
+    proxy all such calls through your own backend, which holds the secret

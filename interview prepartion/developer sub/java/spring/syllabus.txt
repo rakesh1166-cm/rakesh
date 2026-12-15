@@ -1,0 +1,118 @@
+================================================================================
+SPRING + DATABASE CONNECTIVITY FOR PRODUCT DEVELOPMENT - SYLLABUS
+================================================================================
+
+Module 1: JDBC fundamentals (the layer Spring sits on top of)
+  - DriverManager, Connection, Statement vs PreparedStatement, ResultSet
+  - Why PreparedStatement prevents SQL injection and improves plan reuse
+  - Connection lifecycle: open, use, close (and why leaking connections
+    breaks a production app)
+  - JDBC URL anatomy (host, port, database, params) for common databases
+    (PostgreSQL, MySQL, Oracle, SQL Server)
+
+Module 2: DataSource configuration in Spring Boot
+  - application.yml/properties: spring.datasource.url/username/password/driver
+  - DataSource auto-configuration and how Spring Boot picks a connection pool
+  - HikariCP as the default pool: why it replaced Tomcat/DBCP/C3P0 as default
+  - Configuring multiple environments (dev/staging/prod) with profiles
+
+Module 3: Connection pooling deep dive (HikariCP)
+  - Why pooling exists: connection setup cost vs reuse
+  - Key settings: maximumPoolSize, minimumIdle, connectionTimeout, idleTimeout,
+    maxLifetime, leakDetectionThreshold
+  - Sizing a pool correctly (formula: pool size vs CPU cores/concurrent
+    requests — avoiding both starvation and over-provisioning)
+  - Diagnosing pool exhaustion in production (thread dumps, pool metrics)
+
+Module 4: Spring JDBC Template
+  - JdbcTemplate for simpler queries without full ORM overhead
+  - NamedParameterJdbcTemplate for named (vs positional) parameters
+  - RowMapper / BeanPropertyRowMapper for mapping result sets to objects
+  - Batch updates with JdbcTemplate for bulk inserts/updates
+
+Module 5: Spring Data JPA and Hibernate
+  - Entity mapping: @Entity, @Id, @GeneratedValue strategies
+  - Relationships: @OneToMany, @ManyToOne, @ManyToMany, mappedBy, cascade types
+  - Fetch strategies: LAZY vs EAGER, and why LAZY is almost always the
+    safer default
+  - Spring Data repositories: CrudRepository, JpaRepository, derived query
+    methods, @Query (JPQL and native SQL)
+  - Entity lifecycle callbacks (@PrePersist, @PreUpdate)
+
+Module 6: Transaction management
+  - @Transactional: what it actually wraps (proxy-based AOP), and why
+    self-invocation within the same class doesn't trigger it
+  - Propagation types: REQUIRED, REQUIRES_NEW, NESTED, MANDATORY, and
+    when each matters
+  - Isolation levels: READ_COMMITTED, REPEATABLE_READ, SERIALIZABLE —
+    trade-offs between consistency and concurrency
+  - Rollback rules: default rollback-on-unchecked-exception behavior, and
+    rollbackFor/noRollbackFor overrides
+  - Read-only transactions for query-heavy endpoints (performance hint to
+    Hibernate/driver)
+
+Module 7: The N+1 problem and query optimization
+  - How the N+1 problem happens with lazy associations in a loop
+  - Fixing it: JOIN FETCH in JPQL, @EntityGraph, batch fetching
+    (hibernate.default_batch_fetch_size)
+  - Projections (interface-based / DTO projections) to fetch only needed columns
+  - Pagination with Pageable/Page, avoiding OFFSET performance cliffs on
+    large tables (keyset/seek pagination)
+  - Reading and understanding a Hibernate-generated SQL query (show_sql,
+    slow query logs)
+
+Module 8: Multiple data sources and read/write splitting
+  - Configuring more than one DataSource bean in a single Spring app
+  - Routing DataSource pattern (AbstractRoutingDataSource) for read-replica
+    vs primary routing
+  - @Primary and @Qualifier when multiple beans of the same type exist
+  - Separate EntityManagerFactory/transaction managers per data source
+
+Module 9: Database migrations
+  - Why schema changes need version control, same as code
+  - Flyway: versioned migration files, baseline, repair, migration history table
+  - Liquibase: changelogs (XML/YAML/SQL), rollback support, comparing to Flyway
+  - Migration strategy in CI/CD: running migrations before app startup,
+    zero-downtime migration patterns (expand/contract)
+
+Module 10: NoSQL and alternative data stores with Spring Data
+  - Spring Data MongoDB: document mapping, repositories, aggregation pipeline
+  - Spring Data Redis: caching, RedisTemplate, Redis as a session store
+  - Choosing SQL vs NoSQL for a given product feature (consistency needs,
+    query patterns, schema flexibility)
+
+Module 11: Testing the database layer
+  - @DataJpaTest for slice testing repositories with an embedded DB (H2)
+  - Testcontainers: spinning up a real PostgreSQL/MySQL in Docker for
+    integration tests that match production behavior exactly
+  - Testing transactional behavior and rollback in tests (@Transactional
+    on test methods auto-rolling back)
+  - Seeding test data (Flyway test migrations, @Sql annotation, builders)
+
+Module 12: Connection resilience and failure handling
+  - Handling database downtime gracefully: connection retry, exponential backoff
+  - Circuit breaker around DB-dependent operations (Resilience4j) to avoid
+    cascading failures
+  - Detecting and recovering from stale/broken connections (HikariCP
+    validation query, connectionTestQuery)
+  - Timeouts at every layer: statement timeout, transaction timeout,
+    HTTP request timeout — why they must be consistent
+
+Module 13: Security of database connections
+  - Never hardcoding credentials: externalized config, environment
+    variables, secret managers (Vault, AWS Secrets Manager)
+  - SSL/TLS for database connections (sslmode=require, certificate validation)
+  - Principle of least privilege for the application's DB user (no DDL
+    rights in production app connections)
+  - Protecting against SQL injection beyond PreparedStatement (input
+    validation, ORM query building, avoiding string-concatenated native queries)
+
+Module 14: Advanced/production-scale concerns
+  - Sharding awareness: how an app-level router picks a shard, and what
+    Spring configuration looks like for it
+  - Read replica lag and when eventual consistency on reads is acceptable
+  - Connection pool sizing across multiple app instances vs database's
+    max_connections limit (the multiplication problem at scale)
+  - Database-per-service vs shared database in a microservices architecture
+  - Monitoring: exposing HikariCP metrics via Micrometer/Actuator, slow
+    query alerting, connection pool saturation alerts

@@ -1,0 +1,256 @@
+# LLM Architecture and Internals — Semester Theory Question Bank
+
+Assumptions: Exam level inferred as M.Tech / advanced PG (the syllabus's
+depth - scaling laws, MoE routing, speculative decoding, interpretability,
+system design trade-offs - goes beyond standard B.Tech breadth, so
+questions include analysis, trade-off justification, and design reasoning
+in addition to core definitions and working). Questions per module not
+specified; count set by each module's topic breadth (3-4 short-answer +
+3-4 long-answer per module).
+
+================================================================
+Module 1 — Language Modeling Foundations
+================================================================
+
+Short-answer questions
+1. Define a language model and state the autoregressive factorization of the joint probability of a token sequence. — 2
+2. Define perplexity and state what a lower perplexity value indicates about a model. — 2
+3. State two limitations of n-gram language models that motivated the move to neural language models. — 2
+4. Define word embeddings and distinguish them briefly from one-hot encoding. — 2
+
+Long-answer questions
+1. Explain how an n-gram language model estimates the probability of a sequence, and discuss why this approach fails to scale to large vocabularies and long contexts. — 5
+2. Differentiate between static word embeddings (Word2Vec/GloVe) and contextual embeddings, based on how each represents a word's meaning. — 5
+3. Describe the working of an RNN/LSTM-based language model with a neat labelled diagram, and explain the vanishing gradient problem associated with it. — 10
+4. Discuss how sequence-to-sequence models with attention (Bahdanau/Luong) addressed the limitations of plain RNN encoder-decoder models, and explain how this idea became a precursor to the Transformer. — 10
+5 new. Define a large language model (LLM), and explain how the attention mechanism helps it understand longer context. — 5
+
+================================================================
+Module 2 — Tokenization and Embeddings
+================================================================
+
+Short-answer questions
+1. Define tokenization and state why it is necessary before feeding text into a language model. — 2
+2. State the purpose of special tokens such as BOS, EOS, and PAD in a tokenized sequence. — 2
+3. Define weight tying between the embedding matrix and the output projection layer. — 2
+4. State one trade-off involved in choosing a larger vocabulary size for a tokenizer. — 2
+
+Long-answer questions
+1. Explain the working of Byte-Pair Encoding (BPE) with a suitable example, describing how the vocabulary is built from a training corpus. — 5
+2. Differentiate between Byte-Pair Encoding, WordPiece, and Unigram/SentencePiece tokenization algorithms based on their vocabulary construction strategy. — 10
+3. Illustrate, with an example, how token fragmentation affects the tokenization of non-English text and source code compared to English text. — 5
+4. Discuss the trade-offs involved in choosing vocabulary size, sequence length, and embedding matrix size when designing a tokenizer for a large language model. — 10
+5 new. Explain the complete tokenization pipeline of a large language model, from raw text input to token IDs, with a suitable worked example. — 10
+6. Differentiate between tokenization and embedding, and explain the purpose each one serves in a Transformer-based LLM. — 5
+
+================================================================
+Module 3 — The Transformer Architecture
+================================================================
+
+Short-answer questions
+1. Define self-attention and state the role of the Query, Key, and Value vectors. — 2
+2. State the purpose of causal masking in a decoder-only Transformer. — 2
+3. Define residual connections and state why they are necessary in deep Transformer stacks. — 2
+4. State the difference between Pre-LN and Post-LN placement in a Transformer block. — 2
+
+Long-answer questions
+1. Describe the complete architecture of a Transformer decoder block with a neat labelled diagram, covering embeddings, positional encoding, attention, feed-forward network, and normalization. — 10
+2. Explain the scaled dot-product attention mechanism with its formula, and illustrate the computation using a small worked example. — 10
+3. Differentiate between encoder-only, decoder-only, and encoder-decoder Transformer architectures, and justify why decoder-only architectures are preferred for generative LLMs. — 10
+4. Compare sinusoidal positional encoding, learned absolute positional encoding, and Rotary Position Embeddings (RoPE), and discuss why modern LLMs mostly adopt RoPE. — 5
+5. Explain multi-head attention and describe how the outputs of multiple heads are combined to produce the final attention output. — 5
+6. Explain the architecture of a Transformer-based large language model (LLM) with a neat, labeled diagram. Trace how an input prompt passes through tokenization, token embeddings and positional information, Transformer blocks, and the output layer to predict the next token. — 10
+7 new. Explain how positional information is incorporated into a Transformer model, and justify why a Transformer cannot process sequence order correctly without it. — 10
+
+================================================================
+Module 4 — Attention Variants and Efficiency
+================================================================
+
+Short-answer questions
+1. Define the KV cache and state why it is required during autoregressive inference. — 2
+2. State the key difference between Multi-Head Attention (MHA) and Multi-Query Attention (MQA). — 2
+3. Define FlashAttention and state what aspect of attention computation it optimizes. — 2
+
+Long-answer questions
+1. Differentiate between Multi-Head Attention, Multi-Query Attention, and Grouped-Query Attention based on their KV-cache memory requirements. — 10
+2. Explain how FlashAttention achieves speedup over standard attention implementation without changing the underlying attention mathematics. — 5
+3. Describe sliding-window attention and sparse attention patterns, and discuss their advantages for handling long context sequences. — 5
+4. Discuss the techniques used to extend the context window of a pretrained LLM, such as position interpolation and YaRN, and explain the problem each addresses. — 10
+5 new. Explain the role of the KV cache in autoregressive inference, and describe how its memory footprint grows with sequence length and batch size. — 10
+
+================================================================
+Module 5 — Pretraining
+================================================================
+
+Short-answer questions
+1. Define the causal language modeling objective used in pretraining decoder-only models. — 2
+2. State the Chinchilla scaling law relationship between model parameters and training tokens. — 2
+3. Define gradient checkpointing and state the resource trade-off it makes. — 2
+4. State the purpose of a learning-rate warmup phase in large-scale training. — 2
+
+Long-answer questions
+1. Explain the end-to-end pretraining data pipeline, from web-crawl data collection through filtering, deduplication, and quality classification, to tokenized dataset construction. — 10
+2. Differentiate between data parallelism, tensor parallelism, and pipeline parallelism as distributed training strategies, and discuss when each is used. — 10
+3. Describe Chinchilla-optimal and compute-optimal training, and justify why some models are deliberately "overtrained" relative to this optimum. — 10
+4. Discuss the causes of training instability (loss spikes) in large-scale pretraining and the mitigation techniques commonly used. — 5
+5 new. Explain the complete lifecycle of building a large language model — pretraining, supervised fine-tuning, and RLHF-based alignment — with a neat labelled diagram. — 10
+6. new  Explain how a Transformer-based LLM converts input text into token IDs, predicts the next token, and learns from prediction errors during training. — 10
+
+================================================================
+Module 6 — Post-Training: Fine-Tuning and Alignment
+================================================================
+
+Short-answer questions
+1. Define Supervised Fine-Tuning (SFT) and state its objective. — 2
+2. Define LoRA and state what it modifies during fine-tuning. — 2
+3. State one difference between RLHF and Direct Preference Optimization (DPO). — 2
+4. Define catastrophic forgetting in the context of fine-tuning. — 2
+
+Long-answer questions
+1. Describe the complete RLHF pipeline, including reward model training and PPO-based policy optimization, with a neat labelled diagram. — 10
+2. Differentiate between full fine-tuning and parameter-efficient fine-tuning methods such as LoRA and QLoRA, and justify when each should be used. — 10
+3. Explain Direct Preference Optimization and discuss how it simplifies the alignment pipeline compared to RLHF. — 5
+4. Discuss Constitutional AI and RLAIF as alternatives to human-feedback-based alignment, and compare their advantages and limitations. — 5
+5 new. Explain how LoRA (Low-Rank Adaptation) works internally, including the low-rank decomposition of weight updates, with a suitable diagram. — 10
+
+================================================================
+Module 7 — Mixture of Experts and Scaling Architectures
+================================================================
+
+Short-answer questions
+1. Define a Mixture-of-Experts (MoE) layer and state the role of the router/gating network. — 2
+2. Distinguish between active parameters and total parameters in an MoE model. — 2
+3. Define knowledge distillation and state the roles of the teacher and student models. — 2
+
+Long-answer questions
+1. Explain the working of a Mixture-of-Experts layer, including top-k expert selection and load-balancing, with a suitable diagram. — 10
+2. Discuss why MoE architectures can increase total model capacity without proportionally increasing per-token compute, and compare this to an equivalent dense model. — 10
+3. Describe the auxiliary load-balancing loss used in MoE training and explain the problem of expert capacity and token dropping. — 5
+4. Differentiate between model merging and knowledge distillation as approaches to producing a smaller or combined model. — 5
+
+================================================================
+Module 8 — Inference, Decoding, and Serving
+================================================================
+
+Short-answer questions
+1. Differentiate between the prefill phase and the decode phase of autoregressive inference. — 2
+2. Define nucleus (top-p) sampling and state how it differs from top-k sampling. — 2
+3. Define speculative decoding and state its purpose. — 2
+4. State the difference between static batching and continuous batching. — 2
+
+Long-answer questions
+1. Explain the autoregressive decoding loop and justify why the prefill phase is compute-bound while the decode phase is memory-bandwidth-bound. — 10
+2. Compare greedy decoding, beam search, and temperature/top-p sampling as decoding strategies, and discuss their effect on output quality and diversity. — 10
+3. Describe speculative decoding with a draft model and verification step, and explain why it accelerates generation without altering the output distribution. — 10
+4. Discuss PagedAttention and continuous batching as techniques for efficient LLM serving, and explain the problem each solves. — 5
+5. Differentiate between weight-only and activation quantization for inference, and discuss the trade-off between accuracy and latency/memory savings. — 5
+6 new. Explain the complete autoregressive text-generation process of an LLM at inference time, from prompt input to final output token, with a neat diagram. — 10
+
+================================================================
+Module 9 — Context, Memory, and Retrieval Integration
+================================================================
+
+Short-answer questions
+1. Define a context window and state what resources it actually constrains during inference. — 2
+2. Define Retrieval-Augmented Generation (RAG) and state its main motivation. — 2
+3. Distinguish between a bi-encoder and a cross-encoder in the context of retrieval. — 2
+
+Long-answer questions
+1. Describe the end-to-end architecture of a RAG pipeline, covering chunking, embedding, vector storage, retrieval, re-ranking, and generation, with a neat diagram. — 10
+2. Discuss the "lost in the middle" phenomenon and justify why increasing context length is not a substitute for retrieval. — 5
+3. Compare dense retrieval and hybrid search (dense plus sparse/BM25) as approaches for document retrieval, and justify which is suitable for a given scenario. — 10
+4. Explain the different long-term memory patterns used in LLM-based agents, such as summarization memory and vector-store memory. — 5
+5 new. Explain why a large language model can produce hallucinated output even when relevant context is supplied, and discuss how retrieval and grounding techniques reduce this risk. — 10
+
+================================================================
+Module 10 — Multimodal and Extended Architectures
+================================================================
+
+Short-answer questions
+1. Define a vision-language model and state how image patches are represented before being fed to the model. — 2
+2. State the key difference between autoregressive generation and diffusion-based generation. — 2
+3. Define function-calling (tool-use) in the context of an LLM's architecture and runtime. — 2
+
+Long-answer questions
+1. Explain how image tokens from a Vision Transformer (ViT) encoder are integrated into a shared decoder alongside text tokens in a vision-language model. — 10
+2. Describe the ReAct-style agentic loop (plan, act, observe) and explain how this differs from a single-turn generation request at the runtime level. — 10
+3. Discuss how a model is trained to emit structured function/tool calls, and describe how the runtime executes the call and re-injects the result into context. — 5
+4. Differentiate between autoregressive and diffusion-based generative approaches at a conceptual level. — 5
+
+================================================================
+Module 11 — Evaluation and Benchmarking
+================================================================
+
+Short-answer questions
+1. Define bits-per-byte as an intrinsic evaluation metric. — 2
+2. State what the MMLU and HumanEval benchmarks are each designed to measure. — 2
+3. Define benchmark contamination and state why it is a concern for evaluation. — 2
+
+Long-answer questions
+1. Explain LLM-as-judge evaluation and discuss the common biases (such as position bias and verbosity bias) that affect judge models. — 10
+2. Discuss the causes of hallucination in LLM outputs and describe approaches used to measure it. — 5
+3. Compare intrinsic evaluation metrics (perplexity, bits-per-byte) with extrinsic benchmark-based evaluation, and justify when each is appropriate. — 5
+4. Describe how human preference evaluation (Elo-style arena comparisons) is conducted and discuss its advantages over static benchmarks. — 10
+5 new. Explain how a large language model is evaluated before deployment, covering intrinsic metrics, benchmark suites, and human/LLM-judge evaluation, and justify why multiple evaluation methods are used together. — 10
+
+================================================================
+Module 12 — Safety, Alignment, and Responsible Deployment
+================================================================
+
+Short-answer questions
+1. Define the alignment problem in terms of helpfulness, harmlessness, and honesty. — 2
+2. State the purpose of a classifier-based moderation model in a safety pipeline. — 2
+3. Define training-data memorization and state why it is a privacy concern. — 2
+
+Long-answer questions
+1. Describe a layered safety architecture for a customer-facing LLM application, including input filtering, output filtering, and audit logging, with a neat diagram. — 10
+2. Discuss prompt injection and jailbreak attacks as architecture-level and runtime-level concerns, and explain why system/user role separation during training is relevant to mitigating them. — 10
+3. Explain the concept of model cards and responsible-release practices, and justify their importance for deployed LLM systems. — 5
+4. Discuss approaches to evaluating bias and fairness in LLM outputs. — 5
+
+================================================================
+Module 13 — Production Engineering for LLM Systems
+================================================================
+
+Short-answer questions
+1. State two factors that influence the choice between an open-weight and an API-hosted LLM for a production system. — 2
+2. Define semantic response caching and state its benefit in an LLM serving system. — 2
+3. Define canary rollout in the context of deploying a new model version. — 2
+
+Long-answer questions
+1. Discuss the factors involved in sizing GPU infrastructure for serving an LLM at a target queries-per-second and latency SLA. — 10
+2. Explain the role of observability in LLM production systems, covering token usage tracking, latency percentiles, and output-quality drift monitoring. — 5
+3. Compare model routing (using a small model for easy queries and a large model for hard queries) with a single large-model deployment, and justify which is suitable for a cost-sensitive application. — 10
+4. Describe the versioning and rollback strategy appropriate for a production LLM system undergoing a model or prompt change. — 5
+5 new. Explain the complete request lifecycle of a production LLM API call, from receiving a user prompt to returning a streamed response, describing the system components involved at each stage. — 10
+
+================================================================
+Module 14 — Advanced/Research-Adjacent Concepts
+================================================================
+
+Short-answer questions
+1. Define in-context learning and state why it is considered unusual for a frozen model. — 2
+2. Define test-time compute scaling and state one technique used to implement it. — 2
+3. State the difference between process supervision and outcome supervision in chain-of-thought training. — 2
+
+Long-answer questions
+1. Discuss the debate around emergent abilities in large language models, and explain whether capability jumps are considered genuine or a measurement artifact. — 10
+2. Explain self-consistency decoding and discuss how it improves reasoning accuracy compared to single-path greedy decoding. — 5
+3. Describe mechanistic interpretability at a conceptual level, covering attention visualization, probing classifiers, and circuits/features. — 10
+4. Discuss test-time compute scaling as an alternative or complement to scaling model parameters, and justify its advantages and limitations. — 5
+
+================================================================
+Module 15 — Senior-Level System Design Scenarios
+================================================================
+
+Short-answer questions
+1. State two factors that must be decided when choosing between fine-tuning, RAG, and prompt engineering for an LLM-powered feature. — 2
+2. Define multi-tenant LLM serving and state one challenge specific to it. — 2
+
+Long-answer questions
+1. Design an end-to-end architecture for an LLM-powered feature, covering model selection, context strategy, latency budget, cost model, safety layer, and evaluation plan, with a neat diagram. — 10
+2. Design a multi-tenant LLM serving platform addressing model routing, GPU scheduling, cost isolation, and per-tenant rate limiting, and justify your design choices. — 10
+3. Discuss the trade-offs between build versus buy, dense versus MoE architectures, and open-weight versus closed API models for a production LLM deployment, justifying your recommended choice for a given scenario. — 10
+4. Describe an on-device/edge LLM deployment strategy, discussing the quantization approach, memory constraints, and the resulting accuracy trade-offs. — 10
+5. Given a scenario where production latency has spiked after a model swap, analyze the likely causes distinguishing a prefill-bound bottleneck from a decode-bound bottleneck, and justify your diagnostic approach. — 10
+6 new. Design and explain the complete architecture of a chatbot application powered by an LLM, covering prompt handling, context management, retrieval, safety layer, and response generation, with a neat diagram. — 10
