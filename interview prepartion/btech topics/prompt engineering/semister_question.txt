@@ -79,7 +79,7 @@ Long-answer questions
 6. Illustrate, using a comparison table of context window sizes (in tokens) across different LLMs, how context-window capacity varies between models, and explain the consequence of exceeding this limit. — 5
 7. Discuss, with examples, the kinds of prompts or tasks for which the temperature parameter should be kept low versus kept high. — 5
 8. Explain the effect of setting the max_tokens parameter too high or too low for a given task. — 5
-9. Discuss the four factors — system prompt, user prompt, temperature, and max tokens — that an LLM API engineer must configure carefully when making a model call, and explain the role each factor plays. — 10
+9 new. Discuss the four factors — system prompt, user prompt, temperature, and max tokens — that an LLM API engineer must configure carefully when making a model call, and explain the role each factor plays. — 10
 
 ================================================================================
 Module 5 — Research, Grounding, and RAG
