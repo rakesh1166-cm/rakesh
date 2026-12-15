@@ -1,0 +1,15 @@
+1.Define a large language model (LLM) and state why its responses can vary for the same prompt.
+llm=neural network model, work trained on massive amt of data=predict next token
+2.Why its response can vary for the same prompt
+probalistic sampling,temprature setting,context sequent (compund effect of sequence)
+3. Discuss the common failure modes in prompting
+ambiguity=>Write about the bank= more than one meaning like bank
+Missing information= lacks details ==>Summarize this document=
+Unsupported claims= not right data(no evidence or verified)=What were our company's exact Q3 sales figures
+4.why llm is next token predicting machine=next-token prediction machine
+predict the probability distribution of the single next token.
+complete response by repeatedly predicting, selecting, and appending one token at a time
+5.Explain the three standard prompting roles — system, user, and assistant — and describe the distinct purpose of each in a conversation with an LLM.
+system prompt= model's persona, behavior rules, constraints, 
+user prompt==Carries the actual request, question, or input 
+Assistant prompt=the model's generated answe

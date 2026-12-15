@@ -130,6 +130,28 @@ P(token_t | token_1, token_2, ..., token_(t-1))
 
 Illustration: when asked "The capital of France is", the model does not retrieve "Paris" as a fact from a lookup table — it predicts that the token "Paris" has the highest probability of following that sequence, based on patterns learned from training data, and outputs it one token at a time (possibly as sub-word tokens, e.g., "Par" + "is").
 
+#### Example — Completing "The capital of India is"
+
+A GPT-style LLM generates text **one token at a time**. At each step, it uses the text it already has to predict probabilities for the next token. After selecting a token, it adds that token to the sequence and repeats.
+
+| Step | Text available to the model | Some possible next tokens | Token selected |
+|------|-------------------------------|---------------------------------|--------------------|
+| 1 | "The capital of India is" | New (85%), Delhi (10%), Mumbai (2%) | New |
+| 2 | "The capital of India is New" | Delhi (98%), York (1%) | Delhi |
+| 3 | "The capital of India is New Delhi" | . (90%), , (8%) | . |
+
+*The probabilities and token splits are illustrative. Only a few candidates are shown at each step.*
+
+The model generated `New`, then `Delhi`, then `.`. Together, they complete the sentence: "The capital of India is New Delhi."
+
+**How the formula applies**
+
+```
+P(token_t | token_1, token_2, ..., token_(t-1))
+```
+
+At each step, this formula is evaluated with `token_1, ..., token_(t-1)` set to the growing sequence so far ("The capital of India is", then "...is New", then "...is New Delhi"), and the model picks the next token from the resulting probability distribution — exactly the next-token-prediction loop described above.
+
 #### 3. Final answer (exam-ready summary)
 
 A large language model is called a "next-token prediction machine" because its only trained objective is to predict the probability distribution of the next token given the tokens before it. Every text-generation task it performs — answering, summarizing, coding, conversing — is produced by repeatedly applying this single prediction step: predict the next token, append it to the sequence, and predict again, continuing one token at a time until the response is complete.
@@ -165,7 +187,61 @@ Modern LLM APIs structure a conversation as a sequence of messages, each tagged 
 
 At turn 4, the model conditions its answer on all prior messages (system + user + assistant + the new user message), which is why it can stay consistent with its defined persona and remember what it already said.
 
-#### 4. Final answer (exam-ready summary)
+#### 4. More examples across different domains
+
+The same three-role pattern — system sets the standing behavior, user gives the live request, assistant is the model's own reply — applies across very different applications:
+
+**1. B.Tech exam tutor**
+
+| Role | Content |
+|------|---------|
+| System | You are a B.Tech CSE tutor. For two-mark questions, give one definition and one short example. |
+| User | Define LIFO. |
+| Assistant | LIFO means Last In, First Out. If you push 10 and then 20 onto a stack, the first pop returns 20. |
+
+**2. Laravel code reviewer**
+
+| Role | Content |
+|------|---------|
+| System | Review Laravel code for avoidable database queries. Show one concrete fix. |
+| User | My loop loads `$listing->organizer` for each listing. How can I reduce the queries? |
+| Assistant | Load the relationship before the loop with `Listing::with('organizer')->get()`. Then access `$listing->organizer` from the loaded relationship. |
+
+**3. Refund support assistant**
+
+| Role | Content |
+|------|---------|
+| System | Use the store's 30-day refund window to answer eligibility questions. |
+| User | I bought this 40 days ago. Can I get a refund under the standard policy? |
+| Assistant | Your purchase is 10 days past the standard 30-day refund window. |
+
+**4. Hindi translator**
+
+| Role | Content |
+|------|---------|
+| System | Translate the user's text into natural Hindi. Return only the translation. |
+| User | Your booking is confirmed. |
+| Assistant | आपकी बुकिंग की पुष्टि हो गई है। |
+
+**5. JSON data extractor**
+
+| Role | Content |
+|------|---------|
+| System | Extract name and amount from the message. Return valid JSON only. |
+| User | Asha paid ₹500. |
+| Assistant | `{"name":"Asha","amount":500}` |
+
+**6. Senior software engineer / bug-fix agent**
+
+| Role | Content |
+|------|---------|
+| System | Act as a senior software engineer working in my existing project. Inspect the relevant code before making changes. Find the root cause, follow the project's conventions, and make the smallest correct fix. Verify the result through the normal user or API flow. If a check is blocked, state the exact blocker and what remains unverified. |
+| User | Task: [bug or change in one sentence]. Project/module: [repository, folder, or feature name]. Current behavior: [what happens now, including the exact error]. Expected behavior: [what should happen instead]. How to reproduce: [steps, sample input, or command]. Constraints: [compatibility/scope requirements]. Trace the issue, implement the fix, and run the relevant checks. Finish with the root cause, files changed, and verification results. |
+| Assistant | Root cause: The listing endpoint queried the organizer separately for each row. Changes: Added eager loading to the listing query. Verification: The listing endpoint test passed, and the response still includes the organizer for each listing. |
+
+In every case, the system message fixes the task/behavior once (tutoring style, review focus, policy, translation target, extraction format, engineering workflow/standards), the user message supplies the specific input for that turn, and the assistant message is the model's resulting output — the same three-role structure, regardless of domain.
+
+#### 5. Final answer (exam-ready summary)
 
 The system role carries developer-set instructions that define the model's behavior and persona for the whole conversation; the user role carries the actual request or question at each turn; and the assistant role represents the model's own earlier responses, preserved in context so the conversation stays coherent across multiple turns. Together, these three roles let an LLM distinguish standing instructions from the live conversation and from its own past output.
 
