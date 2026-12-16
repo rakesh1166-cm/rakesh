@@ -1,1 +1,7 @@
 https://chatgpt.com/share/6b0d3894-9100-83ec-8a6e-23ee1d903190
+
+================================================================================
+Module 6: Retrieval-Augmented Generation (RAG) for agents
+================================================================================
+
+1. A RAG agent takes too long to answer user questions. How would you identify the bottleneck and improve retrieval speed without losing answer quality? Explain hybrid search, metadata filtering, reranking, caching, and LLM optimization with an example. — 10

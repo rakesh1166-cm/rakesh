@@ -12,4 +12,12 @@ complete response by repeatedly predicting, selecting, and appending one token a
 5.Explain the three standard prompting roles — system, user, and assistant — and describe the distinct purpose of each in a conversation with an LLM.
 system prompt= model's persona, behavior rules, constraints, 
 user prompt==Carries the actual request, question, or input 
-Assistant prompt=the model's generated answe
+Assistant prompt=the model's generated Answer
+6. Compare zero-shot prompting, few-shot prompting, chain-of-thought prompting, and role prompting, and justify which technique is suitable for a given task scenario.
+Zero-shot prompting=perform a task directly with no example,fast speed lowest cost
+Few-shot prompting= small number of example input-output pairs
+Chain-of-thought (CoT) prompting=model to reason step by step like ="think step by step
+Role prompting=model a specific persona or expertise
+comparision in terms of ==> example requirement,speed,cost,relaibility, suited for
+7.Explain the concept of a context window and describe the consequences of exceeding it during a long conversation.
+context window=maximum number of tokens an LLM can process at one time

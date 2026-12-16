@@ -285,7 +285,33 @@ These four are prompting techniques — different ways of structuring a prompt t
 
 Note: these techniques are frequently combined — e.g., a role-prompted, few-shot, chain-of-thought prompt for a complex classification-with-justification task.
 
-#### 4. Final answer (exam-ready summary)
+#### 4. More examples: Chain-of-Thought and Role prompting
+
+**Chain-of-Thought prompting examples**
+
+| # | Scenario | Example prompt |
+|---|----------|--------------------|
+| 1 | Stack operations | "An empty stack of capacity 3 attempts four pushes and then five pops. Show the stack size after each operation and count the overflows and underflows." |
+| 2 | Insertion sort | "Sort [5, 2, 4, 1] using insertion sort. Show the key, shifts, and key comparisons for each pass, then sum the totals." |
+| 3 | CPU scheduling | "Three processes arrive at time 0 with burst times of 5, 3, and 1 ms, in that order. Use FCFS. Draw the schedule, calculate each waiting time, and find the average." |
+| 4 | Fibonacci recursion | "For fib(4) using naive recursion, draw the call tree. Count the nodes level by level and calculate the value returned." |
+| 5 | Subnetting | "How many usable host addresses are in an IPv4 /26 subnet? Find the number of host bits, calculate the total addresses, and account for the network and broadcast addresses." |
+
+Each of these asks the model to work through intermediate steps (stack state, sort passes, schedule timeline, call-tree levels, address-bit math) before arriving at the final number — this is what makes them chain-of-thought prompts rather than plain direct-answer requests.
+
+**Role prompting examples**
+
+| # | Persona | Example prompt |
+|---|---------|--------------------|
+| 1 | B.Tech professor | "Act as a Computer Science professor. Explain why binary search takes O(log n) using a sorted array of eight elements." |
+| 2 | Technical interviewer | "Act as a CSE interviewer. Ask me one question about AVL rotations. Wait for my answer before giving feedback." |
+| 3 | Laravel code reviewer | "Act as a senior Laravel developer reviewing my controller. Identify repeated database queries and suggest a focused fix." |
+| 4 | Exam evaluator | "Act as a university examiner. Grade my five-mark answer on deadlock and show how the marks were awarded." |
+| 5 | Technical writer | "Act as a documentation writer. Turn these setup notes into a GitHub README for a developer running the project for the first time." |
+
+Each of these assigns the model a specific persona (professor, interviewer, reviewer, examiner, writer), which shapes the tone, depth, and focus of its response — the defining feature of role prompting, as distinct from just stating the task directly.
+
+#### 5. Final answer (exam-ready summary)
 
 Zero-shot prompting gives instructions with no examples and suits simple, well-known tasks; few-shot prompting adds example input-output pairs and suits tasks needing a specific, non-obvious output format or decision rule; chain-of-thought prompting instructs the model to reason step by step and suits multi-step reasoning, arithmetic, or logic tasks; and role prompting assigns a persona and suits tasks where tone, perspective, or domain expertise should shape the response. The suitable technique depends on the task's nature — reasoning complexity favors chain-of-thought, format/consistency needs favor few-shot, tone/framing needs favor role prompting, and simple tasks are handled well by zero-shot alone — and in practice these techniques are often combined rather than used in isolation.
 
@@ -443,3 +469,6 @@ Prompt: "Fix the bug where the `calculate_total()` function in `billing.py` does
 #### 4. Final answer (exam-ready summary)
 
 A prompt directs a coding agent by framing the task as a sequence of tool-call-driven stages: first inspect the project (reading/searching files to understand the current state), then edit the relevant code precisely based on that understanding, and finally verify the change (e.g., running tests or re-reading the edited file) to confirm correctness before considering the task complete. For example, a prompt asking the agent to fix a billing bug leads it to read `billing.py` and its callers, apply a targeted edit to the faulty function, and then run the test suite to confirm the fix works and nothing else broke.
+
+
+

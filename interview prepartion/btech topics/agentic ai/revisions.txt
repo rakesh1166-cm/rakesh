@@ -1,0 +1,54 @@
+
+1. What is Agentic AI? Explain how an AI agent differs from a chatbot, using a real-life example.
+2. What is an agent harness? Explain what the LLM does and what the application around it handles.
+3. How does an agent loop work? Explain how the agent chooses an action, observes the result, and decides whether to continue or stop.
+6. How does function calling work? Explain the flow from a model requesting create_task to the backend executing it and returning the result.
+7. What is MCP, and how does it relate to function calling? Give an example of an agent connecting to an external tool.
+8. What is the difference between context engineering and memory? What would you save for later, and what would you send to the model for the current step?
+
+
+
+1.A RAG agent takes too long to answer user questions. How would you identify the bottleneck and improve retrieval speed without losing answer quality? Explain hybrid search, metadata filtering, reranking, caching, and LLM optimization with an example.
+answers. reranking,loop optimization,caching,Metadata filtering,Hybrid search
+hybrid search=keyword serach+ semantic search
+2. How do permissions and guardrails control an AI return agent, and how would you test that it correctly blocks a late return?
+Permissions answer “Is this user or agent authorized to perform the action?”
+Guardrails answer “Does this action meet the rules and limits?
+Remember: Permissions check who may act. Guardrails check whether the action is allowed under the rules. Evals check whether the whole agent behaved as expected.
+Evals for agents — Test whether the agent did the right thing==>An eval is a repeatable test that gives the agent a task and checks its behavior against an expected result.
+obsevability==We use observability to find out what happened inside a running app and where to investigate when something goes wrong.
+logs,metrics,traces
+3. What is Agentic AI? Explain how an AI agent differs from a chatbot, using a real-life example.
+Agentic AI is AI that can work toward a goal by choosing a next step, using a tool, and checking the result before deciding what to do next.
+Interview takeaway: A chatbot is a conversational interface. An AI agent can operate through that same interface and carry out a multi-step task using tools.
+4.What is an agent harness? Explain what the LLM does and what the application around it handles.
+An agent harness is the application code around an LLM that lets it use tools, track progress, and complete tasks. The LLM interprets the request and proposes the next action
+A harness is the software around an AI model that lets it use tools and controls what it can do.
+LLM + harness = AI agent is a useful way to think about it.
+- LLM: Reads the user’s request and decides which tool to request.
+- Harness: Runs the tool, checks permissions, and sends the result back to the LLM.
+- Harness engineering: The work of designing and building that surrounding software.
+5.How does an agent loop work? Explain how the agent chooses an action, observes the result, and decides whether to continue or stop.
+An agent loop is the repeated cycle of choose an action → run it → observe the result → decide what to do next
+LLM + agent loop + tools = a tool-using AI agent.
+- LLM proposes what to do next.
+- Agent loop runs the requested tool, gives the result back to the LLM, and repeats until the task is done or needs user input.
+- Tools do the actual work, such as looking up an order or creating a return.
+
+6.How does function calling work? Explain the flow from a model requesting create_task to the backend executing it and returning the result.
+Function calling lets an LLM ask your application to perform an action. The model chooses the function and supplies its input
+7.What is MCP, and how does it relate to function calling? Give an example of an agent connecting to an external tool.
+MCP=it is application level or layer protocol
+TCP and UDP= transport level or layer protocol
+MCP (Model Context Protocol) is a standard way for an AI application to connect to external tools and data. Function calling is how the model asks the application to use a particular tool with specific input
+8.What is the difference between context engineering and memory? What would you save for later, and what would you send to the model for the current step?
+Memory is what the application saves for later. Context engineering is deciding what information the model needs for its current step.
+
+ReAct stands for Reasoning and Acting. It’s an AI agent pattern where the model chooses an action, the application runs the tool, and the model uses the result to choose its next step.
+
+The loop: Decide what to do → call a tool → observe the result → continue or finish
+
+	Reason — What needs to happen next?
+    Act — Which tool is called?
+    Observe — What comes back
+    continue or finish.

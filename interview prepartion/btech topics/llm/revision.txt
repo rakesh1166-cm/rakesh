@@ -1,0 +1,19 @@
+1. difference b/w tokenization and embedding and self attention
+tokenizarion= no meaning full inforamation==token id
+embedding= learned vector
+self atteion= add context from learned vector(Self-attention lets a token use clues from other tokens to understand its meaning in the sentence.)
+real life example==========
+tokenization=Catalogue number 42 identifies a book.
+embedding==The catalogue description gives you useful information about the book
+self attention==The reader’s question tells the librarian which information is relevant.
+2. llm architecture=https://www.geeksforgeeks.org/artificial-intelligence/exploring-the-technical-architecture-behind-large-language-models/
+3.Limitation of a plain RNN encoder-decoder 
+4. How attention solves the bottleneck and  how the attention mechanism helps it understand longer context
+rnn=do not follow self attention 
+lmm follow self attention it focus on relavant parts rather than full sentence
+rnn store= latest hidden state
+lmm store kv cache
+
+https://www.youtube.com/watch?v=Pn95eOlw5qk
+ml=one model one task
+attention=how every word related to other
