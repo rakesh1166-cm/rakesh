@@ -3,6 +3,8 @@
 LLM ARCHITECTURE AND INTERNALS SYLLABUS (Senior Developer Level)
 https://www.youtube.com/watch?v=YHNi88FaGug
 https://www.youtube.com/watch?v=ARtcbJxLO2E&t=41s
+=======llm architecture self attention============
+https://www.youtube.com/watch?v=3bPhDUSAUYI
 1. How LLMs actually work - so we’ll explore tokens, context windows, and how a model generates a response
 2. Prompting fundamentals (system prompts, user prompts, temperature, and max tokens)
 3. Prompting techniques (zero-shot, few-shot & chain-of-thought)

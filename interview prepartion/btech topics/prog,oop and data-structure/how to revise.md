@@ -1,4 +1,7 @@
 # how to revise
+============python questions code with harry=============
+https://www.youtube.com/watch?v=UrsmFxEIp5k
+https://github.com/CodeWithHarry/The-Ultimate-Python-Course/blob/main/Chapter%201%20-%20PS/Problem4.py
 
 ```text
 first revise together =========================

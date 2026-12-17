@@ -1,0 +1,58 @@
+1. ml Defination
+2.Types of learning: supervised, unsupervised, semi-supervised, reinforcement learning
+3.: Differentiate between structured, semi-structured, and unstructured data. Give a real-life example of each.
+
+
+
+
+
+
+
+
+
+
+2.Types of learning: supervised, unsupervised, semi-supervised, reinforcement learning
+
+Supervised learning — Learn from examples with answers ==>— The dataset has a target column
+Unsupervised learning — Discover patterns in data==>Finding groups
+Semi-supervised learning — Learn from a few answers and lots of unlabelled data
+Reinforcement learning — Learn which actions/mistakes lead to better results
+
+linear =continous value ,numerical data
+Output range=any real no
+Uses a weighted sum of the input features plus an intercept
+training loss=	Mean squared error
+logistic= classifiction task=>category
+Output range=0 or 1
+Passes that weighted sum through a sigmoid function to produce a probability
+traing loss=binary cross entropy
+3.: Differentiate between structured, semi-structured, and unstructured data. Give a real-life example of each.
+Structured data has predefined fields, semi-structured data has identifiable, flexible fields, and unstructured data has free-form content.
+
+Accuracy	==>Of all emails, how many did we classify correctly?
+precision===>Of the emails flagged as spam, how many actually were spam?
+recall==	Of all actual spam emails, how many did we catch?
+f1 score=How well does the model balance precision and recall?
+
+binary classifiction=supervised learning=SVM,decision tree,naive bayes.random forest, gradient
+multiclassifiaction==Random Forest or Gradient Boosting=for more complex tabular patterns.
+
+1. inear Regression
+   Use it when the target is a number and a linear relationship is a reasonable starting point. For example, predict a house price from its size, age, and number of rooms. Evaluate with MAE, RMSE, or R².
+2. Logistic Regression
+   Use it when the target is a category and you want a simple model that estimates class probabilities. For example, predict whether an email is spam. Evaluate with precision, recall, F1, or ROC-AUC. PR-AUC is useful when the positive class is rare.
+3. Decision Tree
+   Use it when you want readable if–then rules to predict a category or a number. For example, predict whether a customer will cancel based on their plan and usage. Evaluate with F1 or ROC-AUC for classification, or MAE, RMSE, or R² for regression.
+4. Random Forest
+   Use it when labelled tabular data has complex relationships and you want to combine predictions from many trees. For example, predict a used car’s price from its model, year, and mileage. Evaluate with F1 or ROC-AUC for classification, or MAE, RMSE, or R² for regression.
+5. Gradient Boosting
+   Use it for labelled tabular data with complex patterns when you can tune the model’s settings. XGBoost and LightGBM are common examples. For example, predict which customers are likely to cancel next month. Evaluate with F1 or PR-AUC for classification, or MAE, RMSE, or R² for regression.
+6. SVM
+   Use a linear Support Vector Machine for classification when you have many features, such as word counts in text. For example, classify support tickets as Billing or Technical. Evaluate with F1 or ROC-AUC. For the regression version, SVR, use MAE or RMSE.
+7. K-means
+   Use it when there are no labels and you want to group similar rows. For example, group customers by spending and purchase frequency. Use the silhouette score to assess cluster separation and the elbow method to help choose the number of groups.
+8. PCA
+   Use Principal Component Analysis when you have many numerical columns and want to represent them with fewer components. For example, reduce 50 sensor readings to 10 components. Evaluate with cumulative explained variance, reconstruction error, or the performance of the model that uses those components.
+
+   High bias → the model misses important patterns.make systematic errors because of its assumptions
+   consider house size not consider house location

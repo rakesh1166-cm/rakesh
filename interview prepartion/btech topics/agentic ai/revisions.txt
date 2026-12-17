@@ -52,3 +52,57 @@ The loop: Decide what to do → call a tool → observe the result → continue 
     Act — Which tool is called?
     Observe — What comes back
     continue or finish.
+
+ ===================YOU TUBE CHANNEL=============================================================
+ ========Main Channel==============
+ https://www.youtube.com/@krishnaik06
+
+===========less hour=============
+https://www.youtube.com/watch?v=rAKtSB3c1AQ
+https://www.youtube.com/watch?v=kV-D4_weW3A
+https://www.youtube.com/watch?v=8XGcjk6BHqQ
+https://www.youtube.com/watch?v=7lCL2P8krEc
+https://www.youtube.com/watch?v=6HK7J7HxjJI
+https://www.youtube.com/watch?v=qvrbwZ3V4-o
+https://www.youtube.com/watch?v=rcxXiLhxhsk&t=954s
+
+=======llm architecture self attention============
+https://www.youtube.com/watch?v=3bPhDUSAUYI
+========most hour==================
+https://www.youtube.com/watch?v=rV3HJ4LEZ7k
+https://www.youtube.com/watch?v=rQE3w8Qjx98
+ https://www.youtube.com/watch?v=80R4SksuKzg&t=5386s
+
+
+
+https://www.youtube.com/watch?v=rAKtSB3c1AQ&t=2s
+ MAIN TOPIC==Harness enggineering
+ SUBTOPIC=prompt engg,rag,context engg,
+ 1.what is harness engg
+ 2. advantage of harness   
+ 3.conversational ai vs autonomus ai agent
+ 4.8 component of agent harness
+ (1)agent execution loop   
+ (ii) context management  
+ (iii) tools and skills   
+ (iv) execution environment and sandboxing
+ (v) memory state and checkpointing
+ (vi) evaluation and feedback loop
+ (vii) ai safety and security
+  (viii) observation and cost
+
+  prompt engg=how to give better instruction to LLM
+  RAG=give LLM to external knowledge
+  Context engg=right information,right time ,right format(give database scheme+api documentaion+ architectural decision+ business requirement)
+  harness engg=file system+terminal+testing framework+execution environment+memory+state mgmnt+security control+feedback loop
+  generate+execute+test+improve==>verfiy
+  1. why need harness enggineering
+  answer==> build e commerce complete platform
+  agent writing code  ..creating file
+  authentication not working, databse connction issues,some api are falling and multiple security vulnerabilities
+  who is responsible= llm not intelligent or we do not providing environment,tools,verfication or feedback loop
+  we have to give llm==>intract with tools+execute task+observe results+ correct mistakes+mainatin progress+verfy work
+  harness=desiging+developing+optimizing
+  ai agent= llm(intelligence)+harness(infrastructure+controls)=useful and create reliable ai agent
+
+  better harness==>better ai agent

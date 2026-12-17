@@ -1,0 +1,188 @@
+# DevOps — Semester Theory Question Bank
+(B.Tech level, based on the attached syllabus)
+
+## Module 1 — Introduction to DevOps
+
+### Short-answer questions
+1. Define DevOps and state its main purpose. — 2
+2. List any four benefits of adopting DevOps in software organizations. — 2
+3. Define the CALMS model of DevOps culture. — 2
+4. State the role and responsibilities of a DevOps Engineer. — 2
+
+### Long-answer questions
+1. Explain the DevOps lifecycle with a neat labelled diagram, describing each phase briefly. — 10
+2. Differentiate between DevOps, Agile, and Waterfall models based on process, team structure, and delivery speed. — 5
+3. Discuss the need for DevOps in modern software development with suitable examples. — 5
+4. Describe the DevOps tools landscape, giving at least one example tool for each phase of the lifecycle. — 10
+
+## Module 2 — Version Control System (Git & GitHub)
+
+### Short-answer questions
+1. Define Version Control System and distinguish between centralized and distributed VCS. — 2
+2. State the purpose of git commit, git push, and git pull commands. — 2
+3. Define the terms "merge conflict" and "cherry-pick" in Git. — 2
+4. Differentiate between git fetch and git pull. — 2
+
+### Long-answer questions
+1. Explain the steps involved in creating, cloning, and updating a Git repository with suitable commands. — 5
+2. Describe branching and merging strategies in Git, with emphasis on the Git Flow model. — 10
+3. Differentiate between Git rebase and Git merge, and justify which is suitable for maintaining a clean commit history. — 5
+4. Illustrate how a merge conflict occurs and describe the steps to resolve it with an example. — 10
+5. Explain the role of Pull Requests, Issues, and Git Hooks in a collaborative development workflow using GitHub/GitLab. — 5
+
+### FAQ
+1. Why is Git called version control?
+
+## Module 3 — Continuous Integration (CI)
+
+### Short-answer questions
+1. Define Continuous Integration and state its main objective. — 2
+2. List the components of Jenkins architecture. — 2
+3. Define a Jenkinsfile and state its purpose. — 2
+4. Name any three CI tools other than Jenkins. — 2
+
+### Long-answer questions
+1. Explain the Jenkins Master-Slave architecture with a neat labelled diagram. — 10
+2. Differentiate between Jenkins Freestyle jobs and Pipeline jobs (Declarative vs Scripted). — 5
+3. Describe the steps to integrate Jenkins with Git, Maven, and Docker for an automated build process. — 10
+4. Explain the concept of build triggers and webhooks in a CI pipeline with a suitable example. — 5
+5. Compare Jenkins with GitHub Actions and GitLab CI/CD, and justify which is suitable for a cloud-native project. — 5
+
+### FAQ
+1. How does a CI/CD pipeline help developers and operations teams work together? Explain each team's role with practical GitHub Actions examples.
+
+## Module 4 — Build Tools & Artifact Management
+
+### Short-answer questions
+1. Define build automation and name any three build automation tools. — 2
+2. State the purpose of pom.xml in a Maven project. — 2
+3. Define an artifact repository and give one example. — 2
+
+### Long-answer questions
+1. Explain the Maven build lifecycle with its phases in sequence. — 10
+2. Differentiate between Maven and Gradle based on configuration style, performance, and flexibility. — 5
+3. Describe the role of Nexus/JFrog Artifactory in dependency and artifact management with a suitable example. — 5
+4. Discuss the importance of dependency management and versioning in large-scale software projects. — 5
+
+## Module 5 — Containerization with Docker
+
+### Short-answer questions
+1. Define containerization and differentiate it from virtualization. — 2
+2. State the purpose of a Dockerfile. — 2
+3. Define Docker volumes and Docker networks. — 2
+4. List any four commonly used Docker commands with their purpose. — 2
+
+### Long-answer questions
+1. Explain Docker architecture with a neat labelled diagram, describing the Docker Engine, Daemon, and Client. — 10
+2. Describe the steps to write a Dockerfile and build a Docker image for a sample application. — 10
+3. Differentiate between virtualization and containerization based on resource usage, isolation, and performance. — 5
+4. Explain the role of Docker Compose in managing multi-container applications with a suitable example. — 10
+5. Discuss the process of pushing and pulling images from Docker Hub. — 5
+
+## Module 6 — Container Orchestration with Kubernetes
+
+### Short-answer questions
+1. Define Kubernetes and state its main purpose. — 2
+2. Define Pods, ReplicaSets, and Deployments in Kubernetes. — 2
+3. State the purpose of ConfigMaps and Secrets in Kubernetes. — 2
+4. Define Helm and state its use in Kubernetes. — 2
+
+### Long-answer questions
+1. Explain the Kubernetes architecture with a neat labelled diagram, covering Master node, Worker node, Kubelet, Kube-proxy, and etcd. — 10
+2. Describe the concepts of Pods, Services, and Namespaces with suitable examples. — 10
+3. Explain the process of rolling updates and rollback in Kubernetes deployments. — 5
+4. Discuss Kubernetes networking and the role of Ingress with a suitable example. — 5
+5. Compare Minikube and a production Kubernetes cluster, and justify the use case for each. — 5
+
+## Module 7 — Configuration Management
+
+### Short-answer questions
+1. Define Configuration Management and state its need in DevOps. — 2
+2. Define idempotency in the context of Ansible. — 2
+3. List the components of Ansible architecture (inventory, playbook, module, role). — 2
+
+### Long-answer questions
+1. Explain Ansible architecture with a neat labelled diagram. — 10
+2. Describe the structure of an Ansible playbook using YAML syntax with a suitable example. — 10
+3. Explain the use of variables and Jinja2 templates in Ansible with an example. — 5
+4. Compare Ansible, Puppet, Chef, and SaltStack based on architecture, language, and agent requirement. — 5
+
+## Module 8 — Infrastructure as Code (IaC)
+
+### Short-answer questions
+1. Define Infrastructure as Code and state its main advantage. — 2
+2. Define Terraform state file and its purpose. — 2
+3. List the basic Terraform workflow commands. — 2
+
+### Long-answer questions
+1. Explain the Terraform workflow (init, plan, apply, destroy) with a suitable example. — 10
+2. Describe the role of providers, resources, variables, outputs, and modules in Terraform with an example. — 10
+3. Discuss the concept of AWS CloudFormation and its use in Infrastructure as Code. — 5
+4. Compare Terraform, Ansible, and CloudFormation, and justify which is suitable for provisioning cloud infrastructure. — 5
+
+## Module 9 — Continuous Monitoring & Logging
+
+### Short-answer questions
+1. Define continuous monitoring and state its importance in DevOps. — 2
+2. Define the ELK stack and expand its components. — 2
+3. State the purpose of Grafana dashboards. — 2
+
+### Long-answer questions
+1. Explain the working of Prometheus and Grafana for continuous monitoring with a neat diagram. — 10
+2. Describe the ELK stack architecture and explain the role of Elasticsearch, Logstash, and Kibana in log management. — 10
+3. Differentiate between Nagios and Prometheus based on architecture and alerting mechanism. — 5
+4. Discuss the role of Application Performance Monitoring (APM) in a DevOps pipeline. — 5
+
+## Module 10 — Cloud Computing & DevOps
+
+### Short-answer questions
+1. State the role of cloud computing in enabling DevOps practices. — 2
+2. List any four AWS services used in a DevOps pipeline. — 2
+3. Define AWS CodePipeline and state its purpose. — 2
+
+### Long-answer questions
+1. Explain how AWS services such as EC2, S3, IAM, and VPC support a DevOps workflow. — 10
+2. Describe the working of AWS CodePipeline, CodeBuild, and CodeDeploy in building a CI/CD pipeline on the cloud. — 10
+3. Discuss the role of ECS and EKS in deploying containerized applications on AWS. — 5
+4. Compare AWS DevOps services with Azure DevOps services, and justify which is suitable for a given enterprise scenario. — 5
+
+## Module 11 — Continuous Testing
+
+### Short-answer questions
+1. Define continuous testing and state its importance in a DevOps pipeline. — 2
+2. Differentiate between unit testing and integration testing. — 2
+3. Define the shift-left testing approach. — 2
+
+### Long-answer questions
+1. Explain the role of automated testing tools such as Selenium in a CI/CD pipeline with a suitable example. — 5
+2. Describe the concept of Test-Driven Development (TDD) with its workflow. — 10
+3. Discuss the shift-left testing approach and its advantages over traditional testing methods. — 5
+
+## Module 12 — Security in DevOps (DevSecOps)
+
+### Short-answer questions
+1. Define DevSecOps and state how it differs from traditional DevOps. — 2
+2. Differentiate between SAST and DAST. — 2
+3. Define secrets management and name one tool used for it. — 2
+
+### Long-answer questions
+1. Explain the concept of DevSecOps and describe how security is integrated into each phase of the CI/CD pipeline. — 10
+2. Differentiate between Static Application Security Testing (SAST) and Dynamic Application Security Testing (DAST) with suitable examples. — 5
+3. Discuss the role of vulnerability scanning tools such as SonarQube, Trivy, and OWASP ZAP in a DevOps pipeline. — 5
+4. Describe the importance of secrets management using tools like Vault in securing a DevOps pipeline. — 5
+
+## Module 13 — Microservices & DevOps
+
+### Short-answer questions
+1. Differentiate between monolithic and microservices architecture. — 2
+2. Define service discovery and state its purpose in a microservices environment. — 2
+3. State the purpose of an API Gateway. — 2
+
+### Long-answer questions
+1. Explain the role of DevOps practices in deploying and managing microservices-based applications. — 10
+2. Describe the concepts of service discovery and load balancing in a microservices architecture with a suitable example. — 5
+3. Compare monolithic and microservices architectures based on scalability, deployment, and fault isolation, and justify which is suitable for a large e-commerce application. — 10
+
+## FAQ
+
+Q1. How do developers and operations teams work together in DevOps? Explain with an example using GitHub Actions CI.

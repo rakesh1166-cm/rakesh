@@ -1,3 +1,7 @@
+=======llm architecture self attention============
+https://www.youtube.com/watch?v=3bPhDUSAUYI
+llm architecture=https://www.geeksforgeeks.org/artificial-intelligence/exploring-the-technical-architecture-behind-large-language-models/
+3.Limitation of a plain RNN encoder-decoder 
 1. difference b/w tokenization and embedding and self attention
 tokenizarion= no meaning full inforamation==token id
 embedding= learned vector

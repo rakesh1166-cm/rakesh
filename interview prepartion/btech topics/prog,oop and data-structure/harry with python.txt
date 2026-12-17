@@ -1,0 +1,38 @@
+============python questions code with harry=============
+https://www.youtube.com/watch?v=UrsmFxEIp5k
+https://github.com/CodeWithHarry/The-Ultimate-Python-Course/blob/main/Chapter%201%20-%20PS/Problem4.py
+
+MODULES
+A module is a file containing code written by somebody else (usually) which can be imported and used in our programs.
+PIP
+Pip is the package manager for Python. You can use pip to install a module on your system.
+pip install flask  # Installs Flask Module
+pip install pyjokes
+eg of module=flask,django,pyjokes
+after install pyjokes module
+import pyjokes
+joke=pyjokes.get_joke()
+print(joke)
+
+
+TYPES OF MODULES
+There are two types of modules in Python.
+1. Built-in modules (preinstalled in Python)
+2. External modules (need to install using pip)
+Some examples of built-in modules are os and random.
+
+Some examples of external modules are tensorflow and flask.
+USING PYTHON AS A CALCULATOR
+We can use Python as a calculator by typing python and pressing Enter in the terminal.
+
+This opens the REPL, or Read–Evaluate–Print Loop.
+COMMENTS
+Comments are used to write something which the programmer does not want to execute. This can be used to mark the author’s name, date, etc.
+TYPES OF COMMENTS
+There are two types of comments in Python.
+
+Q1.how to print poem twinkle twinkle littile start
+ans==>triple double quotes
+Q2. using REPL how to print table of 5
+ans==> type python then enter 5
+Q3

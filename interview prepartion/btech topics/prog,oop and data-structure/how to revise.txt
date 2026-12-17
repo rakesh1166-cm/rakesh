@@ -1,4 +1,7 @@
 first revise together =========================
+============python questions code with harry=============
+https://www.youtube.com/watch?v=UrsmFxEIp5k
+https://github.com/CodeWithHarry/The-Ultimate-Python-Course/blob/main/Chapter%201%20-%20PS/Problem4.py
 R:\rakesh_interview\interview prepartion\btech topics\prog,oop and data-structure\prog,oop and data-structure.txt
 R:\rakesh_interview\interview prepartion\btech topics\prog,oop and data-structure\revision of prog,oop and data-structure.txt
 after finsh both =============

@@ -1,0 +1,147 @@
+DEVOPS SYLLABUS (B.TECH)
+=========================
+
+UNIT 1: Introduction to DevOps
+-------------------------------
+- What is DevOps? History and evolution (Dev vs Ops)
+- Need for DevOps, Benefits of DevOps
+- DevOps vs Agile vs Waterfall
+- DevOps Lifecycle (Plan, Code, Build, Test, Release, Deploy, Operate, Monitor)
+- DevOps culture, principles (CALMS: Culture, Automation, Lean, Measurement, Sharing)
+- Roles and responsibilities of a DevOps Engineer
+- DevOps tools landscape (overview)
+
+UNIT 2: Version Control System (Git & GitHub)
+-----------------------------------------------
+- Introduction to VCS (Centralized vs Distributed)
+- Git basics: init, clone, add, commit, push, pull, fetch
+- Branching and merging strategies (Git Flow, Feature branching)
+- Merge conflicts and resolution
+- Rebase vs Merge
+- Tags, stash, cherry-pick, revert, reset
+- GitHub/GitLab/Bitbucket - Pull Requests, Issues, Actions
+- Git Hooks
+
+UNIT 3: Continuous Integration (CI)
+--------------------------------------
+- Concept of Continuous Integration
+- Jenkins: Architecture, Installation, Master-Slave setup
+- Jenkins Freestyle jobs and Pipelines (Declarative & Scripted)
+- Jenkinsfile, Jenkins plugins
+- Build triggers, Webhooks
+- Integrating Jenkins with Git, Maven, Docker
+- Alternatives: GitHub Actions, GitLab CI/CD, CircleCI, Travis CI
+
+UNIT 4: Build Tools & Artifact Management
+---------------------------------------------
+- Build automation tools: Maven, Gradle, Ant
+- Maven lifecycle, pom.xml, dependencies
+- Artifact repositories: Nexus, JFrog Artifactory
+- Dependency management and versioning
+- Packaging applications (JAR, WAR, Docker images)
+
+UNIT 5: Containerization with Docker
+-----------------------------------------
+- Introduction to Virtualization vs Containerization
+- Docker Architecture (Docker Engine, Daemon, Client)
+- Docker images, containers, volumes, networks
+- Dockerfile - writing and building images
+- Docker Compose - multi-container applications
+- Docker Hub, pushing/pulling images
+- Docker commands (run, exec, ps, logs, inspect, etc.)
+
+UNIT 6: Container Orchestration with Kubernetes
+-----------------------------------------------------
+- Introduction to Kubernetes (K8s) architecture
+- Master node, Worker node, Kubelet, Kube-proxy, etcd
+- Pods, ReplicaSets, Deployments, Services
+- Namespaces, ConfigMaps, Secrets
+- Kubernetes Networking, Ingress
+- Helm charts (package manager for K8s)
+- Scaling, rolling updates, rollback
+- Minikube, kubectl basics
+
+UNIT 7: Configuration Management
+--------------------------------------
+- Need for Configuration Management
+- Ansible: Architecture, Inventory, Playbooks, Modules, Roles
+- Ansible YAML syntax, Variables, Templates (Jinja2)
+- Idempotency in Ansible
+- Alternatives: Puppet, Chef, SaltStack (overview & comparison)
+
+UNIT 8: Infrastructure as Code (IaC)
+------------------------------------------
+- Concept of Infrastructure as Code
+- Terraform: Providers, Resources, State files
+- Terraform workflow (init, plan, apply, destroy)
+- Variables, Outputs, Modules in Terraform
+- AWS CloudFormation (overview)
+- Comparison: Terraform vs Ansible vs CloudFormation
+
+UNIT 9: Continuous Monitoring & Logging
+----------------------------------------------
+- Importance of Monitoring in DevOps
+- Monitoring tools: Nagios, Prometheus, Grafana
+- Metrics, Alerts, Dashboards
+- Log management: ELK Stack (Elasticsearch, Logstash, Kibana)
+- Application Performance Monitoring (APM)
+
+UNIT 10: Cloud Computing & DevOps
+----------------------------------------
+- Role of Cloud in DevOps
+- AWS services for DevOps (EC2, S3, IAM, VPC, ECS, EKS, CodePipeline, CodeBuild, CodeDeploy)
+- Azure DevOps services overview
+- CI/CD on Cloud platforms
+
+UNIT 11: Continuous Testing
+----------------------------------
+- Importance of Testing in DevOps pipeline
+- Unit Testing, Integration Testing, Automation Testing
+- Selenium for automated testing
+- Test-driven development (TDD) basics
+- Shift-left testing approach
+
+UNIT 12: Security in DevOps (DevSecOps)
+----------------------------------------------
+- Introduction to DevSecOps
+- Security in CI/CD pipeline
+- Static Application Security Testing (SAST)
+- Dynamic Application Security Testing (DAST)
+- Vulnerability scanning tools (SonarQube, Trivy, OWASP ZAP)
+- Secrets management (Vault)
+
+UNIT 13: Microservices & DevOps
+--------------------------------------
+- Monolithic vs Microservices architecture
+- Role of DevOps in Microservices deployment
+- Service discovery, Load balancing
+- API Gateway concepts
+
+PRACTICALS / LAB WORK
+--------------------------
+1. Install and configure Git, create repo, branching & merging
+2. Set up Jenkins and create a CI pipeline
+3. Write Dockerfile and build/run containers
+4. Deploy application using Docker Compose
+5. Create Kubernetes Deployment & Service YAML files
+6. Write Ansible playbook for server configuration
+7. Write Terraform script to provision AWS EC2 instance
+8. Set up monitoring dashboard using Prometheus & Grafana
+9. Implement complete CI/CD pipeline (Git -> Jenkins -> Docker -> K8s)
+10. Integrate security scanning tool in pipeline
+
+REFERENCE BOOKS
+--------------------
+1. "The Phoenix Project" - Gene Kim
+2. "The DevOps Handbook" - Gene Kim, Jez Humble, Patrick Debois
+3. "Continuous Delivery" - Jez Humble, David Farley
+4. "Kubernetes Up & Running" - Kelsey Hightower
+5. Docker official documentation
+6. Terraform official documentation
+
+EVALUATION SCHEME (Typical)
+-----------------------------------
+- Internal Assessment (Theory): 20 Marks
+- Practical/Lab Assessment: 30 Marks
+- End Semester Exam: 50 Marks
+Total: 100 Marks
