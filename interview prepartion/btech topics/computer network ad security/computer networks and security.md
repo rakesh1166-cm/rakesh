@@ -15,6 +15,8 @@ How each answer is written: Definition -> 1 to 3 simple lines (the line you can 
 - **Q26.** Explain SQL injection in the context of a login form. Show how a parameterized query handles user input safely and explain why string concatenation is risky.
   - **FAQ 26.1** -- SQL injection is not only through a login password. In what other ways can it be injected (curl, URL, headers, etc.)? Why does it happen?
 
+- **Q26a.** Define cryptography and explain its main goals.
+
 - **Q27.** Differentiate encryption, hashing, and digital signatures. Give one use case for each and explain why passwords should be stored with a salted password-hashing algorithm.
   - **FAQ 27.1** -- What is the difference between encryption and a digital signature, and how do they work differently? (tabular)
 
@@ -674,6 +676,36 @@ through URL parameters, POST bodies, search boxes, HTTP headers, cookies,
 or JSON APIs, and attackers send these directly with curl or Postman
 without using the form at all. The single real fix is parameterized
 queries, backed by input allow-listing and a least-privilege DB user."
+
+### Q26a. Define cryptography and explain its main goals.
+
+#### Cryptography
+
+**Definition:** Cryptography is the science (and practice) of protecting information by transforming it into a form that unauthorized people cannot read or tamper with, using mathematical techniques, while allowing the intended parties to use it normally.
+**Example:** Locking a letter inside a sealed, tamper-evident box before sending it by courier - a stranger who intercepts the box cannot read the letter or change it without being noticed, but the intended receiver can open it with the right key.
+
+Cryptography is the umbrella term; **encryption**, **hashing**, and **digital signatures** (covered in detail in Q27) are the practical techniques built on top of it.
+
+```text
+Main goals of cryptography:
+   Goal              | What it means                              | Achieved mainly by
+   ------------------+---------------------------------------------+----------------------------
+   Confidentiality    | Only authorized parties can read the data   | Encryption (symmetric /
+                      |                                               | asymmetric)
+   Integrity          | Data was not altered in transit or storage   | Hashing, HMAC
+   Authentication     | Proves who the sender/origin really is       | Digital signatures,
+                      |                                               | certificates
+   Non-repudiation    | Sender cannot later deny having sent it      | Digital signatures
+```
+
+Broad categories:
+- **Symmetric cryptography** - same secret key used to encrypt and decrypt (e.g. AES). Fast, used for bulk data.
+- **Asymmetric cryptography** - a public/private key pair; what one key locks, only the other unlocks (e.g. RSA, ECC). Used for key exchange, digital signatures, certificates.
+- **Hash functions** - one-way, fixed-size "fingerprint" of data (e.g. SHA-256). Used for integrity checks and password storage.
+
+**Real-life tie-in:** Every time your browser opens an HTTPS site (Q23), cryptography is working underneath - TLS uses asymmetric cryptography to exchange a session key, symmetric cryptography (e.g. AES) to encrypt the actual traffic fast, and hashing to make sure no byte was changed in transit.
+
+Interview one-liner: "Cryptography is the science of securing information through mathematical techniques so that only authorized parties can read or verify it. Its main goals are confidentiality, integrity, authentication, and non-repudiation, and these are delivered through encryption, hashing, and digital signatures."
 
 ### Q27. Differentiate encryption, hashing, and digital signatures. Give one use case for each and explain why passwords should be stored with a salted password-hashing algorithm.
 

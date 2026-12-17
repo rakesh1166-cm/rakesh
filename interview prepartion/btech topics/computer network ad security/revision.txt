@@ -134,6 +134,8 @@ HTTP= browser sends a request (GET/POST) and the server returns a response (stat
 Q6 Compare TCP and UDP. Explain the TCP three-way handshake and choose a transport for file transfer and live voice traffic, with reason
 connection,reliability,order,speed/overhead,flow congestion
 TCP three-way handshake =fin syn,acknowledgements
+Q6 define cryptography=protecting information by transforming it into a form that unauthorized people cannot read or tamper with, using mathematical techniques
+allow only some intended people
 Q6.What is network security, and what is the CIA triad? Explain confidentiality, integrity, and availability with a HolidayLandmark example for each.
 network securrity=protect data travels b/w device
 Confidentiality  ===authorized people read data=TLS encrypts your password and session cookie
