@@ -1,0 +1,4 @@
+1.Define DevOps and state its main purpose
+what is=DevOps is a cultural and technical practice or it is way where developer and operation works together
+what does it=combines Development and Operations teams into a single collaborative workflow using automation
+advanrage=build, test, and release software faster and more reliably.

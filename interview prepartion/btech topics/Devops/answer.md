@@ -14,6 +14,17 @@ DevOps is a cultural and technical practice that combines Development and Operat
 
 > DevOps is a way of working where developers and operations teams work together to build, test, release, and run software. This helps them deliver updates to customers quickly, safely, and regularly.
 
+#### 1a. Why is DevOps said to be both a culture and a set of practices? *(2)*
+
+DevOps is called a culture and a set of practices because it describes both **how people work together** and **what they do** to deliver software reliably.
+
+| Term | What it means | Example |
+|---|---|---|
+| **Culture** | Developers and operations teams communicate, share responsibility, and solve problems together. | If a Laravel dashboard becomes slow after a release, developers investigate the code while operations checks server metrics. Both teams work together to resolve the issue. |
+| **Practices** | Teams use repeatable methods to build, test, deploy, and monitor software. | They use GitHub Actions to run tests before merging a fix, deploy it to staging, and check dashboard response times before releasing it. |
+
+**Interview answer:** "DevOps culture is about collaboration and shared ownership. DevOps practices, such as CI/CD and monitoring, put that culture into action."
+
 #### 2. List any four benefits of adopting DevOps in software organizations. *(2)*
 
 1. Faster time-to-market (frequent, automated releases)
@@ -155,6 +166,28 @@ In DevOps, developers and operations do not work as two separate teams that hand
 7. **CI re-runs and both teams review together** — GitHub Actions automatically re-runs the same performance test on the new commit. If the dashboard now responds within 2 seconds, the check turns green. Both the developer and operations can see this same passing result in the PR before approving and merging — neither side has to trust the other's word; the automated, shared check is the single source of truth.
 
 **Why this shows Dev and Ops "working together":** The rule (2-second response time) was agreed jointly, the test conditions were shaped by Ops's real-world knowledge, the enforcement was built by Dev into the shared CI pipeline, and the pass/fail result is visible to and reviewed by both teams before anything reaches production. This is the essence of DevOps collaboration — not two teams checking each other's work after the fact, but one shared, automated gate that both teams trust and rely on.
+
+#### Q. How does an operations team monitor server metrics?
+
+Operations teams check server metrics in three main ways: terminal commands for a quick check, dashboards for trends, and alerts for automatic notification.
+
+| Method | When they use it | Example |
+|---|---|---|
+| Terminal commands | Check what is happening on a server right now. | SSH into Ubuntu and run `top` to see which processes are using CPU and memory. |
+| Monitoring dashboards | See how metrics changed over time and compare servers. | Prometheus collects metrics from Node Exporter, and Grafana shows CPU, RAM, disk, and network graphs. |
+| Automated alerts | Get notified when a problem persists, even when nobody is watching the dashboard. | Prometheus Alertmanager sends a notification if disk usage stays above 90% for 10 minutes. |
+
+**Common Ubuntu commands**
+
+| What to check | Command | What to look for |
+|---|---|---|
+| CPU and active processes | `top` | Which process is consuming CPU, such as PHP-FPM or MariaDB. |
+| RAM and swap | `free -h` | Check available memory to see how much RAM applications can still use. |
+| Disk space | `df -h` | Whether a filesystem is close to full. |
+| Disk I/O | `iostat -xz 1` | Whether disk reads or writes are slow. This command comes with `sysstat`. |
+| Network connections | `ss -s` | A summary of current TCP and other socket activity. |
+
+**Real-life example:** Your Laravel dashboard takes 8 seconds to load. Operations checks Grafana to see whether CPU or disk activity spiked when the slowdown began. Then they run `top` to identify the process using resources. If server metrics look normal, the team checks application response times and database query timings to narrow down the cause.
 
 ---
 
