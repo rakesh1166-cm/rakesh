@@ -11,6 +11,13 @@ practice==>github action,CI/CD and monitoring, or put that culture into action
 fast delivery,collaboration,software quality,quick detection and recovery
 4.Define the CALMS model of DevOps culture.
 culture + automation + lean(reduce unnecessary work) + measuremnt+sharing knowldege ,tools
-5. State the role and responsibilities of a DevOps Engineer. 
+5.what should i automate, measure and share
+autoamte=> repetitive task==>build + test + deploy
+measure=how often you deploy, how long changes take to reach production, how many deployments cause failures, and how quickly you recover.
+share=knowlede,tools,responsibility(deployment status, test results, and production alerts)
+6. State the role and responsibilities of a DevOps Engineer. 
 setting bridges development and Operations by setting=ci/cd pipelines + automating deployment + configuring monitoring/logging(recording events) 
+7. Explain the DevOps lifecycle with a neat labelled diagram, describing each phase briefly.
+8 parts=plan+code+build+test+release+deploy+oprate +monitoring
+8.
 

@@ -234,6 +234,45 @@ Automating deployment means a pipeline, not a person, carries the application fr
 
 **Interview answer:** "Automating deployment isn't just about pushing new code out — it covers triggering the deploy on an event like a merge or an approved tag, building and shipping the artifact (e.g. a Docker image), running supporting steps like migrations and worker restarts, and verifying the result with a health check that can roll back automatically if it fails."
 
+#### Q. What is the difference between CI and CD?
+
+**CI (Continuous Integration)** validates every code change the moment it's pushed — it builds the app and runs every automated check needed to prove the change is correct, so a broken change never gets merged. **CD (Continuous Delivery/Deployment)** picks up from there — it takes that already-tested build and actually gets it running in staging and production, with the environment settings each stage needs.
+
+Mapped onto the DevOps lifecycle, with a Laravel example for each phase:
+
+| Phase | What happens | Laravel example |
+|---|---|---|
+| 1. Plan | Identify what to change and how to check that it worked. | Set a goal to reduce dashboard load time from 8 seconds to under 2 seconds. |
+| 2. Code | Implement the change and open a pull request. | Fix repeated database queries in the dashboard. |
+| 3. Build — **CI** | Set up build dependencies and package the application. | Set up PHP and Node.js, install Composer and npm packages, and build frontend assets. |
+| 4. Test — **CI** | Set up the test environment and run automated checks. | Start a test database, set test environment variables, and run unit and integration tests. |
+| 5. Release — **CD** | Version the tested build and make it ready for deployment. | Tag and publish the build that passed CI. |
+| 6. Deploy — **CD** | Deploy the build with the target environment's configuration and verify it works. | Configure production database credentials and Redis, run necessary migrations, restart queue workers, and run a smoke test. |
+| 7. Operate | Keep the application and its services running. | Manage PHP-FPM, queue workers, and database backups. |
+| 8. Monitor | Track metrics, review logs, and alert the team when problems occur. | Check dashboard response times in Grafana and review Laravel error logs. Use the findings to plan the next fix. |
+
+**Where do environment dependencies fit?** CI sets up what the app needs to **build and pass tests**. CD supplies the settings and service connections the app needs to **run in staging or production**.
+
+**What each one actually does, step by step:**
+
+**CI — Continuous Integration**
+- Set up build and test dependencies (PHP, Node.js, Composer packages, and a test database)
+- Build frontend assets
+- Run unit tests
+- Run database integration tests
+- Check code style with linting
+- Validate API contracts
+
+**CD — Continuous Delivery or Continuous Deployment**
+- Configure staging and production environments (environment variables, secrets, and database and Redis connections)
+- Deploy the tested build to staging
+- Release to production after approval (Continuous Delivery)
+- Deploy automatically to production after checks pass (Continuous Deployment)
+- Apply database migrations and restart queue workers
+- Run post-deployment smoke tests and roll back the application if they fail
+
+**Interview answer:** "CI is about proving a change is correct — building it and running every automated check before it can be merged. CD is about getting that proven build running — configuring the target environment, deploying it to staging or production, running migrations and smoke tests, and rolling back automatically if something fails. CI answers 'is this build good?'; CD answers 'is this build running correctly where it needs to run?'"
+
 ---
 
 ## Module 2 — Version Control System (Git & GitHub)
@@ -599,6 +638,101 @@ In each case, developers and operations agree on what must work, and the pipelin
 |---|---|---|
 | 1. Verify an email feature on staging | The developer adds a password reset test. Operations connects staging to a test inbox so the team can verify delivery. | After deploying to staging, CD requests a reset for a test account and checks that the email arrives. If it fails, the developer checks the application logs and operations checks the mail configuration. The production deployment waits. |
 | 2. Release with production approval | The developer reviews the staging test results. Operations confirms that the production environment is ready and approves the release. | CD pauses at the approval step, then deploys the same build that passed staging checks and verifies that the live app responds. Both teams can see which version went live and how the deployment went. |
+
+#### Q. How do you build Java, Laravel, Flutter, and React projects?
+
+Source code is the code developers write, such as `.java` or `.php` files. During the **Build** phase, a tool turns that code into an output the team can run or deploy — compiled classes, a packaged JAR, installed dependencies, or a production-ready bundle of frontend assets.
+
+**Build/compile command, one line per project:**
+
+- **Java** — `javac Main.java` compiles Java source into a `.class` file.
+- **Maven** — `mvn package` compiles a Java project and packages it as a JAR or WAR, depending on the project configuration.
+- **Gradle** — `./gradlew build` compiles, tests, and packages the project using the Gradle wrapper. On Windows, use `gradlew.bat build`.
+- **Laravel** — Run `composer install` to install PHP dependencies. If the app uses Vite, run `npm ci` and `npm run build` to build frontend assets.
+- **Flutter** — Run `flutter pub get` to install dependencies, then `flutter build apk` for Android or `flutter build web` for the web.
+- **React** — Run `npm ci` to install dependencies and `npm run build` to create the production build defined by the project.
+
+**How Maven and Gradle automate a Java build:** instead of manually running `javac` on every file, `mvn package` or `./gradlew build` reads a project file (`pom.xml` or `build.gradle`), resolves and downloads dependencies, compiles all source files in the right order, runs the configured tests, and packages everything into a single deployable artifact (e.g. `.jar`) — all with one command.
+
+**A single CI workflow, covering all four projects with conditional steps:**
+
+Each `if:` checks whether a project file exists (e.g. `pom.xml` for Maven, `artisan` for Laravel), and only the matching build step runs. This assumes the project files are at the repository root.
+
+```yaml
+# .github/workflows/build.yml
+name: Build project
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Laravel
+      - name: Set up PHP and Composer
+        if: ${{ hashFiles('artisan') != '' && hashFiles('composer.json') != '' }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - name: Install Laravel dependencies
+        if: ${{ hashFiles('artisan') != '' && hashFiles('composer.json') != '' }}
+        run: composer install --no-interaction
+
+      # React or Laravel frontend
+      - name: Set up Node.js
+        if: ${{ hashFiles('package-lock.json') != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build frontend assets
+        if: ${{ hashFiles('package-lock.json') != '' }}
+        run: |
+          npm ci
+          npm run build
+
+      # Java
+      - name: Set up Java
+        if: ${{ hashFiles('pom.xml', 'gradlew', 'Main.java') != '' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build with Maven
+        if: ${{ hashFiles('pom.xml') != '' }}
+        run: mvn -B package
+
+      - name: Build with Gradle
+        if: ${{ hashFiles('gradlew') != '' }}
+        run: bash ./gradlew build
+
+      - name: Compile standalone Java
+        if: ${{ hashFiles('Main.java') != '' && hashFiles('pom.xml', 'gradlew') == '' }}
+        run: javac Main.java
+
+      # Flutter
+      - name: Set up Flutter
+        if: ${{ hashFiles('pubspec.yaml') != '' }}
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build Flutter web app
+        if: ${{ hashFiles('pubspec.yaml') != '' }}
+        run: |
+          flutter pub get
+          flutter build web
+```
+
+For example, a Laravel + Vite project runs both the Composer and frontend steps. A Maven project runs the Java setup and `mvn -B package`. This example assumes `package.json` defines a `build` script and the Flutter project supports web builds. If a project lives in a subfolder, set `working-directory` on its `run` steps so the commands execute where its configuration files are.
+
+**Interview answer:** "Each ecosystem has its own build command — `mvn package`/`./gradlew build` for Java, `composer install` + `npm run build` for Laravel, `flutter build apk`/`web` for Flutter, and `npm run build` for React — but they all do the same job: turn source code into a tested, deployable artifact. In CI, I detect which project files are present (`pom.xml`, `artisan`, `pubspec.yaml`, `package.json`) and run only the matching build steps, so one pipeline can build several project types."
 
 ---
 
