@@ -189,6 +189,51 @@ Operations teams check server metrics in three main ways: terminal commands for 
 
 **Real-life example:** Your Laravel dashboard takes 8 seconds to load. Operations checks Grafana to see whether CPU or disk activity spiked when the slowdown began. Then they run `top` to identify the process using resources. If server metrics look normal, the team checks application response times and database query timings to narrow down the cause.
 
+#### Q. For a given scenario, how would you configure monitoring versus logging, and what does each help you detect?
+
+Monitoring and logging solve different problems: **monitoring** watches a metric continuously and alerts when it crosses a threshold, while **logging** records what happened for a specific event so you can investigate it afterward. Which one you configure depends on whether you need to catch a trend early (monitoring) or explain a specific failure (logging).
+
+| # | Scenario | What you configure | What it helps you detect |
+|---|---|---|---|
+| 1 | Disk space running low | **Monitoring:** Use Prometheus and Node Exporter to alert if the server's disk stays above 90% full for 10 minutes. | Gives the operations team time to investigate before the disk fills up. |
+| 2 | Laravel dashboard loading slowly | **Monitoring:** Track response time for the `/dashboard` route. Alert if the 95th-percentile response time stays above 2 seconds for 10 minutes. | Shows when slow dashboard requests become a recurring problem. |
+| 3 | Background jobs failing | **Logging:** Configure Laravel workers to record the job ID, retry attempt, and error message when a job fails. | Helps you identify which job failed and why, such as an invoice email failing because the mail server timed out. |
+| 4 | Website unavailable after deployment | **Monitoring:** Run an external HTTPS check every minute. Send an alert after three consecutive failures. | Detects when users can't reach the website, even if the server itself is running. |
+| 5 | An order request fails across services | **Logging:** Generate a request ID in the web app, pass it to the order and payment services, and include it in each service's logs. | Lets you follow one failed order across services and pinpoint where it broke. |
+
+**What to actually log, event by event:**
+
+1. **Failed login** — Log the time, account ID if known, and failure reason, such as an expired account lock or an invalid password. This helps you spot repeated failures without recording passwords.
+2. **File upload rejected** — Log the file type, size, and rejection reason. For example, "Upload rejected because the file exceeds 10 MB."
+3. **Profile updated** — Log who made the change, when it happened, and which fields changed. For example, "User 42 updated their display name at 10:30 AM."
+4. **External API timed out** — Log the service name, request ID, and elapsed time. For example, "Shipping API timed out after 5 seconds." This helps you trace why an order could not be completed.
+5. **Scheduled backup completed** — Log the database name, duration, and result. For example, "Orders database backup completed in 3 minutes." This gives you a record of when the last backup finished.
+
+**What those log lines look like in practice:**
+
+```
+10:42:15 ERROR Dashboard failed: database connection timed out
+09:15:02 WARN  Login attempt blocked: too many failed attempts
+10:08:31 ERROR File upload failed: file exceeds 10 MB limit
+11:24:56 INFO  User profile updated: user_id=42
+14:37:10 ERROR Shipping API request failed: connection timed out
+02:00:05 INFO  Database backup completed: duration=180s
+```
+
+**Interview answer:** "I configure monitoring when I need to catch a trend before it becomes an outage, such as disk filling up or response times creeping past a threshold. I configure logging when I need to explain exactly what happened for one event, such as a failed background job or a cross-service request — each log line carries enough context (IDs, reason, duration) to debug it without guessing."
+
+#### Q. Give five examples of automating deployment.
+
+Automating deployment means a pipeline, not a person, carries the application from a merged change to a running release — triggering on an event, running the right steps in order, and reacting automatically if something goes wrong.
+
+1. **Auto-deploy to staging on merge** — Deploy a Laravel app to staging automatically when a pull request is merged into `main`, so every merged change is visible on staging without anyone running a manual deploy script.
+2. **Gated production release** — Deploy a tagged release to production only after automated tests pass and the release is approved, so production never receives untested or unapproved code.
+3. **Build and roll out a container image** — Build and push a Docker image, then update the server to run the new image, so the exact same tested artifact that was built in CI is what ends up running in production.
+4. **Run migrations and restart workers** — Run database migrations and restart Laravel queue workers as part of the deployment, so the database schema and the background-job code stay in sync with the newly deployed application code.
+5. **Health check with automatic rollback** — Run a health check after deployment and automatically roll back the application to the previous release if the check fails, so a bad deployment is reverted within seconds instead of staying live until someone notices.
+
+**Interview answer:** "Automating deployment isn't just about pushing new code out — it covers triggering the deploy on an event like a merge or an approved tag, building and shipping the artifact (e.g. a Docker image), running supporting steps like migrations and worker restarts, and verifying the result with a health check that can roll back automatically if it fails."
+
 ---
 
 ## Module 2 — Version Control System (Git & GitHub)

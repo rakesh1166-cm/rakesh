@@ -1,4 +1,16 @@
 1.Define DevOps and state its main purpose
 what is=DevOps is a cultural and technical practice or it is way where developer and operation works together
 what does it=combines Development and Operations teams into a single collaborative workflow using automation
-advanrage=build, test, and release software faster and more reliably.
+advanrage=build, test, and release software faster and more reliably.provide software to customer quickly, safely, and continuously.
+2.Why is DevOps said to be both a culture and a set of practices?
+culture =how people work together(developer+opeartion team)=operation team see server metric while developer check code
+culture =collaboration and shared ownership
+practice=deliver software reliably by practicing or use GitHub Actions to run tests before merging a fix, deploy it to staging
+practice==>github action,CI/CD and monitoring, or put that culture into action
+3.  List any four benefits of adopting DevOps in software organizations. 
+fast delivery,collaboration,software quality,quick detection and recovery
+4.Define the CALMS model of DevOps culture.
+culture + automation + lean(reduce unnecessary work) + measuremnt+sharing knowldege ,tools
+5. State the role and responsibilities of a DevOps Engineer. 
+setting bridges development and Operations by setting=ci/cd pipelines + automating deployment + configuring monitoring/logging(recording events) 
+
