@@ -1312,3 +1312,767 @@ Yes. A Terraform module is like a reusable class in OOP. You define the infrastr
 | You create objects with different constructor arguments. | You call the same module with different inputs, such as `server_count = 1` for staging and `server_count = 5` for production. |
 
 **In simple words:** Define the server setup once and reuse it for each environment. Terraform provisions the AWS resources when you run `terraform apply`.
+
+#### Q. What are the common tasks Ansible performs in configuration management?
+
+**Common Ansible tasks in real projects:**
+
+1. **Install packages** — Install Apache, PHP-FPM, Composer, and the PHP extensions your Laravel app needs.
+2. **Configure servers** — Set up Apache virtual hosts, PHP-FPM pools, and settings such as PHP's memory limit.
+3. **Manage users and permissions** — Create a deployment user, add its SSH public key, and set file ownership and permissions.
+4. **Deploy applications** — Copy a tested Laravel build to the servers and configure its environment settings.
+5. **Manage services** — Enable Apache and PHP-FPM at boot, reload them when configuration changes, and configure Supervisor to keep Laravel queue workers running.
+6. **Schedule routine tasks** — Add a cron entry for `php artisan schedule:run` and configure log rotation.
+7. **Set up monitoring and logging** — Install Node Exporter and configure a log collector to forward Apache and Laravel logs.
+8. **Apply updates across servers** — Patch servers in batches so the application can keep serving traffic during maintenance.
+9. **Keep environments consistent** — Reuse the same playbook for staging and production, with different settings for each environment.
+
+**The same 9 tasks, with practical syntax**
+
+These examples use Ubuntu, Apache, and Laravel. Snippets 1–7 go under `tasks:` in a playbook with `hosts: webservers` and `become: true`. Replace example file paths with your own.
+
+**1. Install packages**
+
+```yaml
+- name: Install Apache and Laravel dependencies
+  ansible.builtin.apt:
+    name:
+      - apache2
+      - php-fpm
+      - php-mysql
+      - php-mbstring
+      - php-xml
+      - php-curl
+      - composer
+      - unzip
+    state: present
+    update_cache: true
+```
+
+**2. Configure Apache and PHP-FPM**
+
+Keep your Apache virtual host and PHP-FPM pool settings in templates. For Laravel, the virtual host's `DocumentRoot` should point to `/var/www/myapp/public`.
+
+```yaml
+- name: Generate the Apache virtual host
+  ansible.builtin.template:
+    src: laravel-vhost.conf.j2
+    dest: /etc/apache2/sites-available/laravel.conf
+
+- name: Enable the Laravel site
+  ansible.builtin.file:
+    src: /etc/apache2/sites-available/laravel.conf
+    dest: /etc/apache2/sites-enabled/laravel.conf
+    state: link
+```
+
+Use the same template module for a PHP-FPM pool file, such as `/etc/php/8.3/fpm/pool.d/laravel.conf`. The path depends on the installed PHP version.
+
+**3. Create a deployment user and set permissions**
+
+```yaml
+- name: Create the deployment user
+  ansible.builtin.user:
+    name: deploy
+    create_home: true
+    shell: /bin/bash
+
+- name: Authorize the deployment SSH key
+  ansible.posix.authorized_key:
+    user: deploy
+    key: "{{ lookup('ansible.builtin.file', 'deploy.pub') }}"
+
+- name: Set application directory ownership
+  ansible.builtin.file:
+    path: /var/www/myapp
+    state: directory
+    owner: deploy
+    group: www-data
+    mode: "0755"
+```
+
+If you installed `ansible-core`, install the collection for `authorized_key` with `ansible-galaxy collection install ansible.posix`.
+
+**4. Deploy the Laravel release and its environment settings**
+
+```yaml
+- name: Extract the tested Laravel release
+  ansible.builtin.unarchive:
+    src: laravel-release.tar.gz
+    dest: /var/www/myapp
+    owner: deploy
+    group: www-data
+
+- name: Install environment settings from an Ansible Vault file
+  ansible.builtin.copy:
+    src: "secrets/{{ deployment_env }}.env"
+    dest: /var/www/myapp/.env
+    owner: deploy
+    group: www-data
+    mode: "0640"
+  no_log: true
+  diff: false
+```
+
+The application directory must already exist. This snippet assumes the archive contains the built assets and production dependencies your release requires.
+
+**5. Manage Apache, PHP-FPM, and queue workers**
+
+```yaml
+- name: Start services and enable them at boot
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - apache2
+    - php8.3-fpm
+    - supervisor
+```
+
+Install Supervisor and add its Laravel worker configuration, then run `sudo supervisorctl reread` and `sudo supervisorctl update` to load it. After an Apache configuration change, run `sudo apache2ctl configtest` before reloading Apache.
+
+**6. Schedule Laravel tasks and configure log rotation**
+
+```yaml
+- name: Run the Laravel scheduler every minute
+  ansible.builtin.cron:
+    name: Laravel scheduler
+    user: www-data
+    minute: "*"
+    job: "cd /var/www/myapp && /usr/bin/php artisan schedule:run"
+
+- name: Install the Apache log rotation rules
+  ansible.builtin.template:
+    src: apache-logrotate.conf.j2
+    dest: /etc/logrotate.d/myapp-apache
+```
+
+**7. Set up monitoring and logging**
+
+```yaml
+- name: Install Prometheus Node Exporter
+  ansible.builtin.apt:
+    name: prometheus-node-exporter
+    state: present
+
+- name: Start the metrics exporter
+  ansible.builtin.service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true
+```
+
+For logging, use `ansible.builtin.template` to deploy your log collector's configuration. Set it to read files such as `/var/log/apache2/error.log` and `/var/www/myapp/storage/logs/*.log`, then forward them to your central logging system.
+
+**8. Patch servers in batches**
+
+Save this as a separate playbook, such as `patch-servers.yml`. `serial: 1` processes one server at a time.
+
+```yaml
+- name: Patch web servers one at a time
+  hosts: webservers
+  become: true
+  serial: 1
+
+  tasks:
+    - name: Apply available Ubuntu package upgrades
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: safe
+```
+
+For servers behind a load balancer, drain each server before patching and verify its health before returning it to service.
+
+**9. Reuse the same playbook for staging and production**
+
+Give each inventory the same `webservers` group. Pass a different environment value so the playbook picks the correct settings.
+
+```bash
+ansible-playbook -i staging.ini setup-laravel.yml \
+  -e deployment_env=staging --ask-vault-pass
+
+ansible-playbook -i production.ini setup-laravel.yml \
+  -e deployment_env=production --ask-vault-pass
+```
+
+The inventory chooses the servers. The variables choose their settings. The playbook defines the tasks.
+
+**All 9 tasks in one complete playbook**
+
+Save this as `setup-laravel.yml`. It targets Ubuntu 24.04 with PHP 8.3 and runs against the `webservers` group in your inventory. It assumes the Laravel build and environment file are ready.
+
+Put these files beside the playbook:
+
+- `inventory.ini` with your server IPs under `[webservers]` and `ansible_user=ubuntu`.
+- `deploy.pub` with the SSH public key for the deployment user.
+- `laravel-release.tar.gz` with `artisan`, `composer.json`, `composer.lock`, and `public/` at the archive root. Include compiled frontend assets if your app uses Vite.
+- `secrets/staging.env` or `secrets/production.env` encrypted with Ansible Vault. Set the application key and the database and queue settings your app needs.
+
+```yaml
+---
+- name: Configure and deploy Laravel on Ubuntu
+  hosts: webservers
+  become: true
+
+  vars:
+    # 9. Reuse this playbook with different inventory files and variables.
+    deployment_env: staging
+    server_name: localhost
+    app_dir: /var/www/myapp
+    deploy_user: deploy
+    php_version: "8.3"
+    log_server: ""  # Set to the hostname of your TCP syslog collector if used.
+
+  tasks:
+    # 1. Install the web server, PHP runtime, and supporting packages.
+    - name: Install server packages
+      ansible.builtin.apt:
+        name:
+          - apache2
+          - php8.3-fpm
+          - php8.3-cli
+          - php8.3-mysql
+          - php8.3-mbstring
+          - php8.3-xml
+          - php8.3-curl
+          - php8.3-zip
+          - composer
+          - unzip
+          - supervisor
+          - cron
+          - logrotate
+          - rsyslog
+          - prometheus-node-exporter
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    # 2. Configure the Apache virtual host and PHP-FPM connection.
+    - name: Enable Apache FastCGI support
+      ansible.builtin.command: a2enmod proxy_fcgi
+      args:
+        creates: /etc/apache2/mods-enabled/proxy_fcgi.load
+      notify: Validate and reload Apache
+
+    - name: Write the Laravel virtual host
+      ansible.builtin.copy:
+        dest: /etc/apache2/sites-available/laravel.conf
+        mode: "0644"
+        content: |
+          <VirtualHost *:80>
+              ServerName {{ server_name }}
+              DocumentRoot {{ app_dir }}/public
+
+              <Directory "{{ app_dir }}/public">
+                  Require all granted
+                  AllowOverride None
+                  DirectoryIndex index.php
+                  FallbackResource /index.php
+              </Directory>
+
+              <FilesMatch "\.php$">
+                  SetHandler "proxy:unix:/run/php/php{{ php_version }}-fpm.sock|fcgi://localhost/"
+              </FilesMatch>
+
+              ErrorLog ${APACHE_LOG_DIR}/laravel-error.log
+              CustomLog ${APACHE_LOG_DIR}/laravel-access.log combined
+          </VirtualHost>
+      notify: Validate and reload Apache
+
+    - name: Enable the Laravel site
+      ansible.builtin.file:
+        src: /etc/apache2/sites-available/laravel.conf
+        dest: /etc/apache2/sites-enabled/laravel.conf
+        state: link
+      notify: Validate and reload Apache
+
+    - name: Disable the default Apache site on this lab server
+      ansible.builtin.file:
+        path: /etc/apache2/sites-enabled/000-default.conf
+        state: absent
+      notify: Validate and reload Apache
+
+    # 3. Create the deployment user and grant access to the app directory.
+    - name: Create the deployment user
+      ansible.builtin.user:
+        name: "{{ deploy_user }}"
+        create_home: true
+        shell: /bin/bash
+
+    - name: Authorize the deployment SSH key
+      ansible.posix.authorized_key:
+        user: "{{ deploy_user }}"
+        key: "{{ lookup('ansible.builtin.file', 'deploy.pub') }}"
+
+    - name: Create the application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ deploy_user }}"
+        group: www-data
+        mode: "0755"
+
+    # 4. Deploy the release, install dependencies, and set up Laravel.
+    - name: Extract the tested release
+      become_user: "{{ deploy_user }}"
+      ansible.builtin.unarchive:
+        src: laravel-release.tar.gz
+        dest: "{{ app_dir }}"
+      notify: Restart Laravel queue worker
+
+    - name: Install production PHP dependencies
+      become_user: "{{ deploy_user }}"
+      ansible.builtin.command:
+        cmd: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+        chdir: "{{ app_dir }}"
+      notify: Restart Laravel queue worker
+
+    - name: Install the environment file for this deployment
+      ansible.builtin.copy:
+        src: "secrets/{{ deployment_env }}.env"
+        dest: "{{ app_dir }}/.env"
+        owner: "{{ deploy_user }}"
+        group: www-data
+        mode: "0640"
+      no_log: true
+      diff: false
+      notify: Restart Laravel queue worker
+
+    - name: Give the web process ownership of writable directories
+      ansible.builtin.file:
+        path: "{{ app_dir }}/{{ item }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        recurse: true
+      loop:
+        - storage
+        - bootstrap/cache
+
+    # 5. Start web services and configure a Laravel queue worker.
+    - name: Start and enable core services
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - apache2
+        - "php{{ php_version }}-fpm"
+        - supervisor
+        - cron
+        - rsyslog
+
+    - name: Configure the Laravel worker in Supervisor
+      ansible.builtin.copy:
+        dest: /etc/supervisor/conf.d/laravel-worker.conf
+        mode: "0644"
+        content: |
+          [program:laravel-worker]
+          directory={{ app_dir }}
+          command=/usr/bin/php artisan queue:work --sleep=3 --tries=3
+          user=www-data
+          autostart=true
+          autorestart=true
+          redirect_stderr=true
+          stdout_logfile=/var/log/supervisor/laravel-worker.log
+      register: worker_config
+
+    - name: Load the Supervisor configuration when it changes
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - supervisorctl reread
+        - supervisorctl update
+      when: worker_config.changed
+
+    # 6. Schedule Laravel tasks and rotate the worker log.
+    - name: Run the Laravel scheduler every minute
+      ansible.builtin.cron:
+        name: Laravel scheduler
+        user: www-data
+        minute: "*"
+        job: "cd {{ app_dir }} && /usr/bin/php artisan schedule:run"
+
+    - name: Configure rotation for the Laravel worker log
+      ansible.builtin.copy:
+        dest: /etc/logrotate.d/laravel-worker
+        mode: "0644"
+        content: |
+          /var/log/supervisor/laravel-worker.log {
+              daily
+              rotate 7
+              compress
+              missingok
+              notifempty
+              copytruncate
+          }
+
+    # 7. Export server metrics and optionally forward application logs.
+    - name: Enable Prometheus Node Exporter
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        state: started
+        enabled: true
+
+    - name: Forward Apache and Laravel logs to a TCP syslog collector
+      ansible.builtin.copy:
+        dest: /etc/rsyslog.d/40-laravel-forwarding.conf
+        mode: "0644"
+        content: |
+          module(load="imfile")
+          ruleset(name="forwardLaravel") {
+              action(type="omfwd" target="{{ log_server }}" port="514" protocol="tcp")
+          }
+          input(type="imfile" File="/var/log/apache2/laravel-error.log"
+                Tag="apache-laravel" Ruleset="forwardLaravel")
+          input(type="imfile" File="{{ app_dir }}/storage/logs/laravel*.log"
+                Tag="laravel" Ruleset="forwardLaravel")
+      when: log_server | length > 0
+      notify: Restart rsyslog
+
+    - name: Apply service changes before verifying the site
+      ansible.builtin.meta: flush_handlers
+
+    - name: Check that Laravel responds
+      ansible.builtin.uri:
+        url: http://127.0.0.1/
+        headers:
+          Host: "{{ server_name }}"
+        status_code: 200
+
+  handlers:
+    - name: Validate Apache configuration
+      ansible.builtin.command: apache2ctl configtest
+      changed_when: false
+      listen: Validate and reload Apache
+
+    - name: Reload Apache
+      ansible.builtin.service:
+        name: apache2
+        state: reloaded
+      listen: Validate and reload Apache
+
+    - name: Restart Laravel queue worker
+      ansible.builtin.command: supervisorctl restart laravel-worker
+
+    - name: Restart rsyslog
+      ansible.builtin.service:
+        name: rsyslog
+        state: restarted
+
+# 8. Patch one server at a time when explicitly requested.
+- name: Apply Ubuntu package upgrades in batches
+  hosts: webservers
+  become: true
+  serial: 1
+  gather_facts: false
+  tags: [never, patch]
+
+  tasks:
+    - name: Apply available package upgrades
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: safe
+```
+
+**Run the playbook**
+
+Install the collection used for the deployment SSH key, then run the playbook against staging.
+
+```bash
+ansible-galaxy collection install ansible.posix
+
+ansible-playbook -i inventory.ini --private-key ./lab-key \
+  setup-laravel.yml -e deployment_env=staging --ask-vault-pass
+```
+
+For production, use the production inventory and environment variables. The same playbook reads `secrets/production.env`.
+
+```bash
+ansible-playbook -i production.ini setup-laravel.yml \
+  -e deployment_env=production -e server_name=app.example.com \
+  --ask-vault-pass
+```
+
+To run only the patching play, select its tag.
+
+```bash
+ansible-playbook -i inventory.ini --private-key ./lab-key \
+  setup-laravel.yml --tags patch
+```
+
+The final HTTP check assumes `/` returns 200. If your app redirects to login or uses a dedicated health route, change the check accordingly. The patching play updates one host at a time. Load balancer draining and database migrations remain separate steps for your environment.
+
+#### Q. Use Terraform to provision an Ubuntu EC2 instance, then use Ansible to install Apache and PHP, deploy Laravel, configure a virtual host, and verify the site over HTTP.
+
+**One practical example — Terraform creates EC2, Ansible configures Apache for Laravel**
+
+**Flow:** Create the Ubuntu VM with Terraform → pass its IP to Ansible → install Apache and PHP → deploy Laravel → enable the virtual host → verify the website.
+
+This lab uses Ubuntu 24.04, AWS Mumbai (`ap-south-1`), and an existing default VPC with a default subnet that has internet access. Run the commands from Ubuntu or WSL with AWS credentials, Terraform, and Ansible already configured. The Laravel example assumes a PHP 8.3-compatible project with `composer.lock` and a prepared `.env` file.
+
+**1. Create an SSH key for the lab**
+
+```bash
+mkdir terraform-ansible-laravel
+cd terraform-ansible-laravel
+
+ssh-keygen -t ed25519 -f ./lab-key -C laravel-lab
+curl -fsS https://checkip.amazonaws.com
+```
+
+The last command prints your public IP. Terraform uses that address to restrict SSH access.
+
+**2. Create `main.tf` — provision the EC2 instance**
+
+```hcl
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+variable "ssh_cidr" {
+  type        = string
+  description = "Your public IPv4 address followed by /32"
+}
+
+# Use the existing default VPC.
+data "aws_vpc" "default" {
+  default = true
+}
+
+# Find Canonical's Ubuntu 24.04 image for x86-64 EC2 instances.
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"]
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+}
+
+# Register the public key so you can SSH into the instance.
+resource "aws_key_pair" "lab" {
+  key_name_prefix = "laravel-lab-"
+  public_key      = file("${path.module}/lab-key.pub")
+}
+
+resource "aws_security_group" "web" {
+  name_prefix = "laravel-lab-"
+  vpc_id      = data.aws_vpc.default.id
+}
+
+# Allow SSH only from your public IP.
+resource "aws_vpc_security_group_ingress_rule" "ssh" {
+  security_group_id = aws_security_group.web.id
+  ip_protocol       = "tcp"
+  from_port         = 22
+  to_port           = 22
+  cidr_ipv4         = var.ssh_cidr
+}
+
+# Allow outbound connections for package and dependency downloads.
+resource "aws_vpc_security_group_egress_rule" "outbound" {
+  security_group_id = aws_security_group.web.id
+  ip_protocol       = "-1"
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
+# Ask AWS to launch one Ubuntu virtual machine.
+resource "aws_instance" "web" {
+  ami                         = data.aws_ami.ubuntu.id
+  instance_type               = "t3.micro"
+  key_name                    = aws_key_pair.lab.key_name
+  vpc_security_group_ids      = [aws_security_group.web.id]
+  associate_public_ip_address = true
+
+  tags = {
+    Name = "laravel-apache-lab"
+  }
+}
+
+# Expose the address for the Ansible inventory.
+output "public_ip" {
+  value = aws_instance.web.public_ip
+}
+```
+
+Replace `YOUR_PUBLIC_IP` with the address from Step 1. Review the plan before applying it.
+
+```bash
+terraform init
+terraform plan -var="ssh_cidr=YOUR_PUBLIC_IP/32" -out=lab.tfplan
+terraform apply lab.tfplan
+```
+
+**3. Create `inventory.ini` from Terraform's output**
+
+```bash
+EC2_IP=$(terraform output -raw public_ip)
+
+printf '[webservers]\n%s ansible_user=ubuntu\n' "$EC2_IP" > inventory.ini
+
+# Verify SSH access and confirm the server identity.
+ssh -i ./lab-key "ubuntu@$EC2_IP" 'cloud-init status --wait'
+```
+
+**4. Prepare your Laravel release**
+
+Create `laravel-release.tar.gz` from your Laravel project. The archive should contain `artisan`, `composer.json`, `composer.lock`, and `public/` at its root. Include compiled frontend assets if the project uses Vite. Keep `.env` and `vendor/` out of the archive.
+
+Put the archive and a separate `laravel.env` file beside `main.tf`. Set `APP_KEY`, `APP_DEBUG=false`, and any database settings your app requires in `laravel.env`.
+
+**5. Create `setup-laravel.yml` — configure Apache and deploy Laravel**
+
+```yaml
+---
+- name: Configure an Ubuntu EC2 instance for Laravel
+  hosts: webservers
+  become: true
+
+  vars:
+    app_dir: /var/www/myapp
+
+  tasks:
+    - name: Install Apache, PHP, and Composer
+      ansible.builtin.apt:
+        name:
+          - apache2
+          - composer
+          - unzip
+          - php-fpm
+          - php-mysql
+          - php-mbstring
+          - php-xml
+          - php-curl
+          - php-zip
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create the Laravel directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: ubuntu
+        group: www-data
+        mode: "0755"
+
+    - name: Extract the Laravel release as the deployment user
+      become_user: ubuntu
+      ansible.builtin.unarchive:
+        src: laravel-release.tar.gz
+        dest: "{{ app_dir }}"
+
+    - name: Install production PHP dependencies
+      become_user: ubuntu
+      ansible.builtin.command:
+        cmd: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+        chdir: "{{ app_dir }}"
+
+    - name: Copy the Laravel environment file
+      ansible.builtin.copy:
+        src: laravel.env
+        dest: "{{ app_dir }}/.env"
+        owner: ubuntu
+        group: www-data
+        mode: "0640"
+      no_log: true
+
+    - name: Give Laravel write access to its runtime directories
+      ansible.builtin.file:
+        path: "{{ app_dir }}/{{ item }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        recurse: true
+      loop:
+        - storage
+        - bootstrap/cache
+
+    - name: Enable the Apache module that connects to PHP-FPM
+      ansible.builtin.command: a2enmod proxy_fcgi
+      args:
+        creates: /etc/apache2/mods-enabled/proxy_fcgi.load
+
+    - name: Create the Apache virtual host for Laravel
+      ansible.builtin.copy:
+        dest: /etc/apache2/sites-available/laravel.conf
+        mode: "0644"
+        content: |
+          <VirtualHost *:80>
+              ServerName localhost
+              DocumentRoot {{ app_dir }}/public
+
+              <Directory "{{ app_dir }}/public">
+                  AllowOverride None
+                  Require all granted
+                  DirectoryIndex index.php
+                  FallbackResource /index.php
+              </Directory>
+
+              <FilesMatch "\.php$">
+                  SetHandler "proxy:unix:/run/php/php8.3-fpm.sock|fcgi://localhost/"
+              </FilesMatch>
+          </VirtualHost>
+
+    - name: Enable the Laravel site
+      ansible.builtin.file:
+        src: /etc/apache2/sites-available/laravel.conf
+        dest: /etc/apache2/sites-enabled/laravel.conf
+        state: link
+
+    - name: Disable the default Apache site
+      ansible.builtin.file:
+        path: /etc/apache2/sites-enabled/000-default.conf
+        state: absent
+
+    - name: Validate the Apache configuration
+      ansible.builtin.command: apache2ctl configtest
+      changed_when: false
+
+    - name: Start PHP-FPM and enable it at boot
+      ansible.builtin.service:
+        name: php8.3-fpm
+        state: started
+        enabled: true
+
+    - name: Reload Apache with the Laravel virtual host
+      ansible.builtin.service:
+        name: apache2
+        state: reloaded
+        enabled: true
+```
+
+Run the playbook from your local machine.
+
+```bash
+ansible-playbook -i inventory.ini --private-key ./lab-key setup-laravel.yml
+```
+
+**6. Open the website**
+
+Use an SSH tunnel to reach Apache without opening port 80 in the AWS security group.
+
+```bash
+ssh -i ./lab-key -N -L 8080:127.0.0.1:80 "ubuntu@$EC2_IP"
+```
+
+Keep that terminal open and visit `http://localhost:8080`. This lab assumes your homepage can run with the settings in `laravel.env`. If it requires database tables, provision the database and run your app's migrations before testing that page.
+
+**What happens end to end:** Terraform creates the EC2 instance and outputs its IP. Ansible reads that IP from `inventory.ini`, installs the server software, and configures Apache to serve Laravel from `/var/www/myapp/public`.
+
+When you finish the lab, review and confirm the Terraform destroy plan to remove the billable EC2 resources.
+
+```bash
+terraform destroy -var="ssh_cidr=YOUR_PUBLIC_IP/32"
+```
