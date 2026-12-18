@@ -28,4 +28,6 @@ in terms of team structure,delivery speed,focus and feedbacl loop
 11. Discuss the need for DevOps in modern software development
 speed ,relaibility,scalability
 12. Describe the DevOps tools landscape, with one example tool per phase.
+lifecycle phase==>example===>purpose
+13.How do developers and operations teams work together in DevOps? Explain with an example using GitHub Actions CI.
 
