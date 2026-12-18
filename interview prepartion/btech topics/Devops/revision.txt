@@ -88,8 +88,58 @@ DevSecOps=GitHub CI checks Laravel dependencies befor merging
 mlops= models accuracy Check
 llmops=token cost,answer quality, latency
 aiops= chcke server alerts why website slow down
+DevSecOps==Composer Audit,Gitleaks(api keys,Detect hardcoded passwords),Detect SQL injection vulnerabilities(sonarqube)
+Scan Docker images,insecure Terraform configurations,vulnerable npm dependencies,security testing(OWASP ZAP)
+Block CI/CD deployment  when vulnerabilities =github action ot trivy tool
+MLOps — Machine Learning Operations==
+model accuracy, precision, recall, and F1-score=mlflow,trained model versions,
+AIOps — Artificial Intelligence for IT Operations
+idenetify website slow,unusual CPU or memory utilization, application failures,disk capacity problems
+db response time,unusual patterns in application logs==tool=dynatrace,elastic ml,datadog
+DataOps,gitops,cloudops,finops
+llmops=Optimize prompt cost,token cost,llm quality answer,detect hallunication,rag evaluation,llm api cost and latency
+20.Define VCS 
+VCS=it is software,tracks changes to files over time,collaborate multiple people,revert previous version
+21.  State the purpose of git commit, git push, git pull. (2)
+git commit==stage change permannetly into local repo
+git push==local commit to remote coomit
+git pull==take into local from remote repo
+22.Differentiate git fetch and git pull
+git fetch== take data from remote
+git pull==take data from remote and merge with local data(fetch + merge)
+23.Explain the steps to create, clone, and update a Git repository. (5)
+init===clone(git clone https://github.com/user/repo.git)==status==add==commit==push==pull
+24.Describe branching and merging strategies, with emphasis on Git Flow.
+branching=team can work isolated
+merging=combine the isolate work
+25.Differentiate Git rebase vs merge, and justify which is suitable for a clean history
 
 
+26.Illustrate how a merge conflict occurs and the steps to resolve it. (
+    Git marks the file:= version 1.0.version 2.0
+    Open the conflicted file; =manulayyedir,again add-==commit and Push
+27.Explain the role of Pull Requests, Issues, and Git Hooks. (5
+pull==merge changes from one branch into another
+issue==track bugsfeature,tasks and PR
+git hooks==scripts runs automatically
+28.Why is Git called version control?
+Version= saved state of your project. 
+control=u can edit,track,undo change and correct again
+Git=Records and manages the history of your code
+github=it is latform where==Hosts your Git repository online so your team can share code, review changes in
+
+Module 3 — Continuous Integration (CI)
+28. Define CI and state its main objective.`
+CI=practice of developers where each merge automatically triggers a build and test run
+Objective: to detect integration bugs early
+29. List the components of Jenkins architecture. (2)
+master,slave,plugin,build Executors
+30. Define a Jenkinsfile and state its purpose.
+jenkinfiles=it is textfiles where entire CI/CD pipeline as code — stages like Build, Test, Deploy — stored
+objective=make the pipeline versioned, repeatable, and reviewable
+31.Name any three CI tools other than Jenkins. 
+GitHub Actions, GitLab CI/CD, CircleCI (also Travis CI, Bamboo).
+32.Explain the Jenkins Master-Slave architecture with a diagram.
 
 
 
