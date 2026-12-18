@@ -734,6 +734,18 @@ For example, a Laravel + Vite project runs both the Composer and frontend steps.
 
 **Interview answer:** "Each ecosystem has its own build command — `mvn package`/`./gradlew build` for Java, `composer install` + `npm run build` for Laravel, `flutter build apk`/`web` for Flutter, and `npm run build` for React — but they all do the same job: turn source code into a tested, deployable artifact. In CI, I detect which project files are present (`pom.xml`, `artisan`, `pubspec.yaml`, `package.json`) and run only the matching build steps, so one pipeline can build several project types."
 
+#### Q. What would you do if your CI/CD pipeline failed during a peak sale?
+
+**Interview answer:** "My first priority is to keep customers able to browse and place orders. I'd check which pipeline stage failed and whether shoppers are affected."
+
+| Where it failed | What I would do |
+|---|---|
+| CI fails before deployment | Keep the current production version running. Check the build or test logs, fix the issue, and rerun the pipeline. |
+| CD fails before switching live traffic | Stop the release and confirm the current version is still healthy. Investigate the failed deployment step. |
+| CD fails after the new version receives traffic | Check checkout success rates, error rates, and response times. If customers are affected, route traffic back to the last healthy version when it's safe. If a database migration makes rollback unsafe, apply a targeted fix to restore service. |
+
+**Example:** During a sale, checkout starts returning 500 errors just after a release. I'd stop the rollout, notify the team, restore the last healthy version if compatible with the current database, and verify that customers can place orders again. Then I'd investigate the deployment logs before retrying the release.
+
 ---
 
 ## Unit 5 — Containerization with Docker
@@ -1174,3 +1186,68 @@ AWS CodePipeline is a fully managed continuous delivery service that automates t
 | Ecosystem fit | Best for teams already deep in AWS infrastructure | Best for teams using Microsoft stack (Windows Server, .NET, Active Directory) |
 
 **Justification:** For an enterprise already standardized on Microsoft technologies (Windows servers, .NET applications, on-prem Active Directory), Azure DevOps services integrate more naturally due to shared identity (Azure AD) and tooling. For an enterprise built around Linux-based, open-source, or already-AWS-hosted infrastructure, AWS's native DevOps services (CodePipeline/CodeBuild/CodeDeploy) are more suitable since they avoid cross-cloud complexity and integrate tightly with existing AWS resources (EC2, S3, IAM).
+
+---
+
+### FAQ
+
+#### Q. How is Terraform used in the Operate phase of DevOps?
+
+Terraform manages the infrastructure that the application runs on. In the Operate phase, the team can use Terraform to update servers, load balancers, and scaling settings through configuration files.
+
+| Phase | What happens | Terraform example |
+|---|---|---|
+| Operate | The application runs in production and serves real users. The operations team keeps its infrastructure available and adjusts capacity as needed. | Before a sale, the team uses Terraform to increase the minimum number of EC2 instances from 2 to 4 behind a load balancer. |
+
+The team runs `terraform plan` to preview the change, then `terraform apply` to make it. Terraform configures the scaling rules; the cloud's auto-scaling service then adds or removes instances as traffic changes.
+
+**Six unique uses of Terraform:**
+
+1. **Provision servers** — Create EC2 instances for a Laravel application.
+2. **Set up networking** — Create a VPC, public and private subnets, and routing rules.
+3. **Configure network access** — Use security groups to let the web servers connect to the database.
+4. **Set up load balancing and auto-scaling** — Distribute traffic across servers and configure capacity to grow during a sale.
+5. **Provision databases and storage** — Create an RDS database for application data and an S3 bucket for uploads.
+6. **Create repeatable environments** — Reuse the same Terraform modules for development, staging, and production with different settings.
+
+**Role of Terraform in the Operate Phase**
+
+Terraform helps the operations team manage the infrastructure that keeps an application running in production. The team defines resources such as servers, networks, and load balancers in configuration files, then uses `terraform plan` to review changes and `terraform apply` to make them. For example, before a major sale, the team can use Terraform to raise the minimum number of EC2 instances from two to four behind a load balancer. This makes infrastructure changes repeatable and gives the team a record of what changed. During the sale, AWS Auto Scaling adjusts capacity based on the rules the team configured.
+
+#### Q. What is the difference between Terraform and Ansible when provisioning cloud infrastructure and configuring servers?
+
+Ansible can also do some of what Terraform does — they overlap, but their main jobs differ.
+
+| Tool | Main job | Example |
+|---|---|---|
+| Terraform | Provision and manage infrastructure. | Create four EC2 instances, a load balancer, and Auto Scaling rules. |
+| Ansible | Configure servers and automate tasks on them. | Install PHP-FPM, configure Apache, and set up Laravel queue workers on those instances. |
+
+During a sale, Terraform can raise the minimum server count, while Ansible can apply the required configuration to the new servers. Ansible can also create cloud resources, so the distinction is about what each tool is *typically* used for.
+
+**Terraform vs. Ansible, in detail**
+
+| Basis | Terraform | Ansible |
+|---|---|---|
+| Main purpose | Provision and manage infrastructure. | Configure systems and automate operational tasks. |
+| Typical tasks | Create VPCs, EC2 instances, load balancers, RDS databases, and Auto Scaling groups. | Install packages, update configuration files, deploy application code, and restart services. |
+| Configuration files | Uses `.tf` files, usually written in HCL. | Uses YAML playbooks that specify tasks and the hosts they target. |
+| How it works | Compares the desired infrastructure with the existing resources and plans what to create, update, or delete. | Connects to target systems, often over SSH for Linux, and runs tasks such as installing PHP or configuring Apache. |
+| How it tracks work | Uses a state file to map resources in the configuration to real infrastructure. | Typically checks the target system as each task runs. For example, a package task can check whether PHP is already installed. |
+| Common commands | `terraform plan` previews infrastructure changes. `terraform apply` applies them. | `ansible-playbook -i inventory.ini setup.yml` runs the tasks in a playbook. |
+| Laravel example | Create two EC2 instances, a load balancer, and an RDS database. | Install Apache, PHP-FPM, and Composer, then configure the Laravel site and queue workers. |
+| Peak sale example | Increase the Auto Scaling group's minimum capacity from two to four instances. | Apply the Laravel server configuration to new instances as part of provisioning. |
+| Where they overlap | Can trigger machine setup, for example by supplying a startup script when creating an instance. | Can provision cloud resources using modules for services such as EC2. |
+
+**How they work together:** Terraform creates the EC2 instances and networking. Ansible configures those instances to run Laravel. During the sale, AWS Auto Scaling adds or removes instances according to the rules configured through Terraform.
+
+**Is it fair to say Terraform mostly handles cloud-provider tasks while Ansible handles user/admin tasks on a server?**
+
+Yes, if "user tasks" means tasks a system administrator performs on a server.
+
+| Tool | Typical responsibility | Example |
+|---|---|---|
+| Terraform | Creates and manages infrastructure across providers such as AWS, Azure, and Google Cloud. | Create an EC2 instance, a load balancer, and a database. |
+| Ansible | Configures servers and automates administration tasks. | Create a Linux user, install PHP, configure Apache, and start Laravel queue workers. |
+
+**Simple example:** Terraform creates the server. Ansible sets it up to run your application. Ansible can also create cloud resources, so this describes their *typical* roles, not a hard boundary.

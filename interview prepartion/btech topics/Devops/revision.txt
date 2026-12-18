@@ -19,5 +19,13 @@ share=knowlede,tools,responsibility(deployment status, test results, and product
 setting bridges development and Operations by setting=ci/cd pipelines + automating deployment + configuring monitoring/logging(recording events) 
 7. Explain the DevOps lifecycle with a neat labelled diagram, describing each phase briefly.
 8 parts=plan+code+build+test+release+deploy+oprate +monitoring
-8.
+ Dev (Plan, Code, Build, Test) and the
+ Ops (Release, Deploy, Operate, Monitor).
+9. what makes devops continuous
+The loop(from plan to monitors) repeats continuously — this is what makes DevOps "continuous." 
+10. Differentiate between DevOps, Agile, and Waterfall models. (5
+in terms of team structure,delivery speed,focus and feedbacl loop
+11. Discuss the need for DevOps in modern software development
+speed ,relaibility,scalability
+12. Describe the DevOps tools landscape, with one example tool per phase.
 
