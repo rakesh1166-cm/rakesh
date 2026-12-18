@@ -332,6 +332,21 @@ Terraform and Ansible can be used both before and after deployment.
 
 **In a practical DevOps project:** if you are setting up a new production environment, infrastructure provisioning and server configuration happen before application deployment. Ongoing operations happen after deployment.
 
+#### Q. What is the difference between DevOps, DevSecOps, MLOps, LLMOps, and AIOps? Compare their purpose and give one practical example of each.
+
+**DevOps** is a culture and set of practices that brings development and operations teams together to build, test, release, and run software quickly and reliably.
+
+| Term | One-line definition | Simple example |
+|---|---|---|
+| DevSecOps | A culture and set of practices that makes security a shared responsibility throughout software development, deployment, and operations. | GitHub CI checks Laravel dependencies for known vulnerabilities before merging. |
+| MLOps | Practices for training, deploying, monitoring, and updating machine learning models in production. | Monitor a fraud detection model and retrain it when its accuracy drops. |
+| LLMOps | Practices for evaluating, deploying, monitoring, and improving applications built with large language models. | Test a chatbot's prompt changes before release and track answer quality, latency, and token cost. |
+| AIOps | The use of AI and machine learning to analyze IT operations data, detect incidents, and help teams respond. | Correlate server alerts and logs to identify why a website has slowed down. |
+
+**Easy distinction:** MLOps and LLMOps help you *operate AI systems*. AIOps *uses AI* to help operate IT systems.
+
+**Interview answer:** "All of these grow out of DevOps' core idea — building reliable automation and feedback loops around a specific concern. DevSecOps adds security as a shared responsibility in the pipeline; MLOps and LLMOps apply DevOps practices to machine learning models and LLM-based applications respectively, so training, evaluation, and monitoring happen continuously; and AIOps flips the relationship — it uses AI/ML to make IT operations itself (alerting, incident correlation, root-cause analysis) smarter and faster."
+
 ---
 
 ## Module 2 — Version Control System (Git & GitHub)
@@ -2135,3 +2150,65 @@ When you finish the lab, review and confirm the Terraform destroy plan to remove
 ```bash
 terraform destroy -var="ssh_cidr=YOUR_PUBLIC_IP/32"
 ```
+
+#### Q. What are the advantages of Terraform, Ansible, Docker, and Kubernetes orchestration? Use one table per tool with practical Laravel examples.
+
+**1. Terraform — create and manage infrastructure**
+
+| Advantage | Practical example |
+|---|---|
+| Provision resources together | Create EC2 instances, subnets, and security groups with one `terraform apply`. AWS still needs time to provision them. |
+| Preview changes before applying | Run `terraform plan` to see which resources will be created, updated, or removed. |
+| Scale by editing configuration | Change the desired EC2 count from three to five, review the plan, and apply it to add two instances. |
+| Reuse infrastructure definitions | Use the same Terraform code for staging and production, with different instance sizes and counts. |
+| Review infrastructure changes in Git | Review a proposed security group change in a pull request before applying it. |
+
+**2. Ansible — configure and maintain servers**
+
+| Advantage | Practical example |
+|---|---|
+| Configure many servers in one run | Install and start Docker on 10 Ubuntu servers with a single playbook run. |
+| Keep settings consistent | Use one template to apply the same Apache virtual host configuration across servers. |
+| Skip work already done | Rerun a playbook that ensures Docker is installed. The package task skips installation when the desired state is already met. |
+| Apply updates in batches | Patch two servers at a time and check their health before moving to the next batch. |
+| Prepare replacement servers quickly | After Terraform creates a replacement EC2 instance, run the same playbook to restore its host configuration. |
+
+**3. Docker — package and run the application**
+
+| Advantage | Practical example |
+|---|---|
+| Fast container startup | If the Laravel image is already on the server, Docker can start a container in seconds. The app is ready once it passes its readiness checks. |
+| Same environment across deployments | Run the same tested image in staging and production with the same PHP version, extensions, and Composer packages. |
+| Isolated dependencies | Run one Laravel app with PHP 8.3 and another with PHP 8.4 on the same server. |
+| Reuse one build across servers | Build the Laravel image once and run it on all three EC2 servers. |
+| Easier application rollback | Redeploy the previous image if a release fails, provided it still works with the current database schema. |
+
+**4. Kubernetes — container orchestration**
+
+| Advantage | Practical Laravel example |
+|---|---|
+| Automatic scheduling | Kubernetes places three Laravel replicas on worker nodes with enough CPU and memory. |
+| Self-healing | If a worker node fails, Kubernetes can start replacement Pods on healthy nodes when capacity is available. |
+| Automatic scaling | With autoscaling configured, Kubernetes can add Laravel replicas when CPU usage rises during a booking rush. |
+| Rolling updates | Deploy a new Laravel image gradually. Readiness checks determine when new Pods can receive traffic. |
+| Stable access and load distribution | A Kubernetes Service gives the Laravel API one stable address and distributes requests across ready Pods. |
+| Application rollback | If a release introduces errors, roll back the Deployment to its previous revision. Database migrations need separate handling. |
+
+**One combined table — which tool handles which task:**
+
+| Task or advantage | Terraform | Ansible | Docker | Kubernetes |
+|---|---|---|---|---|
+| Create EC2 instances, subnets, and security groups | ✅ Creates AWS resources from code | ❌ | ❌ | ❌ |
+| Preview infrastructure changes | ✅ `terraform plan` shows what would change | ❌ | ❌ | ❌ |
+| Install packages and configure Ubuntu | ❌ | ✅ Installs Docker, manages services, and configures host Apache if used | ❌ | ❌ |
+| Apply the same setup to multiple servers | ❌ | ✅ Runs the same playbook on all target hosts | ❌ | ❌ |
+| Patch servers in batches | ❌ | ✅ Updates a few servers at a time | ❌ | ❌ |
+| Package Laravel with PHP and its dependencies | ❌ | ❌ | ✅ Builds a reusable application image | ❌ |
+| Start a container directly on one server | ❌ | ❌ | ✅ Can start it in seconds when the image is already local | ❌ |
+| Run multiple copies of Laravel across servers | ❌ | ❌ | ❌ | ✅ Schedules replicas across worker nodes |
+| Recover after a worker node fails | ❌ | ❌ | ❌ | ✅ Can start replacement Pods on healthy nodes with available capacity |
+| Scale Laravel replicas as demand changes | ❌ | ❌ | ❌ | ✅ Adds or removes replicas when autoscaling is configured |
+| Give replicas one stable address | ❌ | ❌ | ❌ | ✅ A Service directs traffic to ready replicas |
+| Roll out a new version across the cluster | ❌ | ❌ | ❌ | ✅ Gradually replaces old Pods with new ones |
+
+**Interview answer:** "Terraform provisions the infrastructure, Ansible configures the servers running on it, Docker packages the application into a portable, consistent image, and Kubernetes orchestrates many containers across many servers — scheduling them, healing them when a node fails, scaling them with demand, and rolling out new versions safely. Each tool owns a different layer, and together they take a Laravel app from 'no infrastructure exists' to 'running reliably at scale.'"
