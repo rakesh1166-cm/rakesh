@@ -63,6 +63,34 @@ release=Version the tested build
 deploy=Deploy the build with the target environment's configuration(Configure production database credentials and Redis, run necessary migrations, restart queue workers, and run a smoke test)
 operate=keep application and service running=Manage PHP-FPM, queue workers, and database backups, patches
 Monitor=Track metrics, review logs, alert, dashboard respone,grafana
+18. if the DevOps lifecycle places the Deploy phase before the Operate phase, why are Terraform and Ansible generally executed before Docker-based application deployment?
+DevOps is a continuous lifecycle, it is not sequential so any phase can happen first
+if u set new environment==>Infrastructure Provisioning(Create EC2, RDS, VPC and Security Groups)
+next=Ansible — Server Configuration(Install Docker, configure firewall and prepare server)
+Application Deployment==docker(Run Laravel and React containers)
+operate(ongoing mgmnt)==>Security patches, scaling, backups and maintenance,Routine maintenance
+Security patches==	Ansible for Ubuntu, GitHub Actions + Docker for app images
+scaling=aws ec2 GUI/kubernet if u use cluster
+Routine maintenance=Ansible + Docker CLI=Update server configuration
+Monitoring==Prometheus / Grafana==> Monitor CPU, RAM, response time and availability
+2. First-time deployment vs regular deployment
+infrastructure and configuration task (terraform +ansible )==>one time task
+build docker image+ deploy container+operate and maintain application+ monitor==regular task
+3. Why does the DevOps lifecycle show Deploy before Operate?
+Deploy: Make the application available to users.
+Operate: Keep the deployed application running reliably.
+Monitor: Continuously observe application and infrastructure health.
+Tools(terraform,ansible,docker,Kubernetes)==>before and after deployment tasks
+faq=if the DevOps lifecycle places the Deploy phase before the Operate phase, why are Terraform and Ansible generally executed before Docker-based application deployment?
+19. What is the difference between DevOps, DevSecOps, MLOps, LLMOps, and AIOps? Compare their purpose and give one practical example of each.
+terms,defination,examples
+DevSecOps=GitHub CI checks Laravel dependencies befor merging
+mlops= models accuracy Check
+llmops=token cost,answer quality, latency
+aiops= chcke server alerts why website slow down
+
+
+
 
 
 

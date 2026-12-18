@@ -332,6 +332,17 @@ Terraform and Ansible can be used both before and after deployment.
 
 **In a practical DevOps project:** if you are setting up a new production environment, infrastructure provisioning and server configuration happen before application deployment. Ongoing operations happen after deployment.
 
+**5. Operate-stage tool mapping for a Laravel + React deployment on AWS**
+
+For the **Operate** stage of a Laravel + React deployment on AWS, the tool depends on the task:
+
+| Operate task | Tool | Practical example |
+|---|---|---|
+| Security patches | Ansible for Ubuntu, GitHub Actions + Docker for app images | Patch the EC2 operating system with Ansible. Rebuild and redeploy the Docker image to update PHP or Laravel dependencies. |
+| Scaling | AWS EC2 Auto Scaling for servers, Kubernetes for app replicas if you use a cluster | Add EC2 instances to handle traffic, or increase Laravel Pod replicas within a Kubernetes cluster. |
+| Database backups | Amazon RDS automated backups and snapshots | Restore your MySQL database after an accidental deletion. |
+| Routine maintenance | Ansible + Docker CLI | Update server configuration with Ansible and inspect container status or logs with `docker ps` and `docker logs`. |
+
 #### Q. What is the difference between DevOps, DevSecOps, MLOps, LLMOps, and AIOps? Compare their purpose and give one practical example of each.
 
 **DevOps** is a culture and set of practices that brings development and operations teams together to build, test, release, and run software quickly and reliably.
@@ -346,6 +357,132 @@ Terraform and Ansible can be used both before and after deployment.
 **Easy distinction:** MLOps and LLMOps help you *operate AI systems*. AIOps *uses AI* to help operate IT systems.
 
 **Interview answer:** "All of these grow out of DevOps' core idea — building reliable automation and feedback loops around a specific concern. DevSecOps adds security as a shared responsibility in the pipeline; MLOps and LLMOps apply DevOps practices to machine learning models and LLM-based applications respectively, so training, evaluation, and monitoring happen continuously; and AIOps flips the relationship — it uses AI/ML to make IT operations itself (alerting, incident correlation, root-cause analysis) smarter and faster."
+
+**Different types of Ops — practical industry use cases**
+
+**1. DevOps — Development and Operations**
+
+Purpose: Automate software development, testing, deployment, and maintenance.
+
+| Practical use case | Example tool |
+|---|---|
+| Automatically deploy Laravel after GitHub merge | GitHub Actions |
+| Run automated test cases before deployment | Jenkins |
+| Provision AWS EC2 and RDS | Terraform |
+| Install Apache, PHP, and Redis on servers | Ansible |
+| Package Laravel and its dependencies | Docker |
+| Manage container scaling and availability | Kubernetes |
+| Monitor server CPU, RAM, and disk | Prometheus, Grafana |
+| Roll back a failed application deployment | Kubernetes |
+
+**2. DevSecOps — Development, Security, and Operations**
+
+Purpose: Integrate security throughout the software development lifecycle.
+
+| Practical use case | Example tool |
+|---|---|
+| Check Laravel dependencies for vulnerabilities before merging | Composer Audit |
+| Detect hardcoded passwords and API keys | Gitleaks |
+| Detect SQL injection vulnerabilities | SonarQube |
+| Scan Docker images for vulnerabilities | Trivy |
+| Check insecure Terraform configurations | Checkov |
+| Detect vulnerable npm dependencies | npm audit |
+| Perform automated web application security testing | OWASP ZAP |
+| Block CI/CD deployment when critical vulnerabilities are detected | GitHub Actions + Trivy |
+
+**3. MLOps — Machine Learning Operations**
+
+Purpose: Manage the training, deployment, monitoring, and maintenance of machine learning models.
+
+| Practical use case | Example tool |
+|---|---|
+| Check model accuracy, precision, recall, and F1-score | MLflow |
+| Track different model training experiments | MLflow |
+| Maintain dataset versions | DVC |
+| Maintain trained model versions | MLflow |
+| Automatically deploy an approved trained model | Kubeflow |
+| Detect model performance degradation | Evidently AI |
+| Detect changes in incoming data distribution | Evidently AI |
+| Automate model retraining when required | Apache Airflow |
+
+**Example:** An email spam detection model initially has 95% accuracy, but after three months its accuracy drops to 80%. MLOps helps detect this degradation, retrain the model, and deploy an improved version.
+
+**4. LLMOps — Large Language Model Operations**
+
+Purpose: Manage and optimize LLM-powered applications.
+
+| Practical use case | Example tool |
+|---|---|
+| Monitor input and output token consumption | Langfuse |
+| Calculate LLM API costs | Langfuse |
+| Measure LLM response latency | LangSmith |
+| Evaluate answer quality and relevance | Ragas |
+| Detect hallucinations | DeepEval |
+| Maintain different prompt versions | Langfuse |
+| Compare responses from different LLMs | Promptfoo |
+| Evaluate RAG retrieval and answer accuracy | Ragas |
+| Trace AI agent tool calls and failures | LangSmith |
+| Test resistance to prompt injection | Garak |
+
+**Example:** An AI chatbot consumes 10,000 tokens per request, takes 8 seconds to respond, and sometimes generates incorrect answers. LLMOps helps identify and address these problems.
+
+**5. AIOps — Artificial Intelligence for IT Operations**
+
+Purpose: Use AI and machine learning to detect, diagnose, predict, and resolve IT operational problems.
+
+| Practical use case | Example tool |
+|---|---|
+| Identify why a website suddenly becomes slow | Dynatrace |
+| Detect unusual CPU or memory utilization | Datadog Watchdog |
+| Correlate multiple server alerts | BigPanda |
+| Identify root causes of application failures | Dynatrace |
+| Forecast potential disk capacity problems | IBM Instana / Turbonomic |
+| Detect abnormal database response times | Dynatrace |
+| Reduce duplicate and unnecessary alerts | BigPanda |
+| Trigger automated remediation workflows | PagerDuty AIOps |
+| Identify unusual patterns in application logs | Elastic ML |
+
+**Example:** A dashboard's response time increases from 500 ms to 8 seconds. An AIOps platform can correlate application traces, database queries, server metrics, and logs to identify the likely root cause.
+
+**6. Other important types of Ops**
+
+| Type | Purpose | Practical example |
+|---|---|---|
+| DataOps | Data pipeline management | Automatically validate and transform customer data |
+| GitOps | Git-driven infrastructure and deployment | Deploy Kubernetes changes automatically from GitHub |
+| FinOps | Cloud cost optimization | Identify unused EC2 instances and reduce AWS bills |
+| CloudOps | Cloud infrastructure management | Manage cloud backups, scaling, and availability |
+| SecOps | Operational security management | Detect suspicious server login attempts |
+| NetOps | Network operations | Monitor network latency and connectivity |
+| PlatformOps | Internal development platform management | Provide standardized deployment environments to developers |
+
+**7. Key differences at a glance**
+
+| Activity | DevOps | DevSecOps | MLOps | LLMOps | AIOps |
+|---|---|---|---|---|---|
+| Automate application deployment | ✅ | ✅ | — | — | — |
+| Scan code vulnerabilities | — | ✅ | — | — | — |
+| Scan vulnerable dependencies | — | ✅ | — | — | — |
+| Monitor ML model accuracy | — | — | ✅ | — | — |
+| Detect model drift | — | — | ✅ | — | — |
+| Monitor token consumption | — | — | — | ✅ | — |
+| Evaluate LLM answer quality | — | — | — | ✅ | — |
+| Optimize prompt cost | — | — | — | ✅ | — |
+| Monitor server infrastructure | ✅ | — | — | — | ✅ |
+| AI-driven root cause analysis | — | — | — | — | ✅ |
+| Predict infrastructure anomalies | — | — | — | — | ✅ |
+
+*The table represents primary responsibilities. These practices can overlap.*
+
+**8. Easy way to remember**
+
+- **DevOps:** How to deploy software faster and reliably?
+- **DevSecOps:** How to ensure software is secure?
+- **MLOps:** How to ensure ML models remain accurate?
+- **LLMOps:** How to ensure LLM answers are accurate, fast, and cost-efficient?
+- **AIOps:** How to use AI to identify, predict, and resolve IT infrastructure problems?
+
+**Important distinction:** LLMOps manages AI applications, whereas AIOps uses AI to manage IT operations.
 
 ---
 
