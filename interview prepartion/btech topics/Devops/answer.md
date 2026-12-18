@@ -1251,3 +1251,64 @@ Yes, if "user tasks" means tasks a system administrator performs on a server.
 | Ansible | Configures servers and automates administration tasks. | Create a Linux user, install PHP, configure Apache, and start Laravel queue workers. |
 
 **Simple example:** Terraform creates the server. Ansible sets it up to run your application. Ansible can also create cloud resources, so this describes their *typical* roles, not a hard boundary.
+
+#### Q. How is a Terraform module like a reusable class in OOP?
+
+**Common Terraform tasks in real AWS projects:**
+
+1. **Set up networking** — Create a VPC, public and private subnets, and route tables.
+2. **Provision servers** — Create EC2 instances and attach storage and security groups.
+3. **Set up load balancing and scaling** — Create an Application Load Balancer and an Auto Scaling group so AWS can adjust capacity as traffic changes.
+4. **Provision databases** — Create an RDS database and configure its backup retention and network access.
+5. **Create storage** — Create S3 buckets for uploads or backups and configure encryption and lifecycle rules.
+6. **Manage access** — Create IAM roles and policies, such as allowing an EC2 instance to read from a specific S3 bucket.
+7. **Set up DNS** — Create Route 53 records that point a domain to a load balancer.
+8. **Configure monitoring** — Define CloudWatch alarms for high CPU usage or unhealthy servers.
+9. **Manage multiple environments** — Reuse Terraform modules to provision development, staging, and production with different settings.
+
+**Real project example:** For a Laravel app, Terraform can create the VPC, EC2 instances, load balancer, RDS database, and S3 bucket. When you need more capacity before a sale, change the Auto Scaling group's minimum size, review it with `terraform plan`, and apply it.
+
+**If all of this is possible through the AWS Console GUI, why use Terraform at all?**
+
+Yes, you can do all of that through the AWS Console. Terraform becomes useful when you need to repeat, review, and maintain those changes as a team.
+
+| Situation | AWS Console | Terraform |
+|---|---|---|
+| Create one EC2 instance for practice | Create it with a few clicks. | Write the configuration and apply it. |
+| Set up staging and production | Repeat the setup steps for each environment. | Reuse the same configuration with different settings, such as server count. |
+| Change production capacity before a sale | Edit the Auto Scaling group in the console. | Change the minimum from 2 to 4 in code. A teammate can review the change in Git, and `terraform plan` previews what AWS resources will change. |
+| Recreate an environment later | Follow the team's setup instructions. | Apply the saved configuration to recreate the infrastructure. |
+
+**Real example:** Your Laravel app needs a VPC, load balancer, EC2 instances, and an RDS database. You can set these up manually once. With Terraform, the setup becomes code you can review in Git and reuse when you need another environment.
+
+For a one-off test server, the console is often enough. For infrastructure your team manages and changes regularly, Terraform makes the work repeatable and easier to review.
+
+**Does Terraform also give you version control, like code?**
+
+Yes, you can version-control Terraform configuration just like application code. You store the `.tf` files in Git, and Git tracks who changed what and when.
+
+For example, you change an Auto Scaling group's minimum capacity from 2 to 4 in a `.tf` file. Your team reviews the change in a pull request, `terraform plan` previews how it will affect AWS, and `terraform apply` makes the change.
+
+Git tracks the history of your configuration. Terraform state maps that configuration to the AWS resources it manages. Keep the state in a secure backend because it can contain sensitive values.
+
+**A simple real-life example of what Terraform version-controls:**
+
+Terraform lets you write your AWS setup as code and track changes to it in Git, just like application code.
+
+For example, your Laravel app runs on 2 EC2 servers. Before a sale, you want 5 servers.
+- **Version 1:** Your Terraform code says `count = 2`.
+- **Version 2:** You change it to `count = 5` and commit the change to Git.
+- **Apply:** Terraform sees that it already manages 2 servers and creates 3 more.
+
+Git records the change from 2 to 5. Terraform applies that change in AWS.
+
+**So a Terraform module is like a reusable class in OOP?**
+
+Yes. A Terraform module is like a reusable class in OOP. You define the infrastructure once, then call the module with different inputs.
+
+| OOP | Terraform |
+|---|---|
+| A `WebServer` class defines how to create a web server object. | A `web_servers` module defines how to create EC2 instances. |
+| You create objects with different constructor arguments. | You call the same module with different inputs, such as `server_count = 1` for staging and `server_count = 5` for production. |
+
+**In simple words:** Define the server setup once and reuse it for each environment. Terraform provisions the AWS resources when you run `terraform apply`.

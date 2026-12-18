@@ -125,7 +125,7 @@ PRACTICALS / LAB WORK
 4. Deploy application using Docker Compose
 5. Create Kubernetes Deployment & Service YAML files
 6. Write Ansible playbook for server configuration
-7. Write Terraform script to provision AWS EC2 instance
+7. Write Terraform script to provision AWS EC2 instance or write Terraform code that creates a virtual server (an EC2 instance) in AWS
 8. Set up monitoring dashboard using Prometheus & Grafana
 9. Implement complete CI/CD pipeline (Git -> Jenkins -> Docker -> K8s)
 10. Integrate security scanning tool in pipeline
