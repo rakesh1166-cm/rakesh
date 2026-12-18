@@ -30,4 +30,40 @@ speed ,relaibility,scalability
 12. Describe the DevOps tools landscape, with one example tool per phase.
 lifecycle phase==>example===>purpose
 13.How do developers and operations teams work together in DevOps? Explain with an example using GitHub Actions CI.
+developer and operation team agree on rule using automation like github action
+Agreeing on a rule together =dashboard  runs 2sec checls  on github action
+Operations contributes realistic test data==understands production traffic patterns(number of records, concurrent requests)
+Developer encodes the rule as an automated test =using workflow.yml then check on github action
+CI runs automatically on the pull request
+The rule blocks the merge when it is broken 
+Developer fixes the root cause
+CI re-runs and both teams review together 
+NOTE== built by Dev into the shared CI pipeline, and the pass/fail result is visible to and reviewed by both teams before anything reaches production.essence of DevOps collaboration 
+14.How does an operations team monitor server metrics?
+How does an operations team monitor server metrics?
+method(terminal command,monitoring dashboard,automated alerts)||when they use it||example
+Common Ubuntu commands=disk space,cpu and active process,disk i/o,network connection
+15.For a given scenario, how would you configure monitoring versus logging, and what does each help you detect?
+monitoring=watching metric an alerts continously when crosses threshold
+logging== record events to know failure causse why,when how it happen error types
+monitoring==low diskspace,slow loading dashboard,website unavailible like 404,500  how many times when,(ERROR,WARN,INFO)
+Logging= to know the reason of failing background job,order request failing,failed login,file upload rejection,profile update,api time out,shesule backup completed
+16.Give five examples of automating deployment.
+Automating deployment=pipeline reacting automatically if something goes wrong.
+Auto-deploy,Deploy a tagged release to production ,Build and push a Docker image,Run migrations and restart workers
+Health check with automatic rollback(revert)
+17.What is the difference between CI and CD?
+CI= plan + code + build + test
+plan=Set a goal to reduce dashboard load time 2sec
+code =github =fix code issue =Fix repeated database queries
+build= install Composer and npm packages ,flutter pubget, build fronendassets,
+test=test database, set test environment variables, and run unit and integration tests,test dependencies 
+CD=release+ deploy + operate +Monitor
+release=Version the tested build 
+deploy=Deploy the build with the target environment's configuration(Configure production database credentials and Redis, run necessary migrations, restart queue workers, and run a smoke test)
+operate=keep application and service running=Manage PHP-FPM, queue workers, and database backups, patches
+Monitor=Track metrics, review logs, alert, dashboard respone,grafana
+
+
+
 
