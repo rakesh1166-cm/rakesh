@@ -1,3 +1,10 @@
+
+======================================devops vs mlops=========================
+
+https://www.debug.school/rakeshdevcotocus_468/mlops-vs-devops-model-registry-vs-container-registry-workflows-tools-and-real-world-integration-1bp0
+
+https://www.debug.school/rakeshdevcotocus_468/a-complete-guide-to-model-serialization-model-serving-batch-vs-real-time-inference-model-2bda
+
 1. ml Defination
 2.Types of learning: supervised, unsupervised, semi-supervised, reinforcement learning
 3.: Differentiate between structured, semi-structured, and unstructured data. Give a real-life example of each.
@@ -13,7 +20,7 @@
 
 2.Types of learning: supervised, unsupervised, semi-supervised, reinforcement learning
 
-Supervised learning — Learn from examples with answers ==>— The dataset has a target column
+Supervised learning — Learn from examples with answers ==>— The dataset has a target column=input and output both given
 Unsupervised learning — Discover patterns in data==>Finding groups
 Semi-supervised learning — Learn from a few answers and lots of unlabelled data
 Reinforcement learning — Learn which actions/mistakes lead to better results
@@ -37,7 +44,7 @@ f1 score=How well does the model balance precision and recall?
 binary classifiction=supervised learning=SVM,decision tree,naive bayes.random forest, gradient
 multiclassifiaction==Random Forest or Gradient Boosting=for more complex tabular patterns.
 
-1. inear Regression
+1. linear Regression
    Use it when the target is a number and a linear relationship is a reasonable starting point. For example, predict a house price from its size, age, and number of rooms. Evaluate with MAE, RMSE, or R².
 2. Logistic Regression
    Use it when the target is a category and you want a simple model that estimates class probabilities. For example, predict whether an email is spam. Evaluate with precision, recall, F1, or ROC-AUC. PR-AUC is useful when the positive class is rare.
@@ -56,3 +63,99 @@ multiclassifiaction==Random Forest or Gradient Boosting=for more complex tabular
 
    High bias → the model misses important patterns.make systematic errors because of its assumptions
    consider house size not consider house location
+
+   https://www.debug.school/rakeshdevcotocus_468/decision-trees-random-forests-and-boosting-in-machine-learning-a-complete-hands-on-tutorial-56ah#31-what-is-a-random-forest
+   ===========tree based learning==========================
+   https://www.debug.school/rakeshdevcotocus_468/decision-trees-random-forests-and-boosting-in-machine-learning-a-complete-hands-on-tutorial-56ah
+   learning tree  diagram
+   algorithm concept=dt,RF and boosting +feature importance
+   Decision tree= multiple rule+ more than one decision
+   RF= multiple decsion tree + to improve decisiion(100 teachers)
+   Boosting==coorecting past technique
+   =========Decision tree=======
+   splitting creterion=gini impurity+entropy+information gain (how mixed class +uncertainity result+ reduve uncertainty)=pass/fail real life example
+   which one should high or low for better prediction ==gini impurity+entropy+information gain 
+   decide salary based on company,job,degree===>seprate target+encodeing+training+evaluation+prediction
+   iris dataset=
+   iris dataset
+   DT parameter==creteria,max depth,max leaf node+random state+max_feature+min_impurity
+   ====================RF==============
+   multiple decision ==ensamble technique==diagram
+   ensamble technique example
+   RF parameter==n_eastimator,max_depth,max_feature,random_state
+load.digits
+create dataframe==> seprate target or prepare direct-->train test split---train model--prediction---confusuion matrix
+   =============Boosting================
+   student takes an examination and makes several mistake +multiple weak learner
+   identify complex pattern,(strong +weeak learner combination)
+   fraud detection, credit scoring, customer churn prediction, search ranking, sales forecasting, and recommendation systems
+boosting types=adaboost,gradient boosting,xgboost
+adbosst=gives importance to weak learner by assigning weight( incorrectly classified training sample)
+gradient boosting==reduce error by the combined previous models.
+xgboost=gradient based technique=level wise depth=
+
+=======feature importance===============
+ use Mean Decrease in Impurity (MDI). It measures how much a feature reduces impurity across the splits where it is used, w
+
+Setup → Load Dataset → Split Data → Create Models(by assigning dictionary) → 
+Train(inside for loop fit,predict,calculateaccuracy,classifictionreport) → Evaluate → Compare
+ =============SVM and KNN=================================
+https://www.debug.school/rakeshdevcotocus_468/support-vector-machines-svm-and-instance-based-learning-a-complete-guide-to-svm-kernel-trick-4ink
+see diagram
+svm=find decision boundary(hyperplane) to separate classes  while maximize margin ,=text and image classification
+aims=ims to maximize this margin.
+types=hard and soft margin
+instance-based learning method==knn  Similarity-based classification, and recommendation ==stores training examples 
+k nearest==predicts the result for a new data point by finding the (k) closest examples using distance metric
+distance metric==decide how far apart two data points are=Euclidean ,Hamming ,Minkowski 
+choose k value=high==>underfitting,low===>overfitting  ,median==>appropriate fitting
+clasification=mostcommon class
+regression= averages their target values.
+differnce b/w svm and knn=learning approach ,main idea,training time and prediction time
+breast cancer dataset==>load dataset==>train and test==build model using pipelin(scaling and build)==>train model both pipeline=evaluate using classificationreport
+================Model Selection and Hyperparameter Tuning in Machine Learning=====================
+https://www.debug.school/rakeshdevcotocus_468/model-selection-and-hyperparameter-tuning-in-machine-learning-e89
+see Dia gram very important
+MOdel selction =evaluate and compare model alogrithm by evaluation metric and appropriate validation strategy 
+evalution+generalization+unseen data
+problem understanding(classification or regression)==>data preparation(cleaning.encoding and scaling)==>
+model selection for multiple model(check cross validation of all model and compare metric)==selct best model==hyperprameter tunning=final evalution metric
+Hyperparameter Tuning?=max depth,max split,max leaf node
+testing different value for parameter to predict better value and perform well on validate data
+hyperparmeter tunning==Grid Search vs. Random Search vs. Bayesian Optimization
+grid search=all specified combination=modelname,param,cv,score accuracy ||caluate=best_parme,bset_score(cv accuracy),serach_score
+random search=samples combination=modelname,param,cv,score accuracy,random state,iter,||caluate=best_parme,bset_score(cv accuracy),serach_score,
+bayesian optimization=Uses previous results to guide new trials
+cv=5 kfold crossvalidatoion=he training dataset is divided into 5 approximately equal parts (fold)
+n_iter=10=select 10 hyperparameter combinations from given search space
+n_job=no of cpu parrally works
+Comparision b/w all hyperparmeter tunning
+strategy,limitaion suitable
+ensamble techinique=bagging,boosting,fature stacking
+Bagging Classifier=model name,n_staimaor(no of model parraly run),random_state
+Data leakage creates a similar problem in machine learning: information that should not be available to the model during training or prediction 
+=================unsupervised learning=====================
+https://www.debug.school/rakeshdevcotocus_468/unsupervised-learning-in-complete-guide-to-clustering-k-means-hierarchical-clustering-dbscan-427f
+learn pattern from data ,no target or labelled data only input data is defined=structures, relationships, and hidden information
+Dimensionality=The number of features or attributes in a dataset.
+ an e-commerce company has customer information 
+age,income,shopping frequency,spending time
+Clustering=K-Means, Hierarchical, DBSCAN=group similar patterns
+dimensionality==K-Means, Hierarchical, DBSCAN ==reduce no of feature
+Anomaly Detection=dentifies unusual observations.
+k-means clustering==groups data points into K clusters by minimizing the sum of squared distances between each data poin
+customer segmentaion
+load dataaset==explore data using scatter plot==preprocessdataa using min max==choose k value how many cluster decide==apply kmeans==clustered data accroding output
+
+==================feature engg and selction========================
+feature engg=creating transforming ,cleaning raw data(understand,split,encode,scaling,duplicate data remove handle missing data)
+handling misiing data= if dataset small then remove otherwise
+imputation technique follow==>find mean median and mode and replace  with none
+Standardization vs Normalization==
+scaling=process of changing the range or distribution of numerical feature into samll value 2 method=- Standardization (Z-score scaling)
+- Min-Max Scaling=transfoem fix range 0 or 1
+- Scaling: Adjusting the range of each feature (column) so values are comparable. Example: Converting salaries from ₹20,000–₹1,00,000 into values between 0 and 1.
+- Normalization: Adjusting each record (row) so its values have a fixed vector length. Example: Converting a student's marks (Maths = 3, Science = 4) into (0.6, 0.8), giving the row a total vector length of 1.
+differnce b/w data prepartion and feature engg--
+create dataset=seprate feature  and target=split ttrain and test dataset=preprocessing using pipeline for numerical and categorical data
+then fed into colunm transformer===>train model==predict model==evaluate model

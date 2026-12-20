@@ -658,6 +658,26 @@ A **Jenkinsfile** is a text file (written in Groovy-based DSL) that defines an e
 
 GitHub Actions, GitLab CI/CD, CircleCI (also Travis CI, Bamboo).
 
+#### 5. Why can't a team just rely on developers manually building and testing before every merge, instead of using a CI tool? *(2)*
+
+Because manual checks don't scale and aren't reliable:
+
+- They get **skipped** under deadline pressure.
+- Each developer tests only on their own machine — "works on my machine" bugs slip through.
+- Nobody notices a conflict between two people's changes until both are merged — by then it's expensive to trace.
+
+A CI tool removes the human from that loop: every push automatically triggers the **same** build + test steps, on a **clean, consistent environment**, within minutes — so broken code is caught immediately, not discovered days later.
+
+**Popular CI tools and how they differ:**
+
+| Tool | Where it runs | Config file | Known for |
+|---|---|---|---|
+| **GitHub Actions** | GitHub-hosted / self-hosted runners | `.github/workflows/*.yml` | Lives right next to the code; huge marketplace of ready-made actions; easiest to start with on a GitHub repo. |
+| **Jenkins** | Self-hosted (you run the server) | `Jenkinsfile` (Groovy DSL) | Most flexible and plugin-rich, but you own the setup, scaling, and maintenance. |
+| **GitLab CI/CD** | GitLab-hosted / self-hosted runners | `.gitlab-ci.yml` | Built directly into GitLab; strong built-in Docker/Kubernetes pipeline support. |
+| **CircleCI** | Cloud-hosted | `.circleci/config.yml` | Known for fast, easily parallelized builds; popular with open-source and startups. |
+| **Azure Pipelines** | Cloud-hosted (Azure DevOps) / self-hosted agents | `azure-pipelines.yml` | Strong fit for .NET and Azure-deployed apps, but works with any language/platform. |
+
 ---
 
 ### Long-Answer Questions

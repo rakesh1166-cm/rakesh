@@ -69,3 +69,16 @@ Module 12: Applied problems and case studies
   - Common interview problems: spam detection, recommendation systems,
     churn prediction, credit scoring
   - End-to-end pipeline design for a given business problem
+
+PRACTICALS / LAB WORK
+--------------------------
+1. Implement simple & multiple linear regression on a dataset and evaluate using MSE/R-squared
+2. Implement logistic regression for binary classification and plot the ROC curve
+3. Perform k-fold cross-validation and compare train/test accuracy to detect overfitting
+4. Build a decision tree and a random forest classifier; compare accuracy and feature importance
+5. Train an SVM classifier with linear and RBF kernels and compare decision boundaries
+6. Implement k-Nearest Neighbors and study the effect of different values of k
+7. Apply k-means clustering and hierarchical clustering on an unlabeled dataset
+8. Perform dimensionality reduction using PCA and visualize high-dimensional data in 2D
+9. Build a Naive Bayes classifier for text/spam classification
+10. Perform hyperparameter tuning using GridSearchCV/RandomizedSearchCV and build an end-to-end ML pipeline (preprocessing -> model -> evaluation -> save/deploy model)

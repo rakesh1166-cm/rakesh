@@ -1,0 +1,217 @@
+# Machine Learning — Semester Theory Question Bank
+
+Exam level: B.Tech
+Marks scheme: 2 marks (short definitions), 5 marks (comparisons / explanations with examples), 10 marks (detailed explanations, diagrams, analysis)
+
+## Module 1 — Introduction to machine learning
+
+### Short-answer questions
+1. Define machine learning and state its main purpose. — 2 Marks
+2. What is supervised learning? Give one example. — 2 Marks
+3. What is unsupervised learning? Give one example. — 2 Marks
+4. Define semi-supervised learning. — 2 Marks
+5. What is reinforcement learning? — 2 Marks
+6. Differentiate between machine learning and traditional programming. — 5 Marks
+7. Explain semi-supervised learning with a suitable real-world example. — 5 Marks
+
+### Long-answer questions
+1. Explain the types of machine learning — supervised, unsupervised, semi-supervised and reinforcement learning — with suitable examples of each. — 10 Marks
+2. Describe the steps of the machine learning workflow (data, model, training, evaluation, deployment) with a neat labelled diagram. — 10 Marks
+3. Compare machine learning with traditional programming and discuss the situations in which machine learning is the better choice. — 10 Marks
+
+## Module 2 — Linear models
+
+### Short-answer questions
+1. Define linear regression. — 2 Marks
+2. What is a cost function? Name the cost function used in linear regression. — 2 Marks
+3. What is the learning rate in gradient descent? — 2 Marks
+4. What is the sigmoid function and why is it used in logistic regression? — 2 Marks
+5. Define regularization and state its purpose. — 2 Marks
+6. State the assumptions of linear regression. — 5 Marks
+7. Differentiate between Ridge (L2) and Lasso (L1) regularization. — 5 Marks
+8. Explain the one-vs-rest strategy for multi-class classification with an example. — 5 Marks
+9. Differentiate between linear regression and logistic regression. — 5 Marks
+
+### Long-answer questions
+1. Explain how gradient descent works to minimize the cost function in linear regression. Illustrate the effect of a very small and a very large learning rate. — 10 Marks
+2. Describe logistic regression for binary classification. Explain the role of the sigmoid function, the decision boundary and the log-loss cost function. — 10 Marks
+3. Discuss Ridge, Lasso and Elastic Net regularization. Explain how each controls overfitting and when each should be preferred. — 10 Marks
+4. Compare the one-vs-rest and softmax approaches for multi-class classification and justify which is suitable for a problem with many mutually exclusive classes. — 10 Marks
+
+## Module 3 — Model evaluation
+
+### Short-answer questions
+1. Why is a dataset split into training, validation and test sets? — 2 Marks
+2. Define precision and recall. — 2 Marks
+3. What is the F1 score? — 2 Marks
+4. Define R-squared. — 2 Marks
+5. What is overfitting? — 2 Marks
+6. What is underfitting? — 2 Marks
+7. Explain k-fold cross-validation with an example. — 5 Marks
+8. Differentiate between MSE, RMSE and MAE. — 5 Marks
+9. Explain the confusion matrix with a suitable example. — 5 Marks
+
+### Long-answer questions
+1. Describe the classification metrics accuracy, precision, recall, F1 score and ROC-AUC. Explain why accuracy can be misleading for an imbalanced dataset. — 10 Marks
+2. Explain the bias-variance trade-off with a neat labelled diagram. Relate it to overfitting and underfitting. — 10 Marks
+3. Describe the procedure of k-fold cross-validation with a diagram and compare it with a simple train/test split. — 10 Marks
+4. Discuss the regression metrics MSE, RMSE, MAE and R-squared, and justify which metric is suitable when large errors must be penalized heavily. — 10 Marks
+
+## Module 4 — Tree-based methods
+
+### Short-answer questions
+1. Define a decision tree. — 2 Marks
+2. What is Gini impurity? — 2 Marks
+3. Define entropy and information gain. — 2 Marks
+4. What is bagging? — 2 Marks
+5. What is boosting? — 2 Marks
+6. Differentiate between Gini impurity and entropy as splitting criteria. — 5 Marks
+7. Explain feature randomness in random forests and why it improves performance. — 5 Marks
+8. Differentiate between bagging and boosting. — 5 Marks
+
+### Long-answer questions
+1. Explain how a decision tree is constructed using information gain. Illustrate with a suitable example and a neat diagram. — 10 Marks
+2. Describe the working of the random forest algorithm. Discuss its advantages, limitations and applications. — 10 Marks
+3. Explain AdaBoost and Gradient Boosting. Compare them and discuss where XGBoost and LightGBM are commonly used. — 10 Marks
+4. Discuss how feature importance is obtained from tree-based models and explain its use in interpreting a model. — 10 Marks
+
+## Module 5 — Support Vector Machines and instance-based methods
+
+### Short-answer questions
+1. Define a support vector. — 2 Marks
+2. What is a margin in SVM? — 2 Marks
+3. What is the kernel trick? — 2 Marks
+4. What is the k-Nearest Neighbors algorithm? — 2 Marks
+5. Name two distance metrics used in kNN. — 2 Marks
+6. Differentiate between hard-margin and soft-margin SVM. — 5 Marks
+7. Explain how the value of k affects the performance of kNN. — 5 Marks
+8. Differentiate between Euclidean and Manhattan distance with an example. — 5 Marks
+
+### Long-answer questions
+1. Explain the principle of margin maximization in Support Vector Machines with a neat labelled diagram. — 10 Marks
+2. Describe the kernel trick and explain the linear, polynomial and RBF kernels. Discuss when each kernel is suitable. — 10 Marks
+3. Explain the working of the kNN algorithm with a suitable example. Discuss its advantages, limitations and the method of choosing k. — 10 Marks
+4. Compare SVM and kNN for a classification problem and justify which is suitable for a large, high-dimensional dataset. — 10 Marks
+
+## Module 6 — Unsupervised learning
+
+### Short-answer questions
+1. Define clustering. — 2 Marks
+2. What is a centroid in k-means clustering? — 2 Marks
+3. What is a dendrogram? — 2 Marks
+4. What is dimensionality reduction? — 2 Marks
+5. Define an anomaly (outlier). — 2 Marks
+6. Differentiate between k-means and hierarchical clustering. — 5 Marks
+7. Explain the elbow method for choosing the number of clusters. — 5 Marks
+8. Differentiate between PCA and t-SNE. — 5 Marks
+
+### Long-answer questions
+1. Describe the steps of the k-means clustering algorithm with a suitable example. Discuss its limitations. — 10 Marks
+2. Explain agglomerative hierarchical clustering with a neat dendrogram and describe the different linkage methods. — 10 Marks
+3. Explain the DBSCAN algorithm, including core points, border points and noise. Compare it with k-means for clusters of arbitrary shape. — 10 Marks
+4. Explain Principal Component Analysis (PCA) and discuss its role in dimensionality reduction, along with its advantages and limitations. — 10 Marks
+5. Discuss the basic approaches to anomaly detection and their applications. — 10 Marks
+
+## Module 7 — Probabilistic and generative models
+
+### Short-answer questions
+1. State Bayes' theorem. — 2 Marks
+2. Why is the Naive Bayes classifier called "naive"? — 2 Marks
+3. What is a Gaussian Mixture Model? — 2 Marks
+4. Define a Hidden Markov Model. — 2 Marks
+5. Differentiate between generative and discriminative models. — 5 Marks
+6. Differentiate between Gaussian Mixture Models and k-means clustering. — 5 Marks
+7. Explain the components of a Hidden Markov Model: states, observations, transition and emission probabilities. — 5 Marks
+
+### Long-answer questions
+1. Explain the working of the Naive Bayes classifier with a suitable spam-classification example. Discuss its advantages and limitations. — 10 Marks
+2. Describe Gaussian Mixture Models and explain, conceptually, how the Expectation-Maximization approach is used to fit them. — 10 Marks
+3. Give an overview of Hidden Markov Models with a neat labelled diagram and discuss their applications. — 10 Marks
+
+## Module 8 — Feature engineering and data preparation
+
+### Short-answer questions
+1. What is feature engineering? — 2 Marks
+2. Define one-hot encoding. — 2 Marks
+3. What is feature scaling? — 2 Marks
+4. What is an imbalanced dataset? — 2 Marks
+5. What is SMOTE? — 2 Marks
+6. Differentiate between standardization and normalization. — 5 Marks
+7. Differentiate between label encoding and one-hot encoding with an example. — 5 Marks
+8. Explain class weighting as a method of handling imbalanced data. — 5 Marks
+
+### Long-answer questions
+1. Discuss the different techniques of handling missing data, with their advantages and limitations. — 10 Marks
+2. Explain the filter, wrapper and embedded methods of feature selection with suitable examples. — 10 Marks
+3. Describe the techniques for handling imbalanced datasets, including SMOTE and class weighting, and justify which is suitable for a fraud-detection problem. — 10 Marks
+4. Explain why feature scaling is necessary and identify the algorithms that are sensitive to the scale of features. — 10 Marks
+
+## Module 9 — Model selection and hyperparameter tuning
+
+### Short-answer questions
+1. Define a hyperparameter. Give two examples. — 2 Marks
+2. What is grid search? — 2 Marks
+3. What is random search? — 2 Marks
+4. Define stacking. — 2 Marks
+5. What is data leakage? — 2 Marks
+6. Differentiate between a model parameter and a hyperparameter. — 5 Marks
+7. Differentiate between grid search and random search. — 5 Marks
+8. Explain data leakage with a suitable example. — 5 Marks
+
+### Long-answer questions
+1. Explain grid search and random search for hyperparameter tuning. Compare them and justify which is suitable when the search space is large. — 10 Marks
+2. Give an overview of Bayesian optimization and explain how it differs from grid search and random search. — 10 Marks
+3. Discuss the ensemble techniques bagging, boosting and stacking with neat diagrams. — 10 Marks
+4. Discuss the common causes of data leakage and the practices that prevent it during model development. — 10 Marks
+
+## Module 10 — Introduction to reinforcement learning
+
+### Short-answer questions
+1. Define an agent and an environment in reinforcement learning. — 2 Marks
+2. What is a reward? — 2 Marks
+3. Define a policy. — 2 Marks
+4. What is a value function? — 2 Marks
+5. State the Markov property. — 2 Marks
+6. Differentiate between exploration and exploitation. — 5 Marks
+7. Explain the epsilon-greedy strategy with an example. — 5 Marks
+8. Differentiate between reinforcement learning and supervised learning. — 5 Marks
+
+### Long-answer questions
+1. Explain the components of reinforcement learning — agent, environment, state, action, reward, policy and value function — with a neat labelled diagram. — 10 Marks
+2. Describe a Markov Decision Process and explain each of its elements with a suitable example. — 10 Marks
+3. Explain the concept of Q-learning and describe how the Q-value update rule helps an agent learn an optimal policy. — 10 Marks
+4. Discuss the exploration versus exploitation dilemma and the strategies used to balance them. — 10 Marks
+
+## Module 11 — ML systems and deployment
+
+### Short-answer questions
+1. What is model serialization? — 2 Marks
+2. What is model serving? — 2 Marks
+3. Define data drift. — 2 Marks
+4. Define concept drift. — 2 Marks
+5. What is explainability in machine learning? — 2 Marks
+6. Differentiate between batch inference and real-time inference. — 5 Marks
+7. Differentiate between data drift and concept drift with examples. — 5 Marks
+8. Explain how bias can enter a machine learning model with a suitable example. — 5 Marks
+
+### Long-answer questions
+1. Describe how a trained model is serialized and served in production, with a neat labelled diagram of a serving architecture. — 10 Marks
+2. Compare batch and real-time inference and justify which is suitable for a fraud-detection system and for a monthly sales report. — 10 Marks
+3. Explain how model performance and drift are monitored in production, and describe the actions taken when drift is detected. — 10 Marks
+4. Discuss the ethical considerations in machine learning — bias, fairness and explainability — with suitable examples. — 10 Marks
+
+## Module 12 — Applied problems and case studies
+
+### Short-answer questions
+1. What is a recommendation system? — 2 Marks
+2. What is churn prediction? — 2 Marks
+3. What is credit scoring? — 2 Marks
+4. Differentiate between collaborative filtering and content-based filtering. — 5 Marks
+5. Explain which evaluation metrics are suitable for a spam-detection system and why. — 5 Marks
+
+### Long-answer questions
+1. Design an end-to-end machine learning solution for spam detection, covering data collection, feature extraction, model choice and evaluation. — 10 Marks
+2. Explain the working of a recommendation system and discuss the challenges involved in building one. — 10 Marks
+3. Describe how a churn-prediction model is built for a telecom company, and justify the choice of algorithm and evaluation metric. — 10 Marks
+4. Discuss the design of a credit-scoring system, including the handling of imbalanced data, explainability and fairness requirements. — 10 Marks
+5. Describe the steps of designing an end-to-end machine learning pipeline for a given business problem with a neat labelled diagram. — 10 Marks

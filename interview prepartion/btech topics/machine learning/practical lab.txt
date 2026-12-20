@@ -1,0 +1,15 @@
+https://github.com/codebasics/py/tree/master/ML
+
+
+https://www.debug.school/rakeshdevcotocus_468/ml-formullas-1042
+https://www.debug.school/rakeshdevcotocus_468/explain-different-encoding-technique-in-machine-learning-15mc
+
+https://www.debug.school/rakeshdevcotocus_468/types-of-supervised-machine-learning-algorithms-examples-model-selection-and-evaluation-metrics-384h
+
+https://www.debug.school/rakeshdevcotocus_468/k-fold-cross-validation-in-machine-learning-a-complete-guide-with-real-life-examples-types-and-52po
+
+https://www.debug.school/rakeshdevcotocus_468/reinforcement-learning-with-python-hands-on-q-learning-tutorial-to-train-an-ai-agent-2loh
+
+https://www.debug.school/rakeshdevcotocus_468/unsupervised-learning-with-python-hands-on-k-means-clustering-tutorial-for-customer-segmentation-41d8
+
+https://www.debug.school/rakeshdevcotocus_468/supervised-learning-with-python-regression-classification-practical-labs-mo4

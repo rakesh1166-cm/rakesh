@@ -140,6 +140,16 @@ objective=make the pipeline versioned, repeatable, and reviewable
 31.Name any three CI tools other than Jenkins. 
 GitHub Actions, GitLab CI/CD, CircleCI (also Travis CI, Bamboo).
 32.Explain the Jenkins Master-Slave architecture with a diagram.
+Architecture diagram
+jenkins master=Reads Jenkinsfile · Schedules jobs |· Collects results
+jenkins Agent1==build composer install
+jenkins agent2==test php unit
+jenkins agent3==deploy docker deployment
+Jenkinsfile (complete example) full code
+4 step
+final execution flow
+31.
+
 
 
 
