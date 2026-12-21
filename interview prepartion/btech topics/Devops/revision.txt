@@ -150,8 +150,263 @@ Jenkinsfile (complete example) full code
 final execution flow
 31.
 
+=====================docker============================
+https://www.debug.school/rakeshdevcotocus_468/complete-guide-to-images-containers-dockerfile-docker-compose-volumes-networks-and-docker-21kp
+https://www.debug.school/rakeshdevcotocus_468/how-to-deploy-a-laravel-application-to-production-using-docker-compose-apache-and-github-actions-4068
+https://www.debug.school/rakeshdevcotocus_468/docker-compose-deployment-labs-laravel-and-flutter-47o7
+
+Docker architecture=see diagram very important
+docker workflow==write code==>build image==>run container==>store or share github== then reuse the image using pull forom github
+Docker Architecture=how Docker components communicate to build images, create containers, and manage application execution.
+Docker image: Can be pushed to GitHub Container Registry and pulled later(containlibraies.dependencies,application code,configuration file,runtime encironemnt,startup  instruction)
+Docker container: A running instance of an image
+docker cli command=docker build,run.pull,push,exec,logs,inpect,ps,start
+docker daemon or host(docker image + container)==>storage and networking(docker volume and networking)
+Docker Registry=store images
+docker=it is tool/platform==package applications and their dependencies into container=build, package, distribute, and run applications inside container
+Containerization =it is technology=packaging an application with its required libraries, dependencies, and configurations 
+docker image command=build,images,push,pull,tags,rmi,inspect
+docker container command=run,ps,start,stop,restart,exec,logs,inspect,stats,cp,rm
+Quick Revision Command
+docker advantage=easy development with speed,envirinment consistency,resource efficiency(sharing os kernal),isolation(run application independently),
+scalability,ci/cd integration
+Real-Life Example=standard food package
+ Why Do We Use Docker?==failing to run application across machine bacause of envirinment issue
+ Traditional Deployment vs Docker Deployment=manual,environment,dependency conflict,slow manual setup,reuse environment
+ Where Is Docker Used?=microservice,web application,automation,ci/cd pipeline,cloud computing,ml,kubernet,cloud computing,testing environment
+ Q.If multiple microservices have different code but the same environment and dependencies, should we use separate Docker images and containers or reuse one image for all services?
+same environment does not mean same image. Different microservice code generally means different application images and containers.
+Q we store in docker hub image or container
+ans image =because Docker container: A running instance of an image
+Q.if MLflow already manages ML models, model versions, experiments and artifacts in MLOps, why do we need Docker Hub?
+- MLflow: Manages ML models and their lifecycle.
+- Docker: Packages the ML application and its environment.
+- Docker Hub: Stores and shares Docker images for deployment.
+MLflow manages the machine learning lifecycle, including experiment tracking, model training results, model versions and model storage.
+However, it does not package the complete application runtime environment for consistent deployment.
+Docker packages the ML application code, trained model (if included), Python libraries, dependencies and runtime environment into an image.
+Docker Hub or GitHub Container Registry stores and shares these images so they can be pulled and deployed on different servers or Kubernetes clusters without rebuilding the environment.
+ How Docker Architecture Works=see blog
+ Create and Run a Container=build+start command combination
+ Run a Container with a Custom Name
+ Difference Between Docker Images and Containers=
+ Real-Life Example=student form
+ Understanding Docker Volumes=prserve application data  info like database store after container remove= Docker-managed persistent storage resource 
+ independent from lifecycle,store application uplads,files
+ docker volume command=create,list,inspect and use/ run docker volume
+Q.Can I create and run a Docker container using an image with a volume for persistent storage and a Docker network for communication between multiple containers?
+yes
+ docker network=communicate b/w container
+ - Image → Application blueprint.
+- Container → Runs the application.
+- Volume → Persistent data storage.
+- Network → Container-to-container communication.
+
+Q.Can I use a Docker network to run a new container from an existing custom image or a predefined official Docker image, and can I connect an existing custom container to that network?
+answer yes
+Existing custom image: Use docker run --network app-network my-custom-image:v1
+Predefined official image: Use docker run --network app-network mysql:8.0
+Existing custom container: Use docker network connect app-network my-container
+Docker Network Types=bridge,host,overlay
+Dockerfile: Writing and Building Images
+Dockerfile(declarative text)=instructions for building a Docker image. avoid manually installing PHP, Composer, extensions, and application dependencies every time,
+important Dockerfile Instructions=From,workdir,copy,cmd,expose,env,args,user,entrypoint
+Docker Hub: Pushing and Pulling Images
+======Docker Compose: Multi-Container Applications==========
+it is tool=defining and running multi-container applications using a declarative YAML configuration file
+see Diagram
+manage 4 container,larvel,redis,mysql,nginx
+Important Docker Compose Concepts=service,images,port,build,volume,network,environment,depends_on
+Q.Why do we need separate Docker containers for Laravel, MySQL, Nginx, and Redis when we can install and run all four services inside a single Docker image/container? What are the advantages of using separate containers instead of running everything in one container?
+Yes, technically we can install Laravel, MySQL, Nginx, and Redis inside a single Docker image and run all four services in one container. However, in real-world production environments, we generally use separate containers because each service has a different responsibility and lifecycle. Running them separately makes the application easier to manage, scale, maintain, and troubleshoot. Docker Compose allows us to manage all these separate containers together using a single compose.yaml file.
+
+Why do we use separate containers?
+1. Independent Scaling: We can increase Laravel containers without increasing MySQL or Redis containers.
+2. Independent Restart: We can restart Redis without restarting Laravel, MySQL, or Nginx.
+3. Resource Management: We can allocate CPU and RAM independently to each service.
+4. Easy Maintenance: We can update Nginx without rebuilding the MySQL container.
+5. Fault Isolation: If Redis crashes, the other containers can continue running.
+6. Reusability: Multiple Laravel applications can use the same MySQL or Redis service.
+7. Data Persistence: We can manage database data independently using Docker volumes.
+Q.Using Docker Compose, can we run multiple Docker images and automatically create and start their respective containers together using a single compose.yaml file?
+Docker Compose can run multiple Docker images and automatically create and start their respective containers using a single compose.yaml file.
+
+- Operating System: Manages the entire restaurant—electricity, staff, kitchen, and resources.
+- Docker Daemon: Manages separate food-ordering stations (containers) inside the restaurant.
+- Docker Container: Runs one application, such as MySQL or Nginx.
+
+Q.Why do we need Docker Daemon (Docker Host)? Why can't we run Docker containers directly without it? Explain with a real-life example.
+Docker Daemon (dockerd) is a background service that manages Docker objects such as images, containers, networks, and volumes. It receives instructions from the Docker Client and performs the requested operations on the Docker Host (the machine or environment where Docker runs).
+
+Real-life example:
+
+Think of a restaurant:
+- Customer: Docker Client (sends a request).
+- Restaurant Manager: Docker Daemon (receives and manages the request).
+- Kitchen and equipment: Docker Host (provides the environment and resources).
+- Food preparation: Creating and running Docker containers.
+: Docker Client sends instructions, Docker Daemon performs the operations, and Docker Host provides the environment where containers run.
+
+- OS manages the computer.
+- Docker Daemon manages Docker containers.
+- Docker Daemon runs on the Docker Host and depends on the OS to access hardware resources.
+practical application dockerfile and docker compose
+dockerfile
+Create Docker Compose Configuration=see diagram=Docker Compose file defines 2 services: one Laravel application service and one MySQL database service.
+ Docker Compose builds a custom Docker image for Laravel using the provided Dockerfile and pulls the official mysql:8.0 image for the database. 
+ It then creates two containers: laravel-app and laravel-db. The Laravel application container maps port 8080 on the host machine to port 80 inside
+  the container, allowing users to access the application through http://localhost:8080. Both containers are connected through a
+   custom bridge network named laravel-network, which allows Laravel to communicate with MySQL using the database service name database. Docker Compose also creates a named volume called mysql-data to persist MySQL data even if the database container is removed or recreated. The application code is mounted from the current project directory to /var/www/html inside the Laravel container. The depends_on instruction defines that the database container should start before the Laravel application container, while restart: unless-stopped keeps the MySQL container running unless it is manually stopped. Finally, environment variables configure the MySQL database name, username, and passwords.
+FAQ.CMD starts Apache.
 
 
+===========KUBERNETS=============================================
+https://www.debug.school/rakeshdevcotocus_468/kubernetes-tutorial-for-beginners-architecture-pods-deployments-services-helm-networking--4j77
+https://www.debug.school/rakeshdevcotocus_468/how-to-deploy-laravel-and-flutter-applications-on-kubernetes-step-by-step-practical-guide-2nk5
+
+Kubernetes= solves this problem by automatically managing containerized applications across multiple servers=
+automate the deployment, scaling, management, networking, and monitoring of containerized applications.
+when thousand of users access your services then u need multiple container for multiple services then requiremnt for
+automatic scaling, load balancing, application recovery, and continuous deployment.
+start container,check/monitor container health, restart fialed container,distribute traffic b/w container, increase/decrease container
+container networking manage
+advantage=rollback,service recovery,loadbalancing,autoscaling,automated deployment
+difference b/w container and kubernets
+1. Kubernetes Architecture=========
+see diagram
+user request=controlpanel(apiserver)==>no of worker nodes(kubelets+kubeproxy)
+2.A Kubernetes cluster two parts=control panel(master node) and worker nodes
+master nodes= brain of a Kubernetes cluster=make decsion for cluster, manages workloads, and maintains the desired state
+master nodes part=schedular + controller + etcd +
+3.Pod is a collection of one or more containers that run together in Kubernetes.
+Containers inside the same Pod share network and storage resources.
+master nodes part=apiserver(schedular + controller + etcd + )
+4.API Server= authenticates, authorizes, validates, and processes the request.
+schedular(decide)=where to run (which worker is used to run pods) decide no od cpu and memory
+Controller Manage(maintainer)=>	Runs controllers to maintain the desired cluster state
+The Controller Manager continuously checks whether the Kubernetes cluster is running according to the desired configuration. 
+If something is missing or not working as expected, it takes action to bring the cluster back to the desired state.
+etcd(cluster data storage) =kubernets resources+ cluster configuration+service and deployment informatio+db+
+5.Worker Node=it is a machine (physical or virtual) where application workloads run
+Kubelet(node agent)=Communicates with the API Server and manages Pods= ensure container running and Monitors Pod and container health.
+Kube-proxy(networking traffic mange )=mplements Service networking and traffic forwarding
+6.difference b/w control panel vs worker nodes
+manage cluster vs worker node(run application workloads by running pod and conatiner) 
+7.diff b/w containers and pods
+A Container runs an application, whereas a Pod is the smallest deployable unit in Kubernetes that contains one or more containers.
+Pods in Kubernetes=see diagram tree based diagram=deployment==>replica set==>pod==pod conain no of container
+Kubernetes does not normally deploy that container directly. Instead, it runs the container inside a Pod.
+8.What is `kind` in Kubernetes?
+it is kubernet resources==>What is `kind` in Kubernetes?==> type of resource you want to create in a YAML file
+see diagram
+Common Kubernetes Resource Kinds=pod,replicaset,deploymnet,services,configmap,secreat
+A Deployment requests three application Pods.
+A ReplicaSet ensures that three Pods are running.
+Each Pod runs the application container.
+A Service provides a stable address for accessing the Pods.
+A ConfigMap provides the application configuration.
+A Secret provides database credentials.
+9.why need pods=run application container,shraing networking and storage b/w container mange application workloads
+10.Creating a Pod=throug pod.yaml
+Apply the configuration:command
+command to check pod and command to check pod details
+11.ReplicaSets in Kubernetes==ensures a specified number of identical Pod replicas are running
+why need replica set= to replace failed pods
+12.Deployments in Kubernetes
+manages ReplicaSets and provides declarative updates, scaling, rolling updates, and rollback capabilities
+see diagrm deployment tree
+ Kubernetes Services=contain stable n/w address(name,type,clusterip and port)
+ 13.Namespaces in Kubernetes
+ a logical way to divide resources inside a Kubernetes cluster like developemnt testing application see diagram tree based
+ 14.ConfigMap=store Application environment.,Database hostname.,API endpoint.,Application log level.,databse name ,hostname
+ 15. Secrets==>Secret stores sensitive application information such as passwords, API keys, and authentication tokens.
+ 16.Kubernetes Networking==user request+ingress+service+application pods
+ Kubernetes Networking allows Pods, Services, and external applications to communicate with each other.
+ pod to pod communication
+ pod to service communication
+ 17.Ingress in Kubernetes==see diagram
+ Kubernetes API resource that defines rules for routing external HTTP and HTTPS traffic to Services inside a Kubernetes cluster.
+ helm=Helm is a package manager for Kubernetes that helps install, configure, upgrade, and manage applications using reusable packages called Charts.
+ 18.Scaling Applications in Kubernetes
+ types of scaling
+ vertical scaling=by increse replica= kubectl scale deployment nginx-deployment \  --replicas=5
+ horizontal scaling==kubectl autoscale deployment nginx-deployment \  --cpu-percent=60 \  --min=2 \  --max=10
+ 19.Rollback==returning an application to a previously working version when a new release causes problems.
+ kubectl rollout undo deployment/nginx-deployment 
+ 20.What is Minikube?=Minikube is a tool that allows developers and students to run a Kubernetes cluster locally on their computers.
+ kubectl Basic=kubectl is the command-line tool used to communicate with and manage Kubernetes clusters.
+ 21.Important kubectl Commands==see blog
+ 22. Practical Kubernetes Project: Deploy and Expose an Nginx Application
+
+create namespace=create and verify deployment(3 replica /3 pods)==create service==>access application==scaling==rollback
+ Q23.If we use kubectl run to create a Pod in Kubernetes, do we need to execute a separate Docker command to run the container?
+ No. When we execute kubectl run nginx --image=nginx, Kubernetes automatically creates a Pod and starts the Nginx container inside it using the container runtime (such as containerd) running on the selected Node. We do not need to execute a separate docker run command because Kubernetes manages the container lifecycle.
+
+Example:
+kubectl run nginx --image=nginx
+difference b/w docker and kubernet
+- docker run → Directly creates and runs a container using Docker.
+- kubectl run → Creates a Pod, and Kubernetes manages the container inside it.
+Q24.How can we teach and perform Kubernetes practical labs with B.Tech students using a single laptop or desktop when we don't have multiple physical servers to create a Kubernetes cluster?
+1. Minikube: Create a single-node or multi-node Kubernetes cluster on one laptop.
+2. Kind (Kubernetes in Docker): Create multiple Kubernetes Nodes as Docker containers on one machine.
+3. Docker Desktop: Run a local Kubernetes cluster directly on a laptop.
+4. Killercoda: Practise Kubernetes in a browser without local installation.
+5. Play with Kubernetes: Use an online Kubernetes lab environment.
+
+recoomended= Docker Desktop: Run a local Kubernetes cluster directly on a laptop.
+
+===========================Terraform===========================================
+https://www.debug.school/rakeshdevcotocus_468/infrastructure-as-code-iac-tutorial-terraform-aws-cloudformation-providers-resources-state-2nda
+
+https://www.debug.school/rakeshdevcotocus_468/provision-a-virtual-server-and-deploy-laravel-and-flutter-applications-using-terraform-35e8
+
+https://www.debug.school/rakeshdevcotocus_468/automate-aws-infrastructure-with-terraform-and-github-actions-33lp
 
 
+1.Infrastructure as Code (IaC) =process of managing and provisioning(asking) computing infrastructure using declartive configuration file
+Infrastructure==>servers, networks, databases, storage, and other computing resources.
+Major benefits:=Automation,consistency,faster deployment,version contron,reduce human error,scalability,disaster recovery
+2.How Infrastructure as Code Works==see blog
+types of Infrastructure as Code=declarative,imprative(script)
+3.Real-Life Example=architectrusl and constructionplan
+What is Terraform?=open-source Infrastructure as Code tool
+example==organization uses AWS and wants to create 10 EC2 instances
+4.Terraform Providers==>aws,azure,gcp==see diagram
+Terraform AWS Provider Example=tf file=required_providers==>aws==>source(e provider's registry address.)+version and region(Specifies the AWS region)
+ Terraform Resources=s3 bucket+virtual network+load balancer+databse instance+security group
+5.Create an AWS EC2 Instance(resouce+aws_intance+ami+instance_type+tags)
+ ami: Specifies the Amazon Machine Image.||instance_type: Defines the virtual machine size.||tags: Adds metadata to the EC2 instance.
+ 1. AWS Region: Choose where your computer will be located (Mumbai, Singapore, US).==>Where to create the server.
+2. Instance Type: Choose the computer's capacity (CPU, RAM).==>How powerful the server should be
+3. AMI: Choose which operating system you want (Ubuntu, Amazon Linux, Windows).==>Which operating system/template the server should use.
+Terraform State Files==stores information about the infrastructure== JSON-formatted file 
+Resource id +Resource attributes. +provider information+ Resource dependencies and metadata.+ Terraform state format information
+4.Local State vs Remote State
 
+5.Terraform Workflow: Init, Plan, Apply, Destroy
+init==downloads required providers, initializes the configured backend, and prepares the working directory.install provider plugin
+plan==compares the desired configuration with the current infrastructure and state(Shows proposed infrastructure changes)
+apply==executes the proposed changes and provisions or updates infrastructure.
+destroy== removes the infrastructure resources managed by the current Terraform configuration and state.
+
+6.Variables in Terraform
+pass dynamic values into Terraform configurations.
+! In main.tf, we use the variable declared in variables.tf by writing: ==instance_type = var.instance_type
+main.tf=ec2 instance and security group
+provider.tf==aws provider and region==
+varible.tf==>declare input variables regigion,instancetype,ami id
+oyputs.tf=ec2public ip 
+7.Outputs in Terraform
+Instance ID, publuc and private ip address,dns name
+
+8.Modules in Terraform
+eusable collection of resources and configuration files t
+ Terraform Module Architecture==see diagram
+What is AWS CloudFormation?==deploy the same application infrastructure in multiple AWS environments.
+
+ Basic Ansible Example==taskes==>install nginx,strtnginx.or container
+
+ Practical Terraform Project: Create an AWS EC2 Instance==
+
+ terraform output==instance_id = "i-0123456789abcdef0" ||public_ip = "13.233.120.100"

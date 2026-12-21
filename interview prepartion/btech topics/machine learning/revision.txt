@@ -7,7 +7,7 @@ https://www.debug.school/rakeshdevcotocus_468/a-complete-guide-to-model-serializ
 
 1. ml Defination
 2.Types of learning: supervised, unsupervised, semi-supervised, reinforcement learning
-3.: Differentiate between structured, semi-structured, and unstructured data. Give a real-life example of each.
+3.Differentiate between structured, semi-structured, and unstructured data. Give a real-life example of each.
 
 
 
