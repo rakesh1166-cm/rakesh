@@ -139,6 +139,11 @@
 - **Practical assignment** -- open an app, find its PID and thread count, watch its CPU, memory, and network usage, then end it and see what changes.
 - **Program** -- definition, examples.
 - **Process** -- definition, examples.
+- **Program vs Process (quick recall):**
+  - Code you write in VS Code (`app.py`, a Node/Laravel project) = **program** (file on disk).
+  - Run it (`python app.py`, `npm run build`) = **process** (in memory, gets a PID; ends when the command finishes).
+  - Production: after deployment, starting the service (`systemctl start`, `pm2 start`, container start) creates the process. On Linux, see its PID with `top` (or `ps aux | grep <app>`).
+  - Laravel commands that start processes: `artisan serve` (dev server), `queue:work` / `queue:listen` (queue workers), `schedule:work` (scheduler), `reverb:start` (WebSocket server), `horizon` (queue manager), `octane:start` (app server). Each one gets its own PID.
 - **Process states.**
 - **Process-state diagram.**
 - **Transitions** and the events that cause them.
@@ -163,4 +168,7 @@
 - Race condition.
 - Resolve using a critical section.
 - Deadlock.
+  - **Holiday package example:** package = landmark ticket (R1) + hotel room (R2). Customer A locks the ticket, Customer B locks the room. A waits for the room, B waits for the ticket, so both wait forever.
+  - **4 conditions:** mutual exclusion (one lock per row), hold and wait (A holds the ticket, waits for the room), no preemption (a lock can't be taken away), circular wait (A waits for B, B waits for A).
+  - **Fix:** always lock the ticket first, then the room (breaks circular wait). The DB also detects the cycle, aborts one transaction, and the app retries it.
 - Starvation.

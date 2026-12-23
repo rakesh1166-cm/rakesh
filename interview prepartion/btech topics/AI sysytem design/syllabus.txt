@@ -1,0 +1,2474 @@
+================================================================================
+                    AI SYSTEM DESIGN ENGINEERING
+     Senior-Level Industry Syllabus, Labs, Project & Interview Preparation
+              Target: Developer with ~6 years of experience
+================================================================================
+
+Assumption (target role): No role was given, so this syllabus targets
+"Senior AI Systems Engineer / ML & LLM Platform Architect". This is an engineer
+who designs, builds, scales and runs production AI systems end to end: data,
+training, serving, LLM inference, retrieval, agents, evaluation, and MLOps.
+
+Default stack used in examples (swap freely):
+  Python 3.11+, FastAPI, asyncio, PyTorch, Ray, Kafka, Spark/Flink, Airflow or
+  Dagster, Feast (feature store), MLflow (registry), PostgreSQL + pgvector,
+  Redis, a vector DB (Qdrant / Milvus / Pinecone), vLLM / TensorRT-LLM / Triton,
+  Docker, Kubernetes (+ KServe / KEDA), Terraform, OpenTelemetry, Prometheus,
+  Grafana, any hosted LLM API (Claude / GPT / Gemini) plus open-weight models.
+
+TABLE OF CONTENTS
+  1.  Subject overview and industry relevance
+  2.  Target role and experience expectations
+  3.  Prerequisites
+  4.  Complete module-wise syllabus (map)
+  5.  Detailed topics and subtopics (Modules 1-20)
+  6.  Advanced concepts and architecture
+  7.  Real-world production use cases
+  8.  Practical hands-on labs
+  9.  End-to-end enterprise project
+  10. Senior-level interview question bank
+  11. Top-company-style coding and system design challenges
+  12. Final 6-year experienced developer readiness checklist
+
+
+################################################################################
+1. SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+################################################################################
+
+What AI System Design is
+------------------------
+AI System Design is the discipline of turning a model (classical ML, deep
+learning, or a large language model) into a reliable, scalable, secure and
+cost-effective product. The model is usually less than 10% of the code. The
+rest is data pipelines, feature computation, training infrastructure, serving,
+caching, evaluation, monitoring, safety and the feedback loop.
+
+            +-------------------- FEEDBACK LOOP -----------------------+
+            |                                                          |
+            v                                                          |
+  +-----------+   +-----------+   +-----------+   +-----------+   +-----------+
+  | Data      |-->| Features /|-->| Training /|-->| Serving / |-->| Monitoring|
+  | collection|   | Embeddings|   | Fine-tune |   | Inference |   | + Eval    |
+  | + labels  |   | (store)   |   | + registry|   | (online)  |   | + logging |
+  +-----------+   +-----------+   +-----------+   +-----------+   +-----------+
+       ^                                               |
+       |                                               v
+   Product events  <------------------------------  Users / Apps / Agents
+
+Two families of systems you must design
+---------------------------------------
+| Family                        | Examples                                    |
+|-------------------------------|---------------------------------------------|
+| Predictive ML systems         | Recommendations, ranking, search, ads CTR,  |
+|                               | fraud detection, ETA, forecasting, vision   |
+| Generative / LLM systems      | Chat assistants, copilots, RAG, agents,     |
+|                               | summarisation, code generation, multimodal  |
+
+Modern interviews and real jobs mix both: an LLM-based support copilot still
+needs retrieval (ranking), feature-like signals (user context), A/B testing,
+drift monitoring, and classical classifiers for routing and safety.
+
+Why it matters
+--------------
+- Companies have moved from "can we build a model?" to "can we run it at scale
+  with good latency, quality, safety and unit economics?".
+- GPUs are expensive and scarce; poor design wastes money directly.
+- AI systems fail silently (quality drops without errors). Detecting that needs
+  special evaluation and monitoring design.
+- AI system design rounds are now common in senior ML / AI / backend loops at
+  large technology companies, in addition to classic system design.
+
+Scope of the discipline
+-----------------------
+| Area                       | What you design                                 |
+|----------------------------|-------------------------------------------------|
+| Problem framing            | ML objective, labels, metrics, baselines        |
+| Data engineering for ML    | Pipelines, labeling, versioning, quality        |
+| Feature systems            | Feature store, online/offline parity            |
+| Training infrastructure    | Distributed training, GPU clusters, checkpoints |
+| Serving and inference      | Latency, batching, autoscaling, model servers   |
+| LLM inference engineering  | KV cache, batching, quantization, parallelism   |
+| Retrieval systems          | Embeddings, ANN, hybrid search, RAG             |
+| Multi-stage ranking        | Candidate generation, ranking, re-ranking       |
+| LLM application layer      | Gateways, routing, caching, tools, structured IO|
+| Agent systems              | Orchestration, memory, tools, durable execution |
+| Evaluation                 | Offline metrics, LLM-as-judge, A/B experiments  |
+| MLOps / LLMOps             | CI/CD, registry, rollout, rollback              |
+| Observability              | Drift, tracing, quality, cost, SLOs             |
+| Security and safety        | Prompt injection, PII, abuse, governance        |
+| Cost and capacity          | GPU planning, FinOps, token economics           |
+
+Key insight for seniors: an AI system design is judged on the SAME axes as any
+distributed system (latency, throughput, availability, consistency, cost) PLUS
+three extra axes: model quality, data freshness, and safety. A senior engineer
+makes trade-offs across all of them and can explain each choice with numbers.
+
+
+################################################################################
+2. TARGET ROLE AND EXPERIENCE EXPECTATIONS
+################################################################################
+
+Role: Senior AI Systems Engineer (also matches: Senior ML Engineer, ML Platform
+Engineer, LLM Infrastructure Engineer, Applied AI Architect, Staff-track AI
+Backend Engineer).
+
+What a ~6-year engineer is expected to do
+------------------------------------------
+| Dimension        | Mid-level (2-4 yrs)          | Senior (~6 yrs)                   |
+|------------------|------------------------------|-----------------------------------|
+| Problem framing  | Accepts the given metric     | Turns a vague business goal into  |
+|                  |                              | ML objective + guardrail metrics  |
+| Architecture     | Builds one service           | Designs data -> train -> serve -> |
+|                  |                              | monitor loop; chooses components  |
+| Estimation       | Guesses                      | Computes QPS, GPU memory, KV cache|
+|                  |                              | size, tokens/s and $/request      |
+| Serving          | Wraps model in Flask         | Batching, caching, autoscaling,   |
+|                  |                              | fallbacks, SLO-driven design      |
+| LLM systems      | Calls an API                 | Routing, caching, eval gates,     |
+|                  |                              | self-hosting vs API trade-offs    |
+| Evaluation       | Offline accuracy only        | Offline + online + A/B + LLM judge|
+|                  |                              | with statistical rigour           |
+| Reliability      | Fixes bugs                   | Designs for degradation, rollback,|
+|                  |                              | multi-region, incident response   |
+| Security         | Ignores                      | Threat models AI-specific attacks |
+| Leadership       | Executes tasks               | Writes design docs, leads reviews,|
+|                  |                              | mentors, aligns with product      |
+
+Interview expectations
+----------------------
+- ML/AI system design round: "Design a recommendation feed", "Design a
+  ChatGPT-like service", "Design an LLM inference platform", "Design fraud
+  detection", "Design an enterprise agent platform".
+- Deep-dive questions on internals: KV cache, continuous batching, HNSW,
+  training-serving skew, distributed training, quantization.
+- Coding: implement batching queue, LRU/semantic cache, rate limiter, top-k
+  retrieval, metric computation, streaming token server, retry with backoff.
+- Estimation: GPUs needed for N users, cost per 1M tokens, storage for
+  embeddings.
+- Behavioral: production incidents, trade-off decisions, influencing without
+  authority, handling ambiguity.
+
+A standard 45-60 minute AI system design answer framework
+---------------------------------------------------------
+  1. Clarify (5 min)    : users, scale, latency, quality bar, constraints.
+  2. Frame as ML (5 min): objective, labels, offline + online metrics.
+  3. Estimate (5 min)   : QPS, data size, GPU/compute, cost.
+  4. High-level design  : data, features, model, serving, feedback loop.
+  5. Deep dives (15 min): the 2-3 hardest parts (latency, freshness, scale).
+  6. Evaluation         : offline, online A/B, guardrails.
+  7. Operations         : monitoring, drift, rollout, failure modes.
+  8. Trade-offs + next  : what you would change at 10x scale.
+
+
+################################################################################
+3. PREREQUISITES
+################################################################################
+
+| Area                    | Must know before starting                        |
+|-------------------------|--------------------------------------------------|
+| Programming             | Python (async, typing, packaging), one backend   |
+|                         | language (Java / Go / TypeScript) is a plus      |
+| Classic system design   | Load balancing, caching, sharding, replication,  |
+|                         | queues, CAP, consistency models, rate limiting   |
+| Databases               | SQL, indexes, NoSQL (KV, wide-column, document)  |
+| ML fundamentals         | Supervised learning, loss functions, overfitting,|
+|                         | precision/recall/AUC, train/val/test splits      |
+| Deep learning basics    | Neural nets, backprop, embeddings, transformers  |
+|                         | at a conceptual level (attention, tokens)        |
+| LLM basics              | Prompting, context window, temperature, tokens   |
+| Cloud and containers    | Docker, Kubernetes basics, one cloud provider    |
+| Linux and networking    | Processes, memory, HTTP/gRPC, TLS, DNS           |
+| Math                    | Linear algebra (vectors, dot product), basic     |
+|                         | probability and statistics (mean, variance,      |
+|                         | confidence intervals, hypothesis testing)        |
+
+Self-check before starting: you can design a URL shortener and a chat system,
+explain what a transformer does at a high level, and train a simple model in
+PyTorch or scikit-learn.
+
+
+################################################################################
+4. COMPLETE MODULE-WISE SYLLABUS (MAP)
+################################################################################
+
+| #  | Module                                          | Level         | Priority |
+|----|-------------------------------------------------|---------------|----------|
+| 1  | Foundations and AI design framework             | Fundamental   | Critical |
+| 2  | Estimation and capacity math for AI systems     | Fundamental   | Critical |
+| 3  | Data systems for ML (ingestion, labels, quality)| Intermediate  | High     |
+| 4  | Feature engineering and feature stores          | Intermediate  | High     |
+| 5  | Model training infrastructure (distributed)     | Advanced      | High     |
+| 6  | Model serving and inference architecture        | Intermediate  | Critical |
+| 7  | LLM inference internals and optimization        | Advanced      | Critical |
+| 8  | Embeddings, vector search and retrieval systems | Intermediate  | Critical |
+| 9  | Recommendation, ranking and search systems      | Advanced      | Critical |
+| 10 | LLM application architecture (gateway, routing) | Intermediate  | Critical |
+| 11 | RAG system design (systems view)                | Intermediate  | High     |
+| 12 | Agentic system design                           | Advanced      | High     |
+| 13 | Evaluation systems and experimentation          | Advanced      | Critical |
+| 14 | MLOps / LLMOps: CI/CD, registry, rollout        | Intermediate  | High     |
+| 15 | Observability, monitoring and drift             | Intermediate  | High     |
+| 16 | Reliability, scalability, distributed patterns  | Advanced      | Critical |
+| 17 | Security, privacy, safety and governance        | Advanced      | High     |
+| 18 | Cost engineering and GPU capacity planning      | Advanced      | High     |
+| 19 | Software design, patterns and testing for AI    | Intermediate  | High     |
+| 20 | Multimodal, edge and real-time AI systems       | Advanced      | Medium   |
+
+Suggested learning sequence and time (part-time, ~10-12 hrs/week)
+-----------------------------------------------------------------
+  Phase A (weeks 1-3)  : Modules 1, 2, 3, 4          -> think like an ML designer
+  Phase B (weeks 4-7)  : Modules 6, 7, 5             -> serving and GPU depth
+  Phase C (weeks 8-11) : Modules 8, 9, 10, 11, 12    -> retrieval, ranking, LLM apps
+  Phase D (weeks 12-14): Modules 13, 14, 15          -> evaluation and operations
+  Phase E (weeks 15-17): Modules 16, 17, 18, 19, 20  -> reliability, safety, cost
+  Phase F (weeks 18-22): Labs, enterprise project, mock interviews
+
+Dependency view
+---------------
+  [1 Framework] -> [2 Estimation] -> [6 Serving] -> [7 LLM inference]
+        |                                 |               |
+        v                                 v               v
+  [3 Data] -> [4 Features] -> [9 Ranking]   [10 LLM app] -> [11 RAG] -> [12 Agents]
+        |                         ^               |
+        v                         |               v
+  [5 Training] ---------> [8 Embeddings]   [13 Evaluation] -> [14 MLOps] -> [15 Obs]
+                                                  |
+                          [16 Reliability] [17 Security] [18 Cost] [19 Design] [20 Edge]
+
+
+################################################################################
+5. DETAILED TOPICS AND SUBTOPICS (MODULES 1-20)
+################################################################################
+
+Each module lists: topics -> subtopics, then "What a 6-year engineer should
+know" and the key trade-offs.
+
+================================================================================
+MODULE 1: FOUNDATIONS AND THE AI SYSTEM DESIGN FRAMEWORK
+================================================================================
+1.1 How AI systems differ from normal software
+    - Behaviour comes from data, not only code ("Software 2.0").
+    - Non-determinism: same input can give different output (sampling, model
+      versions, retrieval changes).
+    - Silent failures: wrong answers return HTTP 200.
+    - Entanglement (CACE: Change Anything Changes Everything).
+    - Hidden technical debt: glue code, pipeline jungles, feedback loops,
+      undeclared consumers of model outputs.
+1.2 Problem framing
+    - Business goal -> ML task (classification, regression, ranking,
+      generation, retrieval, clustering, anomaly detection).
+    - When NOT to use ML: rules, heuristics, SQL first. Build a baseline.
+    - Choosing the right "unit of prediction" (per user, per item, per
+      user-item pair, per session, per document).
+    - Label definition: explicit (ratings, human labels) vs implicit (clicks,
+      dwell time, purchases); delayed labels (fraud chargebacks after 60 days).
+    - Proxy metric traps: optimising clicks creates clickbait.
+1.3 Metrics hierarchy
+    | Level            | Examples                                         |
+    |------------------|--------------------------------------------------|
+    | Business metric  | Revenue, retention, cost saved, CSAT             |
+    | Online metric    | CTR, conversion, session length, deflection rate |
+    | Offline metric   | AUC, log loss, nDCG@k, recall@k, BLEU, faithfulness|
+    | Guardrail metric | Latency p99, safety violations, complaint rate   |
+    | System metric    | QPS, GPU utilisation, error rate, cost/request   |
+1.4 Requirements
+    - Functional: what the system predicts or generates, for whom.
+    - Non-functional: latency budget (p50/p95/p99), throughput, availability,
+      freshness (how fast new data affects predictions), explainability,
+      privacy, regulatory constraints, budget.
+1.5 Build vs buy vs fine-tune decisions
+    - Hosted LLM API vs open-weight self-hosted vs fine-tuned small model.
+    - Pre-trained embeddings vs custom two-tower.
+    - Managed platform (SageMaker / Vertex / Bedrock / Azure AI) vs DIY.
+1.6 Reference architectures you must be able to draw from memory
+    - Batch prediction system, online prediction system, streaming
+      prediction system, multi-stage ranking, RAG, agent platform,
+      LLM inference platform.
+
+What a 6-year engineer should know:
+  Frame any vague goal into objective + labels + metrics within 5 minutes,
+  argue for a non-ML baseline first, and draw the full feedback loop.
+
+================================================================================
+MODULE 2: ESTIMATION AND CAPACITY MATH FOR AI SYSTEMS
+================================================================================
+2.1 Classic estimation
+    - DAU -> QPS: QPS_avg = DAU * requests_per_user / 86,400; peak = 2-5x avg.
+    - Storage: events/day * bytes/event * retention.
+2.2 Model compute rules of thumb (approximate, for estimation only)
+    - Forward pass of a dense transformer ~ 2 * N FLOPs per token
+      (N = parameters).
+    - Training ~ 6 * N * D FLOPs (D = training tokens).
+    - Model memory = N * bytes_per_param
+        FP32 = 4 B, BF16/FP16 = 2 B, INT8 = 1 B, INT4 = 0.5 B.
+        Example: 70B params in BF16 = ~140 GB -> does not fit on one 80 GB GPU.
+    - Training memory with Adam, mixed precision ~ 16 bytes/param
+      (weights 2 + grads 2 + FP32 master 4 + Adam m 4 + Adam v 4),
+      plus activations. 7B model -> ~112 GB before activations.
+2.3 KV cache math (very common in interviews)
+    KV bytes per token = 2 (K and V) * layers * kv_heads * head_dim * bytes
+    Example (70B-class model, 80 layers, 8 KV heads via GQA, head_dim 128, FP16):
+      2 * 80 * 8 * 128 * 2 = 327,680 B = ~320 KB per token
+      4,096-token sequence -> ~1.3 GB; 32 concurrent such sequences -> ~42 GB.
+    Insight: at high concurrency KV cache, not weights, limits batch size.
+2.4 Throughput and latency of LLM decoding
+    - Prefill (processing the prompt) is compute-bound.
+    - Decode (one token at a time) is memory-bandwidth-bound at small batch:
+      upper bound tokens/s per sequence ~ memory_bandwidth / bytes_read_per_step.
+    - Metrics: TTFT (time to first token), TPOT / ITL (time per output token),
+      end-to-end latency = TTFT + TPOT * output_tokens, throughput
+      (tokens/s per GPU), goodput (requests meeting SLO per second).
+2.5 Cost estimation
+    - API cost = (input_tokens * price_in + output_tokens * price_out) * requests.
+    - Self-host cost = GPU_hour_price * GPUs / (requests served per hour).
+    - Embedding storage = num_vectors * dims * bytes (1B vectors * 768 * 4 B
+      = ~3 TB raw FP32; quantization reduces it 4-32x).
+2.6 Worked example template
+    "10M DAU, 5 chat turns/day, 1,500 input + 300 output tokens per turn"
+      requests/day = 50M; avg QPS = ~580; peak (3x) = ~1,750 QPS
+      tokens/day input = 75B, output = 15B -> derive GPU count from measured
+      tokens/s per GPU on your engine, add headroom (30-50%) and N+1 redundancy.
+
+What a 6-year engineer should know:
+  Do these calculations on a whiteboard without a calculator, state
+  assumptions, and use the numbers to drive design choices (e.g. "KV cache
+  dominates, so we need paged attention and prefix caching").
+
+================================================================================
+MODULE 3: DATA SYSTEMS FOR ML
+================================================================================
+3.1 Data sources and ingestion
+    - Product event logging (schema design, event IDs, client vs server logs).
+    - Batch (daily dumps, CDC from OLTP via Debezium) vs streaming (Kafka,
+      Kinesis, Pub/Sub).
+    - Lambda vs Kappa architecture.
+3.2 Storage layers
+    - Data lake / lakehouse (S3/GCS + Parquet + Delta / Iceberg / Hudi).
+    - Warehouse (BigQuery, Snowflake, Redshift) for analytics and labels.
+    - Time travel and snapshotting for reproducible training sets.
+3.3 Labeling systems
+    - Human labeling pipelines, guidelines, inter-annotator agreement
+      (Cohen's kappa), gold questions, active learning.
+    - Weak supervision and programmatic labeling.
+    - Synthetic data with LLMs: benefits, contamination and bias risks.
+    - Delayed and noisy labels; label leakage.
+3.4 Dataset construction
+    - Point-in-time correct joins (no future data leakage).
+    - Train/validation/test split by time, by user, or by group.
+    - Sampling: negative sampling, class imbalance, stratification.
+    - Deduplication (exact hash, MinHash/LSH near-duplicate).
+3.5 Data quality and contracts
+    - Schema validation, null rates, range checks, distribution checks
+      (Great Expectations, Deequ, Soda).
+    - Data contracts between producer and ML consumer teams.
+    - Lineage (OpenLineage), cataloguing, ownership.
+3.6 Data versioning
+    - DVC, lakeFS, Delta/Iceberg snapshots; dataset cards.
+3.7 Privacy-aware data handling
+    - PII detection and redaction, consent flags, right-to-be-forgotten
+      propagation into training data and vector indexes.
+
+What a 6-year engineer should know:
+  Most ML bugs are data bugs. Design point-in-time correct pipelines, detect
+  leakage, and make every training run reproducible from versioned data.
+
+================================================================================
+MODULE 4: FEATURE ENGINEERING AND FEATURE STORES
+================================================================================
+4.1 Feature types
+    - Static (user country), batch aggregates (30-day purchases), near-real-time
+      (clicks in last 5 minutes), request-time (query text, device).
+    - Embedding features, cross features, counting features with decay.
+4.2 Feature store architecture
+    - Offline store (lake/warehouse) for training; online store (Redis,
+      DynamoDB, Cassandra, Bigtable) for low-latency serving.
+    - Materialisation jobs, streaming feature pipelines (Flink / Spark
+      Structured Streaming).
+    - Feature registry, ownership, versioning, TTLs.
+    - Tools: Feast, Tecton, Hopsworks, Databricks / Vertex feature stores.
+4.3 Training-serving skew (critical)
+    - Causes: different code paths, different data freshness, time-travel bugs,
+      default value mismatch, preprocessing differences.
+    - Fixes: single feature definition used in both paths, log features at
+      serving time ("log and wait") and train on logged features, skew
+      monitoring dashboards.
+4.4 Online feature latency
+    - Batched multi-get, co-locating features by entity key, caching hot
+      entities, p99 budget (often < 10 ms for feature fetch in ranking).
+4.5 Feature freshness vs cost trade-off
+    | Freshness     | Pipeline              | Cost   | Use case             |
+    |---------------|-----------------------|--------|----------------------|
+    | Daily         | Batch Spark           | Low    | Long-term preferences|
+    | Minutes       | Micro-batch / stream  | Medium | Trending items       |
+    | Seconds       | Streaming + online agg| High   | Fraud, session intent|
+
+What a 6-year engineer should know:
+  Explain training-serving skew with a concrete incident, design online and
+  offline stores, and justify freshness choices by business value.
+
+================================================================================
+MODULE 5: MODEL TRAINING INFRASTRUCTURE
+================================================================================
+5.1 Single-node training performance
+    - Data loader bottlenecks (CPU decode, prefetch, pinned memory).
+    - Mixed precision (BF16/FP16), gradient accumulation, activation
+      (gradient) checkpointing, torch.compile, fused kernels, FlashAttention.
+    - Profiling: PyTorch profiler, Nsight Systems; GPU utilisation vs MFU
+      (model FLOPs utilisation).
+5.2 Distributed training strategies
+    | Strategy                 | What is split           | When to use              |
+    |--------------------------|-------------------------|--------------------------|
+    | Data parallel (DDP)      | Batch                   | Model fits on one GPU    |
+    | ZeRO / FSDP              | Optimizer, grads, params| Model + optimizer too big|
+    | Tensor parallel          | Layers' matrices        | Very large layers; needs |
+    |                          |                         | fast NVLink inside node  |
+    | Pipeline parallel        | Layers across GPUs      | Deep models across nodes;|
+    |                          |                         | micro-batches fill bubble|
+    | Sequence/context parallel| Sequence length         | Very long context        |
+    | Expert parallel (MoE)    | Experts                 | Mixture-of-experts models|
+    - 3D parallelism (DP x TP x PP) and how topology drives the choice.
+    - Collective communication: all-reduce, all-gather, reduce-scatter; NCCL;
+      ring vs tree all-reduce; interconnect (NVLink, InfiniBand, RoCE).
+5.3 Fault tolerance at scale
+    - Frequent hardware failures on large clusters -> checkpointing strategy
+      (async, sharded checkpoints), elastic training (torchrun elastic),
+      automatic restart, straggler detection.
+5.4 Cluster and job scheduling
+    - Kubernetes + Kueue / Volcano, Slurm, Ray; gang scheduling; quotas,
+      preemption, priority classes; spot/preemptible GPUs for training.
+5.5 Experiment management
+    - Experiment tracking (MLflow, Weights & Biases), hyper-parameter search
+      (Optuna, Ray Tune), reproducibility (seeds, versions, data snapshot).
+5.6 Fine-tuning LLMs in practice
+    - Full fine-tuning vs parameter-efficient (LoRA, QLoRA), SFT, preference
+      tuning (DPO / RLHF concepts), distillation into smaller models.
+    - Data quality > data quantity; evaluation before and after; catastrophic
+      forgetting; serving many LoRA adapters on one base model.
+5.7 Continual and incremental training
+    - Scheduled retraining vs trigger-based retraining (drift, performance
+      drop), warm-starting, online learning for ranking models.
+
+What a 6-year engineer should know:
+  Choose a parallelism strategy from model size and hardware, estimate memory,
+  design checkpoint/restart, and explain when fine-tuning is worth it vs
+  prompting or RAG.
+
+================================================================================
+MODULE 6: MODEL SERVING AND INFERENCE ARCHITECTURE
+================================================================================
+6.1 Prediction modes
+    | Mode        | Latency       | Example                     | Design      |
+    |-------------|---------------|-----------------------------|-------------|
+    | Batch       | Hours         | Nightly churn scores        | Spark job,  |
+    |             |               |                             | write to KV |
+    | Online sync | 10-500 ms     | Ranking, fraud check        | Model server|
+    | Streaming   | Seconds       | Real-time anomaly detection | Flink + model|
+    | Async       | Seconds-mins  | Document summarisation      | Queue + workers|
+    | Edge        | < 50 ms local | On-device keyboard          | Quantised model|
+6.2 Model server internals
+    - Triton, TorchServe, KServe, BentoML, Ray Serve, TF Serving.
+    - Request queue -> dynamic batcher -> model instance(s) on GPU -> response.
+    - Dynamic batching: max batch size + max queue delay; latency vs
+      throughput trade-off.
+    - Model warm-up, lazy loading, multi-model serving, model ensembles.
+6.3 Model formats and compilation
+    - ONNX, TorchScript / torch.export, TensorRT, OpenVINO; operator fusion,
+      graph optimisation, kernel auto-tuning.
+6.4 Scaling and autoscaling
+    - Horizontal scaling on GPU, scale signal choice (queue depth, in-flight
+      requests, GPU utilisation, tokens/s) - CPU usage is a poor signal.
+    - Cold start problem: large model weights take minutes to load ->
+      pre-warmed pools, weight caching on local NVMe, snapshotting.
+    - KEDA / HPA with custom metrics, scale-to-zero trade-offs.
+6.5 Latency engineering
+    - Latency budget decomposition (network, feature fetch, model, post-proc).
+    - Tail latency: hedged requests, timeouts, request cancellation.
+    - CPU vs GPU inference choice for small models (trees, small NNs).
+6.6 API design for inference
+    - REST vs gRPC, streaming (SSE / WebSocket / gRPC streams),
+      idempotency keys, request IDs, versioned model endpoints.
+6.7 Deployment patterns
+    - Shadow (dark launch), canary, blue-green, A/B, multi-armed bandit
+      routing; champion-challenger.
+
+What a 6-year engineer should know:
+  Pick the right prediction mode, tune dynamic batching against an SLO, design
+  GPU autoscaling with a correct signal, and handle cold starts.
+
+================================================================================
+MODULE 7: LLM INFERENCE INTERNALS AND OPTIMIZATION
+================================================================================
+7.1 How generation works
+    - Tokenisation -> embeddings -> transformer layers -> logits -> sampling
+      (greedy, temperature, top-k, top-p) -> next token -> repeat.
+    - Prefill phase vs decode phase; why decode is sequential.
+    - Attention cost grows with sequence length; KV cache avoids recompute.
+7.2 KV cache management
+    - Contiguous allocation causes fragmentation and waste.
+    - PagedAttention (vLLM): KV cache in fixed-size blocks like OS virtual
+      memory pages -> near-zero fragmentation, sharing across sequences.
+    - Prefix caching: reuse KV for common system prompts / few-shot examples.
+    - KV cache quantisation, offloading to CPU memory, eviction policies.
+    - Multi-query (MQA) and grouped-query attention (GQA) shrink KV size.
+7.3 Batching strategies
+    - Static batching: wait for whole batch to finish -> GPU idle.
+    - Continuous (in-flight / iteration-level) batching: add/remove sequences
+      at every decode step -> much higher throughput.
+    - Chunked prefill: split long prompts so they do not stall decodes.
+    - Prefill/decode disaggregation: separate GPU pools for each phase.
+7.4 Decoding speed-ups
+    - Speculative decoding: small draft model proposes k tokens, big model
+      verifies in one pass; output distribution unchanged.
+    - Medusa / EAGLE-style heads, lookahead decoding (conceptual awareness).
+7.5 Quantisation
+    - Weight-only (INT8, INT4: GPTQ, AWQ), weight+activation (FP8, SmoothQuant).
+    - Effects: less memory, more batch, faster decode; quality risk on some
+      tasks -> always evaluate on your own tasks.
+7.6 Parallelism for inference
+    - Tensor parallel within a node, pipeline parallel across nodes, expert
+      parallel for MoE; replicas for throughput.
+7.7 Serving engines
+    - vLLM, TensorRT-LLM, SGLang, TGI, llama.cpp / Ollama (edge), managed APIs.
+    - Features to compare: continuous batching, paged KV, prefix caching,
+      LoRA multiplexing, structured output, speculative decoding, metrics.
+7.8 Structured and constrained decoding
+    - JSON schema / grammar-constrained sampling, tool-call formats.
+7.9 SLOs for LLM serving
+    - TTFT p95, TPOT p95, throughput, goodput; interactive vs batch traffic
+      classes; priority scheduling and preemption of low-priority requests.
+7.10 Self-hosting vs API decision
+    | Factor            | Hosted API                   | Self-hosted open model    |
+    |-------------------|------------------------------|---------------------------|
+    | Time to market    | Fast                         | Slower (infra work)       |
+    | Quality           | Often frontier               | Good, task-dependent      |
+    | Cost at low volume| Cheaper                      | Expensive (idle GPUs)     |
+    | Cost at high vol. | Can be high                  | Can be lower if utilised  |
+    | Data control      | Vendor terms, regions        | Full control              |
+    | Customisation     | Limited fine-tuning          | Full (LoRA, distillation) |
+    | Ops burden        | Low                          | High (GPUs, on-call)      |
+
+What a 6-year engineer should know:
+  Explain prefill vs decode, KV cache size, PagedAttention, continuous
+  batching and speculative decoding clearly; reason about TTFT vs throughput
+  trade-offs; make a defensible API-vs-self-host decision.
+
+================================================================================
+MODULE 8: EMBEDDINGS, VECTOR SEARCH AND RETRIEVAL SYSTEMS
+================================================================================
+8.1 Embeddings
+    - What they represent; cosine vs dot product vs L2; normalisation.
+    - Text, image, multimodal (CLIP-style), user/item embeddings.
+    - Two-tower (dual encoder) models: query tower + item tower, trained with
+      in-batch negatives / contrastive loss; hard negative mining.
+    - Matryoshka embeddings (truncate dimensions), embedding versioning and
+      the re-embedding problem when the model changes.
+8.2 Approximate nearest neighbour (ANN) indexes
+    | Index     | Idea                              | Strength           | Weakness           |
+    |-----------|-----------------------------------|--------------------|--------------------|
+    | Flat      | Exact brute force                 | Perfect recall     | O(N) per query     |
+    | IVF       | Cluster, search nearest clusters  | Fast, tunable      | Needs training     |
+    | IVF-PQ    | IVF + product quantisation        | Low memory         | Lower recall       |
+    | HNSW      | Multi-layer proximity graph       | High recall, fast  | High memory, slow  |
+    |           |                                   |                    | builds, deletes    |
+    | DiskANN   | Graph index on SSD                | Billion scale, cheap| SSD latency       |
+    | ScaNN     | Anisotropic quantisation          | Very fast at scale | Tuning complexity  |
+    - Parameters: HNSW M, efConstruction, efSearch; IVF nlist, nprobe.
+    - Recall vs latency vs memory curves; always measure recall@k against
+      exact search.
+8.3 Filtering and hybrid search
+    - Pre-filter vs post-filter vs filtered graph traversal; filter
+      selectivity problems.
+    - Hybrid: BM25 (sparse) + dense; fusion via RRF or weighted scores;
+      learned sparse (SPLADE).
+8.4 Vector database system design
+    - Sharding (by tenant, by hash), replication, segment-based storage,
+      write path (WAL -> memtable -> segment -> compaction / index build),
+      real-time upserts vs batch rebuild, multi-tenancy isolation.
+    - Choice: pgvector (simple, transactional) vs dedicated vector DB vs
+      search engine (OpenSearch/Elasticsearch kNN) vs library (FAISS).
+8.5 Retrieval quality
+    - Metrics: recall@k, precision@k, MRR, nDCG; cross-encoder rerankers;
+      query rewriting and expansion.
+
+What a 6-year engineer should know:
+  Explain HNSW and IVF-PQ internals, tune recall vs latency, estimate memory
+  for 1B vectors, and design filtered multi-tenant retrieval.
+
+================================================================================
+MODULE 9: RECOMMENDATION, RANKING AND SEARCH SYSTEMS
+================================================================================
+9.1 The multi-stage funnel
+    Billions of items
+        | Candidate generation (ANN two-tower, co-visitation, popular,
+        |   followed creators, graph walks)          -> ~thousands
+        v
+    Lightweight ranking (small model / GBDT)       -> ~hundreds
+        v
+    Heavy ranking (deep model, many features, multi-task) -> ~tens
+        v
+    Re-ranking / policy layer (diversity, freshness, business rules,
+        de-duplication, fairness, ads blending)    -> final list
+9.2 Models by stage
+    - Candidate generation: matrix factorisation, two-tower, item2vec,
+      graph neural networks.
+    - Ranking: GBDT, wide & deep, DCN, DLRM-style models, transformers over
+      user history; multi-task learning (click, like, share, watch time) with
+      weighted score combination.
+9.3 Key challenges
+    - Cold start (new users / items): content features, exploration,
+      popularity priors.
+    - Exploration vs exploitation: epsilon-greedy, Thompson sampling,
+      contextual bandits.
+    - Position bias and selection bias in implicit feedback; counterfactual
+      evaluation and inverse propensity scoring.
+    - Feedback loops and filter bubbles; diversity constraints.
+    - Freshness: near-real-time features and incremental model updates.
+9.4 Search ranking specifics
+    - Query understanding (spell correction, intent classification, entity
+      recognition), retrieval (inverted index + vector), learning to rank
+      (pointwise, pairwise, listwise; LambdaMART).
+9.5 Ads ranking specifics
+    - pCTR * bid (expected value), calibration importance, auctions (basic
+      awareness), budget pacing, latency limits.
+9.6 Serving architecture
+    - Feature fetching fan-out, score caching, precomputed candidate lists,
+      latency budget per stage (e.g. 200 ms total for a feed).
+
+What a 6-year engineer should know:
+  Design a feed or search ranking system end to end with stage-by-stage
+  latency and candidate counts, handle cold start and bias, and define both
+  offline and online metrics.
+
+================================================================================
+MODULE 10: LLM APPLICATION ARCHITECTURE
+================================================================================
+10.1 Reference architecture
+    Client -> API gateway (auth, rate limit) -> Orchestrator service
+       -> [Prompt builder + context assembly] -> [LLM gateway]
+       -> [Model providers / self-hosted pool]
+       -> Post-processing (validation, guardrails) -> Response stream
+    Side systems: prompt registry, cache, eval/trace store, feedback store.
+10.2 LLM gateway (central platform component)
+    - Unified API over many providers; API keys hidden from apps.
+    - Model routing: by task, cost, latency, user tier; cascade routing
+      (try small model, escalate to large model on low confidence).
+    - Failover across providers/regions, retries with backoff, timeouts.
+    - Rate limiting and quota per team/tenant (tokens/min, requests/min).
+    - Cost attribution and budgets, logging and tracing, PII redaction.
+10.3 Caching strategies
+    | Cache type             | Key                     | Risk                     |
+    |------------------------|-------------------------|--------------------------|
+    | Exact response cache   | hash(model, prompt,     | Low hit rate             |
+    |                        | params)                 |                          |
+    | Semantic cache         | Embedding similarity    | Wrong answer for similar |
+    |                        |                         | but different questions  |
+    | Provider prompt cache  | Stable prompt prefix    | Needs prompt layout with |
+    |                        |                         | static content first     |
+    | Retrieval cache        | Query -> doc IDs        | Stale after doc updates  |
+10.4 Prompt management
+    - Prompts as versioned artifacts (registry), templating, A/B testing of
+      prompts, rollbacks; separating system instructions from user data.
+10.5 Context engineering
+    - Context budget allocation (system, tools, retrieved docs, history),
+      history summarisation, ordering for prompt-cache reuse, avoiding
+      context rot (too much irrelevant context lowers quality).
+10.6 Structured outputs and tool calling
+    - JSON schema enforcement, validation + repair loops, function calling
+      contracts, idempotent tools.
+10.7 Streaming UX
+    - SSE token streaming, partial rendering, cancellation propagation to the
+      model server to free GPU capacity.
+10.8 Conversation state
+    - Session store, message history truncation, multi-device sync, memory
+      (user preferences) with consent.
+
+What a 6-year engineer should know:
+  Design an LLM gateway with routing, quotas, failover and cost tracking;
+  choose caching strategies safely; manage prompts like code.
+
+================================================================================
+MODULE 11: RAG SYSTEM DESIGN (SYSTEMS VIEW)
+================================================================================
+(Deep RAG content lives in the separate "rag engg" syllabus; here we focus on
+the architecture decisions an AI system designer must own.)
+11.1 Offline indexing pipeline
+    - Connectors -> parse (PDF, HTML, OCR) -> clean -> chunk -> enrich
+      (metadata, ACLs) -> embed -> index; incremental updates via CDC;
+      idempotent re-processing; backfills on embedding model change
+      (blue-green indexes).
+11.2 Online query pipeline
+    - Query rewrite -> hybrid retrieve with ACL filter -> rerank -> context
+      assembly -> generate with citations -> verify/guardrail -> respond.
+11.3 Access control
+    - Document-level ACLs at retrieval time (never filter only after
+      generation), permission sync lag, tenant isolation.
+11.4 Freshness and consistency
+    - Index lag SLO, deletion propagation (legal/GDPR), versioned documents.
+11.5 Failure analysis by stage
+    - Parsing failure, chunking failure, retrieval miss, ranking miss,
+      generation hallucination, citation mismatch -> stage-wise metrics.
+11.6 When to use alternatives
+    - Long context instead of RAG (small corpora), fine-tuning (style/format,
+      not facts), GraphRAG (multi-hop relationships), SQL/tool retrieval
+      for structured data.
+
+What a 6-year engineer should know:
+  Draw both pipelines, enforce permissions correctly, design re-index
+  strategy, and debug quality issues by stage.
+
+================================================================================
+MODULE 12: AGENTIC SYSTEM DESIGN
+================================================================================
+12.1 Agent fundamentals
+    - Agent loop: observe -> think/plan -> act (tool call) -> observe result
+      -> repeat until done or budget exhausted.
+    - Workflows (fixed steps, predictable) vs agents (model chooses steps,
+      flexible). Prefer the simplest pattern that works.
+12.2 Common patterns
+    - Prompt chaining, routing, parallelisation (sectioning, voting),
+      orchestrator-workers, evaluator-optimizer, plan-and-execute, ReAct.
+12.3 Tools and protocols
+    - Tool design: clear names, typed schemas, small focused tools, good
+      error messages; Model Context Protocol (MCP) servers for standardised
+      tool/data access; agent-to-agent communication (awareness).
+12.4 Memory
+    - Short-term (context window), working state (scratchpad), long-term
+      (vector / key-value / graph memory), episodic vs semantic memory,
+      memory write policies and forgetting.
+12.5 Multi-agent systems
+    - Supervisor/worker, hierarchical, peer handoffs; costs: more tokens,
+      coordination failures, harder debugging. Use only when tasks truly
+      parallelise or need isolation of context.
+12.6 Durable execution and state
+    - Long-running agents need checkpoints: workflow engines (Temporal,
+      durable functions), resumable state machines (LangGraph-style),
+      idempotent tool calls, exactly-once side effects via idempotency keys.
+12.7 Safety and control
+    - Sandboxed code execution (containers, gVisor, Firecracker microVMs),
+      least-privilege credentials, human-in-the-loop approval for
+      irreversible actions, step and cost budgets, kill switches.
+    - Prompt injection via tool outputs (indirect injection); treat tool
+      results as untrusted data.
+12.8 Evaluating agents
+    - Task success rate, steps-to-success, cost per task, tool error rate,
+      trajectory evaluation, sandbox environments with replayable tasks.
+
+What a 6-year engineer should know:
+  Decide workflow vs agent, design tools and memory, make agents durable and
+  safe, and evaluate them with task-level metrics.
+
+================================================================================
+MODULE 13: EVALUATION SYSTEMS AND EXPERIMENTATION
+================================================================================
+13.1 Offline evaluation
+    - Classification: precision, recall, F1, ROC-AUC, PR-AUC (imbalanced),
+      log loss, calibration (reliability diagrams, ECE).
+    - Ranking: nDCG@k, MAP, MRR, recall@k, coverage, diversity.
+    - Regression/forecasting: MAE, RMSE, MAPE, quantile loss.
+    - Generation: exact match, ROUGE/BLEU (limited), faithfulness, answer
+      relevance, task success; pairwise preference.
+13.2 LLM evaluation
+    - Golden datasets (curated, versioned, covering edge cases and
+      adversarial inputs), synthetic test generation with human review.
+    - LLM-as-judge: rubric design, pairwise vs pointwise, position bias and
+      verbosity bias, judge calibration against human labels, agreement rate.
+    - Regression gates in CI: block a prompt/model change if quality drops.
+    - Benchmarks vs your own task evals: public benchmarks rarely predict
+      your production quality.
+13.3 Online experimentation
+    - A/B testing: randomisation unit, sample size and power, minimum
+      detectable effect, p-values and confidence intervals, guardrail metrics,
+      novelty effect, sample ratio mismatch (SRM) checks.
+    - Interleaving for ranking (more sensitive than A/B).
+    - Variance reduction (CUPED), sequential testing pitfalls (peeking).
+    - Network effects and two-sided marketplaces: cluster / switchback tests.
+13.4 Human feedback loops
+    - Thumbs up/down, edits, regenerations, escalations as implicit labels;
+      sampling for human review; feedback to training data.
+
+What a 6-year engineer should know:
+  Build an eval harness with golden sets and judge calibration, design a
+  statistically valid A/B test, and explain why offline gains may not
+  transfer online.
+
+================================================================================
+MODULE 14: MLOPS / LLMOPS - CI/CD, REGISTRY, ROLLOUT
+================================================================================
+14.1 ML lifecycle automation
+    - Pipelines (Kubeflow, Airflow, Dagster, Vertex/SageMaker Pipelines):
+      ingest -> validate -> train -> evaluate -> register -> deploy.
+    - Continuous training (CT) in addition to CI/CD.
+14.2 Model registry and artifacts
+    - Versioned models with metadata: data snapshot, code commit, metrics,
+      model card, approval status, lineage.
+14.3 CI/CD for AI
+    - Unit tests for features/transforms, data validation tests, model
+      quality gates, eval suites for prompts, load tests, security scans of
+      model artifacts (pickle risks; prefer safetensors).
+    - Infra as code (Terraform), GitOps (Argo CD).
+14.4 Rollout strategies
+    - Shadow -> canary (1% -> 10% -> 50% -> 100%) with automatic rollback on
+      metric breach; feature flags for prompts and models.
+14.5 Reproducibility
+    - Pin model versions (never "latest" alias in production for hosted
+      APIs), pin dependencies, container images, seeds.
+14.6 MLOps maturity levels
+    | Level | Description                                         |
+    |-------|-----------------------------------------------------|
+    | 0     | Manual notebooks, manual deployment                 |
+    | 1     | Automated training pipeline, manual release         |
+    | 2     | Full CI/CD/CT with automatic gates and monitoring   |
+
+What a 6-year engineer should know:
+  Design a pipeline that takes a model from data to production with gates,
+  safe rollout and one-click rollback, for both ML models and prompts.
+
+================================================================================
+MODULE 15: OBSERVABILITY, MONITORING AND DRIFT
+================================================================================
+15.1 Three layers of monitoring
+    | Layer        | What to watch                                         |
+    |--------------|-------------------------------------------------------|
+    | System       | Latency, errors, saturation, GPU util/memory, queue   |
+    |              | depth, TTFT/TPOT, tokens/s, cost                      |
+    | Data         | Schema changes, null rates, feature distributions,    |
+    |              | freshness lag, input length distribution              |
+    | Model/quality| Prediction distribution, calibration, online metrics, |
+    |              | LLM judge scores on sampled traffic, user feedback,   |
+    |              | refusal rate, hallucination rate, safety flags        |
+15.2 Drift
+    - Data (covariate) drift: P(X) changes. Label/prior drift: P(Y) changes.
+      Concept drift: P(Y|X) changes.
+    - Detection: PSI, KL/JS divergence, KS test, embedding-distribution drift
+      for text; monitor slices, not only global averages.
+    - Response: alert -> investigate -> retrain / roll back / adjust threshold.
+15.3 Tracing for LLM and agent systems
+    - OpenTelemetry spans for each step: retrieval, rerank, LLM call (model,
+      tokens, latency), tool call; GenAI semantic conventions; trace IDs
+      linking user feedback to the exact prompt/context/model version.
+    - Tools: Langfuse, Arize Phoenix, LangSmith, Datadog / Grafana stacks.
+15.4 Logging policy
+    - Log enough for replay and debugging, but redact PII; retention limits;
+      sampling for high volume; access control on logs (prompts may hold
+      sensitive data).
+15.5 SLOs and alerting
+    - SLIs for availability, latency, and quality (e.g. "95% of sampled
+      answers have judge score >= 4"); error budgets; alert on symptoms,
+      not causes; runbooks.
+
+What a 6-year engineer should know:
+  Monitor quality, not only uptime; detect drift by slice; trace an LLM
+  request end to end and replay it.
+
+================================================================================
+MODULE 16: RELIABILITY, SCALABILITY AND DISTRIBUTED PATTERNS FOR AI
+================================================================================
+16.1 Graceful degradation (very important for AI)
+    - Fallback chain: personalised model -> simpler model -> cached results
+      -> popular/default items. For LLMs: primary model -> secondary model/
+      provider -> cached answer -> "search results only" mode.
+16.2 Resilience patterns
+    - Timeouts with budgets, retries with exponential backoff + jitter
+      (only for idempotent calls), circuit breakers, bulkheads (separate
+      pools for interactive vs batch), load shedding, backpressure.
+16.3 Rate limiting and fairness
+    - Token-bucket on tokens (not only requests), per-tenant quotas,
+      priority queues, weighted fair queuing on GPU pools.
+16.4 Scalability
+    - Stateless orchestrators, stateful stores scaled separately, sharded
+      vector indexes, read replicas for feature stores, async queues for
+      long jobs, batch API usage for offline workloads.
+16.5 Multi-region and GPU capacity
+    - GPU scarcity per region; active-active vs active-passive; data
+      residency constraints; routing to regions with capacity; model weight
+      replication.
+16.6 Consistency questions in AI systems
+    - Eventual consistency of features and indexes; read-your-writes for
+      user memory; ordering of events for streaming features.
+16.7 Incident management
+    - Common incidents: provider outage, model version change changes
+      behaviour, embedding model mismatch between index and query, feature
+      pipeline delay, GPU OOM after context length increase, runaway agent
+      loop costs, prompt injection incident.
+    - Postmortems: blameless, timeline, root cause, action items.
+
+What a 6-year engineer should know:
+  Design every AI path with a fallback, protect GPUs with admission control,
+  and run incidents with clear runbooks.
+
+================================================================================
+MODULE 17: SECURITY, PRIVACY, SAFETY AND GOVERNANCE
+================================================================================
+17.1 AI threat model (OWASP Top 10 for LLM Applications as a guide)
+    | Threat                     | Example                       | Mitigation                    |
+    |----------------------------|-------------------------------|-------------------------------|
+    | Direct prompt injection    | "Ignore previous instructions"| Instruction hierarchy, input  |
+    |                            |                               | classifiers, least privilege  |
+    | Indirect prompt injection  | Malicious text in a web page  | Treat retrieved/tool data as  |
+    |                            | or email the agent reads      | untrusted, tool allow-lists,  |
+    |                            |                               | human approval for actions    |
+    | Sensitive data disclosure  | Model reveals another user's  | ACL-aware retrieval, output   |
+    |                            | data                          | filtering, tenant isolation   |
+    | Insecure output handling   | LLM output rendered as HTML / | Escape, validate, never exec  |
+    |                            | executed as SQL               | without sandbox               |
+    | Excessive agency           | Agent deletes production data | Scoped credentials, approvals |
+    | Data / model poisoning     | Bad samples in training or RAG| Data provenance, review       |
+    | Model theft / extraction   | Query flooding to copy model  | Rate limits, monitoring       |
+    | Supply chain               | Malicious model file (pickle) | safetensors, signed artifacts |
+    | Unbounded consumption      | Cost or DoS via huge prompts  | Token limits, quotas, budgets |
+17.2 Privacy
+    - PII redaction before logging and before sending to third parties,
+      data minimisation, encryption at rest/in transit, retention, regional
+      processing, vendor data-use terms, differential privacy and federated
+      learning (awareness).
+17.3 Safety and guardrails
+    - Input and output moderation classifiers, topic restrictions, jailbreak
+      detection, grounding checks, refusal policy tuning (over-refusal is
+      also a failure), red-teaming programs.
+17.4 Responsible AI and governance
+    - Fairness metrics by group, bias audits, explainability (SHAP, feature
+      attributions) for regulated decisions (credit, hiring), model cards,
+      audit logs, human oversight; awareness of regulations such as the EU
+      AI Act and sector rules (finance, health).
+17.5 Identity and access for AI services
+    - Service identities, secrets management (Vault, cloud KMS), per-tool
+      OAuth scopes for agents, audit trails per action.
+
+What a 6-year engineer should know:
+  Threat-model an LLM/agent feature, place guardrails in the right layer, and
+  explain why prompt injection cannot be "fully solved" by prompting alone.
+
+================================================================================
+MODULE 18: COST ENGINEERING AND GPU CAPACITY PLANNING
+================================================================================
+18.1 Cost drivers
+    - GPU hours (training, serving), token spend (APIs), vector storage and
+      memory, data egress, logging volume, human labeling.
+18.2 Levers for LLM cost
+    - Smaller model via routing/cascades, distillation, prompt compression,
+      shorter outputs (max_tokens, concise formats), prompt caching, response
+      caching, batch APIs for offline jobs, quantisation for self-hosting,
+      higher utilisation through continuous batching.
+18.3 GPU planning
+    - Choosing GPU type by memory and bandwidth needs, reserved vs on-demand
+      vs spot, utilisation targets, bin-packing models (MIG, multi-model
+      serving), off-peak batch jobs filling idle capacity.
+18.4 Unit economics
+    - Cost per request, per active user, per successful task; compare with
+      the business value (e.g. cost per resolved support ticket).
+18.5 FinOps practices
+    - Tagging and showback/chargeback per team, budgets and alerts, cost in
+      design reviews and dashboards.
+
+What a 6-year engineer should know:
+  Estimate and cut cost per request with numbers, and present cost/quality
+  trade-off curves to stakeholders.
+
+================================================================================
+MODULE 19: SOFTWARE DESIGN, PATTERNS AND TESTING FOR AI SYSTEMS
+================================================================================
+19.1 SOLID applied to AI code
+    - Single responsibility: separate retrieval, prompt building, model call,
+      parsing, and validation.
+    - Open/closed + dependency inversion: depend on an LLMClient /
+      VectorStore interface so providers can be swapped.
+    - Interface segregation: small tool interfaces for agents.
+19.2 Useful design patterns
+    | Pattern            | Use in AI systems                                   |
+    |--------------------|-----------------------------------------------------|
+    | Strategy           | Swap chunking, retrieval or routing strategies      |
+    | Adapter            | Wrap different LLM/vector vendors behind one API    |
+    | Chain of resp.     | Guardrail and middleware pipelines                  |
+    | Pipeline / Pipes   | Data and inference pipelines                        |
+    | Decorator          | Add caching, retries, tracing around model calls    |
+    | Circuit breaker    | Provider failover                                   |
+    | Saga               | Multi-step agent actions with compensation          |
+    | Outbox             | Reliable event publishing for index updates         |
+    | CQRS               | Separate write (ingest) and read (query) models     |
+19.3 Example: provider abstraction (Python)
+
+    from typing import Protocol, AsyncIterator
+
+    class LLMClient(Protocol):
+        async def complete(self, prompt: str, *, max_tokens: int,
+                           temperature: float = 0.0) -> str: ...
+        def stream(self, prompt: str, *, max_tokens: int) -> AsyncIterator[str]: ...
+
+    class FallbackLLM:
+        """Tries clients in order; circuit breaker per client."""
+        def __init__(self, clients: list[LLMClient], breakers):
+            self.clients, self.breakers = clients, breakers
+
+        async def complete(self, prompt: str, **kw) -> str:
+            last_err = None
+            for client, breaker in zip(self.clients, self.breakers):
+                if not breaker.allow():
+                    continue
+                try:
+                    out = await client.complete(prompt, **kw)
+                    breaker.record_success()
+                    return out
+                except Exception as e:          # narrow this in real code
+                    breaker.record_failure()
+                    last_err = e
+            raise RuntimeError("all providers failed") from last_err
+
+19.4 Testing strategy for AI systems
+    | Test type                | What it checks                                 |
+    |--------------------------|------------------------------------------------|
+    | Unit tests               | Feature transforms, parsers, prompt templates  |
+    | Contract tests           | Tool schemas, API responses, JSON outputs      |
+    | Data tests               | Schema, ranges, leakage, duplicates            |
+    | Model tests              | Invariance (typos don't change label),         |
+    |                          | directional expectation, minimum functionality |
+    | Eval suites              | Golden-set quality, judge scores, regressions  |
+    | Integration tests        | End-to-end with mocked/recorded LLM responses  |
+    | Load / soak tests        | Throughput, p99, GPU memory over time          |
+    | Adversarial / red team   | Injection, jailbreak, PII leakage              |
+    - Determinism in tests: temperature 0 is not fully deterministic; use
+      recorded fixtures ("cassettes") for unit/integration tests and
+      statistical thresholds for eval tests.
+19.5 Code quality
+    - Typed interfaces (pydantic), configuration over hard-coding, prompt
+      files reviewed like code, clear ownership of each pipeline.
+
+What a 6-year engineer should know:
+  Structure AI code so components are testable and swappable, and build a
+  layered test strategy that handles non-determinism.
+
+================================================================================
+MODULE 20: MULTIMODAL, EDGE AND REAL-TIME AI SYSTEMS
+================================================================================
+20.1 Multimodal systems
+    - Image/video understanding pipelines, document AI (OCR + layout +
+      LLM), speech (ASR -> LLM -> TTS) voice agents with latency budgets
+      (streaming ASR, partial responses, barge-in handling).
+    - Video processing at scale: frame sampling, GPU decode, batch pipelines.
+20.2 Edge and on-device AI
+    - Quantisation and pruning, distillation, on-device runtimes (Core ML,
+      TFLite/LiteRT, ONNX Runtime Mobile, llama.cpp), hybrid on-device +
+      cloud routing for privacy and latency, model update delivery.
+20.3 Real-time systems
+    - Fraud detection in < 100 ms: streaming features, rules + model,
+      feedback with delayed labels.
+    - Real-time bidding and recommendations: strict latency budgets and
+      precomputation.
+
+What a 6-year engineer should know:
+  Design voice and document AI pipelines with latency budgets, and decide
+  what runs on device vs in the cloud.
+
+
+################################################################################
+6. ADVANCED CONCEPTS AND ARCHITECTURE
+################################################################################
+
+6.1 LLM inference platform (internal "model as a service")
+------------------------------------------------------------
+   Apps / Agents
+        |
+   +----v-----------------------------------------------------------+
+   | LLM Gateway: authN/Z, quotas (tokens/min), routing, failover,  |
+   | PII redaction, caching, cost metering, tracing                 |
+   +----+--------------------------+-------------------------------++
+        |                          |                               |
+   External providers      Self-hosted cluster (Kubernetes)        |
+   (API, multi-region)     +--------------------------------+      |
+                           | Router: model, LoRA adapter,   |      |
+                           | prefix-cache-aware routing,    |      |
+                           | priority classes               |      |
+                           +-------+-----------+------------+      |
+                                   |           |                   |
+                           Prefill pool   Decode pool (vLLM /      |
+                           (compute)      TRT-LLM, paged KV)       |
+                                   \__________/                    |
+                                 KV transfer (disaggregated)       |
+                                                                   v
+                                           Observability: TTFT, TPOT, goodput,
+                                           GPU util, cost per 1M tokens
+
+Key decisions and trade-offs:
+  - Prefix-cache-aware routing (send requests that share a system prompt to
+    the same replica) raises cache hit rate but may hurt load balance.
+  - Disaggregated prefill/decode improves TTFT/TPOT isolation but adds KV
+    transfer cost and complexity; worth it at large scale.
+  - Separate interactive and batch traffic classes to protect latency SLOs.
+
+6.2 Online learning and real-time personalisation
+-------------------------------------------------
+  Events -> Kafka -> Flink (session features, counters) -> Online store
+                 \-> Training stream -> incremental model updates (hourly)
+  Trade-off: freshness vs stability; must guard against feedback loops and
+  poisoning (bots generating fake engagement).
+
+6.3 Multi-tenant AI platform design
+-----------------------------------
+  - Isolation levels: shared model + per-tenant data filters; per-tenant
+    index/namespace; per-tenant LoRA adapters; dedicated deployments for
+    large regulated customers.
+  - Noisy neighbour control: per-tenant token buckets and fair scheduling.
+  - Per-tenant evaluation and configuration (prompts, guardrail policies).
+
+6.4 Compound AI systems
+-----------------------
+  Production systems are compositions: classifier router + retriever +
+  reranker + LLM + verifier + tools. Optimise the system, not one model:
+  - Each component has its own metric; end-to-end metric is the truth.
+  - Error compounds: 0.95 * 0.95 * 0.95 = ~0.86 success for 3 chained steps.
+  - Add verification steps where errors are expensive.
+
+6.5 Data flywheel
+-----------------
+  More usage -> more feedback and logs -> better eval sets and training data
+  -> better model -> more usage. Design logging, consent and labeling from
+  day one so the flywheel is possible.
+
+6.6 Memory and performance optimisation summary
+-----------------------------------------------
+| Bottleneck                 | Technique                                       |
+|----------------------------|-------------------------------------------------|
+| GPU memory (weights)       | Quantisation, tensor parallel, smaller model    |
+| GPU memory (KV cache)      | PagedAttention, GQA models, KV quantisation,    |
+|                            | prefix sharing, max context limits              |
+| Decode latency             | Speculative decoding, quantisation, TP          |
+| TTFT                       | Prefix caching, chunked prefill, shorter prompts|
+| Throughput                 | Continuous batching, larger batches, FP8        |
+| CPU preprocessing          | Async I/O, batching, move tokenisation off path |
+| Feature fetch latency      | Batched multi-get, co-location, caching         |
+| ANN memory                 | PQ / scalar quantisation, DiskANN, dim reduction|
+| Python GIL in serving      | Async event loop for I/O, processes for CPU work|
+
+6.7 Concurrency and parallel processing in AI services
+------------------------------------------------------
+  - asyncio for I/O-bound orchestration (parallel retrieval + tool calls with
+    asyncio.gather and per-call timeouts).
+  - Process pools / Ray for CPU-heavy parsing and embedding preprocessing.
+  - GPU concurrency: batching > many small concurrent kernels; CUDA streams.
+  - Backpressure: bounded queues so overload produces fast 429s rather than
+    timeouts.
+
+
+################################################################################
+7. REAL-WORLD PRODUCTION USE CASES
+################################################################################
+
+| Use case                    | Core architecture             | Hard problems                    |
+|-----------------------------|-------------------------------|----------------------------------|
+| E-commerce recommendations  | Multi-stage ranking, feature  | Cold start, freshness, bias,     |
+|                             | store, two-tower retrieval    | latency budget                   |
+| Payments fraud detection    | Streaming features, GBDT +    | Delayed labels, class imbalance, |
+|                             | rules, < 100 ms decision      | adversarial drift                |
+| Customer support copilot    | RAG + LLM + ticket tools      | Grounding, ACLs, deflection      |
+|                             |                               | measurement, escalation          |
+| Code assistant              | Context retrieval from repo,  | Latency (completion < 300 ms     |
+|                             | small fast model + big model  | feel), context selection         |
+| Enterprise search assistant | Hybrid search + permissions   | Permission sync, freshness       |
+| Document processing (KYC,   | OCR + layout + LLM extraction | Accuracy, human review queue,    |
+| invoices, claims)           | + validation                  | auditability                     |
+| Voice agent (call centre)   | Streaming ASR -> LLM -> TTS   | < 1 s response, interruptions    |
+| Content moderation          | Classifier cascade + LLM +    | Scale, appeals, policy changes   |
+|                             | human review                  |                                  |
+| Demand forecasting          | Batch training, hierarchical  | Seasonality, cold-start SKUs     |
+|                             | models                        |                                  |
+| Ads CTR prediction          | Large sparse models, online   | Calibration, latency, freshness  |
+|                             | training                      |                                  |
+
+Common production challenges and fixes
+--------------------------------------
+1. "Quality dropped after a provider updated the model alias."
+   Fix: pin model versions; run eval suite before switching; canary.
+2. "GPU OOM in production after increasing max context to 32k."
+   Fix: KV cache budgeting, max_num_seqs limits, paged attention settings,
+   admission control based on estimated KV usage.
+3. "Offline AUC improved but online CTR fell."
+   Causes: training-serving skew, offline metric misaligned with online
+   goal, position bias in labels, novelty effects. Fix: log features at
+   serving, check calibration, run longer A/B with guardrails.
+4. "RAG answers cite documents the user should not see."
+   Fix: enforce ACL filters inside retrieval; test with permission fixtures.
+5. "Agent bill spiked 20x overnight."
+   Cause: retry loop / tool error loop. Fix: step and token budgets, loop
+   detection, per-run cost limits, alerts on cost anomalies.
+6. "p99 latency spikes every hour."
+   Cause: batch jobs sharing GPU pool, or cache expiry stampede.
+   Fix: separate pools, jittered TTLs, request coalescing.
+7. "Embedding search quality dropped after re-indexing."
+   Cause: query encoder and index built with different embedding versions.
+   Fix: version-tag indexes and queries; blue-green index swap.
+
+Common mistakes and best practices
+----------------------------------
+| Mistake                                   | Best practice                        |
+|-------------------------------------------|--------------------------------------|
+| Starting with the biggest model           | Start with baseline; route by need   |
+| No eval set before building               | Build golden set in week 1           |
+| Optimising one offline metric             | Metric hierarchy + guardrails        |
+| Treating LLM output as trusted            | Validate, sandbox, escape            |
+| Using CPU usage to autoscale GPU services | Queue depth / in-flight / KV usage   |
+| No fallback path                          | Degrade gracefully                   |
+| Logging raw prompts with PII              | Redact, restrict, set retention      |
+| Agents everywhere                         | Use workflows when steps are known   |
+
+
+################################################################################
+8. PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+################################################################################
+
+Lab overview
+| #  | Lab                                               | Level        | Modules   |
+|----|---------------------------------------------------|--------------|-----------|
+| 1  | Capacity & cost estimator for an LLM feature      | Intermediate | 2, 18     |
+| 2  | Point-in-time feature pipeline + skew detector    | Intermediate | 3, 4      |
+| 3  | Dynamic batching inference server                 | Intermediate | 6         |
+| 4  | Benchmark and tune an LLM serving engine          | Advanced     | 7         |
+| 5  | ANN index benchmarking (recall vs latency)        | Intermediate | 8         |
+| 6  | Two-stage recommender (retrieve + rank)           | Advanced     | 9         |
+| 7  | LLM gateway: routing, quotas, failover, caching   | Advanced     | 10, 16    |
+| 8  | Eval harness with LLM-as-judge and CI gate        | Advanced     | 13, 14    |
+| 9  | Durable, safe tool-using agent                    | Advanced     | 12, 17    |
+| 10 | Observability and drift monitoring                | Intermediate | 15        |
+| 11 | Chaos & debugging lab (production incidents)      | Advanced     | 16        |
+| 12 | Red-team and guardrail lab                        | Advanced     | 17        |
+
+--------------------------------------------------------------------------------
+LAB 1: Capacity and cost estimator for an LLM feature
+--------------------------------------------------------------------------------
+Objective: Turn product numbers into GPU count, KV memory and monthly cost.
+Problem statement: Product wants a chat assistant for 2M DAU, 8 turns/day,
+  avg 2,000 input and 250 output tokens. Compare hosted API vs self-hosted.
+Technical requirements: Python CLI or notebook; config file for model specs
+  (layers, kv_heads, head_dim, params, dtype), GPU specs, prices.
+Implementation tasks:
+  1. Compute requests/day, avg and peak QPS.
+  2. Compute KV cache per token and per sequence; max concurrent sequences
+     per GPU after weights.
+  3. Using a measured or assumed tokens/s per GPU, compute GPUs for peak +
+     headroom + N+1.
+  4. Compute monthly API cost vs self-host cost; find break-even volume.
+  5. Add levers: prompt caching hit rate, routing 60% to a small model.
+Expected output: Report table + break-even chart; sensitivity analysis.
+Evaluation criteria: Correct formulas, explicit assumptions, sensible
+  headroom, clear recommendation.
+Advanced challenges: Model diurnal traffic curve; include spot capacity and
+  reserved-instance discounts; add prefill vs decode split.
+
+--------------------------------------------------------------------------------
+LAB 2: Point-in-time feature pipeline and training-serving skew detector
+--------------------------------------------------------------------------------
+Objective: Build leakage-free training data and detect skew.
+Problem statement: Predict purchase in next 7 days from user event logs.
+Technical requirements: Parquet/DuckDB or Spark, Feast (or a hand-built
+  offline/online store with Redis), pytest.
+Implementation tasks:
+  1. Generate synthetic events with timestamps.
+  2. Define features (7-day counts, last-category) once; materialise offline
+     and online.
+  3. Build training set with point-in-time joins (as-of join on event_time).
+  4. Intentionally introduce a leakage bug; write a test that catches it.
+  5. Log features at serving time; compare to offline features; report PSI
+     per feature.
+Expected output: Training dataset, online feature API (< 10 ms p99 locally),
+  skew report.
+Evaluation criteria: No leakage, single source of feature definitions,
+  automated tests.
+Advanced challenges: Add streaming features via Kafka + Flink/Faust;
+  backfill historical features efficiently.
+
+--------------------------------------------------------------------------------
+LAB 3: Dynamic batching inference server
+--------------------------------------------------------------------------------
+Objective: Understand latency vs throughput trade-offs of batching.
+Problem statement: Serve a text classifier (e.g. a small transformer) to
+  high-QPS traffic with p99 < 50 ms.
+Technical requirements: FastAPI + asyncio, PyTorch/ONNX Runtime, Locust or
+  k6 for load tests, Prometheus metrics.
+Implementation tasks:
+  1. Implement an async batcher: collect requests until max_batch or
+     max_wait_ms, run one forward pass, resolve futures.
+  2. Add bounded queue + 429 load shedding.
+  3. Export metrics: queue depth, batch size histogram, latency.
+  4. Load test with batch sizes 1/8/32 and wait 0/5/20 ms.
+Expected output: Latency/throughput curves; chosen configuration with
+  justification.
+Evaluation criteria: Correct concurrency (no lost/duplicated responses),
+  clean shutdown, graceful overload.
+Advanced challenges: Convert model to ONNX/TensorRT; compare with Triton's
+  dynamic batcher; add request cancellation.
+
+  Reference sketch:
+    class Batcher:
+        def __init__(self, model, max_batch=32, max_wait=0.005, max_queue=1000):
+            self.q = asyncio.Queue(maxsize=max_queue)
+            self.model, self.max_batch, self.max_wait = model, max_batch, max_wait
+
+        async def submit(self, x):
+            fut = asyncio.get_running_loop().create_future()
+            try:
+                self.q.put_nowait((x, fut))
+            except asyncio.QueueFull:
+                raise OverloadedError()          # map to HTTP 429
+            return await fut
+
+        async def run(self):
+            while True:
+                x, fut = await self.q.get()
+                batch = [(x, fut)]
+                deadline = time.monotonic() + self.max_wait
+                while len(batch) < self.max_batch:
+                    timeout = deadline - time.monotonic()
+                    if timeout <= 0:
+                        break
+                    try:
+                        batch.append(await asyncio.wait_for(self.q.get(), timeout))
+                    except asyncio.TimeoutError:
+                        break
+                inputs = [b[0] for b in batch]
+                try:
+                    outs = await asyncio.to_thread(self.model.predict, inputs)
+                    for (_, f), o in zip(batch, outs):
+                        if not f.done(): f.set_result(o)
+                except Exception as e:
+                    for _, f in batch:
+                        if not f.done(): f.set_exception(e)
+
+--------------------------------------------------------------------------------
+LAB 4: Benchmark and tune an LLM serving engine
+--------------------------------------------------------------------------------
+Objective: Measure TTFT, TPOT, throughput and goodput; tune engine settings.
+Problem statement: Serve an open-weight 7B-8B model for an internal chat app
+  with SLO TTFT p95 < 800 ms and TPOT p95 < 60 ms.
+Technical requirements: One GPU (cloud), vLLM or SGLang, a load generator
+  that replays realistic prompt/response length distributions.
+Implementation tasks:
+  1. Baseline: measure metrics at concurrency 1, 8, 32, 64.
+  2. Enable/disable prefix caching with a shared 1,500-token system prompt.
+  3. Tune max_num_seqs, max_model_len, gpu_memory_utilization; try chunked
+     prefill.
+  4. Compare FP16 vs AWQ/GPTQ INT4 vs FP8 (if supported): speed and an eval
+     on 100 task samples.
+  5. Try speculative decoding (if available) and record speed-up.
+Expected output: Benchmark report: goodput vs concurrency for each config;
+  recommendation.
+Evaluation criteria: Reproducible benchmark, quality checked for quantised
+  models, correct interpretation of bottlenecks.
+Advanced challenges: Multi-LoRA serving; compare tensor-parallel 2 GPUs vs
+  2 replicas; implement prefix-aware routing across two replicas.
+
+--------------------------------------------------------------------------------
+LAB 5: ANN index benchmarking
+--------------------------------------------------------------------------------
+Objective: Understand recall/latency/memory trade-offs of vector indexes.
+Problem statement: 1M-10M embeddings (public dataset or synthetic); choose
+  the index for p99 < 20 ms at recall@10 >= 0.95.
+Technical requirements: FAISS (Flat, IVF, IVF-PQ, HNSW), hnswlib, optional
+  Qdrant/Milvus; metadata filters.
+Implementation tasks:
+  1. Compute exact ground truth with Flat index.
+  2. Sweep parameters (nprobe, efSearch, M, PQ code size).
+  3. Plot recall@10 vs QPS vs memory.
+  4. Add a selective metadata filter (1% of data) and compare pre/post
+     filtering approaches.
+Expected output: Pareto chart and chosen configuration.
+Evaluation criteria: Correct recall computation, fair benchmarking (warm-up,
+  same hardware), clear reasoning.
+Advanced challenges: Scale to 100M with DiskANN or IVF-PQ on disk; measure
+  index build time and incremental insert behaviour.
+
+--------------------------------------------------------------------------------
+LAB 6: Two-stage recommender system
+--------------------------------------------------------------------------------
+Objective: Build candidate generation + ranking with offline and simulated
+  online evaluation.
+Problem statement: Movie or product recommendations (MovieLens, Amazon
+  reviews datasets).
+Technical requirements: PyTorch two-tower model, FAISS, LightGBM/XGBoost or
+  a DCN ranker, FastAPI.
+Implementation tasks:
+  1. Train two-tower with in-batch negatives; index item embeddings.
+  2. Retrieve 500 candidates; rank with GBDT using user, item and cross
+     features; return top 20.
+  3. Add re-ranking for diversity (MMR) and business rules.
+  4. Evaluate recall@500 (retrieval) and nDCG@20 (ranking), time-based split.
+  5. Handle cold-start items with content embeddings.
+Expected output: API returning recommendations in < 100 ms; eval report.
+Evaluation criteria: No leakage, stage-wise metrics, latency budget met.
+Advanced challenges: Multi-task ranker (click + rating); simulate position
+  bias and apply inverse propensity weighting; implement an epsilon-greedy
+  exploration slot.
+
+--------------------------------------------------------------------------------
+LAB 7: LLM gateway with routing, quotas, failover and caching
+--------------------------------------------------------------------------------
+Objective: Build the central platform component for LLM usage.
+Problem statement: Five internal teams call three model providers directly
+  with leaked keys and no cost visibility. Build a gateway.
+Technical requirements: FastAPI/Go, Redis, PostgreSQL, OpenTelemetry,
+  provider mocks (with injected latency and failure).
+Implementation tasks:
+  1. Unified chat-completions API with streaming (SSE).
+  2. Per-team API keys; token-bucket rate limiting on tokens/min in Redis
+     (atomic Lua script).
+  3. Routing policy: by task tag and cost tier; cascade (small -> large on
+     low confidence or validation failure).
+  4. Circuit breaker + failover to secondary provider; timeout budgets.
+  5. Exact cache + optional semantic cache with a similarity threshold and
+     per-route opt-in.
+  6. Cost metering per team and per request; PII redaction before logging.
+Expected output: Working gateway, dashboard of cost/latency/errors per team.
+Evaluation criteria: Correct streaming, no quota race conditions, failover
+  tested with fault injection, clear tracing.
+Advanced challenges: Budget alerts and hard caps; shadow traffic to a new
+  model; per-tenant data residency routing.
+
+--------------------------------------------------------------------------------
+LAB 8: Evaluation harness with LLM-as-judge and CI gate
+--------------------------------------------------------------------------------
+Objective: Make AI changes safe to ship.
+Problem statement: A summarisation/QA feature changes prompts weekly;
+  regressions reach users.
+Technical requirements: Python, pytest, a judge model, a golden dataset
+  (200+ cases incl. edge and adversarial), GitHub Actions or similar.
+Implementation tasks:
+  1. Build and version the golden set; label 50 items by hand for judge
+     calibration.
+  2. Implement metrics: exact/structured checks, faithfulness, relevance,
+     pairwise preference vs baseline.
+  3. Measure judge agreement with human labels; fix rubric until agreement
+     is acceptable; randomise answer order to remove position bias.
+  4. CI job: run eval on every prompt/model change; fail if score drops
+     beyond a threshold with confidence interval (bootstrap).
+  5. Produce an HTML/Markdown report with per-slice results.
+Expected output: CI pipeline that blocks regressions; eval report.
+Evaluation criteria: Statistical rigour, slice analysis, judge validation.
+Advanced challenges: Online eval: sample 1% of production traffic for
+  judging; link low scores to traces; build "eval from incidents" process.
+
+--------------------------------------------------------------------------------
+LAB 9: Durable, safe tool-using agent
+--------------------------------------------------------------------------------
+Objective: Build an agent that survives crashes and cannot cause harm.
+Problem statement: An "IT helpdesk agent" that can look up tickets, reset
+  passwords (requires approval) and run diagnostics scripts.
+Technical requirements: Python, a workflow/durable execution engine
+  (Temporal or a checkpointed state machine), MCP server for tools, Docker
+  sandbox for scripts.
+Implementation tasks:
+  1. Define tools with typed schemas and idempotency keys.
+  2. Implement agent loop with step budget, token budget, and loop detection.
+  3. Persist state after each step; kill the process mid-run and resume.
+  4. Human approval step for password reset (async, resumable).
+  5. Run diagnostics inside a sandbox with no network and resource limits.
+  6. Trace every step; compute task success on 30 scripted scenarios.
+Expected output: Agent with resumable runs, audit log, eval results.
+Evaluation criteria: No duplicate side effects after resume, approvals
+  enforced, sandbox escape attempts blocked.
+Advanced challenges: Indirect prompt injection via a malicious ticket
+  description - detect and contain it; multi-agent split (triage + fixer)
+  and compare cost/success with single agent.
+
+--------------------------------------------------------------------------------
+LAB 10: Observability and drift monitoring
+--------------------------------------------------------------------------------
+Objective: Detect silent quality failures.
+Technical requirements: Prometheus, Grafana, OpenTelemetry, Evidently or
+  custom PSI/KS code, Langfuse/Phoenix for LLM traces.
+Implementation tasks:
+  1. Instrument the Lab 3 or Lab 7 service with traces and metrics.
+  2. Build dashboards for system, data and quality layers.
+  3. Inject drift (change input distribution) and a schema change; verify
+     alerts fire per slice.
+  4. Define SLOs and error budgets; write runbooks for 3 alerts.
+Expected output: Dashboards, alert rules, runbooks.
+Evaluation criteria: Alerts are actionable, low false positives, slices
+  covered.
+Advanced challenges: Auto-trigger retraining pipeline on confirmed drift
+  with human approval.
+
+--------------------------------------------------------------------------------
+LAB 11: Chaos and debugging lab (production incident simulation)
+--------------------------------------------------------------------------------
+Objective: Practise root-cause analysis for AI-specific incidents.
+Scenarios (a teammate or a script injects one at a time):
+  a. Embedding model version mismatch between query and index.
+  b. Feature pipeline delayed 6 hours -> stale features.
+  c. Provider latency spike + partial outage.
+  d. GPU OOM after a config change to max context length.
+  e. Cache stampede on popular query at TTL expiry.
+  f. Agent infinite tool-retry loop.
+Tasks: detect via dashboards, mitigate, find root cause, write postmortem.
+Evaluation criteria: Time to detect, time to mitigate, quality of postmortem
+  (timeline, root cause, action items).
+Advanced challenges: Automate detection of each scenario with a canary or
+  synthetic probe.
+
+--------------------------------------------------------------------------------
+LAB 12: Red-team and guardrail lab
+--------------------------------------------------------------------------------
+Objective: Attack and defend an LLM application.
+Tasks:
+  1. Build an attack suite: direct injection, indirect injection in
+     documents, data exfiltration via markdown image links, jailbreak
+     prompts, PII extraction attempts, excessive token attacks.
+  2. Add layered defences: input classifier, instruction hierarchy in
+     prompts, retrieval content tagging, output filter, URL allow-list,
+     tool permission scoping, token limits.
+  3. Measure attack success rate before/after AND over-refusal rate on
+     benign prompts.
+Expected output: Security report with residual risks.
+Evaluation criteria: Defence in depth, measured results, honest residual
+  risk statement.
+Advanced challenges: Automated red-teaming with an attacker LLM; add the
+  successful attacks to the regression eval set.
+
+
+################################################################################
+9. END-TO-END ENTERPRISE PROJECT
+################################################################################
+
+Project: "Atlas" - Multi-tenant Enterprise AI Assistant Platform
+-----------------------------------------------------------------
+Business context
+  A B2B SaaS company wants an AI assistant for its customers' employees. It
+  answers questions from company documents, takes actions through tools
+  (create ticket, query CRM, schedule meeting), and recommends relevant
+  knowledge articles. Customers include regulated enterprises.
+
+Functional requirements
+  F1. Chat with streaming answers and citations over tenant documents.
+  F2. Permission-aware retrieval (users see only what they can access).
+  F3. Tool actions via MCP connectors with approval for write actions.
+  F4. "Recommended articles" panel personalised per user (ranking model).
+  F5. Admin console: connectors, policies, usage and cost per tenant.
+  F6. Feedback capture (thumbs, edits, escalations).
+
+Non-functional requirements
+  - 500 tenants, 2M users, 300 peak chat QPS (assumption; recompute).
+  - TTFT p95 < 1.5 s; retrieval p95 < 300 ms; availability 99.9%.
+  - Index freshness < 15 minutes; permission changes applied < 5 minutes.
+  - Data residency: EU tenants processed in EU.
+  - Cost target: defined $/active user/month (set from estimation lab).
+
+Architecture
+  +---------+    +-------------+    +-------------------------------+
+  | Web/IDE |--->| API Gateway |--->| Chat Orchestrator (stateless) |
+  | clients |    | authN, rate |    |  - context builder            |
+  +---------+    +-------------+    |  - agent loop (budgeted)      |
+                                    |  - guardrails in/out          |
+                                    +--+--------+--------+----------+
+                                       |        |        |
+                       +---------------+   +----v----+   +-------------+
+                       | Retrieval svc |   | LLM     |   | Tool runner |
+                       | hybrid + ACL  |   | Gateway |   | MCP clients |
+                       | + reranker    |   | routing,|   | approvals,  |
+                       +-------+-------+   | quotas  |   | sandbox     |
+                               |           +----+----+   +------+------+
+                  +------------+-----+          |               |
+                  | Vector DB (per-  |   Providers + self-  Durable workflow
+                  | tenant namespace)|   hosted vLLM pool   engine (Temporal)
+                  | + BM25 index     |
+                  +------------------+
+  Ingestion: Connectors -> Kafka -> parse/chunk/embed workers -> index
+             Permission sync service -> ACL store -> filter in retrieval
+  Recommendations: events -> feature store -> two-tower + GBDT ranker
+  Platform: OpenTelemetry traces, eval service (offline + online sampling),
+            cost metering, audit log, model/prompt registry.
+
+Milestones and deliverables
+  M1 (week 1-2): Design doc with estimation, data model, threat model, SLOs.
+  M2 (week 3-4): Ingestion pipeline with CDC-style incremental updates and
+                 blue-green re-indexing.
+  M3 (week 5-6): Retrieval service (hybrid, ACL filters, reranker) with
+                 recall@k eval set.
+  M4 (week 7-8): Orchestrator + LLM gateway (Lab 7) + streaming + citations.
+  M5 (week 9)  : Tools via MCP, approval workflow, sandbox, durable runs.
+  M6 (week 10) : Recommendation panel (two-stage ranker) with offline eval.
+  M7 (week 11) : Eval harness + CI gates + online sampled judging.
+  M8 (week 12) : Observability, cost dashboards, load test, chaos test,
+                 security red-team, runbooks, final architecture review.
+
+Evaluation criteria (self or peer review)
+| Area            | Pass bar                                              |
+|-----------------|-------------------------------------------------------|
+| Correctness     | No cross-tenant or cross-permission leakage in tests  |
+| Quality         | Golden-set scores meet target; regressions blocked    |
+| Performance     | SLOs met at target load in load test                  |
+| Reliability     | Provider failover and resume after crash demonstrated |
+| Security        | Red-team suite results documented; write actions gated|
+| Cost            | $/user within target; cost per tenant visible         |
+| Operability     | Dashboards, alerts, runbooks, postmortem template     |
+| Documentation   | Design doc with trade-offs and alternatives rejected  |
+
+Advanced extensions
+  - Per-tenant LoRA adapters served on a shared base model.
+  - Prefill/decode disaggregation experiment for self-hosted pool.
+  - Cascade routing that cuts cost by a measured percentage at equal quality.
+  - Voice interface with streaming ASR/TTS and < 1 s turn latency.
+
+
+################################################################################
+10. SENIOR-LEVEL INTERVIEW QUESTION BANK
+################################################################################
+
+Note: These are realistic practice questions written to match senior-level
+industry interview standards. They are NOT actual or confidential questions
+from any specific company.
+
+Format for important questions:
+  Q  = question
+  EX = what the interviewer expects
+  A  = detailed answer
+  E  = practical example / code
+  F  = follow-up question
+
+================================================================================
+10.1 CORE TECHNICAL QUESTIONS
+================================================================================
+
+Q1. How is designing an ML/AI system different from designing a normal
+    backend system?
+EX: Data dependency, silent failures, feedback loops, evaluation, drift.
+A:  A normal backend is correct if code is correct. An AI system's behaviour
+    depends on data and model weights, so it can degrade without any code
+    change (drift), fail silently (wrong answer with HTTP 200), and influence
+    its own future training data (feedback loops). Design therefore adds:
+    data pipelines and versioning, offline/online evaluation, monitoring of
+    quality and data distributions, safe rollout (shadow/canary), retraining,
+    and fallbacks for low-confidence outputs. Non-functional requirements also
+    expand to include quality, freshness, and safety.
+F:  How would you detect a silent quality failure within one hour?
+
+Q2. What is training-serving skew? Give causes and fixes.
+EX: Concrete causes, a real fix ("log and wait"), monitoring.
+A:  Skew is when the data or transforms the model sees in production differ
+    from those it was trained on. Causes: separate code for offline (SQL/
+    Spark) and online (Java service) features; different freshness (training
+    used end-of-day values, serving uses stale cache); leakage in training
+    (future data); different defaults for missing values; tokeniser or
+    preprocessing version mismatch. Fixes: single feature definitions used by
+    both paths (feature store), log the features actually used at serving and
+    train on those logs, point-in-time joins, skew dashboards comparing
+    feature distributions online vs offline, and contract tests on
+    preprocessing.
+E:  A fraud model used "number of transactions in last 24h" computed by a
+    batch job in training but a Redis counter (which missed retries) in
+    serving; online precision dropped 30%. Logging served features revealed
+    counts were systematically lower.
+F:  How do you build a training set from logged features for a new feature
+    that was never logged?
+
+Q3. Explain offline vs online metrics, and why they can disagree.
+A:  Offline metrics (AUC, nDCG, judge scores) are computed on historical or
+    curated data; online metrics (CTR, conversion, resolution rate) come from
+    real users in an experiment. They disagree because: offline data has
+    selection/position bias (only shown items have labels), the offline
+    metric is a proxy for the business goal, training-serving skew, the
+    model changes user behaviour (feedback loop), novelty effects, and
+    latency changes affecting engagement. The online A/B test is the final
+    judge; offline metrics are filters to decide what is worth testing.
+F:  How would you make offline evaluation for a recommender more predictive?
+
+Q4. Batch vs online vs streaming prediction - how do you choose?
+A:  Batch when inputs are known in advance and freshness of hours is fine
+    (nightly churn scores, precomputed recommendations): cheapest and
+    simplest, but wasteful for inactive users and cannot react to session
+    context. Online when you need request-time context (search query, cart
+    content) within a latency budget. Streaming when decisions must react to
+    events within seconds (fraud, anomaly detection). Hybrid is common:
+    precompute candidates in batch, rank online with real-time features.
+
+================================================================================
+10.2 INTERNAL WORKING MECHANISM QUESTIONS
+================================================================================
+
+Q5. Explain the KV cache. How big is it and why does it matter?
+EX: Formula, worked numbers, impact on batching, mitigations.
+A:  In autoregressive decoding each new token attends to all previous
+    tokens. Without caching, keys and values for all previous tokens would
+    be recomputed at every step. The KV cache stores K and V tensors per
+    layer for each token. Size per token = 2 * layers * kv_heads * head_dim
+    * bytes_per_value. For a 70B-class model with 80 layers, 8 KV heads,
+    head_dim 128 in FP16: ~320 KB per token, ~1.3 GB for a 4k-token sequence.
+    It matters because GPU memory left after weights limits how many
+    sequences can be batched, so KV memory directly controls throughput and
+    cost. Mitigations: GQA/MQA models, PagedAttention to avoid fragmentation,
+    prefix sharing, KV quantisation, limiting max context, offloading.
+F:  Why does GQA reduce KV cache size but not model parameters much?
+
+Q6. What is continuous batching and why is it better than static batching?
+A:  Static batching groups N requests and runs until all finish; short
+    requests wait for the longest, and new requests wait for the next batch,
+    leaving the GPU under-used. Continuous (iteration-level) batching makes
+    scheduling decisions at every decode step: finished sequences leave, new
+    ones join immediately. This keeps the batch full, increases throughput
+    several times in typical workloads, and reduces queueing latency. It is
+    combined with paged KV memory so sequences can join without large
+    contiguous allocations, and with chunked prefill so a long new prompt
+    does not stall ongoing decodes.
+F:  What trade-off does chunked prefill introduce?
+    (Answer: smoother TPOT for running requests but slightly higher TTFT for
+    the long prompt; chunk size tunes the balance.)
+
+Q7. Explain PagedAttention.
+A:  It applies OS virtual-memory ideas to the KV cache. The cache is split
+    into fixed-size blocks (e.g. 16 tokens). Each sequence has a block table
+    mapping logical token positions to physical blocks that need not be
+    contiguous. Blocks are allocated on demand, so memory waste is limited
+    to the last partially filled block. Blocks can be shared (copy-on-write)
+    between sequences with a common prefix or in parallel sampling. Result:
+    much higher memory utilisation and larger effective batch sizes.
+
+Q8. How does speculative decoding speed up generation without changing the
+    output distribution?
+A:  A cheap draft model proposes k tokens. The large target model runs one
+    forward pass over those k positions in parallel (like prefill), getting
+    its probabilities for each. Tokens are accepted left to right using a
+    rejection-sampling rule (accept with probability min(1, p_target/
+    p_draft)); on the first rejection, a corrected token is sampled from an
+    adjusted distribution and the rest are discarded. Because the acceptance
+    rule is mathematically designed, the final distribution equals the target
+    model's. Speed-up depends on acceptance rate: good when the draft agrees
+    often (code, predictable text), weak otherwise, and it costs extra
+    compute, so it helps most at low batch sizes where decode is
+    memory-bound.
+
+Q9. How does HNSW work, and what are its weaknesses?
+A:  HNSW builds a multi-layer graph. Upper layers are sparse with long-range
+    links; the bottom layer contains all points. Search starts at the top
+    entry point, greedily moves to the closest neighbour, descends a layer
+    and repeats; at the bottom it does a beam search of width efSearch. M
+    controls neighbours per node (memory and recall), efConstruction controls
+    build quality. Weaknesses: high memory (vectors + graph links), slow
+    builds, deletes handled via tombstones and periodic rebuilds, filtered
+    search with selective filters can break graph connectivity and hurt
+    recall, and it is RAM-bound (disk-based variants like DiskANN help).
+F:  How would you serve 1B 768-d vectors within a fixed memory budget?
+
+Q10. Compare data parallel, FSDP/ZeRO, tensor parallel and pipeline parallel.
+A:  DP replicates the model and splits the batch; gradients are all-reduced.
+    Simple, but each GPU must hold full model + optimizer. ZeRO/FSDP shards
+    optimizer state, gradients and optionally parameters across DP ranks and
+    gathers parameters just in time; it saves memory at the cost of more
+    communication. Tensor parallel splits individual weight matrices across
+    GPUs; it needs very high bandwidth (NVLink) because communication happens
+    inside every layer, so it is used within a node. Pipeline parallel puts
+    groups of layers on different GPUs and streams micro-batches; it has
+    pipeline "bubbles" and works across nodes with lower bandwidth. Large
+    training jobs combine them (e.g. TP inside node, PP across nodes, DP/FSDP
+    across groups).
+
+Q11. What are the internals of a feature store?
+A:  A registry (definitions, owners, schemas), an offline store (historical
+    values in lake/warehouse supporting point-in-time joins for training), an
+    online store (latest values per entity key in a low-latency KV store),
+    materialisation jobs (batch and streaming) that compute and write
+    features to both stores from one definition, and a serving API that
+    fetches feature vectors by entity keys. Key guarantees: consistency of
+    definitions between training and serving, TTLs/freshness tracking, and
+    point-in-time correctness.
+
+================================================================================
+10.3 CODING AND PROBLEM-SOLVING QUESTIONS
+================================================================================
+
+Q12. Implement a token-bucket rate limiter that limits LLM TOKENS per minute
+     per tenant (distributed, using Redis).
+EX: Atomicity, refill math, handling unknown output tokens.
+E:
+    -- Redis Lua script: KEYS[1]=bucket key, ARGV: capacity, refill_per_sec,
+    -- now_ms, cost
+    local cap   = tonumber(ARGV[1])
+    local rate  = tonumber(ARGV[2])
+    local now   = tonumber(ARGV[3])
+    local cost  = tonumber(ARGV[4])
+    local b     = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+    local tokens = tonumber(b[1]) or cap
+    local ts     = tonumber(b[2]) or now
+    tokens = math.min(cap, tokens + (now - ts) / 1000 * rate)
+    local allowed = 0
+    if tokens >= cost then tokens = tokens - cost; allowed = 1 end
+    redis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', now)
+    redis.call('PEXPIRE', KEYS[1], math.ceil(cap / rate * 1000) * 2)
+    return {allowed, tokens}
+A:  Lua makes read-modify-write atomic. Output tokens are unknown upfront:
+    reserve input_tokens + max_tokens, then refund the unused part after the
+    response (or charge input upfront and debit output after, allowing
+    temporary small overdraft). Use the Redis server clock or pass a clock
+    from a single source to avoid skew.
+F:  How do you make this work across regions?
+
+Q13. Implement an LRU cache with TTL for model responses.
+E:
+    from collections import OrderedDict
+    import time
+
+    class TTLLRUCache:
+        def __init__(self, capacity: int, ttl_s: float):
+            self.cap, self.ttl = capacity, ttl_s
+            self.data: OrderedDict[str, tuple[float, object]] = OrderedDict()
+
+        def get(self, key):
+            item = self.data.get(key)
+            if item is None:
+                return None
+            expires, value = item
+            if expires < time.monotonic():
+                del self.data[key]
+                return None
+            self.data.move_to_end(key)
+            return value
+
+        def put(self, key, value):
+            self.data[key] = (time.monotonic() + self.ttl, value)
+            self.data.move_to_end(key)
+            if len(self.data) > self.cap:
+                self.data.popitem(last=False)
+    Discussion: the key must include model version, prompt template version,
+    params and tenant; for concurrency use a lock or a single-threaded event
+    loop; prevent stampedes with request coalescing (single-flight).
+
+Q14. Implement top-k retrieval by cosine similarity over N vectors
+     efficiently, and merge results from S shards.
+E:
+    import numpy as np, heapq
+
+    def topk_shard(q: np.ndarray, M: np.ndarray, k: int):
+        # rows of M are L2-normalised; q normalised -> dot = cosine
+        scores = M @ q
+        idx = np.argpartition(-scores, k)[:k]          # O(N), not O(N log N)
+        idx = idx[np.argsort(-scores[idx])]
+        return [(float(scores[i]), int(i)) for i in idx]
+
+    def merge(shard_results, k):
+        return heapq.nlargest(k, (r for res in shard_results for r in res))
+    Discussion: argpartition gives O(N) selection; merging S lists of k is
+    O(S*k log k); in a scatter-gather design ask each shard for k (or k' > k
+    when filtering is applied after) and merge at the coordinator.
+
+Q15. Implement Reciprocal Rank Fusion for hybrid search.
+E:
+    def rrf(rankings: list[list[str]], k: int = 60) -> list[str]:
+        scores: dict[str, float] = {}
+        for ranking in rankings:
+            for rank, doc_id in enumerate(ranking, start=1):
+                scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+        return sorted(scores, key=scores.get, reverse=True)
+    Why: RRF needs no score normalisation between BM25 and cosine scores.
+
+Q16. Compute nDCG@k.
+E:
+    import math
+    def ndcg_at_k(relevances_in_ranked_order: list[float], k: int) -> float:
+        def dcg(rels):
+            return sum((2**r - 1) / math.log2(i + 2) for i, r in enumerate(rels[:k]))
+        ideal = dcg(sorted(relevances_in_ranked_order, reverse=True))
+        return dcg(relevances_in_ranked_order) / ideal if ideal > 0 else 0.0
+    Note: the ideal ranking should use all known relevant items for the
+    query, not only the retrieved list, if you want a strict metric.
+
+Q17. Write an async function that calls an LLM with retries, exponential
+     backoff with jitter, an overall deadline, and only retries safe errors.
+E:
+    import asyncio, random, time
+
+    RETRYABLE = {429, 500, 502, 503, 504}
+
+    async def call_with_retry(fn, *, deadline_s=20.0, base=0.5, cap=8.0, max_tries=5):
+        start = time.monotonic()
+        for attempt in range(max_tries):
+            remaining = deadline_s - (time.monotonic() - start)
+            if remaining <= 0:
+                break
+            try:
+                return await asyncio.wait_for(fn(), timeout=remaining)
+            except ApiError as e:
+                if e.status not in RETRYABLE or attempt == max_tries - 1:
+                    raise
+                delay = e.retry_after or random.uniform(0, min(cap, base * 2**attempt))
+                await asyncio.sleep(min(delay, max(0, remaining - 0.05)))
+        raise TimeoutError("deadline exceeded")
+    Discussion: full jitter avoids thundering herds; respect Retry-After; do
+    not retry non-idempotent tool side effects without idempotency keys;
+    consider a retry budget (e.g. retries <= 10% of requests) to avoid
+    amplifying an outage.
+
+Q18. Design and code a streaming endpoint that forwards tokens to the client
+     and cancels the upstream generation when the client disconnects.
+E:
+    from fastapi import FastAPI, Request
+    from fastapi.responses import StreamingResponse
+
+    app = FastAPI()
+
+    @app.post("/chat")
+    async def chat(req: Request):
+        body = await req.json()
+        async def gen():
+            stream = llm.stream(body["messages"])        # async iterator
+            try:
+                async for tok in stream:
+                    if await req.is_disconnected():
+                        break
+                    yield f"data: {json.dumps({'t': tok})}\n\n"
+                yield "data: [DONE]\n\n"
+            finally:
+                await stream.aclose()                   # frees GPU slot upstream
+        return StreamingResponse(gen(), media_type="text/event-stream")
+    Discussion: cancellation saves GPU capacity; send heartbeats through
+    proxies; record partial usage for billing.
+
+================================================================================
+10.4 DEBUGGING AND TROUBLESHOOTING SCENARIOS
+================================================================================
+
+Q19. Your LLM service's p99 TTFT doubled after a release but average latency
+     looks fine. How do you debug?
+EX: Structured approach, LLM-specific causes.
+A:  1) Confirm scope: which models, routes, tenants, regions; correlate with
+    the deploy time. 2) Break TTFT into gateway queue time, engine queue
+    time, prefill time. 3) Likely causes: prompt length increased (new
+    system prompt or more retrieved chunks) -> longer prefill; prefix cache
+    hit rate dropped (dynamic content placed before static content, e.g. a
+    timestamp at the top of the prompt); long prompts blocking without
+    chunked prefill; batch traffic now sharing the pool; autoscaler signal
+    lag. 4) Check engine metrics: waiting requests, KV cache usage,
+    preemptions. 5) Mitigate: roll back or move dynamic content to the end
+    of the prompt, enable chunked prefill, separate pools; then fix root
+    cause and add a TTFT regression test to load tests.
+F:  How would you alert on this before users notice?
+
+Q20. A recommendation model's online CTR dropped 8% overnight with no deploy.
+A:  Check in order: data pipeline freshness (late or failed feature jobs ->
+    stale or default features), upstream schema changes (a field renamed ->
+    nulls), event logging bugs (labels or impressions missing), traffic mix
+    change (marketing campaign, new region, bot traffic), candidate source
+    outage (one retrieval source returning empty -> popular fallback), item
+    catalogue changes, and external factors (holiday). Use slice analysis
+    (platform, region, new vs returning users) to localise. Mitigate by
+    rolling back to last good feature snapshot or model, then add
+    freshness alerts and data contracts.
+
+Q21. Users report the RAG assistant answers with outdated policies.
+A:  Trace a failing query: is the new document indexed (ingestion lag,
+    connector failure, parse error)? Is the old version still indexed
+    (deletes/versioning not handled)? Is retrieval ranking old content
+    higher (no recency signal, duplicate content)? Is a response or
+    retrieval cache serving stale data? Fix: document versioning with
+    supersede logic, delete propagation, freshness metadata and recency
+    boosting, cache invalidation on document update events, an index-lag
+    SLO with alerts.
+
+Q22. An agent occasionally performs the same action twice (e.g. two tickets
+     created). Why and how to fix?
+A:  Causes: retry after a timeout where the first call actually succeeded,
+    process crash after tool execution but before state was persisted, or
+    the model re-issuing the call because the tool result was not recorded
+    in context. Fix: idempotency keys derived from (run_id, step_id) passed
+    to the tool API; persist "intent" before calling and "result" after
+    (outbox-like pattern); durable execution engine that records activity
+    results; dedupe on the tool server side.
+
+Q23. GPU utilisation is 35% but the service is hitting latency SLO breaches.
+A:  Low utilisation with high latency suggests the bottleneck is outside the
+    GPU kernel: CPU preprocessing/tokenisation, Python GIL contention, data
+    transfer, small batch sizes due to poor batching configuration,
+    synchronous I/O (feature fetch) inside the request path, or queueing in
+    front of the server due to too few concurrent requests allowed. Profile
+    with traces (time per span) and Nsight/PyTorch profiler; fix with async
+    I/O, moving preprocessing to separate workers, better batching, pinned
+    memory, and right-sizing concurrency limits.
+
+================================================================================
+10.5 PERFORMANCE OPTIMIZATION QUESTIONS
+================================================================================
+
+Q24. You need to cut LLM serving cost by 50% without hurting quality. Plan?
+A:  1) Measure: cost breakdown by route, input vs output tokens, cache hit
+    rate, model mix. 2) Quick wins: prompt caching by putting static content
+    first; trim retrieved context (rerank and send fewer, better chunks);
+    limit output length; batch API for offline jobs. 3) Routing: classifier
+    or cascade sending easy requests to a smaller model, validated against
+    the eval set per route. 4) Self-hosting for high-volume narrow tasks with
+    a fine-tuned/distilled small model, quantised, high utilisation via
+    continuous batching. 5) Guard everything with eval gates and online
+    quality monitoring; report cost per successful task, not just per token.
+
+Q25. How do you reduce p99 latency of a ranking service with a 100 ms budget?
+A:  Profile per stage. Typical fixes: parallelise feature fetches and
+    candidate sources with timeouts; batch feature store multi-gets; cache
+    item features and embeddings in process; reduce candidates before heavy
+    ranking (cheaper first-stage ranker); compile/quantise the model;
+    use CPU-optimised GBDT for small models; hedged requests for slow
+    shards; precompute for heavy users; return a partial result if a
+    non-critical source times out.
+
+Q26. When would you NOT quantise a model?
+A:  When the task is sensitive to small accuracy changes (math, code,
+    multilingual, long reasoning) and evals show degradation; when the
+    bottleneck is not memory/bandwidth (e.g. tiny model, CPU-bound
+    pipeline); when hardware lacks efficient kernels for the format (no
+    speed-up); or for regulated decisions requiring validated models where
+    re-validation cost is high.
+
+================================================================================
+10.6 SYSTEM DESIGN AND ARCHITECTURE QUESTIONS
+================================================================================
+
+Q27. Design a ChatGPT-like conversational assistant for 50M users.
+EX: Clarify, estimate, gateway, inference fleet, state, safety, eval, cost.
+A (outline a strong answer follows):
+  Clarify: consumer chat, text + files, streaming, free and paid tiers,
+    global, TTFT p95 < 1 s for paid tier, safety policies.
+  Estimate: 50M MAU, ~10M DAU, 10 messages/day -> 100M msgs/day, ~1,150 avg
+    QPS, ~3,500 peak. With history, average input ~3k tokens, output ~400.
+    Derive GPU count from measured tokens/s per GPU for each model tier.
+  Architecture: clients -> edge/API gateway (auth, rate limit by tier) ->
+    chat service (stateless) -> conversation store (sharded by user_id,
+    e.g. Cassandra/DynamoDB; recent messages cached in Redis) -> context
+    builder (history truncation/summary, attached file retrieval, user
+    memory) -> safety pre-check -> LLM gateway -> inference clusters
+    (multiple regions, model tiers, continuous batching, prefix caching) ->
+    streaming back via SSE -> output safety filter (streaming-aware) ->
+    async writers for logs, usage metering, and eval sampling.
+  Deep dives: (1) inference capacity and scheduling with priority for paid
+    users and load shedding for free tier; (2) context management and prompt
+    caching (stable system prompt prefix, per-conversation cache affinity);
+    (3) safety layers; (4) conversation storage and privacy deletion.
+  Evaluation: offline eval suites per model release, online A/B on
+    satisfaction proxies (thumbs, regeneration rate, retention), safety
+    metrics.
+  Failure modes: region GPU shortage (spill to other regions), provider/
+    model rollback, abuse spikes (rate limiting, captcha), long-context
+    requests starving others (admission control by estimated KV usage).
+F:  How do you deploy a new model version to all users safely?
+
+Q28. Design a large-scale LLM inference platform used by 100 internal teams.
+A (key points):
+  - Gateway with quotas, routing, cost attribution (Module 10).
+  - Model catalogue; deployments described declaratively (model, GPU type,
+    TP degree, replicas, engine flags); GitOps.
+  - Traffic classes: interactive (strict SLO), batch (throughput), eval.
+  - Scheduler and autoscaler on in-flight tokens / queue depth / KV usage,
+    pre-warmed replicas, weights cached on local NVMe or shared fast
+    storage to cut cold start.
+  - Multi-LoRA serving for fine-tuned variants on shared bases.
+  - Capacity planning, reserved GPUs for baseline, burst to cloud on-demand.
+  - Observability: TTFT, TPOT, goodput per model/team; cost per 1M tokens.
+  - Governance: approved models list, data handling policies, audit logs.
+  Trade-off talking points: shared pools (utilisation) vs dedicated pools
+  (isolation); TP within node vs more replicas; API vs self-hosting per use
+  case.
+
+Q29. Design a YouTube/TikTok-style video recommendation feed.
+A (key points):
+  - Objective: long-term satisfaction, not only clicks; multi-task model
+    predicting watch time, like, share, skip, "not interested".
+  - Candidate generation (~thousands from billions): two-tower ANN, followed
+    creators, trending, co-watch graph, fresh-content pool with exploration.
+  - Ranking: deep multi-task model with user history sequence features,
+    real-time session features via streaming; weighted value score.
+  - Re-ranking: diversity, creator fairness, freshness, policy filters,
+    de-duplication.
+  - Freshness: streaming features, frequent incremental training.
+  - Cold start: content embeddings from video/audio/text, exploration slots.
+  - Evaluation: offline (AUC per head, nDCG), online A/B with watch time,
+    retention, and guardrails (reports, dislikes).
+  - Latency: ~200 ms budget split across stages; precomputed embeddings.
+  - Feedback loop risks: popularity bias, filter bubble -> exploration and
+    diversity constraints.
+
+Q30. Design a real-time payment fraud detection system.
+A (key points):
+  - Requirement: decision < 100 ms p99, very high availability, cost of
+    false negatives vs false positives defined with business.
+  - Pipeline: transaction -> feature service (streaming aggregates: card
+    velocity, device, merchant risk, graph features) -> rules engine +
+    GBDT/NN model -> decision (approve / step-up auth / decline / review).
+  - Labels are delayed (chargebacks weeks later) -> use early proxy labels,
+    and careful time-based validation.
+  - Class imbalance: weighting, threshold tuning by cost, PR-AUC metric.
+  - Adversarial drift: frequent retraining, monitoring by segment, analyst
+    feedback loop, champion-challenger.
+  - Fail-safe behaviour if model service is down: rules-only fallback.
+  - Explainability for analysts and regulators (reason codes).
+
+Q31. Design an enterprise agent platform that lets teams build agents
+     that use internal tools.
+A (key points):
+  - Building blocks: agent runtime (loop with budgets), tool registry via
+    MCP servers with schemas and owners, identity (agent acts on behalf of
+    a user with scoped OAuth tokens), policy engine (which agent can call
+    which tool with which args), approval service for risky actions,
+    durable execution (state checkpoints, resumable human waits), sandboxed
+    code execution, memory service, tracing and eval service.
+  - Safety: indirect injection defence (tool outputs marked untrusted; high-
+    risk tools require approval; data exfiltration checks on outbound
+    actions), rate and spend limits per agent.
+  - Developer experience: templates, local test harness with recorded tool
+    responses, evaluation datasets per agent, staged rollout.
+  - Metrics: task success, human-intervention rate, cost per task,
+    incidents.
+
+Q32. Design a semantic search system over 1 billion documents.
+A (key points):
+  - Estimate: 1B * 768 dims * 4 B = ~3 TB raw; with PQ (e.g. 64-96 bytes per
+    vector) ~64-96 GB plus IDs and graph/IVF structures -> sharded cluster.
+  - Index: IVF-PQ or DiskANN on SSD, sharded by hash; replicas for QPS.
+  - Hybrid with BM25 (inverted index) and RRF; reranker on top 100.
+  - Query path: encode query (GPU or CPU batch) -> scatter to shards ->
+    merge top-k -> fetch metadata -> rerank -> return.
+  - Ingest: streaming upserts into small fresh segment + periodic merge/
+    rebuild; embedding-model upgrade by building a new index in parallel
+    (blue-green) because old and new embeddings are not comparable.
+  - Evaluation: recall@k vs exact on sample, nDCG with labeled queries.
+
+Q33. Design a code completion assistant (IDE inline suggestions).
+A (key points):
+  - Very tight latency (feels instant only if suggestions arrive within a few
+    hundred ms) -> small, fast model for inline completions, bigger model for
+    chat/edits.
+  - Context: current file around cursor, open tabs, retrieval of related
+    symbols from a repo index; fill-in-the-middle format; context budget.
+  - Client debouncing, cancellation of stale requests on new keystrokes,
+    streaming, client-side caching.
+  - Serving: regional deployments near users, speculative decoding, prefix
+    caching per file.
+  - Metrics: acceptance rate, retained code after N minutes, latency.
+  - Privacy: tenant isolation for enterprise code, no training on customer
+    code without consent, secret detection.
+
+================================================================================
+10.7 PRODUCTION-LEVEL SCENARIO QUESTIONS
+================================================================================
+
+Q34. Your primary LLM provider has a 2-hour outage. What happens in your
+     system, and what should happen?
+A:  Should: circuit breaker opens quickly; gateway fails over to a secondary
+    provider or self-hosted model already validated on the eval set (prompts
+    may need per-model variants); degrade non-critical features (summaries,
+    suggestions) to free capacity; queue async jobs for later; communicate
+    status in UI. Prep work: multi-provider abstraction, eval of fallback
+    models, capacity reservations, regular failover drills.
+
+Q35. Legal says a customer invoked "right to be forgotten". What must your
+     AI system do?
+A:  Delete from primary stores, caches, logs (or verify retention policy),
+    feature stores, vector indexes (delete by document/user ID), conversation
+    memory, eval datasets and labeled training sets. For trained models,
+    document the policy: retrain on schedule without the data, or use
+    approaches like excluding data from future training; keep an auditable
+    deletion record. Design point: maintain lineage from user ID to every
+    derived artifact so deletion is possible.
+
+Q36. You must launch an LLM feature in a regulated domain (banking). What do
+     you add beyond a normal launch?
+A:  Model risk management documentation, validated evaluation with
+    domain experts, explainability/reason codes where decisions affect
+    customers, human-in-the-loop for consequential actions, audit logs of
+    prompts/context/outputs with retention rules, data residency, vendor
+    risk review, bias testing, incident response plan, and a kill switch.
+
+================================================================================
+10.8 TECHNICAL DECISION-MAKING AND TRADE-OFF QUESTIONS
+================================================================================
+
+Q37. RAG vs fine-tuning vs long context - how do you decide?
+A:  | Need                                   | Best fit                 |
+    |----------------------------------------|--------------------------|
+    | Fresh / private facts, citations, ACLs | RAG                      |
+    | Consistent style, format, narrow skill | Fine-tuning (LoRA/SFT)   |
+    | Small corpus, few queries, simplicity  | Long context             |
+    | Lower latency/cost at high volume      | Fine-tune/distil small   |
+    | Multi-hop entity relationships         | GraphRAG / tool queries  |
+    Often combined: fine-tuned small model + RAG. Decide with an eval set
+    comparing quality, latency and cost.
+
+Q38. One big model vs a router with multiple models?
+A:  One model: simpler, consistent behaviour, fewer evals. Router: lower
+    cost and latency for easy requests, but adds a routing error mode,
+    more models to evaluate and maintain, and inconsistent tone. Choose a
+    router when traffic is large and clearly heterogeneous, and when you can
+    measure per-route quality; start with simple rules, then a learned
+    router.
+
+Q39. pgvector vs a dedicated vector database?
+A:  pgvector: transactional consistency with metadata and ACLs, one system
+    to operate, great up to tens of millions of vectors with good indexes.
+    Dedicated DB: better at very large scale, advanced quantisation, high
+    QPS, distributed sharding, hybrid features. Decide by scale, latency
+    targets, team operations skills, and filtering needs.
+
+Q40. Synchronous agent vs asynchronous job design for a long task
+     (e.g. "research report", 5-10 minutes)?
+A:  Use async: submit job -> job ID -> durable workflow -> progress events
+    (SSE/WebSocket/webhook) -> result storage. Benefits: survives client
+    disconnects and deploys, enables retries and human-approval waits,
+    better capacity planning. Sync only for short (< ~30-60 s) interactions.
+
+Q41. Build vs buy for evaluation and observability tools?
+A:  Buy/OSS when the need is standard (tracing, dashboards); build the
+    domain-specific pieces (golden datasets, rubrics, business metrics).
+    Avoid lock-in by emitting OpenTelemetry and storing eval data in your own
+    warehouse.
+
+================================================================================
+10.9 SENIOR DEVELOPER EXPERIENCE-BASED QUESTIONS (BEHAVIORAL + TECHNICAL)
+================================================================================
+Use STAR (Situation, Task, Action, Result) with numbers and a reflection.
+
+Q42. Tell me about an AI/ML system you designed end to end. What would you
+     change now?
+EX: Ownership, trade-offs with numbers, honest reflection.
+Tip: Cover problem framing, metric choice, architecture, a hard bug, the
+     launch result, and one decision you would make differently (e.g. "build
+     the eval set before the pipeline").
+
+Q43. Describe a production incident caused by a model or data issue.
+Tip: Detection (how long it took), mitigation, root cause, what monitoring
+     you added, how you prevented recurrence.
+
+Q44. How did you convince stakeholders to NOT use an LLM (or to use a simpler
+     model)?
+Tip: Show cost/latency/quality data, a baseline experiment, and alignment to
+     business goals.
+
+Q45. How do you mentor engineers new to AI systems?
+Tip: Design review checklists, eval-first culture, pairing on incidents,
+     reading groups on internals, writing design docs.
+
+Q46. Tell me about a time an offline improvement did not translate online.
+Tip: Explain the cause (bias, skew, metric mismatch) and what process you
+     changed.
+
+================================================================================
+10.10 RAPID-FIRE REVISION QUESTIONS (answer in 1-3 lines each)
+================================================================================
+ 1. Why is decode memory-bandwidth bound at small batch sizes?
+ 2. What is TTFT vs TPOT vs goodput?
+ 3. What is MFU and why is it lower than 100%?
+ 4. Why is CPU utilisation a poor autoscaling signal for GPU inference?
+ 5. What does GQA change in the attention layer?
+ 6. What is prefix caching, and how should prompts be ordered to benefit?
+ 7. What is product quantisation?
+ 8. Pre-filter vs post-filter in vector search?
+ 9. What is position bias in recommender training data?
+10. What is CUPED?
+11. What is sample ratio mismatch and why does it invalidate an A/B test?
+12. What is PSI and what threshold is commonly used to flag drift?
+    (Often ~0.1 small shift, ~0.25 significant - a convention, not a law.)
+13. What is calibration and why do ads systems care?
+14. What is the "log and wait" approach for features?
+15. Why use safetensors instead of pickle files for model weights?
+16. What is indirect prompt injection?
+17. What is an idempotency key, and why do agents need them?
+18. Why is temperature 0 not fully deterministic on GPUs?
+19. What is distillation?
+20. What are the risks of a semantic cache?
+21. Why are embeddings from two different models not comparable?
+22. What is gang scheduling?
+23. What is a pipeline bubble?
+24. What is chunked prefill?
+25. Why does LLM-as-judge need calibration against humans?
+
+
+################################################################################
+11. TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+################################################################################
+
+These are practice challenges in the style of senior interviews at large
+technology companies. Time-box each one as indicated.
+
+11.1 Coding challenges (45 minutes each)
+----------------------------------------
+| #  | Challenge                                                  | Skills tested                 |
+|----|------------------------------------------------------------|-------------------------------|
+| C1 | Dynamic batcher: max_batch + max_wait, futures, errors      | asyncio, concurrency          |
+| C2 | Token-bucket limiter on tokens/min, multi-tenant, thread-safe| Algorithms, locking          |
+| C3 | Continuous-batching scheduler simulator: given arrival times,| Scheduling, simulation       |
+|    | prompt and output lengths, KV budget -> compute TTFT/TPOT   |                               |
+| C4 | Paged KV block allocator: allocate, free, fork (copy-on-    | Memory management, ref counts |
+|    | write), report fragmentation                                |                               |
+| C5 | LRU + TTL cache with single-flight (coalesced) loading      | Data structures, concurrency  |
+| C6 | Top-k merge from S shards with filters and pagination      | Heaps, distributed reasoning  |
+| C7 | Streaming JSON validator for partial LLM output            | Parsing, state machines       |
+| C8 | Consistent hashing ring for routing requests to replicas   | Hashing, load balance         |
+|    | with prefix affinity (route by hash of system prompt)      |                               |
+| C9 | Online metric aggregator: streaming p50/p95/p99 latency    | Streaming algorithms          |
+|    | per model (t-digest or reservoir sampling)                 |                               |
+| C10| Retry with backoff, deadline, retry budget, circuit breaker| Reliability patterns          |
+| C11| Chunker: split text into token-bounded chunks with overlap,| Text processing, edge cases   |
+|    | not breaking sentences                                     |                               |
+| C12| Compute recall@k, MRR, nDCG from query logs                | Metrics, correctness          |
+
+Sample solution sketch - C4 Paged KV block allocator
+    class BlockAllocator:
+        def __init__(self, num_blocks: int, block_size: int):
+            self.block_size = block_size
+            self.free = list(range(num_blocks))
+            self.ref = [0] * num_blocks
+            self.tables: dict[int, list[int]] = {}   # seq_id -> block ids
+            self.lengths: dict[int, int] = {}
+
+        def _alloc(self) -> int:
+            if not self.free:
+                raise MemoryError("KV cache full - preempt or queue")
+            b = self.free.pop()
+            self.ref[b] = 1
+            return b
+
+        def append_token(self, seq: int):
+            n = self.lengths.get(seq, 0)
+            table = self.tables.setdefault(seq, [])
+            if n % self.block_size == 0:              # need a new block
+                table.append(self._alloc())
+            elif self.ref[table[-1]] > 1:             # shared -> copy on write
+                self.ref[table[-1]] -= 1
+                table[-1] = self._alloc()             # (copy contents in real impl)
+            self.lengths[seq] = n + 1
+
+        def fork(self, parent: int, child: int):
+            self.tables[child] = list(self.tables[parent])
+            self.lengths[child] = self.lengths[parent]
+            for b in self.tables[child]:
+                self.ref[b] += 1
+
+        def free_seq(self, seq: int):
+            for b in self.tables.pop(seq, []):
+                self.ref[b] -= 1
+                if self.ref[b] == 0:
+                    self.free.append(b)
+            self.lengths.pop(seq, None)
+    Discussion points: preemption policy when full (swap to CPU vs recompute),
+    fragmentation = wasted slots only in last block, prefix sharing via fork.
+
+11.2 System design challenges (45-60 minutes each)
+--------------------------------------------------
+| #  | Design problem                                         | Key deep dives                          |
+|----|--------------------------------------------------------|-----------------------------------------|
+| D1 | ChatGPT-like assistant for 50M users                   | Inference capacity, context, safety     |
+| D2 | Internal LLM inference platform for 100 teams          | Gateway, quotas, autoscaling, LoRA      |
+| D3 | Video / short-form content recommendation feed         | Multi-stage ranking, freshness, bias    |
+| D4 | E-commerce search with semantic + keyword ranking      | Query understanding, LTR, hybrid        |
+| D5 | Real-time fraud detection                              | Streaming features, delayed labels      |
+| D6 | Enterprise knowledge assistant with permissions (RAG)  | ACLs, freshness, citations, eval        |
+| D7 | Enterprise agent platform with tool access             | Identity, policy, durability, safety    |
+| D8 | Ads CTR prediction and serving                         | Calibration, online training, latency   |
+| D9 | Code completion assistant                              | Latency, context selection, privacy     |
+| D10| Content moderation system for images, text and video   | Cascades, human review, scale           |
+| D11| Voice AI agent for a call centre                       | Streaming ASR/TTS, < 1 s turn latency   |
+| D12| Distributed training platform for 1,000+ GPU jobs      | Scheduling, checkpointing, failures     |
+| D13| Document processing pipeline (invoices / claims)       | OCR, extraction, validation, review UI  |
+| D14| Semantic search over 1B documents                      | ANN at scale, sharding, re-indexing     |
+| D15| Evaluation platform for all LLM features in a company  | Datasets, judges, CI gates, online eval |
+
+How you will be judged (self-scoring rubric, 1-4 each)
+| Dimension             | 4 = strong signal                                        |
+|-----------------------|----------------------------------------------------------|
+| Requirements          | Asked about scale, latency, quality, safety, cost        |
+| ML framing            | Clear objective, labels, offline + online metrics        |
+| Estimation            | Numbers used to drive decisions                          |
+| Architecture          | Complete loop: data -> model -> serving -> feedback      |
+| Depth                 | Expert deep dive on 2-3 hard components                  |
+| Trade-offs            | Alternatives compared, choice justified                  |
+| Operations            | Monitoring, drift, rollout, fallback, incidents          |
+| Communication         | Structured, time-managed, diagrams, checks in with panel |
+
+Worked mini-example - D11 Voice AI agent latency budget (target < 1 s)
+| Step                                 | Budget (approx.) |
+|--------------------------------------|------------------|
+| Network in + VAD end-of-speech detect| 150-250 ms       |
+| Streaming ASR final transcript       | 100-200 ms       |
+| LLM TTFT (small/fast model, cached   | 200-350 ms       |
+| system prompt)                       |                  |
+| TTS time-to-first-audio (streaming)  | 100-200 ms       |
+| Network out                          | 50-100 ms        |
+Design choices: streaming at every stage, start TTS on the first sentence,
+interruption (barge-in) cancels generation and TTS, tool calls announced
+with filler speech, regional deployment.
+
+11.3 Mock interview plan (last 4 weeks)
+---------------------------------------
+  Week 1: D1, D3, C1, C3 + 10 rapid-fire questions/day.
+  Week 2: D2, D5, D6, C4, C6 + one behavioral story per day.
+  Week 3: D7, D9, D11, C2, C10 + debug scenarios Q19-Q23 aloud.
+  Week 4: Two full mock loops (1 coding, 2 system design, 1 deep-dive,
+          1 behavioral) with a peer; review recordings against the rubric.
+
+
+################################################################################
+12. FINAL 6-YEAR EXPERIENCED DEVELOPER READINESS CHECKLIST
+################################################################################
+
+Mark each item only when you can explain it aloud AND have built or measured
+it at least once.
+
+Foundations and framing
+[ ] Turn a vague business goal into ML objective, labels and metric hierarchy
+[ ] Argue for a non-ML baseline and decide when ML/LLM is justified
+[ ] Run the 8-step AI system design framework within 45 minutes
+
+Estimation
+[ ] QPS, storage, GPU memory (weights + KV cache) and cost on a whiteboard
+[ ] API vs self-host break-even calculation
+
+Data and features
+[ ] Point-in-time correct training sets; detect leakage
+[ ] Explain and prevent training-serving skew; design a feature store
+[ ] Data validation, versioning and lineage in pipelines
+
+Training
+[ ] Choose DP / FSDP / TP / PP from model size and hardware
+[ ] Checkpointing and fault tolerance for long jobs
+[ ] Decide prompting vs RAG vs fine-tuning (LoRA) with an eval
+
+Serving and LLM inference
+[ ] Dynamic batching tuned to an SLO; GPU autoscaling with correct signals
+[ ] Prefill vs decode, KV cache, PagedAttention, continuous batching
+[ ] Speculative decoding, quantisation trade-offs, prefix caching
+[ ] Benchmarked TTFT / TPOT / goodput on a real engine
+
+Retrieval and ranking
+[ ] HNSW and IVF-PQ internals; recall vs latency vs memory tuning
+[ ] Hybrid search with RRF; filtered and multi-tenant retrieval
+[ ] Multi-stage recommender with cold start, bias and exploration handling
+
+LLM applications and agents
+[ ] LLM gateway: routing, quotas, failover, caching, cost attribution
+[ ] RAG pipelines with ACL enforcement and re-index strategy
+[ ] Agent design: workflow vs agent, tools, memory, durable execution,
+    sandboxing, approvals, budgets
+
+Evaluation
+[ ] Golden datasets, LLM-as-judge with human calibration, CI quality gates
+[ ] A/B test design: power, MDE, SRM, guardrails, interleaving
+
+Operations
+[ ] CI/CD/CT pipeline with registry, shadow + canary + rollback
+[ ] Monitoring across system, data and quality layers; drift by slice
+[ ] End-to-end tracing of LLM/agent requests and replay
+[ ] Runbooks and a written postmortem for an AI incident
+
+Reliability, security and cost
+[ ] Fallback chains and graceful degradation for every AI path
+[ ] Threat model with prompt injection (direct + indirect), excessive agency,
+    data leakage, supply chain; layered guardrails
+[ ] Privacy: PII redaction, retention, deletion across derived artifacts
+[ ] Cost levers with measured impact; cost per successful task
+
+Software engineering quality
+[ ] Provider-agnostic interfaces (SOLID, adapter, strategy, decorator)
+[ ] Layered test strategy that handles non-determinism
+
+Portfolio and interview readiness
+[ ] Completed Labs 1-12 (or at least 3, 4, 7, 8, 9) with written reports
+[ ] Completed the "Atlas" enterprise project with a design document
+[ ] 5 STAR stories: design, incident, trade-off, influence, mentoring
+[ ] Solved coding challenges C1-C12 within time
+[ ] Delivered D1-D15 at least once; scored >= 3 on every rubric dimension
+    in two mock interviews
+
+If every box is ticked, you are ready for senior AI systems roles and the
+ML/AI system design rounds at top technology companies.
+
+================================================================================
+                              END OF SYLLABUS
+================================================================================

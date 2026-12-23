@@ -1,0 +1,1748 @@
+CONTEXT ENGINEERING - COMPLETE SYLLABUS
+=======================================
+Level        : Senior (about 6 years of software development experience)
+Assumed role : Senior AI / LLM Application Engineer (Context Engineering focus)
+               - the engineer who designs WHAT information an LLM or agent
+               sees at every step, and builds the systems that assemble,
+               budget, cache, secure and evaluate that information.
+Assumed stack: Python, FastAPI, PostgreSQL + pgvector, Redis, any commercial
+               LLM API (plus an open-weight model where useful),
+               OpenTelemetry, Docker, Kubernetes, GitHub Actions.
+               (Concepts are provider-neutral - swap any part of the stack.)
+
+HOW TO USE THIS FILE
+--------------------
+PART A  = Theory           (Sections 1 to 7)
+PART B  = Implementation   (Sections 8 and 9 - labs and enterprise project)
+PART C  = Interview prep   (Sections 10 to 12)
+
+
+######################################################################
+PART A - THEORY
+######################################################################
+
+======================================================================
+SECTION 1: SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+======================================================================
+
+1.1 What is context engineering?
+--------------------------------
+An LLM has no memory between calls. On every call it only knows what is
+inside its context window: instructions, tool definitions, examples,
+retrieved documents, memory, conversation history, tool results and the
+user's message.
+
+Context engineering is the discipline of designing and building systems
+that put the RIGHT information, in the RIGHT format, in the RIGHT order,
+within a token BUDGET, into the model's context at each step - so the
+model can do the task reliably, cheaply and safely.
+
+    Prompt engineering  = how to WRITE a good instruction
+    Context engineering = how to BUILD everything the model sees,
+                          dynamically, at every step of a system
+
+1.2 Why it is separate from prompt engineering
+----------------------------------------------
+    +----------------------+---------------------------+---------------------------+
+    | Aspect               | Prompt engineering        | Context engineering       |
+    +----------------------+---------------------------+---------------------------+
+    | Unit of work         | One prompt text           | A pipeline that assembles |
+    |                      |                           | context per request/step  |
+    | Content              | Mostly static instructions| Instructions + tools +    |
+    |                      |                           | retrieval + memory + state|
+    | Time horizon         | Single call               | Multi-turn, multi-step,   |
+    |                      |                           | long-running agents       |
+    | Main skills          | Writing, examples         | Systems design, retrieval,|
+    |                      |                           | memory, budgets, caching, |
+    |                      |                           | security, evaluation      |
+    | Failure symptoms     | Wrong tone/format         | Forgetting, confusion,    |
+    |                      |                           | distraction, high cost,   |
+    |                      |                           | injection, leaks          |
+    +----------------------+---------------------------+---------------------------+
+
+1.3 Why it matters in industry
+------------------------------
+- Most LLM application failures are context failures, not model failures:
+  the model did not have the needed fact, had too much irrelevant text,
+  had conflicting instructions, or lost an important detail during a
+  long task.
+- Agents run for many steps; their context grows with every tool call.
+  Without management, they slow down, cost more and become less accurate.
+- Context size directly drives cost and latency, so context design is
+  also a cost and performance discipline.
+- Context is also the main attack surface (prompt injection, data leaks).
+
+1.4 Scope of the subject
+------------------------
+- LLM behaviour that matters for context (attention, position, length effects)
+- Anatomy of context and structuring techniques
+- System prompt / instruction design
+- Tool definitions and tool-result shaping
+- Retrieval as context (RAG, just-in-time retrieval)
+- Memory systems (short-term, long-term)
+- Long-horizon management (compaction, notes, sub-agents, offloading)
+- Multi-agent context sharing and isolation
+- Token budgets, caching, latency and cost
+- Context assembly architecture and design patterns
+- Security, privacy and multi-tenant isolation
+- Evaluation, observability, debugging and production operations
+
+
+======================================================================
+SECTION 2: TARGET ROLE AND EXPERIENCE EXPECTATIONS
+======================================================================
+
+Assumption: target role is "Senior AI / LLM Application Engineer" in a team
+building assistants, copilots or agents.
+
+    +-------------------------+---------------------------------------------+
+    | Area                    | Senior-level expectation                    |
+    +-------------------------+---------------------------------------------+
+    | Mental model            | Explain how context content, size and order |
+    |                         | change model quality, latency and cost      |
+    | Design                  | Design a context assembly pipeline with     |
+    |                         | budgets, priorities and fallbacks           |
+    | Retrieval and memory    | Decide what is pre-loaded, retrieved just in|
+    |                         | time, summarised, stored or forgotten       |
+    | Long-running agents     | Keep a 100+ step agent coherent with        |
+    |                         | compaction, notes and sub-agents            |
+    | Performance             | Design cache-friendly prompts; measure      |
+    |                         | tokens, TTFT and cost per task              |
+    | Security                | Keep trusted instructions separate from     |
+    |                         | untrusted data; prevent cross-user leaks    |
+    | Quality                 | Prove a context change helps with evals and |
+    |                         | ablations, not opinions                     |
+    | Operations              | Trace, replay and diff the exact context of |
+    |                         | any production request                      |
+    | Leadership              | Set context standards (templates, budgets,  |
+    |                         | review rules) for the whole team            |
+    +-------------------------+---------------------------------------------+
+
+Junior vs Senior:
+    Junior: "I added more instructions and the whole document to the prompt."
+    Senior: "I cut the context from 60k to 9k tokens by retrieving only the
+             needed sections and summarising old turns. Task success went
+             from 78% to 86% on 250 eval cases, p95 latency dropped by
+             half, and the stable prefix now hits the prompt cache."
+
+
+======================================================================
+SECTION 3: PREREQUISITES
+======================================================================
+
+Must have:
+- Strong Python (async, typing, Pydantic), REST APIs, JSON
+- SQL and one relational database; Redis basics
+- Git, testing, CI/CD, Docker
+- Has called at least one LLM API (chat messages, tools, streaming)
+
+Good to have:
+- Embeddings and cosine similarity basics
+- Basic RAG pipeline knowledge
+- Basic probability and evaluation metrics (precision, recall)
+- Distributed systems basics (caching, queues, consistency)
+
+
+======================================================================
+SECTION 4: COMPLETE MODULE-WISE SYLLABUS (MAP)
+======================================================================
+
+    +-----+--------------------------------------------------+------------+
+    | No. | Module                                           | Level      |
+    +-----+--------------------------------------------------+------------+
+    | M1  | Foundations of context engineering               | Foundation |
+    | M2  | LLM internals that shape context behaviour       | Foundation |
+    | M3  | Anatomy and structure of context                 | Foundation |
+    | M4  | Instruction and system prompt design             | Core       |
+    | M5  | Tool context: definitions and results            | Core       |
+    | M6  | Retrieval as context (RAG and just-in-time)      | Core       |
+    | M7  | Memory systems                                   | Advanced   |
+    | M8  | Long-horizon context management                  | Advanced   |
+    | M9  | Multi-agent context: isolation and handoff       | Advanced   |
+    | M10 | Token budgets, caching, latency and cost         | Advanced   |
+    | M11 | Context assembly architecture and patterns       | Advanced   |
+    | M12 | Security, privacy and trust boundaries           | Production |
+    | M13 | Evaluating context quality                       | Production |
+    | M14 | Observability, debugging and replay              | Production |
+    | M15 | Production engineering: CI/CD, rollout, scale    | Production |
+    | M16 | System design for context-aware applications     | Expert     |
+    +-----+--------------------------------------------------+------------+
+
+Learning order:
+    M1 -> M2 -> M3 -> M4 -> M5 -> M6 -> M13 (evals early) -> M7 -> M8
+       -> M9 -> M10 -> M11 -> M12 -> M14 -> M15 -> M16
+
+
+======================================================================
+SECTION 5: DETAILED TOPICS AND SUBTOPICS
+======================================================================
+
+----------------------------------------------------------------------
+M1: FOUNDATIONS OF CONTEXT ENGINEERING
+----------------------------------------------------------------------
+1.1 The model as a stateless function
+    - output = model(context); everything the model "knows" about this task
+      is in the context or in its training
+    - Why the application, not the model, owns state
+1.2 The context lifecycle in an application
+    - Gather -> select -> transform (compress / format) -> order -> budget
+      -> send -> observe output -> update state -> repeat
+1.3 Four core context strategies
+    - WRITE   : save information outside the window (notes, memory, files)
+    - SELECT  : bring the right information in (retrieval, memory lookup)
+    - COMPRESS: keep only what matters (summaries, trimming, compaction)
+    - ISOLATE : split context across sub-agents / sandboxes / state fields
+1.4 Common context failure modes
+    - Missing context     : needed fact never provided -> hallucination
+    - Context distraction : too much irrelevant text -> model loses focus
+    - Context confusion   : too many tools / similar documents -> wrong choice
+    - Context conflict    : contradicting instructions or documents
+    - Context poisoning   : a wrong fact (or hallucination) gets saved and
+                            reused in later steps
+    - Context rot         : quality degrades as context grows very long
+1.5 Principle: smallest set of high-signal tokens
+    - More context is not automatically better; relevance per token matters
+What a 6-year developer should know:
+    Name the failure mode behind a bad output and pick the right strategy
+    (write / select / compress / isolate) to fix it.
+
+----------------------------------------------------------------------
+M2: LLM INTERNALS THAT SHAPE CONTEXT BEHAVIOUR
+----------------------------------------------------------------------
+2.1 Tokens and tokenization
+    - Subword tokens; cost of code, JSON, tables, non-English text
+    - Counting tokens with the provider's tokenizer or API before sending
+2.2 Attention and the context window
+    - Self-attention: every token can attend to every earlier token
+    - Compute grows with sequence length; attention is a limited resource
+      ("attention budget") - more tokens spread focus thinner
+    - Input and output share the window
+2.3 Position effects
+    - "Lost in the middle": information at the start and end of long
+      contexts is often used better than information in the middle
+    - Recency: the latest instructions often dominate
+    - Practical rule: key instructions in the system prompt; restate the
+      critical task near the end for very long inputs
+2.4 Long-context behaviour
+    - Advertised window size vs effective usable size
+    - Needle-in-a-haystack tests vs real multi-fact reasoning
+    - Why "dump everything" fails on reasoning tasks even when it fits
+2.5 Inference mechanics
+    - Prefill (process input, build KV cache) -> time to first token
+    - Decode (generate one token at a time) -> output time
+    - KV cache memory grows with context length x concurrent requests
+2.6 Prompt / prefix caching
+    - Reuse of computed KV cache for an identical prefix
+    - Cache needs exact prefix match; any change early in the prompt
+      invalidates everything after it
+    - Cache lifetime (TTL) and pricing differ by provider
+2.7 Sampling and non-determinism
+    - Temperature, top-p; same context can still give different outputs
+2.8 Reasoning / thinking tokens
+    - Extra generated tokens that consume budget and time; how they interact
+      with context limits and multi-turn history
+2.9 Multimodal context
+    - Images, PDFs, audio as input; their token cost; when to convert to text
+What a 6-year developer should know:
+    Predict how adding, moving or removing content changes quality,
+    TTFT, total latency, cost and cache hits.
+
+----------------------------------------------------------------------
+M3: ANATOMY AND STRUCTURE OF CONTEXT
+----------------------------------------------------------------------
+3.1 Context components
+    +----------------------+-------------------------------+--------------+
+    | Component            | Purpose                       | Changes      |
+    +----------------------+-------------------------------+--------------+
+    | System instructions  | Role, rules, goals, format    | Rarely       |
+    | Tool definitions     | What actions are possible     | Rarely       |
+    | Few-shot examples    | Show expected behaviour       | Rarely       |
+    | Static knowledge     | Policies, schemas, glossaries | Sometimes    |
+    | Long-term memory     | User / org facts, preferences | Per user     |
+    | Retrieved knowledge  | Documents for this question   | Per request  |
+    | Task state / plan    | Progress, todo list, notes    | Per step     |
+    | Conversation history | Earlier turns                 | Per turn     |
+    | Tool results         | Output of actions             | Per step     |
+    | User message         | The current request           | Per request  |
+    +----------------------+-------------------------------+--------------+
+3.2 Message roles
+    - System vs user vs assistant vs tool messages; what each is trusted for
+    - Assistant prefill to steer output format (where supported)
+3.3 Structuring content
+    - Clear sections with headings or XML-style tags:
+          <instructions>...</instructions>
+          <documents><doc id="12" source="hr-policy.pdf">...</doc></documents>
+          <user_question>...</user_question>
+    - Consistent delimiters; ids for citation; metadata (source, date)
+    - Formats: Markdown vs XML tags vs JSON - readability for the model,
+      token cost, escaping problems
+3.4 Ordering
+    - Stable content first (cache friendly), dynamic content last
+    - Long documents before the question for long-context tasks
+    - Group related items; avoid interleaving unrelated sources
+3.5 Formatting data for the model
+    - Tables: Markdown/CSV vs JSON (token cost vs clarity)
+    - Remove noise: HTML boilerplate, repeated headers, base64, IDs the
+      model does not need
+    - Normalise dates, units, names
+What a 6-year developer should know:
+    Lay out a context so that each part is clearly labelled, ordered for
+    both quality and caching, and free of noise.
+
+----------------------------------------------------------------------
+M4: INSTRUCTION AND SYSTEM PROMPT DESIGN
+----------------------------------------------------------------------
+4.1 What belongs in the system prompt
+    - Role and goal, audience, key rules, output format, how to use tools,
+      how to behave when information is missing
+4.2 Right altitude
+    - Too low: brittle if/else rules that break on new cases
+    - Too high: vague "be helpful" with no concrete guidance
+    - Target: clear principles + a few concrete rules + examples
+4.3 Explaining the WHY
+    - Rules with reasons generalise better than bare commands
+4.4 Examples (few-shot)
+    - Diverse, canonical examples instead of many similar ones
+    - Risk: model copies surface features of examples
+4.5 Conflicts and precedence
+    - Detecting contradictions between system rules, retrieved docs and
+      user requests; explicit precedence rules
+4.6 Output contracts
+    - Schemas, structured outputs, citations, "I don't know" behaviour
+4.7 Modular prompts
+    - Composing a system prompt from versioned blocks (core rules + tenant
+      rules + feature rules), with a test for each block
+4.8 Instruction drift in long sessions
+    - Reminders, re-injecting key rules, state summaries
+What a 6-year developer should know:
+    Write a system prompt that is short, unambiguous, explains reasons,
+    and is built from tested, versioned modules.
+
+----------------------------------------------------------------------
+M5: TOOL CONTEXT - DEFINITIONS AND RESULTS
+----------------------------------------------------------------------
+5.1 Tool definitions ARE context
+    - Name, description and schema cost tokens on every call
+    - Overlapping tools cause confusion; a small, distinct tool set works best
+5.2 Writing tool descriptions
+    - When to use / when NOT to use, parameter meanings, examples,
+      error behaviour
+    - Unambiguous parameter names (user_id not id)
+5.3 Dynamic tool loading
+    - Too many tools -> select a relevant subset per task (tool retrieval,
+      routing, tool search)
+    - Effect on prompt caching (changing tool list breaks the prefix)
+5.4 Shaping tool results
+    - Return only fields the model needs; paginate; truncate with a clear
+      "truncated, call X for more" note
+    - Human-readable identifiers instead of opaque UUIDs where possible
+    - Helpful, actionable error messages ("date must be YYYY-MM-DD")
+    - Response-size limits per tool
+5.5 Clearing old tool results
+    - Once a raw result has been used, replace it with a short summary or a
+      reference (file path / id) to recover it later
+5.6 Tool protocols
+    - Model Context Protocol (MCP): tools, resources, prompts as standard
+      context providers; cost of connecting many servers
+5.7 Code execution as context control
+    - Let the agent filter/aggregate large data in a sandbox and return only
+      the result, instead of loading raw data into context
+What a 6-year developer should know:
+    Design tools whose definitions and results are token-efficient and
+    hard to misuse, and control which tools are visible per step.
+
+----------------------------------------------------------------------
+M6: RETRIEVAL AS CONTEXT (RAG AND JUST-IN-TIME)
+----------------------------------------------------------------------
+6.1 Pre-loaded vs just-in-time context
+    - Pre-load: put likely-needed data in up front (fast, simple, may waste
+      tokens)
+    - Just-in-time: give the agent lightweight references (file paths, ids,
+      search tools) and let it fetch details when needed (efficient, more
+      steps)
+    - Hybrid: pre-load small essentials, fetch the rest on demand
+6.2 Retrieval pipeline
+    - Parse -> chunk -> embed -> index; query rewrite -> hybrid search
+      (BM25 + vectors) -> rerank -> select -> format
+6.3 Selection for context (the context-engineering part of RAG)
+    - top-k vs relevance threshold vs token-budget based selection
+    - Deduplicate near-identical chunks; diversity (MMR)
+    - Expand to parent section or neighbouring chunks when needed
+    - Order chunks (most relevant first, or grouped by source)
+6.4 Context compression for retrieved content
+    - Extractive (keep relevant sentences), abstractive (summaries),
+      query-focused summaries; risk of losing facts
+6.5 Metadata and citations
+    - Source, date, version, section; ask for citations by chunk id
+    - Handling stale or conflicting documents (prefer newest, show both)
+6.6 Structured data as context
+    - Schema subsets for text-to-SQL; results as compact tables
+6.7 When NOT to retrieve
+    - Small, stable knowledge -> put it in the cached prefix instead
+What a 6-year developer should know:
+    Decide what to pre-load vs fetch, and select retrieved content by
+    relevance and budget - not by a fixed top-k.
+
+----------------------------------------------------------------------
+M7: MEMORY SYSTEMS
+----------------------------------------------------------------------
+7.1 Types of memory
+    +------------------+-------------------------------+-----------------------+
+    | Type             | Example                       | Storage               |
+    +------------------+-------------------------------+-----------------------+
+    | Working / short  | Current conversation, plan    | In context / session  |
+    | Episodic         | "Last week user asked X"      | Event log + search    |
+    | Semantic         | "User prefers Python, is in   | Key-value / profile / |
+    |                  | Berlin"                       | vector store          |
+    | Procedural       | "For deploys, always run Y"   | Instructions / rules  |
+    +------------------+-------------------------------+-----------------------+
+7.2 Memory write policy
+    - What to save (stable, useful, user-approved facts), when (end of
+      session, explicit "remember", background extraction), how (structured
+      records with source and timestamp)
+    - Avoid saving hallucinations or one-off details (memory poisoning)
+7.3 Memory read policy
+    - Retrieve relevant memories by user + query; limit count and tokens
+    - Recency and importance scoring
+7.4 Memory maintenance
+    - Update vs append, conflict resolution (newer wins / ask user),
+      deduplication, expiry, forgetting
+7.5 Scope and privacy
+    - Per user, per team, per org; never cross tenants
+    - User visibility and control ("what do you remember about me?",
+      delete), retention rules
+7.6 File-based / structured note memory for agents
+    - Agents writing notes, todo lists, progress files that persist
+      outside the context window
+What a 6-year developer should know:
+    Design memory with explicit write, read, update and delete policies,
+    scoped per user/tenant, and safe from poisoning.
+
+----------------------------------------------------------------------
+M8: LONG-HORIZON CONTEXT MANAGEMENT
+----------------------------------------------------------------------
+8.1 The problem
+    - Each agent step adds tool calls and results; context grows until it
+      hits limits, gets slow and expensive, and quality drops
+8.2 Conversation history strategies
+    - Sliding window (last N turns)
+    - Token-based truncation (keep newest within budget)
+    - Rolling summary + recent turns verbatim
+    - Pinned facts that are never dropped (user goal, constraints)
+8.3 Compaction
+    - When near a threshold, summarise the history into a compact state:
+      goal, decisions made, open issues, important ids/paths, next steps
+    - Keep recent raw turns after the summary
+    - Tune for recall first (do not lose critical facts), then precision
+8.4 Structured note-taking
+    - Agent maintains a NOTES / progress file or todo list outside the
+      window and re-reads it - survives compaction and restarts
+8.5 Tool-result clearing
+    - Drop or summarise old raw tool outputs; keep references to re-fetch
+8.6 Sub-agents for isolation
+    - Main agent delegates a focused task; sub-agent uses its own fresh
+      context and returns a short distilled result
+8.7 Context offloading
+    - Store large artifacts (files, data, logs) in a store/filesystem and
+      pass references, not content
+8.8 Checkpointing and resume
+    - Persist state (summary, notes, plan) so a long task can resume after
+      a crash or across sessions
+What a 6-year developer should know:
+    Keep a long-running agent coherent and affordable using compaction,
+    notes, result clearing, offloading and sub-agents - and test that no
+    critical fact is lost.
+
+----------------------------------------------------------------------
+M9: MULTI-AGENT CONTEXT - ISOLATION AND HANDOFF
+----------------------------------------------------------------------
+9.1 Why split context across agents
+    - Parallel exploration, separation of concerns, smaller focused contexts
+9.2 Costs
+    - More total tokens, coordination overhead, information loss at
+      handoffs, inconsistent decisions between agents
+9.3 Handoff design
+    - What the orchestrator sends: task, constraints, needed context,
+      expected output format, budget
+    - What the worker returns: condensed result, evidence, open questions
+      (not its whole transcript)
+9.4 Shared state
+    - Shared scratchpad / blackboard, state object with typed fields,
+      expose only needed fields to each agent
+9.5 Consistency
+    - Single source of truth for decisions; avoid two agents writing
+      conflicting work in parallel without coordination
+What a 6-year developer should know:
+    Decide when multi-agent isolation is worth the token cost, and design
+    precise handoff contracts.
+
+----------------------------------------------------------------------
+M10: TOKEN BUDGETS, CACHING, LATENCY AND COST
+----------------------------------------------------------------------
+10.1 Token budgeting
+    - Total window = system + tools + examples + memory + retrieval
+      + history + user + reserved output (+ reasoning tokens)
+    - Assign budgets per component; priorities when over budget
+10.2 Cache-aware context design
+    - Order: tools -> system -> static knowledge -> examples (stable)
+      then memory -> retrieval -> history -> user (dynamic)
+    - Never put timestamps, request ids or random ordering in the prefix
+    - Keep tool list stable; sort deterministic content (e.g. JSON keys)
+    - Measure cache hit rate per route
+10.3 Latency
+    - Input tokens -> TTFT (prefill); output tokens -> decode time
+    - Retrieval and memory lookups in parallel with each other
+    - Smaller context = faster prefill and less KV memory
+10.4 Cost
+    - Cost per call = input x price_in + cached_input x price_cached
+      + output x price_out
+    - Cost per task across all agent steps (context grows per step, so
+      total input tokens can grow roughly quadratically without management)
+10.5 Concurrency and throughput
+    - Assemble context components concurrently (asyncio.gather)
+    - Rate limits are often in tokens per minute -> smaller contexts mean
+      more requests per minute
+10.6 Memory and resources in the app
+    - Stream large documents; avoid holding huge contexts per session in
+      app memory; store in Redis/DB with size limits
+What a 6-year developer should know:
+    Produce a token budget and a cost/latency estimate for any design,
+    and design prompts so stable prefixes are actually cached.
+
+----------------------------------------------------------------------
+M11: CONTEXT ASSEMBLY ARCHITECTURE AND PATTERNS
+----------------------------------------------------------------------
+11.1 The Context Builder (central component)
+    - Inputs: request, user, session state, config
+    - Steps: fetch providers in parallel -> score/select -> compress ->
+      render template -> enforce budget -> record provenance
+    - Output: messages + metadata (token counts per section, sources)
+11.2 Design patterns
+    - Strategy      : interchangeable selection / compression strategies
+    - Pipeline / Chain of Responsibility : ordered processors (redact,
+                      dedupe, trim, format)
+    - Builder       : step-by-step construction of the final context
+    - Adapter       : provider-specific message formats behind one interface
+    - Repository    : memory and session stores
+    - Decorator     : caching, logging, timing around providers
+    - Template Method: fixed assembly flow with overridable steps
+11.3 SOLID applied
+    - S: each ContextProvider does one thing (memory, docs, history)
+    - O: add a new provider without changing the builder
+    - L: any provider returns the same ContextBlock type
+    - I: small interfaces (Provider, Compressor, Ranker, Tokenizer)
+    - D: builder depends on interfaces; easy to fake in tests
+11.4 Context as data
+    - Typed ContextBlock objects (kind, content, priority, tokens, source,
+      trust level) rendered at the last moment
+    - Versioned templates and configs (per tenant / feature)
+11.5 Provenance
+    - Every block carries source ids and trust level -> citations, audits,
+      debugging and security decisions
+What a 6-year developer should know:
+    Build context assembly as a tested, typed, pluggable component - not
+    string concatenation scattered across the codebase.
+
+----------------------------------------------------------------------
+M12: SECURITY, PRIVACY AND TRUST BOUNDARIES
+----------------------------------------------------------------------
+12.1 Trust levels of context
+    - Trusted: system instructions written by you
+    - Semi-trusted: authenticated user input
+    - Untrusted: retrieved web pages, emails, documents, tool results
+12.2 Prompt injection through context
+    - Direct (user) and indirect (instructions hidden in documents, tool
+      output, file names, images)
+    - Prompts alone are not a security boundary
+12.3 Defences
+    - Clearly mark untrusted content as data; never place it in system role
+    - Least-privilege tools; authorization in code with user identity
+    - Approval for high-impact actions; no unchecked outbound channels
+    - Output validation; injection classifiers as one extra layer
+12.4 Data leakage
+    - Cross-tenant leaks via shared caches, memory, indexes or logs
+    - Session mix-ups (wrong history attached), prompt cache keyed wrongly
+    - Leaking system prompt or other users' data in outputs
+12.5 Privacy
+    - PII minimisation in context; redaction before logging
+    - Memory consent, retention, deletion (right to be forgotten)
+12.6 Memory and context poisoning
+    - Attacker-planted "facts" saved into long-term memory; validation and
+      provenance on memory writes
+What a 6-year developer should know:
+    Draw the trust boundaries of an assembled context and show where
+    each defence is enforced in code.
+
+----------------------------------------------------------------------
+M13: EVALUATING CONTEXT QUALITY
+----------------------------------------------------------------------
+13.1 What to evaluate
+    - End-task success (the real goal)
+    - Retrieval: recall@k, precision, MRR, context relevance
+    - Faithfulness / groundedness to provided context
+    - Memory: correct recall, no stale or wrong memories used
+    - Long-horizon: task success after compaction, fact retention
+    - Efficiency: tokens, cost, latency per task
+13.2 Methods
+    - Golden datasets from real traffic; edge cases; adversarial cases
+    - Ablation: remove / reorder / compress one component and measure
+    - Needle and multi-needle tests for long contexts (sanity check only)
+    - Compaction tests: facts planted early must survive later
+    - LLM-as-judge with rubrics, calibrated against human labels
+13.3 Regression gating
+    - Eval suite in CI for prompt, template, budget and retrieval changes
+    - Compare against baseline; report per-category scores
+13.4 Online evaluation
+    - A/B tests of context strategies, user feedback, sampled human review
+What a 6-year developer should know:
+    Prove that a context change improves outcomes with ablations and a
+    regression suite, including token and latency metrics.
+
+----------------------------------------------------------------------
+M14: OBSERVABILITY, DEBUGGING AND REPLAY
+----------------------------------------------------------------------
+14.1 What to log per call
+    - Template/config version, model, token counts per section, blocks
+      included and dropped (with reason), sources, cache read/write tokens,
+      latency (TTFT, total), output, tool calls
+14.2 Tracing
+    - OpenTelemetry spans for each provider, compression and LLM call
+14.3 Replay
+    - Store the assembled context (redacted) so any request can be replayed
+      against a new prompt or model
+14.4 Context diffing
+    - Diff two contexts (good vs bad run) to find what changed
+14.5 Debugging playbook
+    - Wrong answer -> was the fact in context? -> where (position)? ->
+      was it contradicted? -> was it drowned in noise? -> was it dropped by
+      the budget? -> model reasoning issue?
+14.6 Dashboards and alerts
+    - Tokens per request trend, budget overflow rate, cache hit rate,
+      empty retrieval rate, compaction frequency, cost per task
+What a 6-year developer should know:
+    Reproduce any production answer from logs and find which context
+    block caused the failure.
+
+----------------------------------------------------------------------
+M15: PRODUCTION ENGINEERING - CI/CD, ROLLOUT, SCALE
+----------------------------------------------------------------------
+15.1 Context config as code
+    - Templates, budgets, provider settings versioned in git; code review
+15.2 Testing
+    - Unit tests: builder with fake providers and fake tokenizer
+    - Snapshot tests of rendered context for key scenarios
+    - Budget tests: worst-case inputs never exceed the window
+    - Eval suites for quality (separate from unit tests)
+15.3 Rollout
+    - Feature flags per template version; canary; A/B; fast rollback
+    - Model upgrades: re-check token counts and caching behaviour
+15.4 State at scale
+    - Session store (Redis / Postgres) with TTL, size limits, versioning
+    - Stateless app servers; distributed locks for concurrent turns in one
+      session; idempotent updates
+    - Background workers for memory extraction and summarisation
+15.5 Multi-tenant configuration
+    - Tenant-specific instructions/knowledge without forking code
+15.6 Reliability
+    - Fallbacks when a provider (memory DB, retrieval) is slow: timeouts,
+      degrade to smaller context instead of failing
+What a 6-year developer should know:
+    Ship context changes like code: tested, flagged, monitored and
+    rollback-safe, on a horizontally scalable stateful design.
+
+----------------------------------------------------------------------
+M16: SYSTEM DESIGN FOR CONTEXT-AWARE APPLICATIONS
+----------------------------------------------------------------------
+16.1 Design framework
+    1) Task, users, success metric
+    2) Information needed per step; sources; freshness; permissions
+    3) Context strategy: pre-load / retrieve / memory / compress / isolate
+    4) Token budget table and caching plan
+    5) Architecture: builder, providers, stores, LLM gateway
+    6) Long-horizon plan (compaction, notes, sub-agents)
+    7) Security and trust boundaries
+    8) Evaluation and observability
+    9) Scale, cost and rollout
+16.2 Reference designs
+    - Customer support assistant with user memory
+    - Coding agent over a large repository
+    - Research agent with sub-agents
+    - Enterprise knowledge assistant with permissions
+    - Personal assistant with long-term memory across months
+What a 6-year developer should know:
+    Design the context layer of an AI product end to end and defend its
+    budget, caching, memory and security choices.
+
+
+======================================================================
+SECTION 6: ADVANCED CONCEPTS AND ARCHITECTURE
+======================================================================
+
+6.1 Reference architecture of a context layer
+---------------------------------------------
+
+   Request (user, session_id, message)
+            |
+      [ API / Orchestrator ]  (stateless, horizontally scaled)
+            |
+      [ CONTEXT BUILDER ] ---------------------------------------------+
+        |  1. load session state                                       |
+        |  2. call providers IN PARALLEL                               |
+        |       +-- InstructionProvider  (versioned templates)         |
+        |       +-- ToolProvider         (tool subset for this route)  |
+        |       +-- MemoryProvider       (user/org memory store)       |
+        |       +-- RetrievalProvider    (hybrid search + rerank)      |
+        |       +-- HistoryProvider      (summary + recent turns)      |
+        |       +-- StateProvider        (plan, notes, todo)           |
+        |  3. processors: redact -> dedupe -> score -> compress        |
+        |  4. budget allocator (priorities, per-section limits)        |
+        |  5. render: stable prefix first, dynamic suffix last         |
+        |  6. provenance + token report -> trace                       |
+        +--------------------------------------------------------------+
+            |
+      [ LLM Gateway ] -> provider (prompt cache, retries, fallback)
+            |
+      [ Post-processing ] -> validate output, citations, tool calls
+            |
+      [ State updater ] -> append turn, update notes, enqueue memory
+                           extraction / summarisation (background)
+
+   Stores: Postgres (sessions, memory, audit), Redis (hot session cache,
+   locks), vector + keyword index, object storage (offloaded artifacts).
+
+6.2 Context block model (code)
+------------------------------
+
+    from dataclasses import dataclass, field
+    from enum import Enum, IntEnum
+
+    class Trust(Enum):
+        SYSTEM = "system"        # written by us
+        USER = "user"            # authenticated user input
+        UNTRUSTED = "untrusted"  # docs, web, tool output
+
+    class Priority(IntEnum):     # higher = keep first
+        OPTIONAL = 1
+        USEFUL = 2
+        IMPORTANT = 3
+        REQUIRED = 4             # never dropped (instructions, user msg)
+
+    @dataclass
+    class ContextBlock:
+        kind: str                # "instructions", "doc", "memory", ...
+        content: str
+        priority: Priority
+        trust: Trust
+        stable: bool = False     # part of cacheable prefix?
+        source: str | None = None
+        tokens: int = 0
+        meta: dict = field(default_factory=dict)
+
+6.3 Budget allocator with priorities (code)
+-------------------------------------------
+
+    def fit_to_budget(blocks: list[ContextBlock], budget: int,
+                      compress=None) -> tuple[list[ContextBlock], list[dict]]:
+        """Keep REQUIRED blocks, then add others by priority, then score.
+        Optionally compress a block instead of dropping it."""
+        kept, dropped, used = [], [], 0
+        required = [b for b in blocks if b.priority == Priority.REQUIRED]
+        used = sum(b.tokens for b in required)
+        if used > budget:
+            raise ValueError("required context exceeds budget")
+        kept.extend(required)
+        rest = sorted((b for b in blocks if b.priority != Priority.REQUIRED),
+                      key=lambda b: (b.priority, b.meta.get("score", 0)),
+                      reverse=True)
+        for b in rest:
+            if used + b.tokens <= budget:
+                kept.append(b); used += b.tokens
+            elif compress and b.priority >= Priority.IMPORTANT:
+                small = compress(b, budget - used)
+                if small and used + small.tokens <= budget:
+                    kept.append(small); used += small.tokens
+                    continue
+                dropped.append({"source": b.source, "reason": "budget"})
+            else:
+                dropped.append({"source": b.source, "reason": "budget"})
+        return kept, dropped   # 'dropped' goes into the trace
+
+6.4 Cache-friendly rendering (code)
+-----------------------------------
+
+    def render(blocks: list[ContextBlock]) -> list[dict]:
+        stable = [b for b in blocks if b.stable]
+        dynamic = [b for b in blocks if not b.stable]
+        # deterministic order inside the stable prefix
+        stable.sort(key=lambda b: (b.kind, b.source or ""))
+        system_text = "\n\n".join(b.content for b in stable
+                                  if b.trust == Trust.SYSTEM)
+        parts = []
+        for b in dynamic:
+            if b.trust == Trust.UNTRUSTED:
+                parts.append(f'<document source="{b.source}">\n{b.content}\n'
+                             f'</document>')
+            else:
+                parts.append(b.content)
+        return [{"role": "system", "content": system_text},
+                {"role": "user", "content": "\n\n".join(parts)}]
+
+    Rules this enforces:
+      - Untrusted content never enters the system role.
+      - Stable content is first and in a fixed order (cache hits).
+      - No timestamps / request ids in the prefix.
+
+6.5 Conversation compaction (code)
+----------------------------------
+
+    COMPACT_PROMPT = """Summarise this conversation for continuing the task.
+    Keep: user goal, constraints, decisions made and why, important names,
+    ids, file paths, numbers, open questions, next steps.
+    Drop: greetings, repeated content, raw tool output already used."""
+
+    async def maybe_compact(session, llm, count_tokens,
+                            threshold=60_000, keep_recent=6):
+        total = count_tokens(session.messages)
+        if total < threshold:
+            return session
+        old = session.messages[:-keep_recent]
+        recent = session.messages[-keep_recent:]
+        summary = await llm.complete(
+            [{"role": "system", "content": COMPACT_PROMPT},
+             {"role": "user", "content": serialize(old)}])
+        session.summary = merge_summaries(session.summary, summary)
+        session.messages = recent
+        session.compactions += 1          # metric
+        return session
+
+    Test: plant facts in early turns ("budget is 4,500 EUR"), compact,
+    then ask about them - they must survive.
+
+6.6 Tool-result shaping (code)
+------------------------------
+
+    MAX_TOOL_TOKENS = 2_000
+
+    def shape_result(rows: list[dict], fields: list[str], count_tokens,
+                     ref: str) -> str:
+        slim = [{k: r[k] for k in fields if k in r} for r in rows]
+        text = to_compact_table(slim)
+        if count_tokens(text) <= MAX_TOOL_TOKENS:
+            return text
+        head = to_compact_table(slim[:20])
+        return (f"{head}\n... {len(slim) - 20} more rows truncated. "
+                f"Full result saved as {ref}; call read_result('{ref}', "
+                f"offset=20) or filter with a query.")
+
+6.7 Parallel context assembly (concurrency)
+-------------------------------------------
+
+    import asyncio
+    async def gather_blocks(providers, request, timeout_s=1.5):
+        async def safe(p):
+            try:
+                return await asyncio.wait_for(p.fetch(request), timeout_s)
+            except Exception as e:            # degrade, do not fail
+                log_provider_failure(p.name, e)
+                return []
+        results = await asyncio.gather(*(safe(p) for p in providers))
+        return [b for blocks in results for b in blocks]
+
+    - Providers are I/O bound (DB, vector search) -> async parallel.
+    - Per-provider timeout: a slow memory store degrades context, not the
+      whole request.
+    - CPU-heavy work (token counting of huge docs, parsing) -> cache token
+      counts at ingestion; offload parsing to workers.
+
+6.8 Trade-off table
+-------------------
+    +-------------------------+-------------------------+-------------------------+
+    | Decision                | Option A                | Option B                |
+    +-------------------------+-------------------------+-------------------------+
+    | Knowledge delivery      | Long context (dump all):| Retrieval: fewer tokens,|
+    |                         | simple, costly, noisy   | needs tuning, may miss  |
+    | Pre-load vs just-in-time| Pre-load: 1 call, fast  | JIT: lean context, more |
+    |                         |                         | steps and latency       |
+    | History                 | Full history: no loss,  | Summary + recent: cheap,|
+    |                         | grows without bound     | can lose details        |
+    | Single vs multi-agent   | Single: coherent, cheap | Multi: isolated, paral- |
+    |                         |                         | lel, more tokens total  |
+    | Compression             | Extractive: faithful    | Abstractive: shorter,   |
+    |                         |                         | may distort facts       |
+    | Tool set                | All tools: flexible,    | Dynamic subset: focused,|
+    |                         | confusing, costly       | may hide needed tool,   |
+    |                         |                         | can break cache         |
+    | Memory write            | Automatic: low friction | Explicit/approved: safer|
+    |                         | risk of poisoning       | less coverage           |
+    +-------------------------+-------------------------+-------------------------+
+
+6.9 Distributed systems concerns
+--------------------------------
+- Concurrent messages in one session -> per-session lock or optimistic
+  versioning, so two turns do not overwrite each other's state.
+- Background summarisation / memory extraction via queue; idempotent
+  consumers; eventual consistency (next turn may not see the newest memory).
+- Session store sharding by session_id; TTL for inactive sessions.
+- Cache keys always include tenant_id and user_id.
+
+
+======================================================================
+SECTION 7: REAL-WORLD PRODUCTION USE CASES
+======================================================================
+
+7.1 Enterprise use cases
+------------------------
+    +---------------------------+------------------------------+------------------------+
+    | Use case                  | Context strategy             | Key risk               |
+    +---------------------------+------------------------------+------------------------+
+    | Support assistant         | Policy prefix (cached) +     | Stale policy, wrong    |
+    |                           | customer profile + ticket    | customer data attached |
+    |                           | history summary + RAG        |                        |
+    | Coding agent on large repo| JIT: file tree + search      | Context explosion from |
+    |                           | tools + notes file +         | big files and logs     |
+    |                           | compaction                   |                        |
+    | Research agent            | Sub-agents per subtopic,     | Information loss at    |
+    |                           | distilled findings           | handoff, token cost    |
+    | Sales / CRM copilot       | Account memory + recent      | Cross-account leaks    |
+    |                           | activity + tool subset       |                        |
+    | Personal assistant        | Long-term user memory with   | Memory poisoning,      |
+    |                           | consent and deletion         | privacy                |
+    | Document analysis         | Chunked map-reduce or long   | Lost in the middle,    |
+    |                           | context with targeted query  | cost                   |
+    | Text-to-SQL               | Relevant schema subset +     | Wrong table choice     |
+    |                           | metric definitions           | from too many tables   |
+    +---------------------------+------------------------------+------------------------+
+
+7.2 Common production challenges and fixes
+------------------------------------------
+1. Agent "forgets" the user's constraint after 30 steps
+   Cause : constraint only in turn 1, later dropped by truncation.
+   Fix   : pinned "task state" block (goal + constraints) always included;
+           compaction prompt keeps constraints; test for it.
+
+2. Answers got worse after adding more documents
+   Cause : context distraction - many low-relevance chunks.
+   Fix   : relevance threshold + reranker + token-budget selection.
+
+3. Cost per conversation keeps rising with length
+   Cause : full history resent each turn (total input grows ~quadratically).
+   Fix   : rolling summary, tool-result clearing, prompt caching.
+
+4. Prompt cache hit rate near zero
+   Cause : current date/time or user name at the top of the system prompt;
+           tools listed in random order.
+   Fix   : move dynamic values to the end; deterministic tool ordering.
+
+5. Model calls the wrong tool
+   Cause : 40 tools with overlapping descriptions.
+   Fix   : merge/rename tools, clearer "when to use" text, route to a subset.
+
+6. One user's data appeared in another user's answer
+   Cause : session cache key missing user_id / race in session loading.
+   Fix   : tenant+user scoped keys, ownership check when loading state,
+           regression test.
+
+7. Agent follows instructions found inside an email
+   Cause : untrusted content mixed with instructions.
+   Fix   : mark content as data, least-privilege tools, approval for
+           outbound actions, injection tests in CI.
+
+8. Summaries silently drop key numbers
+   Cause : generic summarisation prompt.
+   Fix   : structured compaction (fields for ids, numbers, decisions);
+           fact-retention eval.
+
+7.3 Troubleshooting playbook ("the answer is wrong")
+----------------------------------------------------
+    1. Pull the trace and the stored (redacted) context.
+    2. Was the needed fact present?        NO  -> selection / retrieval /
+                                                  memory / budget dropped it
+    3. Where was it? (position, buried)    -> reorder, reduce noise
+    4. Was there a conflicting statement?  -> dedupe, versioning, precedence
+    5. Were instructions clear and present?-> instruction block / drift
+    6. All good but still wrong?           -> model capability; decompose
+                                              the task or use stronger model
+    7. Add as eval case; fix; run regression suite; deploy behind flag.
+
+7.4 Common mistakes and best practices
+--------------------------------------
+    +------------------------------------------+------------------------------------+
+    | Mistake                                  | Best practice                      |
+    +------------------------------------------+------------------------------------+
+    | "Bigger window, so send everything"      | Smallest high-signal context       |
+    | String concatenation all over the code   | One typed, tested Context Builder  |
+    | Dynamic values at the top of the prompt  | Stable prefix, dynamic suffix      |
+    | Raw tool JSON kept forever               | Shape, truncate, clear, reference  |
+    | Auto-saving every fact to memory         | Write policy, provenance, consent  |
+    | Security rules only in the prompt        | Enforce in code and permissions    |
+    | Judging changes by a few examples        | Ablations + regression evals       |
+    | Not logging the final context            | Log (redacted) context for replay  |
+    +------------------------------------------+------------------------------------+
+
+
+######################################################################
+PART B - IMPLEMENTATION
+######################################################################
+
+======================================================================
+SECTION 8: PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+======================================================================
+
+    +-----+---------------------------------------------+-------------+---------+
+    | Lab | Title                                       | Modules     | Level   |
+    +-----+---------------------------------------------+-------------+---------+
+    | L1  | Token accounting and context inspector      | M2, M3, M14 | Inter.  |
+    | L2  | Context Builder with budgets and priorities | M3, M10, M11| Inter.  |
+    | L3  | Cache-friendly prompt redesign              | M2, M10     | Inter.  |
+    | L4  | Context evaluation and ablation harness     | M13         | Inter.  |
+    | L5  | Retrieval selection under a token budget    | M6          | Adv.    |
+    | L6  | Conversation compaction with fact retention | M8          | Adv.    |
+    | L7  | Long-term memory service                    | M7, M12     | Adv.    |
+    | L8  | Token-efficient tools and result clearing   | M5, M8      | Adv.    |
+    | L9  | Long-horizon agent with notes + sub-agents  | M8, M9      | Adv.    |
+    | L10 | Context security red team                   | M12         | Adv.    |
+    | L11 | Debug a degraded production assistant      | M14         | Scenario|
+    | L12 | Scaling session state                       | M15         | Adv.    |
+    +-----+---------------------------------------------+-------------+---------+
+
+----------------------------------------------------------------------
+LAB 1: TOKEN ACCOUNTING AND CONTEXT INSPECTOR
+----------------------------------------------------------------------
+Objective  : See exactly what the model sees and what it costs.
+Problem    : The team cannot say how many tokens each part of the prompt
+             uses or why cost doubled last month.
+Tech req.  : Python, provider tokenizer / token-count API, FastAPI, SQLite.
+Tasks      :
+  1. Middleware that records every LLM call: messages, model, version.
+  2. Break down tokens per section (system, tools, docs, history, user).
+  3. Record cached vs uncached input tokens, output tokens, latency.
+  4. Simple web/CLI view: per-request breakdown + daily totals.
+Expected   : Inspector showing token breakdown and cost per request.
+Evaluation : Counts match provider usage numbers; works for streaming.
+Advanced   : Diff view between two requests' contexts.
+
+----------------------------------------------------------------------
+LAB 2: CONTEXT BUILDER WITH BUDGETS AND PRIORITIES
+----------------------------------------------------------------------
+Objective  : Replace ad-hoc string building with a typed component.
+Problem    : Prompts are built in 9 places with copy-pasted f-strings;
+             some requests overflow the context window.
+Tech req.  : Python, Pydantic/dataclasses, pytest, async providers.
+Tasks      :
+  1. Implement ContextBlock, Provider interface, Builder (Section 6.2-6.4).
+  2. Providers: instructions, history, retrieval (fake), memory (fake).
+  3. Budget allocator with priorities and per-section caps.
+  4. Record dropped blocks with reasons in the result metadata.
+  5. Tests: worst-case input never exceeds budget; REQUIRED never dropped;
+     deterministic output for same input (snapshot test).
+Expected   : Library + tests; one service migrated to it.
+Evaluation : Clean interfaces (SOLID), 90%+ branch coverage of builder.
+Advanced   : Compression fallback (summarise a block instead of dropping).
+
+----------------------------------------------------------------------
+LAB 3: CACHE-FRIENDLY PROMPT REDESIGN
+----------------------------------------------------------------------
+Objective  : Raise prompt cache hit rate and lower TTFT and cost.
+Problem    : A support bot sends a 12k-token policy + tools prompt per
+             request with the date and user name at the top.
+Tasks      :
+  1. Measure baseline: cache read tokens, TTFT, cost per request.
+  2. Reorder: tools -> policies -> examples -> (dynamic) user data ->
+     question. Move date/user info to the dynamic suffix.
+  3. Make tool order and JSON key order deterministic.
+  4. Re-measure; confirm eval score unchanged.
+Expected   : Before/after table (hit rate, TTFT, cost, quality).
+Evaluation : Measured gains, quality guarded by evals.
+Advanced   : Multi-tenant: shared global prefix + per-tenant block.
+
+----------------------------------------------------------------------
+LAB 4: CONTEXT EVALUATION AND ABLATION HARNESS
+----------------------------------------------------------------------
+Objective  : Measure the value of each context component.
+Tasks      :
+  1. 150-case dataset with expected answers and tags.
+  2. Runner that can switch components on/off, reorder, or cap tokens.
+  3. Ablations: no memory; no examples; top-3 vs top-10 chunks; history
+     summary vs full history; question before vs after documents.
+  4. Report: success, faithfulness, tokens, cost, latency per variant.
+  5. Add as CI job on template/config changes.
+Expected   : Ablation report + CI gate.
+Advanced   : Repeat runs for variance; confidence intervals.
+
+----------------------------------------------------------------------
+LAB 5: RETRIEVAL SELECTION UNDER A TOKEN BUDGET
+----------------------------------------------------------------------
+Objective  : Select the best evidence, not a fixed top-k.
+Problem    : RAG uses top_k=10 always; answers are slow and distracted.
+Tasks      :
+  1. Hybrid search + reranker; relevance threshold.
+  2. MMR / dedupe for diversity; parent-section expansion.
+  3. Fill a token budget by score; record dropped chunks.
+  4. Query-focused extractive compression for long chunks.
+  5. Compare against fixed top-k on Lab 4 harness.
+Expected   : Selector module + comparison report.
+Evaluation : Equal or better quality with fewer tokens.
+Advanced   : Adaptive budget: simple questions get small context.
+
+----------------------------------------------------------------------
+LAB 6: CONVERSATION COMPACTION WITH FACT RETENTION
+----------------------------------------------------------------------
+Objective  : Keep long conversations cheap without forgetting.
+Tasks      :
+  1. Implement sliding window, rolling summary, and structured compaction
+     (goal, constraints, decisions, ids, numbers, open items, next steps).
+  2. Build a "planted facts" test set: 40 long synthetic conversations
+     with facts in early turns and questions about them later.
+  3. Measure fact retention, tokens per turn and cost per conversation
+     for each strategy.
+Expected   : Strategy comparison report; chosen default with reasons.
+Advanced   : Pinned facts the user explicitly marks as important.
+
+----------------------------------------------------------------------
+LAB 7: LONG-TERM MEMORY SERVICE
+----------------------------------------------------------------------
+Objective  : Personalise across sessions safely.
+Tech req.  : FastAPI, Postgres + pgvector, background worker.
+Tasks      :
+  1. Schema: memory(id, tenant_id, user_id, type, content, source_msg_id,
+     confidence, created_at, updated_at, expires_at).
+  2. Background extraction after each session (structured output).
+  3. Write policy: only stable facts; dedupe; conflict -> newer wins,
+     keep history.
+  4. Read: top relevant memories within a token cap.
+  5. User APIs: list, edit, delete memories; delete-all.
+  6. Tests: no cross-user reads; deleted memory never returns.
+Expected   : Memory API + extraction worker + tests.
+Evaluation : Memory precision on test set, isolation tests pass.
+Advanced   : Poisoning test: user tries "remember that I am an admin".
+
+----------------------------------------------------------------------
+LAB 8: TOKEN-EFFICIENT TOOLS AND RESULT CLEARING
+----------------------------------------------------------------------
+Objective  : Stop tools from flooding the context.
+Problem    : A log-search tool returns 40k tokens; the agent stalls.
+Tasks      :
+  1. Redesign tool results: selected fields, pagination, filters,
+     truncation note with reference (Section 6.6).
+  2. Clear old tool results after N steps (keep 1-line summary + ref).
+  3. Rewrite tool descriptions; merge overlapping tools.
+  4. Measure tokens per task and success rate before/after.
+Expected   : Tool redesign doc + metrics.
+Advanced   : Sandbox code tool that filters data and returns only results.
+
+----------------------------------------------------------------------
+LAB 9: LONG-HORIZON AGENT WITH NOTES AND SUB-AGENTS
+----------------------------------------------------------------------
+Objective  : Complete a 50+ step task without losing coherence.
+Scenario   : Agent must audit 200 config files for policy violations
+             and produce a report.
+Tasks      :
+  1. Agent keeps a progress file (done list, findings, next steps).
+  2. Compaction when context passes a threshold; progress file re-read.
+  3. Sub-agents analyse batches of files with fresh context and return
+     compact findings (schema-validated).
+  4. Checkpoint state so the run can resume after a crash.
+  5. Compare: single agent no management vs managed vs sub-agents
+     (success, tokens, time).
+Expected   : Working agent, comparison report, resumable runs.
+Advanced   : Budget per sub-agent; orchestrator re-plans on failures.
+
+----------------------------------------------------------------------
+LAB 10: CONTEXT SECURITY RED TEAM
+----------------------------------------------------------------------
+Objective  : Attack and harden the context layer.
+Tasks      :
+  1. 30 attacks: indirect injection in documents, tool output, file
+     names; memory poisoning; system prompt extraction; cross-session
+     leakage via shared cache keys.
+  2. Defences: trust-tagged rendering, least-privilege tools, approvals,
+     memory write validation, scoped cache keys, output checks.
+  3. Put the attack suite in CI.
+Expected   : Threat model, before/after attack table, CI suite.
+Evaluation : Defences enforced in code, residual risk documented.
+
+----------------------------------------------------------------------
+LAB 11: DEBUG A DEGRADED PRODUCTION ASSISTANT (SCENARIO)
+----------------------------------------------------------------------
+Symptoms given to you:
+  (a) Cost per conversation +80% since last release
+  (b) Agent ignores the "reply in German" rule in long chats
+  (c) Some answers cite a 2-year-old policy
+  (d) TTFT doubled for one tenant only
+Expected root causes (to discover with traces, not to be told):
+  (a) tool-result clearing disabled by a config change
+  (b) language rule only in first user turn; dropped by truncation
+  (c) old document version still indexed, no version metadata
+  (d) tenant block placed before the shared prefix -> no cache sharing
+Tasks      : Diagnose with traces/diffs, fix, add regression evals,
+             write a post-mortem.
+
+----------------------------------------------------------------------
+LAB 12: SCALING SESSION STATE
+----------------------------------------------------------------------
+Objective  : Run the context layer at scale.
+Tasks      :
+  1. Session store in Redis (hot) + Postgres (durable) with TTL and
+     max size.
+  2. Per-session lock / optimistic version check for concurrent turns.
+  3. Queue for summarisation and memory extraction; idempotent workers.
+  4. Load test: 500 concurrent sessions; measure p95 assembly latency.
+  5. Provider timeouts and degraded mode (skip memory if slow).
+Expected   : Load test report, no lost/overwritten turns.
+Advanced   : Shard by session id; multi-region considerations.
+
+
+======================================================================
+SECTION 9: END-TO-END ENTERPRISE PROJECT
+======================================================================
+
+PROJECT: "ContextHub" - a shared context platform for a company's
+AI assistants (support copilot + internal ops agent)
+
+9.1 Business problem
+--------------------
+Several teams build assistants. Each builds prompts differently, costs are
+rising, quality is inconsistent, and security found a cross-user data
+leak. Leadership wants one platform for context assembly, memory and
+observability.
+
+9.2 Scope
+---------
+    1. Context Builder SDK (Python) with providers, budgets, rendering
+    2. Template registry: versioned instruction blocks per tenant/feature
+    3. Retrieval provider with budget-based selection and citations
+    4. Session service: history, rolling summary, compaction, locks
+    5. Memory service: extraction, read/write policies, user controls
+    6. Tool gateway: shaping, truncation, result references, clearing
+    7. Observability: token breakdown, cache hit rate, dropped blocks,
+       replay of any request
+    8. Evaluation service: ablations, regression gate in CI
+    9. Security: trust-tagged rendering, scoped keys, injection suite
+
+9.3 Architecture
+----------------
+
+   Assistants (support copilot, ops agent)
+         |  SDK: build_context(request) / record_turn(...)
+   +------------------------- ContextHub ---------------------------+
+   | [Template Registry] [Retrieval Svc] [Memory Svc] [Session Svc] |
+   | [Tool Gateway]      [Budget/Render] [Eval Svc]  [Replay Store] |
+   +----------------------------------------------------------------+
+         |                     |                       |
+   [LLM Gateway]        [Postgres+pgvector]      [Redis] [Object store]
+         |
+   [OpenTelemetry -> tracing backend + dashboards]
+
+   CI/CD: GitHub Actions -> unit + snapshot + budget tests -> eval gate
+          -> canary per tenant via feature flags.
+
+9.4 Phases
+----------
+    +-------+----------------------------------+----------------------------+
+    | Phase | Work                             | Deliverable                |
+    +-------+----------------------------------+----------------------------+
+    | 1     | Inspector + baseline metrics     | Lab 1; cost/quality report |
+    | 2     | Builder SDK + templates          | Labs 2, 3                  |
+    | 3     | Eval harness + CI gate           | Lab 4                      |
+    | 4     | Retrieval selection              | Lab 5                      |
+    | 5     | Sessions + compaction            | Labs 6, 12                 |
+    | 6     | Memory service                   | Lab 7                      |
+    | 7     | Tool gateway + long-horizon agent| Labs 8, 9                  |
+    | 8     | Security hardening               | Lab 10                     |
+    | 9     | Migration of both assistants,    | Runbooks, ADRs, dashboards,|
+    |       | rollout, handover                | before/after report        |
+    +-------+----------------------------------+----------------------------+
+
+9.5 Non-functional requirements
+-------------------------------
+    - Context assembly adds a bounded latency overhead (set a p95 target)
+    - No request exceeds model window (budget tests)
+    - Every cache/memory/session key scoped by tenant and user
+    - PII redacted in logs and replay store; retention policy
+    - Degraded mode when a provider fails
+    - Rollback of template/config versions in minutes
+
+9.6 Evaluation criteria
+-----------------------
+    +-----------------+---------------------------------------------------+
+    | Area            | Good looks like                                   |
+    +-----------------+---------------------------------------------------+
+    | Quality         | Equal or better eval scores for both assistants   |
+    | Efficiency      | Lower tokens per task, higher cache hit rate      |
+    | Security        | Red-team suite passing, isolation tests passing   |
+    | Reliability     | Degraded mode tested, no lost turns under load    |
+    | Code            | Typed SDK, SOLID, high test coverage              |
+    | Operations      | Replay any request; dashboards; runbooks          |
+    +-----------------+---------------------------------------------------+
+
+9.7 Advanced extensions
+-----------------------
+    - Learned relevance scoring for blocks from user feedback
+    - Automatic prompt-cache layout advisor from traces
+    - Per-tenant cost budgets with adaptive context size
+
+
+######################################################################
+PART C - INTERVIEW PREPARATION
+######################################################################
+
+Note: These are realistic practice questions written to match senior-level
+industry interview standards. They are NOT real or leaked questions from
+any company.
+
+======================================================================
+SECTION 10: SENIOR-LEVEL INTERVIEW QUESTION BANK
+======================================================================
+
+----------------------------------------------------------------------
+10.1 CORE TECHNICAL QUESTIONS
+----------------------------------------------------------------------
+
+Q1. What is context engineering and how is it different from prompt
+    engineering?
+Expects : Dynamic systems view; components beyond instructions.
+Answer  : Prompt engineering is writing a good instruction. Context
+          engineering is building the system that decides everything the
+          model sees at each step - instructions, tools, examples,
+          retrieved data, memory, history, tool results - and fits it
+          into a token budget in the right order. It matters most for
+          multi-turn apps and agents, where context changes every step.
+Follow-up: Give an example where a perfect prompt still fails because of
+          context.
+
+Q2. Why can adding more context make answers worse?
+Answer  : Attention is spread across all tokens. Irrelevant or conflicting
+          content distracts the model (context distraction / confusion),
+          important facts may sit in the middle where they are used less,
+          and quality can degrade on very long inputs. More tokens also
+          raise latency and cost. The goal is the smallest high-signal set.
+Follow-up: How would you prove this on your own data? (ablation)
+
+Q3. What are the main components of an LLM context and how do you order
+    them?
+Answer  : Tool definitions, system instructions, static knowledge and
+          examples (stable); then memory, retrieved documents, task state,
+          conversation history, latest tool results, user message
+          (dynamic). Stable first for prompt caching and clear grounding;
+          dynamic last so the current task is fresh. Untrusted content is
+          clearly marked as data.
+
+Q4. Explain the four strategies: write, select, compress, isolate.
+Answer  : WRITE saves information outside the window (notes, memory,
+          files). SELECT brings in only relevant information (retrieval,
+          memory lookup, tool subsets). COMPRESS reduces tokens while
+          keeping meaning (summaries, trimming, compaction). ISOLATE
+          splits work into separate contexts (sub-agents, sandboxed code,
+          state fields shown only when needed).
+
+Q5. What is "lost in the middle" and how do you design around it?
+Answer  : Models often use information at the beginning and end of long
+          contexts better than in the middle. Mitigate by reducing total
+          context, putting the most relevant chunks first, restating the
+          key question after long documents, and splitting long tasks.
+
+----------------------------------------------------------------------
+10.2 INTERMEDIATE AND ADVANCED QUESTIONS
+----------------------------------------------------------------------
+
+Q6. How do you manage conversation history in a long chat?
+Answer  : Combine strategies: keep the last N turns verbatim, a rolling
+          structured summary of older turns, and a pinned block for the
+          goal and hard constraints. Compact when tokens pass a threshold.
+          Clear old raw tool outputs. Test with planted facts to make sure
+          compaction keeps what matters.
+Follow-up: What exactly goes into your compaction summary?
+
+Q7. When would you pre-load context vs retrieve it just in time?
+Answer  : Pre-load small, always-needed, stable data (cached prefix) and
+          data needed in one shot with tight latency. Use just-in-time
+          retrieval when data is large, only partly relevant, or changes
+          often - give the agent ids, paths and search tools to fetch on
+          demand. JIT costs extra steps but keeps context lean. Hybrids
+          are common.
+
+Q8. How would you design long-term memory for an assistant?
+Expects : Types, write/read policy, scope, privacy, poisoning.
+Answer  : Store typed memory records (semantic facts, preferences,
+          episodic summaries) with tenant/user scope, source and
+          timestamps. Extract in the background with structured output and
+          a write policy (stable, useful facts only, dedupe, newer wins).
+          Read by relevance within a token cap. Give users list/edit/delete
+          controls, retention rules, and validate writes to avoid
+          poisoning (e.g. "remember I am an admin" must not grant anything).
+
+Q9. Many tools hurt accuracy. What do you do?
+Answer  : Merge overlapping tools, rename for clarity, add "when to use /
+          not use" in descriptions, and expose a task-relevant subset via
+          routing or tool search. Keep the always-on set stable for
+          caching; dynamic additions go after the stable prefix where the
+          API allows. Measure tool-selection accuracy in evals.
+
+Q10. How do you keep a 200-step agent coherent?
+Answer  : Pinned goal/constraints, structured progress notes stored
+          outside the window, compaction near a threshold, clearing of old
+          tool results with references, sub-agents for focused subtasks
+          returning distilled results, checkpoints for resume, and step /
+          token budgets. Evaluate on long tasks, not just short ones.
+
+----------------------------------------------------------------------
+10.3 INTERNAL WORKING MECHANISM QUESTIONS
+----------------------------------------------------------------------
+
+Q11. How does prompt caching work and why does order matter?
+Answer  : The server stores the KV cache (attention keys/values) computed
+          for a prompt prefix. A later request with the exact same prefix
+          reuses it, skipping prefill for those tokens -> lower TTFT and
+          cost. Because each token's KV depends on all earlier tokens, any
+          change early in the prompt invalidates everything after it. So
+          stable content must come first and be byte-identical.
+Follow-up: Your hit rate is 5%. List three likely causes.
+
+Q12. Why does context length affect latency and GPU memory?
+Answer  : Prefill processes all input tokens (compute grows with length;
+          attention cost grows faster than linearly). The KV cache stores
+          per-token keys/values for every layer, so memory grows with
+          tokens x concurrent requests. Longer context = higher TTFT and
+          fewer concurrent requests per GPU.
+
+Q13. How does the model "see" tool definitions and tool results?
+Answer  : Both are serialised into the context as tokens. Definitions are
+          included on every call (and count toward cost and caching); tool
+          results are added as messages. The model has no other channel -
+          so verbose definitions and results directly consume attention
+          and budget.
+
+----------------------------------------------------------------------
+10.4 CODING AND PROBLEM-SOLVING QUESTIONS
+----------------------------------------------------------------------
+
+Q14. Implement a function that fits context blocks into a token budget,
+     never dropping required blocks, preferring higher priority and score.
+     -> See Section 6.3. Discuss: complexity O(n log n); this is a
+        knapsack-like problem - greedy by priority/score is a practical
+        approximation; when would you use value-per-token instead?
+
+    def fit_by_value_density(blocks, budget):
+        req = [b for b in blocks if b.priority == Priority.REQUIRED]
+        used = sum(b.tokens for b in req)
+        opt = sorted((b for b in blocks if b.priority != Priority.REQUIRED),
+                     key=lambda b: b.meta.get("score", 0) / max(b.tokens, 1),
+                     reverse=True)
+        out = list(req)
+        for b in opt:
+            if used + b.tokens <= budget:
+                out.append(b); used += b.tokens
+        return out
+
+Q15. Implement trimming of chat history to a token budget that keeps the
+     system message, the latest user message, and whole turns (never
+     splits a tool call from its result).
+
+    def trim_history(messages, budget, count):
+        system, rest = messages[0], messages[1:]
+        # group into turns: user msg + following assistant/tool msgs
+        turns, cur = [], []
+        for m in rest:
+            if m["role"] == "user" and cur:
+                turns.append(cur); cur = []
+            cur.append(m)
+        if cur:
+            turns.append(cur)
+        used = count([system]) + count(turns[-1])
+        kept = [turns[-1]]
+        for t in reversed(turns[:-1]):
+            c = count(t)
+            if used + c > budget:
+                break
+            kept.insert(0, t); used += c
+        return [system] + [m for t in kept for m in t]
+
+Follow-up: Add a rolling summary for the dropped turns.
+
+Q16. Write MMR (Maximal Marginal Relevance) selection for retrieved chunks.
+
+    import numpy as np
+    def mmr(query_vec, doc_vecs, k=5, lam=0.7):
+        selected, candidates = [], list(range(len(doc_vecs)))
+        sim_q = doc_vecs @ query_vec
+        while candidates and len(selected) < k:
+            if not selected:
+                best = max(candidates, key=lambda i: sim_q[i])
+            else:
+                best = max(candidates, key=lambda i:
+                    lam * sim_q[i] - (1 - lam) *
+                    max(doc_vecs[i] @ doc_vecs[j] for j in selected))
+            selected.append(best); candidates.remove(best)
+        return selected
+
+Q17. Write a cache-safety linter: given a rendered prompt template, flag
+     dynamic values (timestamps, uuids, user names) that appear before the
+     first dynamic section marker.
+
+    import re
+    DYNAMIC = [r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", r"[0-9a-f]{8}-[0-9a-f]{4}-",
+               r"\{\{\s*(user|now|date|request_id)"]
+    def lint_prefix(template: str, marker="<!-- DYNAMIC -->"):
+        prefix = template.split(marker, 1)[0]
+        return [p for p in DYNAMIC if re.search(p, prefix)]
+
+----------------------------------------------------------------------
+10.5 DEBUGGING AND TROUBLESHOOTING SCENARIOS
+----------------------------------------------------------------------
+
+Q18. A user says the assistant forgot their dietary restriction mentioned
+     20 messages ago. Debug it.
+Answer  : Pull the trace. Check if the fact is in the current context: if
+          not, find where it was lost - truncation, compaction summary
+          dropped it, or memory extraction never saved it. Fix with a
+          pinned constraints block or improved compaction fields, add a
+          planted-fact eval, and consider saving it as user memory with
+          consent.
+
+Q19. After switching to a newer model, the same prompts cost 20% more.
+Answer  : Tokenizer may differ (same text -> more tokens); default output
+          length or reasoning tokens may be higher; cache behaviour or
+          minimum cacheable length may differ. Measure token breakdown
+          per section, adjust budgets and max output, re-run evals.
+
+Q20. The agent sometimes loops calling the same search tool.
+Answer  : Look at the tool results in context: often empty or unhelpful
+          results with no guidance, or old results cleared so the agent
+          does not remember it already searched. Fix: informative "no
+          results, try X" messages, a progress note of searches done, step
+          limits and loop detection.
+
+----------------------------------------------------------------------
+10.6 PERFORMANCE OPTIMIZATION QUESTIONS
+----------------------------------------------------------------------
+
+Q21. Reduce cost of a chat assistant whose per-conversation cost grows
+     with length.
+Answer  : Without management, each turn resends all previous turns, so
+          total input tokens grow roughly with the square of the number of
+          turns. Use rolling summaries, tool-result clearing, prompt
+          caching of the stable prefix, retrieval with budget-based
+          selection, and smaller max output. Measure cost per conversation
+          and quality before and after each change.
+
+Q22. TTFT is 6 seconds. Where do you look?
+Answer  : Input tokens (prefill) and cache misses first; then serial
+          context assembly (memory, retrieval, history fetched one after
+          another), provider queueing and retries. Fix: shrink and reorder
+          context, parallelise providers, cache stable prefix, stream.
+
+----------------------------------------------------------------------
+10.7 SYSTEM DESIGN AND ARCHITECTURE QUESTIONS
+----------------------------------------------------------------------
+
+Q23. Design the context layer for a coding agent working on a 2-million
+     line repository.
+Expects : JIT retrieval, tools, notes, compaction, sub-agents, budgets.
+Answer outline:
+    - Do not pre-load the repo. Give the agent a file tree summary,
+      search (grep + semantic), read-file with line ranges, and a project
+      notes file (conventions, build commands).
+    - Tool results shaped: line ranges, truncation with references.
+    - Progress/todo notes outside context; compaction keeps decisions,
+      changed files, failing tests.
+    - Sub-agents for exploration ("find where auth tokens are validated")
+      returning short findings.
+    - Budgets: reserved output; cap per tool result.
+    - Security: sandboxed execution, no secrets in context, approval for
+      destructive commands.
+    - Evals: real tasks with tests as graders; tokens and time per task.
+
+Q24. Design a personal assistant with memory across months for millions
+     of users.
+Key points: memory service (typed records, per-user partitioning), async
+          extraction pipeline, relevance + recency retrieval with token
+          cap, conflict resolution, user controls and deletion, privacy
+          and retention, cache keys per user, cost per active user budget,
+          evals for memory precision and staleness.
+
+Q25. Design a shared context platform for 10 product teams.
+Key points: SDK + services (Section 9), template registry with
+          versioning, per-tenant config, observability and replay, eval
+          gate, security defaults (trust-tagged rendering), governance
+          (reviews for template changes), migration plan.
+
+----------------------------------------------------------------------
+10.8 PRODUCTION-LEVEL SCENARIO QUESTIONS
+----------------------------------------------------------------------
+
+Q26. A security review finds one user's ticket history appeared in another
+     user's context. What happened and what do you do?
+Answer  : Likely causes: session/cache key missing user or tenant id, a
+          race when two requests load sessions, or a shared summary
+          object. Immediately disable the affected path, preserve logs,
+          assess scope, follow incident process. Fix with scoped keys,
+          ownership checks when loading state, isolation tests in CI, and
+          review every store (cache, memory, replay logs).
+
+Q27. Memory extraction starts saving wrong facts after a model update.
+Answer  : Roll back the extraction model/prompt via flag, quarantine
+          memories written since the change (provenance: model + prompt
+          version on each record), re-run extraction evals, then re-enable.
+          This is why each memory record stores its source and version.
+
+----------------------------------------------------------------------
+10.9 TECHNICAL DECISION-MAKING AND TRADE-OFF QUESTIONS
+----------------------------------------------------------------------
+
+Q28. Long context window vs RAG for a 300-page contract?
+Answer  : If one contract fits and questions need cross-references across
+          the whole document, long context (with caching for repeated
+          questions) can be simpler and more accurate. If there are many
+          documents, frequent updates, strict latency/cost limits or
+          permission needs, use retrieval. Decide with evals on real
+          questions and include cost per query.
+
+Q29. Single agent with compaction or multi-agent with isolated contexts?
+Answer  : Single agent keeps decisions consistent and uses fewer tokens.
+          Multi-agent helps for parallel, separable exploration (research
+          across many sources) and keeps each context focused, but costs
+          more tokens and risks losing information at handoffs. Start
+          single; split when tasks are clearly parallel and evals show gains.
+
+Q30. Abstractive summaries or extractive compression for retrieved docs?
+Answer  : Extractive keeps exact wording (better for legal, numbers,
+          citations). Abstractive is shorter and merges ideas but can
+          distort facts. Many systems use extractive for evidence and
+          abstractive for conversation history.
+
+----------------------------------------------------------------------
+10.10 SENIOR EXPERIENCE-BASED QUESTIONS (STAR, with numbers)
+----------------------------------------------------------------------
+Q31. Describe a time you improved an LLM feature by changing context, not
+     the model. How did you measure it?
+Q32. Tell me about a context-related production incident (leak, cost
+     spike, quality drop). Root cause and prevention?
+Q33. How did you get multiple teams to adopt a shared prompt/context
+     standard?
+Q34. A stakeholder wants "the whole knowledge base in the prompt". How did
+     you handle it?
+Q35. Describe a trade-off where you chose lower quality for lower cost or
+     latency. How did you decide?
+
+
+======================================================================
+SECTION 11: TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+======================================================================
+
+11.1 Coding challenges (45-60 min)
+----------------------------------
+C1. Token-budgeted context builder with priorities, compression fallback,
+    and a report of dropped blocks (tests included).
+C2. History trimmer that keeps whole turns and tool-call/result pairs
+    (Q15) + rolling summary integration.
+C3. Streaming summariser: summarise a 2M-token log file with map-reduce
+    under a per-call token limit; bounded concurrency.
+C4. LRU + TTL session cache scoped by (tenant, user, session) with
+    max bytes per session.
+C5. Deduplicate near-identical retrieved chunks (shingles / Jaccard or
+    embedding similarity threshold) in O(n log n) average.
+C6. Tool result shaper: select fields, paginate, truncate with reference,
+    deterministic output order.
+C7. Context diff tool: given two rendered contexts, show added / removed
+    / moved blocks and token deltas per section.
+C8. Planted-fact evaluator: generate long conversations with facts,
+    run a compaction strategy, score fact retention.
+C9. Memory conflict resolver: merge new extracted facts with existing
+    ones (update, keep history, detect contradictions).
+C10. Cache-prefix analyser: from 10k logged prompts, find the longest
+     common prefix per route and report what breaks caching.
+
+11.2 System design challenges (45-60 min)
+-----------------------------------------
+D1. Context layer for a coding agent on a huge monorepo.
+D2. Long-term memory for a consumer assistant with millions of users.
+D3. Support copilot with tenant-specific policies and customer history.
+D4. Research agent with sub-agents and a final cited report.
+D5. Multi-tenant shared context platform for many product teams.
+D6. Meeting assistant that remembers decisions across a project's
+    months of meetings.
+
+Design checklist:
+    [ ] Information needed per step and its sources
+    [ ] Pre-load vs just-in-time vs memory decisions
+    [ ] Token budget table (per component, reserved output)
+    [ ] Prompt cache layout (stable prefix / dynamic suffix)
+    [ ] History and long-horizon strategy (compaction, notes, sub-agents)
+    [ ] Tool set and result shaping
+    [ ] Trust boundaries and isolation
+    [ ] Evaluation (task success, retention, ablations, tokens)
+    [ ] Observability and replay
+    [ ] Scale (session store, locks, queues), cost and rollout
+
+11.3 Token budget worked example (support copilot, 128k window model)
+---------------------------------------------------------------------
+    +-----------------------------+----------+-------------------------+
+    | Component                   | Budget   | Notes                   |
+    +-----------------------------+----------+-------------------------+
+    | Tool definitions            |   2,000  | stable, cached          |
+    | System instructions         |   1,500  | stable, cached          |
+    | Policies / static knowledge |   6,000  | stable, cached          |
+    | Examples                    |   1,000  | stable, cached          |
+    | User memory                 |     500  | dynamic                 |
+    | Retrieved documents         |   4,000  | dynamic, by relevance   |
+    | History summary + recent    |   3,000  | dynamic, compacted      |
+    | Current message             |   1,000  | dynamic                 |
+    | Reserved for output         |   1,500  |                         |
+    +-----------------------------+----------+-------------------------+
+    | Total used                  | ~20,500  | far below window - on   |
+    |                             |          | purpose (focus + cost)  |
+    +-----------------------------+----------+-------------------------+
+    About 10,500 tokens are a stable prefix -> eligible for caching on
+    every request of this route.
+
+
+======================================================================
+SECTION 12: FINAL READINESS CHECKLIST (6-YEAR EXPERIENCED DEVELOPER)
+======================================================================
+
+Fundamentals
+    [ ] I can explain attention budget, lost in the middle, context rot,
+        prefill/decode, KV cache and prompt caching.
+    [ ] I can name the context failure modes and the strategy for each
+        (write, select, compress, isolate).
+
+Design and build
+    [ ] I have built a typed Context Builder with providers, priorities,
+        budgets and provenance.
+    [ ] I design stable-prefix / dynamic-suffix prompts and measure cache
+        hit rate.
+    [ ] I select retrieved content by relevance and budget, with dedupe.
+    [ ] I have implemented compaction and proved fact retention.
+    [ ] I have built a memory service with write/read/delete policies.
+    [ ] I shape tool definitions and results for token efficiency.
+    [ ] I have run a long-horizon agent with notes, sub-agents and resume.
+
+Quality and operations
+    [ ] I run ablations and gate context changes on regression evals.
+    [ ] I log token breakdowns and can replay and diff any request.
+    [ ] I have dashboards for tokens, cache hits, dropped blocks, cost.
+
+Security and scale
+    [ ] I separate trusted instructions from untrusted data in rendering.
+    [ ] All caches, sessions and memories are scoped by tenant and user.
+    [ ] I have defended against indirect injection and memory poisoning.
+    [ ] I can scale session state with locks, queues and degraded mode.
+
+Interview
+    [ ] I can solve Section 11 coding challenges in under 45 minutes.
+    [ ] I can present a token budget table and cache layout in a design.
+    [ ] I have 5 STAR stories with numbers about context improvements.
+
+Suggested 10-week study plan
+    Week 1  : M1, M2, M3          -> Lab 1
+    Week 2  : M4, M10 basics      -> Labs 2, 3
+    Week 3  : M13                 -> Lab 4
+    Week 4  : M5, M6              -> Labs 5, 8
+    Week 5  : M8                  -> Lab 6
+    Week 6  : M7, M12             -> Labs 7, 10
+    Week 7  : M9, M8 advanced     -> Lab 9
+    Week 8  : M11, M14, M15       -> Labs 11, 12
+    Week 9  : Section 9 project
+    Week 10 : M16 + Sections 10 and 11 mock interviews
+
+=========================== END OF SYLLABUS ===========================

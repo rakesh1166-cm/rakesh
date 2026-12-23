@@ -1,0 +1,2494 @@
+================================================================================
+                      AI BACKEND ENGINEERING
+     Senior-Level Industry Syllabus, Labs, Project & Interview Preparation
+              Target: Developer with ~6 years of experience
+================================================================================
+
+Assumption (target role): Since no role was given, this syllabus targets
+"Senior AI Backend Engineer (LLM Platform / Applied AI Infrastructure)" - a
+backend engineer who builds, scales, secures and operates the services that
+power AI features: LLM APIs, gateways, model serving, agents, streaming,
+async pipelines and the data layer behind them.
+
+Default stack used in examples (swap freely):
+  Python 3.12+ (FastAPI, asyncio, Pydantic v2, httpx), Go for selected
+  high-throughput services, PostgreSQL, Redis, Kafka, Temporal/Celery,
+  vLLM / TGI / Triton for self-hosted models, hosted LLM APIs (Claude / GPT /
+  Gemini), Docker, Kubernetes (+KEDA, GPU node pools), OpenTelemetry,
+  Prometheus, Grafana, GitHub Actions, Terraform.
+
+Related syllabus: retrieval/RAG internals are covered in depth in
+"btech topics/rag engg/syllabus.txt". This syllabus covers only the backend
+integration of retrieval (Module 11) to avoid repetition.
+
+TABLE OF CONTENTS
+  1.  Subject overview and industry relevance
+  2.  Target role and experience expectations
+  3.  Prerequisites
+  4.  Complete module-wise syllabus (map)
+  5.  Detailed topics and subtopics (Modules 1-18)
+  6.  Advanced concepts and architecture
+  7.  Real-world production use cases
+  8.  Practical hands-on labs
+  9.  End-to-end enterprise project
+  10. Senior-level interview question bank
+  11. Top-company-style coding and system design challenges
+  12. Final 6-year experienced developer readiness checklist
+
+
+################################################################################
+1. SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+################################################################################
+
+What AI Backend Engineering is
+------------------------------
+AI Backend Engineering is backend and distributed-systems engineering applied
+to workloads that call or host machine learning models, mainly large language
+models (LLMs). It covers everything between the user-facing product and the
+model: APIs, streaming, orchestration, state, tools, caching, cost control,
+security, and inference infrastructure.
+
+  +---------+   +-------------+   +----------------+   +------------------+
+  | Clients | ->| API layer   | ->| AI application | ->| LLM gateway      | -> Hosted LLM APIs
+  | web/app/|   | auth, rate  |   | services       |   | routing, quotas, |
+  | SDK     |   | limit, SSE  |   | (chat, agents, |   | retries, cost,   | -> Self-hosted
+  +---------+   +-------------+   |  RAG, extract) |   | caching, safety  |    inference (vLLM,
+                                  +-------+--------+   +------------------+    Triton on GPUs)
+                                          |
+             +----------------------------+-----------------------------+
+             v                v                  v                      v
+       [Postgres:       [Redis: cache,     [Queues/workflows:     [Vector/search,
+        users, convos,   rate limits,       Kafka, Temporal,       object storage,
+        jobs, usage]     sessions]          batch jobs]            tool backends]
+
+Why AI workloads are different from classic backend workloads
+------------------------------------------------------------
+| Property              | Classic CRUD API          | AI / LLM workload                         |
+|-----------------------|---------------------------|-------------------------------------------|
+| Latency               | Milliseconds              | Seconds to minutes (agents, long outputs) |
+| Response shape        | One response              | Token streaming (SSE / WebSocket)         |
+| Determinism           | Deterministic             | Non-deterministic outputs                 |
+| Cost per request      | Near zero, predictable    | Real money per call, varies by tokens     |
+| Capacity unit         | Requests/sec, CPU         | Tokens/min, GPU memory, KV cache          |
+| Failure modes         | 5xx, timeouts             | + rate limits, refusals, malformed JSON,  |
+|                       |                           | hallucinations, prompt injection          |
+| Dependencies          | Your DB, your services    | Third-party model providers, GPUs         |
+| Testing               | Exact assertions          | Property checks + evaluations             |
+| Security surface      | Input validation, authz   | + untrusted model output, tool execution  |
+
+A senior AI backend engineer handles these differences with sound
+distributed-systems design. Treating an LLM call as "just another HTTP
+call" is the most common root cause of production problems.
+
+Scope of the discipline
+-----------------------
+| Area                     | Examples                                               |
+|--------------------------|--------------------------------------------------------|
+| High-performance backend | asyncio internals, concurrency, streaming, gRPC        |
+| LLM integration          | Tool calling, structured output, context management    |
+| Traffic management       | Gateways, token-aware rate limits, routing, fallbacks  |
+| Inference infrastructure | KV cache, batching, quantisation, GPU sizing, vLLM     |
+| Workflows                | Durable execution, long-running agents, batch jobs     |
+| Data layer               | Conversation state, usage ledgers, event logs          |
+| Agents and tools         | Tool registries, sandboxes, MCP servers, HITL          |
+| Security                 | Multi-tenancy, prompt injection, tool permissions      |
+| Operations               | Observability, SLOs, cost/FinOps, CI/CD with evals     |
+
+
+################################################################################
+2. TARGET ROLE AND EXPERIENCE EXPECTATIONS
+################################################################################
+
+Role: Senior AI Backend Engineer (also matches: LLM Platform Engineer,
+ML Infrastructure Engineer (serving), Applied AI Engineer (backend-heavy),
+AI Forward-Deployed Engineer).
+
+What a ~6-year engineer is expected to do
+------------------------------------------
+| Dimension         | Mid-level                          | Senior (~6 yrs)                              |
+|-------------------|------------------------------------|----------------------------------------------|
+| LLM integration   | Calls the SDK in a request handler | Builds a client layer with retries, budgets, |
+|                   |                                    | streaming, structured output, fallbacks      |
+| Concurrency       | Uses async/await                   | Knows event-loop internals; avoids blocking; |
+|                   |                                    | bounds concurrency; handles cancellation     |
+| Scale             | Adds more pods                     | Capacity plans in tokens/min and GPU memory; |
+|                   |                                    | designs backpressure and load shedding       |
+| Reliability       | Adds try/except                    | Timeouts, idempotency, circuit breakers,     |
+|                   |                                    | durable workflows, graceful degradation      |
+| Cost              | Not tracked                        | Cost per request/tenant, routing, caching,   |
+|                   |                                    | budgets and alerts                           |
+| Security          | API keys in env vars               | Tenant isolation, tool sandboxing, injection |
+|                   |                                    | defences, secrets mgmt, audit                |
+| Quality           | Manual testing                     | Evals in CI, record/replay tests, canaries   |
+| Leadership        | Delivers features                  | Writes design docs, owns SLOs, mentors,      |
+|                   |                                    | drives build-vs-buy decisions                |
+
+Interview expectations
+----------------------
+- Coding: rate limiters, async pipelines, streaming parsers, retry/backoff,
+  LRU/TTL caches, schedulers/batchers, concurrency-safe code, API design.
+- Internals: event loop, GIL, HTTP/2 and SSE, KV cache and continuous
+  batching, token accounting, Postgres/Redis behaviour under load.
+- System design: "Design an LLM gateway", "Design ChatGPT-style chat
+  backend", "Design an inference platform", "Design an agent execution
+  service", "Design batch document extraction for 10M files".
+- Behavioural: incidents, cost overruns, trade-off decisions, ownership.
+
+
+################################################################################
+3. PREREQUISITES
+################################################################################
+
+Must have (assumed from 6 years of experience)
+  - One backend language at production level (Python strongly preferred;
+    Go/Java/Node acceptable) plus solid Python reading/writing.
+  - HTTP semantics, REST design, authentication (OAuth2/JWT), SQL databases,
+    indexing, transactions, caching with Redis.
+  - Message queues (Kafka/RabbitMQ/SQS), idempotency, retries.
+  - Docker, Kubernetes basics, CI/CD, one cloud provider.
+  - Data structures and algorithms at interview level.
+
+Should have (revise if weak)
+  - Concurrency theory: threads vs processes vs coroutines, locks,
+    race conditions, deadlocks, backpressure.
+  - Networking: TCP, TLS, HTTP/1.1 vs HTTP/2, keep-alive, load balancers.
+  - Distributed systems: CAP trade-offs, consistency models, leader
+    election basics, partitioning, replication.
+  - Observability: logs, metrics, traces, SLOs.
+
+AI-specific basics (learn in Module 1 if new)
+  - Tokens, context windows, temperature, embeddings.
+  - What a transformer does at a high level (attention, autoregressive
+    decoding); no math derivations needed.
+  - GPU basics: VRAM, FLOPs vs memory bandwidth, why batching matters.
+
+
+################################################################################
+4. COMPLETE MODULE-WISE SYLLABUS (MAP)
+################################################################################
+
+| #  | Module                                                  | Level        | Priority |
+|----|---------------------------------------------------------|--------------|----------|
+| 1  | AI workload fundamentals for backend engineers          | Fundamental  | High     |
+| 2  | High-performance Python: asyncio, GIL, memory, profiling| Intermediate | Critical |
+| 3  | API design for AI services (streaming, long jobs)       | Intermediate | Critical |
+| 4  | LLM integration layer (SDKs, tools, structured output)  | Intermediate | Critical |
+| 5  | LLM gateway and traffic management                      | Advanced     | Critical |
+| 6  | Model serving and inference internals                   | Advanced     | High     |
+| 7  | Async processing and durable workflow orchestration     | Advanced     | Critical |
+| 8  | Data layer for AI applications                          | Intermediate | High     |
+| 9  | Caching strategies for AI systems                       | Advanced     | High     |
+| 10 | Agent and tool execution backends                       | Advanced     | High     |
+| 11 | Retrieval service integration (RAG from the backend)    | Intermediate | Medium   |
+| 12 | Security, multi-tenancy and AI-specific threats         | Advanced     | Critical |
+| 13 | Observability, SLOs and reliability engineering         | Advanced     | Critical |
+| 14 | Testing strategies and quality for AI backends          | Advanced     | High     |
+| 15 | Deployment, CI/CD and infrastructure (incl. GPUs)       | Advanced     | High     |
+| 16 | Distributed systems and scalability for AI workloads    | Expert       | High     |
+| 17 | Cost engineering and FinOps for AI                      | Advanced     | High     |
+| 18 | Architecture patterns, SOLID, ecosystem and trends      | Advanced     | Medium   |
+
+Suggested pace (part-time, ~10-12 hrs/week): ~15-16 weeks
+  Weeks 1-2  : M1, M2          Weeks 9-10 : M12, M13
+  Weeks 3-4  : M3, M4          Weeks 11-12: M14, M15, M16
+  Weeks 5-6  : M5, M6          Week 13    : M17, M18
+  Weeks 7-8  : M7-M11          Weeks 14-16: Labs, project, interview prep
+
+
+################################################################################
+5. DETAILED TOPICS AND SUBTOPICS
+################################################################################
+
+================================================================================
+MODULE 1: AI WORKLOAD FUNDAMENTALS FOR BACKEND ENGINEERS
+================================================================================
+Goal: understand the model just well enough to design the system around it.
+
+1.1 Tokens and tokenisation
+    - BPE-style tokenisers; tokens vs characters; why counts vary by model,
+      language and content type (code, JSON, non-English).
+    - Input vs output tokens; output tokens are usually priced higher and
+      generated sequentially (they dominate latency).
+1.2 How generation works (system view)
+    - Autoregressive decoding: one token at a time.
+    - Two phases: PREFILL (process the whole prompt in parallel, compute-
+      bound) and DECODE (generate tokens one by one, memory-bandwidth-bound).
+    - Key latency metrics:
+      | Metric | Meaning                                  | Driven by                    |
+      |--------|------------------------------------------|------------------------------|
+      | TTFT   | Time to first token                      | Queueing + prefill (prompt   |
+      |        |                                          | length)                      |
+      | TPOT / | Time per output token / inter-token      | Decode speed, batch size     |
+      | ITL    | latency                                  |                              |
+      | E2E    | TTFT + TPOT x output_tokens              | Both, plus network           |
+      | Tokens/| Throughput of a server                   | Batching, GPU, model size    |
+      | sec    |                                          |                              |
+1.3 Context windows and their cost: attention compute grows with sequence
+    length; KV cache memory grows linearly with tokens x concurrent requests.
+1.4 Sampling parameters: temperature, top-p, max_tokens, stop sequences,
+    seed; why "temperature 0" is still not guaranteed deterministic across
+    batches/hardware.
+1.5 Model capabilities a backend must handle: tool/function calling,
+    structured outputs (JSON schema), vision inputs, long context, prompt
+    caching, batch APIs, embeddings, reasoning/"thinking" tokens.
+1.6 Model families and selection: frontier hosted models vs open-weight
+    models; small vs large; latency/quality/cost triangle.
+1.7 Failure modes unique to LLMs: refusals, truncation at max_tokens,
+    invalid JSON, hallucinated tool arguments, prompt injection, content
+    filter blocks, provider overload (429/529-style errors).
+
+Senior should know: estimate latency from TTFT/TPOT, explain prefill vs decode
+and why output length dominates latency, and design for every failure mode.
+
+
+================================================================================
+MODULE 2: HIGH-PERFORMANCE PYTHON - ASYNCIO, GIL, MEMORY, PROFILING
+================================================================================
+Goal: AI backends are I/O-heavy fan-out services; mastering async Python is
+the core implementation skill.
+
+2.1 Concurrency models
+    | Model             | Best for                         | Python tool                    |
+    |-------------------|----------------------------------|--------------------------------|
+    | Coroutines        | Many concurrent I/O calls (LLM,  | asyncio, anyio, httpx, uvloop  |
+    |                   | DB, HTTP)                        |                                |
+    | Threads           | Blocking I/O libs, some C exts   | ThreadPoolExecutor,            |
+    |                   | that release the GIL             | asyncio.to_thread              |
+    | Processes         | CPU-bound (parsing, tokenising   | ProcessPoolExecutor, multipro- |
+    |                   | large batches)                   | cessing, separate workers      |
+    | GPU               | Model inference                  | Separate serving process       |
+2.2 asyncio internals
+    - Event loop, selectors/epoll, tasks vs coroutines vs futures, the
+      ready queue; uvloop as a faster loop implementation.
+    - Cooperative scheduling: any blocking call (sync DB driver, time.sleep,
+      heavy JSON, CPU loops, sync SDK clients) freezes ALL requests on that
+      worker.
+    - Structured concurrency: asyncio.TaskGroup (3.11+), cancellation
+      propagation, timeouts with asyncio.timeout().
+    - Cancellation: CancelledError semantics, cleanup in finally, shielding
+      critical sections, client disconnect -> cancel upstream LLM call (saves
+      money).
+    - Bounded concurrency: Semaphore, queues with maxsize (backpressure).
+    - Async generators for streaming; contextvars for request-scoped data
+      (trace IDs, tenant IDs).
+2.3 The GIL and its evolution
+    - What the GIL protects; why CPU-bound threads do not scale; which
+      libraries release it (numpy, many I/O operations).
+    - Free-threaded CPython (PEP 703, experimental builds from 3.13): know
+      the status and trade-offs; verify maturity before using in production.
+2.4 ASGI servers and workers: Uvicorn/Gunicorn worker model, workers per
+    core, one event loop per worker, graceful shutdown, keep-alive settings,
+    long-lived streaming connections and worker capacity.
+2.5 Memory management
+    - Reference counting + cyclic GC; gc tuning (gc.freeze for pre-fork);
+      memory fragmentation; large object lifetimes in long-running workers.
+    - Streaming instead of buffering (large files, long responses).
+    - Tools: tracemalloc, memray, objgraph; detecting leaks in caches and
+      unbounded dicts.
+2.6 Performance and profiling
+    - py-spy (sampling, safe in production), cProfile, scalene, async-aware
+      profiling; flame graphs.
+    - Fast JSON (orjson), Pydantic v2 (Rust core) validation cost, avoiding
+      repeated model validation in hot paths.
+    - Connection pooling (httpx.AsyncClient reuse, HTTP/2), DNS caching.
+2.7 When to use another language: Go/Rust for gateways and proxies with very
+    high connection counts; Python for orchestration and ML ecosystem.
+
+Code example: bounded, cancellable fan-out with TaskGroup and timeout
+----------------------------------------------------------------------
+    import asyncio
+
+    async def call_with_limit(sem: asyncio.Semaphore, coro_fn, *args):
+        async with sem:
+            return await coro_fn(*args)
+
+    async def fan_out(items, worker, max_concurrency=16, total_timeout=30):
+        sem = asyncio.Semaphore(max_concurrency)
+        results = [None] * len(items)
+        async with asyncio.timeout(total_timeout):          # 3.11+
+            async with asyncio.TaskGroup() as tg:           # cancels siblings on error
+                async def run(i, item):
+                    results[i] = await call_with_limit(sem, worker, item)
+                for i, item in enumerate(items):
+                    tg.create_task(run(i, item))
+        return results
+
+Code example: never block the loop
+----------------------------------
+    # BAD: sync SDK / CPU work inside an async handler blocks every request
+    @app.post("/bad")
+    async def bad(req: Req):
+        result = sync_client.generate(req.prompt)     # blocks event loop
+        return result
+
+    # GOOD: async client, or offload blocking work
+    @app.post("/good")
+    async def good(req: Req):
+        result = await async_client.generate(req.prompt)
+        parsed = await asyncio.to_thread(heavy_parse, result)   # CPU/blocking work
+        return parsed
+
+Senior should know: diagnose event-loop blocking (loop lag metric, py-spy),
+design cancellation end-to-end, size workers/connections, and decide when a
+component should not be Python.
+
+
+================================================================================
+MODULE 3: API DESIGN FOR AI SERVICES
+================================================================================
+3.1 Interaction patterns
+    | Pattern                 | Use when                                  | Mechanism                   |
+    |-------------------------|-------------------------------------------|-----------------------------|
+    | Sync request/response   | Short calls (<~10-30 s), classification   | REST/gRPC                   |
+    | Streaming               | Chat, long generations                    | SSE, WebSocket, gRPC stream |
+    | Async job + polling     | Minutes-long work (agents, documents)     | 202 Accepted + job resource |
+    | Async job + webhook     | Server-to-server long jobs                | Signed callbacks            |
+    | Batch                   | Large offline workloads, lower cost       | Batch files/APIs, queues    |
+    | Bidirectional realtime  | Voice, live assistants                    | WebSocket/WebRTC            |
+3.2 Server-Sent Events (SSE) in depth
+    - text/event-stream format, event types, ids, retry, heartbeats/comments
+      to keep proxies from timing out.
+    - Proxy and load balancer pitfalls: response buffering (disable it, e.g.
+      X-Accel-Buffering: no for nginx), idle timeouts, HTTP/1.1 connection
+      limits per browser, gzip buffering.
+    - Resumable streams: Last-Event-ID + storing generated tokens server-side
+      so reconnects can resume.
+    - Client disconnect detection and upstream cancellation.
+3.3 WebSockets vs SSE vs gRPC streaming: direction, browser support,
+    infrastructure compatibility, auth renewal, backpressure.
+3.4 Long-running jobs API design
+    - POST /jobs -> 202 {job_id}; GET /jobs/{id} -> status, progress,
+      partial results; DELETE to cancel; idempotency keys on create.
+    - State machine: queued -> running -> succeeded | failed | cancelled |
+      expired.
+3.5 API contracts
+    - OpenAI-compatible / provider-neutral schemas (messages, tools,
+      response_format) as an internal standard.
+    - Pydantic models for validation, versioned APIs, backward-compatible
+      evolution, error envelopes with machine-readable codes.
+    - Idempotency keys for non-idempotent POSTs; request IDs everywhere.
+    - Pagination for conversation history; partial responses.
+3.6 Streaming structured data: streaming JSON (partial parsing), streaming
+    tool-call events, final "usage" event with token counts.
+3.7 File and multimodal inputs: pre-signed upload URLs, size limits, virus
+    scanning, async processing, content-type validation.
+3.8 Rate-limit communication: 429 with Retry-After, rate limit headers
+    (remaining requests/tokens), quota error codes.
+
+Code example: FastAPI SSE endpoint with heartbeat and disconnect handling
+------------------------------------------------------------------------
+    import asyncio, json
+    from fastapi import FastAPI, Request
+    from fastapi.responses import StreamingResponse
+
+    app = FastAPI()
+
+    def sse(event: str, data: dict) -> str:
+        return f"event: {event}\ndata: {json.dumps(data)}\n\n"
+
+    @app.post("/v1/chat/stream")
+    async def chat_stream(request: Request, body: ChatRequest):
+        async def gen():
+            queue: asyncio.Queue = asyncio.Queue(maxsize=100)
+
+            async def produce():
+                try:
+                    async for delta in llm.stream(body.messages):   # provider stream
+                        await queue.put(("delta", {"text": delta.text}))
+                    await queue.put(("done", {"usage": llm.last_usage()}))
+                except Exception as e:
+                    await queue.put(("error", {"code": "upstream_error", "msg": str(e)}))
+
+            task = asyncio.create_task(produce())
+            try:
+                while True:
+                    if await request.is_disconnected():
+                        break                                   # stop paying for tokens
+                    try:
+                        event, data = await asyncio.wait_for(queue.get(), timeout=15)
+                    except asyncio.TimeoutError:
+                        yield ": heartbeat\n\n"                 # keep proxies alive
+                        continue
+                    yield sse(event, data)
+                    if event in ("done", "error"):
+                        break
+            finally:
+                task.cancel()                                   # cancels upstream call
+
+        return StreamingResponse(gen(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache",
+                                          "X-Accel-Buffering": "no"})
+
+Senior should know: choose the right interaction pattern, make streams robust
+through proxies, design job APIs with idempotency and cancellation, and
+define a provider-neutral internal contract.
+
+
+================================================================================
+MODULE 4: LLM INTEGRATION LAYER
+================================================================================
+Goal: a clean, testable, provider-agnostic layer between business logic and
+model APIs.
+
+4.1 Client design
+    - Provider adapters behind one interface (Adapter pattern): generate,
+      stream, embed, count_tokens, with unified request/response types.
+    - Shared, long-lived async HTTP clients; connection pools; HTTP/2.
+    - Timeouts: connect, read (first byte), total; separate for streaming.
+4.2 Retries and error handling
+    - Classify errors: retryable (429, 5xx, overload, timeouts) vs not
+      (400 validation, auth, content policy).
+    - Exponential backoff with full jitter; honour Retry-After; retry
+      budgets (cap retries as % of traffic to avoid retry storms).
+    - Never blindly retry a partially streamed response to a user; decide:
+      resume, restart with notice, or fail.
+4.3 Prompt management
+    - Templates as versioned artefacts (not string literals in handlers);
+      variables validated; registry with owners and linked evals.
+    - Separation of system instructions, user input and untrusted content.
+4.4 Context window management
+    - Token counting before sending (provider token-count endpoints or local
+      tokenisers); reserve output tokens.
+    - Truncation and summarisation strategies for long conversations;
+      keep system prompt + recent turns + summary of older turns.
+4.5 Structured outputs
+    - JSON schema / tool-based extraction, Pydantic validation, repair
+      strategies (re-ask with validation error, constrained decoding when
+      available), max attempts.
+4.6 Tool / function calling loop (backend responsibilities)
+    - Tool schema definition, argument validation, execution, returning
+      results, loop limits, parallel tool calls, error results back to model.
+4.7 Prompt caching and batch APIs
+    - Structure prompts with stable prefixes first to maximise cache hits;
+      track cache-read vs cache-write tokens.
+    - Batch APIs for offline workloads (lower cost, higher latency).
+4.8 Multi-model routing at call sites: cheap model for classification /
+    rewriting, strong model for complex reasoning; "model as config".
+4.9 Usage accounting: capture input/output/cached tokens from every response,
+    attribute to tenant/user/feature.
+
+Code example: provider-agnostic client with retries and structured output
+-------------------------------------------------------------------------
+    import asyncio, random
+    from typing import Protocol, TypeVar
+    from pydantic import BaseModel, ValidationError
+
+    T = TypeVar("T", bound=BaseModel)
+
+    class RetryableError(Exception):
+        def __init__(self, msg, retry_after: float | None = None):
+            super().__init__(msg); self.retry_after = retry_after
+
+    class LLMProvider(Protocol):
+        async def complete(self, messages: list[dict], **kw) -> "Completion": ...
+
+    class LLMClient:
+        def __init__(self, provider: LLMProvider, max_retries=4, base=0.5, cap=20):
+            self.p, self.max_retries, self.base, self.cap = provider, max_retries, base, cap
+
+        async def complete(self, messages, **kw):
+            for attempt in range(self.max_retries + 1):
+                try:
+                    return await self.p.complete(messages, **kw)
+                except RetryableError as e:
+                    if attempt == self.max_retries:
+                        raise
+                    delay = e.retry_after or random.uniform(0, min(self.cap, self.base * 2 ** attempt))
+                    await asyncio.sleep(delay)                 # full jitter
+
+        async def structured(self, messages, schema: type[T], attempts=2, **kw) -> T:
+            msgs = list(messages)
+            for _ in range(attempts + 1):
+                out = await self.complete(msgs, response_format=schema, **kw)
+                try:
+                    return schema.model_validate_json(out.text)
+                except ValidationError as err:
+                    msgs += [{"role": "assistant", "content": out.text},
+                             {"role": "user", "content":
+                              f"Your output failed validation: {err.errors()[:3]}. "
+                              "Return only valid JSON matching the schema."}]
+            raise ValueError("structured output failed after repairs")
+
+Senior should know: build this layer with clean abstractions, correct retry
+semantics, context budgeting, structured-output repair, and usage capture.
+
+
+================================================================================
+MODULE 5: LLM GATEWAY AND TRAFFIC MANAGEMENT
+================================================================================
+Goal: one internal control point for every model call in the company.
+
+5.1 Why a gateway: central keys/secrets, quotas, routing, fallbacks, cost
+    metering, logging/redaction, safety policies, caching, provider
+    abstraction, consistent observability. Options: build (Go/Python
+    proxy) vs adopt (open-source or managed AI gateways); know the trade-offs.
+5.2 Token-aware rate limiting
+    - Providers limit by requests/min AND tokens/min (input and output);
+      your gateway must too, per tenant/team/key.
+    - Algorithms: token bucket, leaky bucket, fixed window, sliding window
+      log, sliding window counter; GCRA.
+    - Distributed implementation: Redis + Lua scripts for atomicity;
+      local buckets with periodic sync for very high QPS.
+    - Pre-charge estimated tokens (prompt tokens + max_tokens), then
+      reconcile with actual usage after the response.
+5.3 Quotas and budgets: daily/monthly spend limits per tenant, soft vs hard
+    limits, alerts, burst allowances, priority tiers.
+5.4 Routing
+    - Static (by feature/model name), weighted (A/B or canary), latency-
+      aware, cost-aware, capability-aware (context length, vision), region
+      (data residency), fallback chains across providers/models.
+    - Sticky routing for prompt-cache/KV-cache locality (self-hosted).
+5.5 Resilience patterns: timeouts, retries with budgets, circuit breakers per
+    provider/model, hedged requests (send a second request after p95 delay -
+    careful: doubles cost), bulkheads per tenant, load shedding by priority.
+5.6 Queueing and admission control
+    - Priority queues (interactive > batch), fair queueing across tenants
+      (weighted fair queuing / deficit round robin), max queue time, reject
+      early instead of timing out late.
+5.7 Policy enforcement: PII redaction, content moderation hooks, allowed
+    models per tenant, max tokens caps, logging policies (no-log tenants).
+5.8 Metering pipeline: emit usage events (tenant, model, tokens, cached
+    tokens, latency, cost) to Kafka -> aggregation -> billing/dashboards.
+
+Code example: atomic token bucket in Redis (Lua) for tokens-per-minute
+-----------------------------------------------------------------------
+    TOKEN_BUCKET_LUA = """
+    local key      = KEYS[1]
+    local capacity = tonumber(ARGV[1])   -- max tokens in bucket
+    local rate     = tonumber(ARGV[2])   -- tokens refilled per second
+    local now      = tonumber(ARGV[3])   -- current time (seconds, float)
+    local cost     = tonumber(ARGV[4])   -- tokens requested
+    local data     = redis.call('HMGET', key, 'tokens', 'ts')
+    local tokens   = tonumber(data[1]) or capacity
+    local ts       = tonumber(data[2]) or now
+    tokens = math.min(capacity, tokens + (now - ts) * rate)
+    local allowed = 0
+    local retry_after = 0
+    if tokens >= cost then
+      tokens = tokens - cost
+      allowed = 1
+    else
+      retry_after = (cost - tokens) / rate
+    end
+    redis.call('HSET', key, 'tokens', tokens, 'ts', now)
+    redis.call('EXPIRE', key, math.ceil(capacity / rate) * 2)
+    return {allowed, tostring(retry_after)}
+    """
+
+    class TokenRateLimiter:
+        def __init__(self, redis, tpm: int):
+            self.r = redis
+            self.capacity, self.rate = tpm, tpm / 60.0
+            self.script = redis.register_script(TOKEN_BUCKET_LUA)
+
+        async def acquire(self, tenant: str, est_tokens: int) -> tuple[bool, float]:
+            import time
+            allowed, retry = await self.script(
+                keys=[f"rl:tpm:{tenant}"],
+                args=[self.capacity, self.rate, time.time(), est_tokens])
+            return bool(allowed), float(retry)
+    # Note: use Redis server TIME inside the script if client clocks may drift.
+    # A request larger than capacity can never pass: reject it up front.
+
+Senior should know: design and implement a gateway with token-aware limits,
+fair queuing, routing and fallbacks, and explain each resilience pattern's cost.
+
+
+================================================================================
+MODULE 6: MODEL SERVING AND INFERENCE INTERNALS
+================================================================================
+Goal: understand self-hosted inference deeply enough to size, tune and operate
+it, and to decide build vs buy.
+
+6.1 Inference server landscape
+    | Server            | Notes                                                      |
+    |-------------------|------------------------------------------------------------|
+    | vLLM              | PagedAttention, continuous batching, OpenAI-compatible API |
+    | SGLang            | RadixAttention prefix caching, structured generation       |
+    | TGI               | Hugging Face text generation server                        |
+    | TensorRT-LLM      | NVIDIA-optimised kernels, often behind Triton              |
+    | Triton Inference  | Multi-framework server, dynamic batching, ensembles        |
+    | Server            | (good for embeddings, rerankers, classic models)           |
+    | Ollama/llama.cpp  | Local/dev, CPU/edge, GGUF quantised models                 |
+    (Capabilities change quickly; check current docs before choosing.)
+6.2 KV cache
+    - Stores attention keys/values for previous tokens so each decode step
+      does not recompute them.
+    - Memory per token ~ 2 (K and V) x num_layers x num_kv_heads x head_dim
+      x bytes_per_value. Grouped-query attention (GQA) reduces kv_heads.
+    - KV cache, not weights, often limits concurrency at long contexts.
+    - PagedAttention: KV cache in fixed-size blocks (like OS virtual memory
+      pages) -> little fragmentation, sharing for common prefixes.
+    - Prefix caching: reuse KV blocks for shared prompt prefixes (system
+      prompts, documents) -> large TTFT and cost savings.
+6.3 Batching
+    - Static batching (wait for a batch, wasteful for varied lengths) vs
+      dynamic batching vs continuous (in-flight) batching, where requests
+      join/leave the batch at each decode step.
+    - Throughput vs latency trade-off: bigger batches raise throughput but
+      also raise per-token latency.
+    - Chunked prefill: split long prompts so they do not stall decodes.
+    - Prefill/decode disaggregation: separate GPU pools for each phase.
+6.4 Model optimisation
+    - Quantisation: FP16/BF16 -> FP8/INT8/INT4 (AWQ, GPTQ); memory and speed
+      vs quality; evaluate on your tasks.
+    - Speculative decoding: small draft model proposes tokens, large model
+      verifies; lowers latency when acceptance rate is high.
+    - FlashAttention-style kernels, CUDA graphs, tensor parallelism (split
+      layers across GPUs in a node), pipeline parallelism (across nodes),
+      expert parallelism (MoE models).
+    - LoRA adapters: serve many fine-tuned variants on one base model
+      (multi-LoRA serving).
+6.5 GPU capacity math
+    - Weights memory ~ params x bytes_per_param.
+      Example: 8B params x 2 bytes (BF16) = ~16 GB; 70B x 2 = ~140 GB (needs
+      multiple GPUs or quantisation).
+    - Remaining VRAM after weights + activations = KV cache budget ->
+      max concurrent tokens -> max concurrent requests at a given length.
+    - Benchmark with your real prompt/output length distribution: tokens/s,
+      TTFT p95, TPOT p95 at target concurrency.
+6.6 Autoscaling inference
+    - Scale on queue depth / pending requests / KV cache utilisation, not
+      CPU. Tools: KEDA, custom metrics, HPA.
+    - Cold start: large model weight downloads and loading; mitigate with
+      pre-pulled images, local NVMe caches, model streaming, warm pools,
+      minimum replicas.
+    - GPU scarcity: reserved vs on-demand vs spot capacity, multi-cloud.
+6.7 Serving non-LLM models: embeddings, rerankers, classifiers, ASR/TTS;
+    dynamic batching in Triton; CPU vs GPU decisions; ONNX Runtime.
+6.8 Build vs buy: hosted APIs (fast, elastic, data leaves your network) vs
+    self-hosting (control, data residency, cost at high steady volume, ops
+    burden, GPU procurement). Decide with a total-cost model and SLOs.
+
+Example: KV cache sizing (illustrative, check the model's config)
+------------------------------------------------------------------
+    layers=32, kv_heads=8, head_dim=128, dtype=BF16 (2 bytes)
+    per token  = 2 x 32 x 8 x 128 x 2 B = 131,072 B = 128 KiB
+    one 8k-token request = 8192 x 128 KiB = 1 GiB of KV cache
+    With ~40 GB free for KV on a GPU -> roughly 40 concurrent 8k requests
+    (before overheads). Shorter contexts -> many more concurrent requests.
+
+Senior should know: explain prefill/decode, KV cache, PagedAttention and
+continuous batching; size GPUs for a target load; choose autoscaling signals;
+and make a reasoned build-vs-buy recommendation.
+
+
+================================================================================
+MODULE 7: ASYNC PROCESSING AND DURABLE WORKFLOW ORCHESTRATION
+================================================================================
+Goal: run work that takes seconds to hours (agents, document processing,
+batch inference) reliably across failures and deploys.
+
+7.1 Why request handlers are not enough: pod restarts, deploys, timeouts at
+    load balancers, user closes tab, provider rate limits needing waits.
+7.2 Queue-based processing
+    - Task queues (Celery, RQ, Dramatiq, arq), message brokers (RabbitMQ,
+      SQS), logs (Kafka, Redpanda).
+    - Delivery semantics: at-most-once, at-least-once (default), "effectively
+      once" via idempotent consumers + dedup keys.
+    - Visibility timeouts / acks after completion; poison messages -> DLQ;
+      retry with backoff topics; ordering per key (Kafka partitions).
+    - Backpressure: consumer concurrency limits aligned with provider
+      rate limits; queue depth as an autoscaling signal.
+7.3 Durable execution engines
+    - Temporal (and similar: Step Functions, Restate, Inngest, DBOS-style):
+      workflows as code, state persisted after each step, automatic retries,
+      timers that survive restarts, signals (human approval), queries.
+    - Determinism rules in workflow code: no random/time/network calls inside
+      workflow logic; side effects go in activities.
+    - Good fit for: multi-step agents, approval flows, long document
+      pipelines, scheduled re-processing.
+7.4 Patterns
+    - Saga (compensating actions for multi-step side effects).
+    - Transactional outbox (write DB row + event atomically, relay publishes).
+    - Fan-out/fan-in (map-reduce over documents with per-item retries).
+    - Checkpointing long agent runs; resumable jobs.
+    - Priority lanes: interactive vs batch vs backfill.
+7.5 Batch inference pipelines
+    - Chunking large workloads, provider batch APIs, rate-limit-aware
+      scheduling, progress tracking, partial failure handling, result
+      storage (object store + manifest), cost estimation before launch.
+7.6 Scheduling and cron: periodic evals, re-embedding, cache warming; avoid
+    thundering herds (jitter, spread).
+
+Code example: idempotent consumer with dedup + DLQ (pseudo-Kafka)
+-----------------------------------------------------------------
+    async def handle(msg):
+        key = msg.headers["idempotency-key"]
+        # INSERT ... ON CONFLICT DO NOTHING returns 0 rows if already processed
+        if not await db.try_claim(key, ttl_hours=72):
+            return                                    # duplicate delivery, skip
+        try:
+            result = await process(msg.value)         # LLM calls etc.
+            await db.save_result(key, result)
+        except PermanentError as e:
+            await dlq.send(msg, reason=str(e))        # do not retry forever
+        except Exception:
+            await db.release_claim(key)               # allow redelivery/retry
+            raise
+
+Code example: Temporal-style workflow (Python SDK shape)
+-------------------------------------------------------
+    from datetime import timedelta
+    from temporalio import workflow
+    from temporalio.common import RetryPolicy
+
+    @workflow.defn
+    class DocumentExtractionWorkflow:
+        @workflow.run
+        async def run(self, doc_id: str) -> str:
+            retry = RetryPolicy(maximum_attempts=5, backoff_coefficient=2.0)
+            text = await workflow.execute_activity(
+                parse_document, doc_id, start_to_close_timeout=timedelta(minutes=5),
+                retry_policy=retry)
+            fields = await workflow.execute_activity(
+                llm_extract_fields, text, start_to_close_timeout=timedelta(minutes=2),
+                retry_policy=retry)
+            if fields["confidence"] < 0.8:
+                await workflow.wait_condition(lambda: self.approved)   # human review
+            return await workflow.execute_activity(
+                save_fields, fields, start_to_close_timeout=timedelta(seconds=30))
+
+        approved = False
+
+        @workflow.signal
+        def approve(self):
+            self.approved = True
+
+Senior should know: choose queue vs durable workflow, guarantee idempotency,
+design DLQs and retries, and run large batch jobs within rate limits.
+
+
+================================================================================
+MODULE 8: DATA LAYER FOR AI APPLICATIONS
+================================================================================
+8.1 Core entities and schema design
+    - users, tenants, api_keys, conversations, messages, message_parts
+      (text/tool_call/tool_result/image refs), runs (agent executions),
+      run_steps, jobs, usage_events, feedback, prompt_versions, model_configs.
+8.2 Conversation storage
+    - Append-only messages with ordering (seq per conversation), branching
+      (edit/regenerate creates a new branch: parent_message_id), soft delete.
+    - JSONB for flexible message parts; GIN indexes only where queried.
+    - Large payloads (images, files, long tool outputs) in object storage
+      with references.
+    - Hot path: last N messages per conversation -> index
+      (conversation_id, seq DESC); cache recent context in Redis.
+8.3 Usage ledger and billing
+    - Immutable usage events (event sourcing); aggregates via streaming jobs
+      or materialised views; reconciliation with provider invoices.
+    - Exactly-once accounting through idempotent event IDs.
+8.4 Agent traces and audit logs: step-level records (tool, args hash,
+    result summary, tokens, latency); retention policies; PII handling.
+8.5 Postgres under AI workloads
+    - Connection pooling (PgBouncer; async drivers like asyncpg), long
+      transactions are dangerous (never hold a transaction open during an
+      LLM call!).
+    - Partitioning large tables (messages, usage by time), VACUUM/bloat,
+      read replicas, row-level security for multi-tenancy.
+    - pgvector for moderate-scale embeddings (see RAG syllabus for depth).
+8.6 Redis patterns: rate limiting, session/context cache, distributed locks
+    (and their limits), streams for lightweight queues, pub/sub for stream
+    fan-out to multiple clients, TTL hygiene, memory eviction policies.
+8.7 Object storage and data lake: prompts/responses logs for eval and
+    fine-tuning (with consent and retention rules), Parquet/Iceberg tables,
+    lifecycle policies.
+8.8 Data retention, deletion and residency: per-tenant retention settings,
+    delete propagation (DB, caches, logs, object store, backups), regional
+    storage.
+
+Example schema (simplified)
+---------------------------
+    CREATE TABLE conversations (
+      id uuid PRIMARY KEY, tenant_id uuid NOT NULL, user_id uuid NOT NULL,
+      title text, created_at timestamptz DEFAULT now(), deleted_at timestamptz);
+
+    CREATE TABLE messages (
+      id uuid PRIMARY KEY, conversation_id uuid NOT NULL REFERENCES conversations,
+      parent_id uuid REFERENCES messages, seq bigint NOT NULL,
+      role text NOT NULL CHECK (role IN ('system','user','assistant','tool')),
+      content jsonb NOT NULL, model text, prompt_version text,
+      input_tokens int, output_tokens int, created_at timestamptz DEFAULT now(),
+      UNIQUE (conversation_id, seq));
+    CREATE INDEX ON messages (conversation_id, seq DESC);
+
+    CREATE TABLE usage_events (
+      event_id uuid PRIMARY KEY,           -- idempotency
+      tenant_id uuid NOT NULL, feature text, model text,
+      input_tokens int, cached_tokens int, output_tokens int,
+      cost_usd numeric(12,6), occurred_at timestamptz NOT NULL
+    ) PARTITION BY RANGE (occurred_at);
+
+Senior should know: model conversations with branching, keep DB transactions
+out of LLM calls, design an idempotent usage ledger, and implement deletion
+and retention across all stores.
+
+
+================================================================================
+MODULE 9: CACHING STRATEGIES FOR AI SYSTEMS
+================================================================================
+| Cache layer                | Key                                    | Benefit              | Risk                         |
+|----------------------------|----------------------------------------|----------------------|------------------------------|
+| Provider prompt caching    | Stable prompt prefix                   | Lower cost and TTFT  | Prefix changes break hits    |
+| Self-hosted prefix/KV cache| Token prefix (radix tree)              | Lower TTFT           | Needs sticky routing         |
+| Exact response cache       | hash(model, params, prompt, version)   | Free repeat answers  | Stale or personalised data   |
+| Semantic response cache    | Embedding similarity + scope           | Hits on paraphrases  | Wrong answers, data leaks    |
+| Embedding cache            | hash(model, normalised text)           | Saves embed calls    | Model version mismatch       |
+| Tool result cache          | tool + args (+ user scope)             | Fewer API calls      | Staleness, permission leaks  |
+| Context/session cache      | conversation_id                        | Faster history load  | Consistency with DB          |
+
+9.1 Prompt structure for cacheability: static system prompt + tools + few-
+    shot + long documents first; dynamic user turn last; avoid timestamps or
+    random IDs in the prefix.
+9.2 Cache keys must include: model + model version, prompt version, tenant,
+    permission scope, relevant parameters (temperature), data/index version.
+9.3 Invalidation: TTLs, version bumps, event-driven invalidation on data
+    change; cache stampede protection (request coalescing / single-flight,
+    early probabilistic refresh).
+9.4 Measuring: hit rate, false-hit rate (for semantic caches, by sampling and
+    judging), cost saved, latency saved.
+9.5 When not to cache: non-zero temperature creative outputs where variety
+    matters, personalised answers, time-sensitive data, regulated outputs.
+
+Senior should know: design multi-layer caching with correct keys, scoping and
+invalidation, and quantify savings vs risk.
+
+
+================================================================================
+MODULE 10: AGENT AND TOOL EXECUTION BACKENDS
+================================================================================
+Goal: build the runtime that lets models take actions safely and reliably.
+
+10.1 Agent loop as a backend component
+    - Loop: model call -> tool calls -> execute -> append results -> repeat
+      until final answer or limits.
+    - Limits: max steps, max tokens, max wall-clock time, max cost; loop and
+      repetition detection.
+    - State: persist each step (resume after crash), idempotent tool calls.
+10.2 Tool registry
+    - Tool definitions (name, description, JSON schema), versioning,
+      ownership, per-tenant enablement, permission scopes, rate limits.
+    - Argument validation (Pydantic) before execution; never trust model
+      arguments.
+    - Tool result shaping: truncate/summarise large outputs, structured
+      errors returned to the model.
+10.3 Model Context Protocol (MCP)
+    - Client/server model for exposing tools, resources and prompts to AI
+      applications; transports (stdio, streamable HTTP); auth for remote
+      servers; when to build an MCP server vs internal tool API.
+10.4 Sandboxed code execution
+    - Isolation levels: containers (with seccomp, no-new-privileges, read-
+      only FS), gVisor, Firecracker microVMs, WASM; network egress policies,
+      CPU/memory/time limits, ephemeral filesystems, artifact extraction.
+10.5 Human-in-the-loop
+    - Approval gates for side-effecting actions (send email, payments,
+      deletes, deploys); confirmation UX; signals into durable workflows.
+10.6 Multi-agent orchestration: supervisor/worker, handoffs, shared state,
+    cost and latency explosion risks; prefer the simplest design that works.
+10.7 Agent observability and evaluation: trajectory traces, tool success
+    rate, steps per task, cost per task, task success evals.
+10.8 Frameworks (LangGraph, provider agent SDKs, custom): own the critical
+    loop; use frameworks where they clearly help.
+
+Code example: safe tool execution loop with budgets
+---------------------------------------------------
+    from pydantic import BaseModel, ValidationError
+
+    class Budget(BaseModel):
+        max_steps: int = 10
+        max_tokens: int = 50_000
+        max_seconds: float = 120
+
+    async def run_agent(llm, tools: dict, messages: list, budget: Budget, ctx):
+        import time
+        start, used_tokens = time.monotonic(), 0
+        for step in range(budget.max_steps):
+            if time.monotonic() - start > budget.max_seconds:
+                return {"status": "timeout", "messages": messages}
+            resp = await llm.complete(messages, tools=[t.schema for t in tools.values()])
+            used_tokens += resp.usage.total
+            if used_tokens > budget.max_tokens:
+                return {"status": "budget_exceeded", "messages": messages}
+            messages.append(resp.as_message())
+            if not resp.tool_calls:
+                return {"status": "done", "answer": resp.text, "messages": messages}
+            for call in resp.tool_calls:                       # could run in parallel
+                tool = tools.get(call.name)
+                if tool is None or not ctx.user.can_use(tool):
+                    result = {"error": f"tool {call.name} not allowed"}
+                else:
+                    try:
+                        args = tool.args_model.model_validate(call.arguments)
+                        if tool.requires_approval:
+                            result = await ctx.request_approval(tool, args)
+                        else:
+                            result = await tool.run(args, ctx)  # with its own timeout
+                    except ValidationError as e:
+                        result = {"error": "invalid arguments", "details": e.errors()[:3]}
+                    except Exception as e:
+                        result = {"error": type(e).__name__}
+                messages.append({"role": "tool", "tool_call_id": call.id,
+                                 "content": truncate(result, 4000)})
+            await ctx.checkpoint(messages)                     # durability
+        return {"status": "max_steps", "messages": messages}
+
+Senior should know: implement a durable, budgeted agent runtime with a
+permissioned tool registry, sandboxing and approvals.
+
+
+================================================================================
+MODULE 11: RETRIEVAL SERVICE INTEGRATION (RAG FROM THE BACKEND)
+================================================================================
+(Retrieval internals are covered in depth in the RAG Engineering syllabus.)
+11.1 Retrieval as a separate service with a clear contract:
+     retrieve(query, user_context, filters, k) -> chunks with scores, ids,
+     citations metadata; versioned index alias in the response.
+11.2 Ingestion as an event-driven pipeline (queues, idempotency, DLQ),
+     separate from the query path; freshness SLAs.
+11.3 Permission-aware retrieval: filters built server-side from identity.
+11.4 Latency budget: parallel retrievers, timeouts, degraded lexical-only mode.
+11.5 Embedding and reranker serving (Module 6.7), batching, caching (Module 9).
+11.6 Vector store operations: capacity, backups, re-index with blue-green
+     aliases.
+
+Senior should know: integrate retrieval with clean contracts, SLAs and
+fallbacks; hand-off depth topics to the RAG syllabus.
+
+
+================================================================================
+MODULE 12: SECURITY, MULTI-TENANCY AND AI-SPECIFIC THREATS
+================================================================================
+12.1 Classic backend security (still the foundation)
+    - AuthN (OIDC, JWT validation, key rotation), AuthZ (RBAC/ABAC, per-
+      resource checks), API keys (hashed storage, scopes, rotation), mTLS
+      between services, secrets in a vault/KMS, input size limits, rate
+      limiting, audit logs, dependency and container scanning, SSRF
+      protection for URL-fetching features.
+12.2 OWASP Top 10 for LLM Applications (know the categories), including:
+    prompt injection, sensitive information disclosure, supply-chain risks
+    (models, packages), data/model poisoning, improper output handling,
+    excessive agency, system prompt leakage, vector/embedding weaknesses,
+    misinformation, unbounded consumption.
+12.3 Prompt injection defence in depth
+    - Direct (user) and indirect (content from web pages, emails, documents,
+      tool outputs).
+    - Treat all model output as untrusted input: never pass it to eval(),
+      shell, SQL, or HTML without validation/escaping (improper output
+      handling).
+    - Least privilege tools; per-user credentials for tools (act as the user,
+      not as a super-user service account); approval gates; allow-listed
+      domains for fetch tools; output filters; detection classifiers;
+      isolate untrusted content in delimited blocks.
+12.4 Multi-tenancy
+    - Tenant ID from auth token only (never from request body).
+    - Isolation at every layer: DB (row-level security or schema/db per
+      tenant), caches (tenant in keys), queues (tenant in message), vector
+      stores (namespace/filter), logs and traces (tenant-scoped access),
+      model fine-tunes/adapters per tenant.
+    - Noisy-neighbour protection: per-tenant quotas, fair queuing, bulkheads.
+12.5 Abuse and cost attacks ("denial of wallet"): token caps, max output
+    tokens, per-key spend limits, anomaly detection on usage, CAPTCHA/
+    verification for free tiers.
+12.6 Data protection: PII redaction before logging or third-party calls where
+    policy requires, encryption at rest/in transit, zero-data-retention
+    provider settings, regional endpoints, DPA/compliance awareness (GDPR,
+    SOC 2, HIPAA where relevant).
+12.7 Model supply chain: verify model weights sources, safetensors over
+    pickle, pin versions, scan containers.
+12.8 Security testing: red-team suites for injection and leakage, tenant-
+    isolation tests in CI, threat modelling (STRIDE) for agent features.
+
+Senior should know: threat-model an AI feature, implement tenant isolation
+end-to-end, defend tool-using agents against indirect injection, and prevent
+denial-of-wallet.
+
+
+================================================================================
+MODULE 13: OBSERVABILITY, SLOs AND RELIABILITY ENGINEERING
+================================================================================
+13.1 Tracing
+    - OpenTelemetry spans for: request, auth, context load, each LLM call
+      (model, tokens in/out/cached, TTFT, finish reason), each tool call,
+      retrieval, cache lookups, DB queries.
+    - OpenTelemetry GenAI semantic conventions for standard attribute names.
+    - Context propagation across queues and workflows (trace context in
+      message headers).
+    - LLM observability platforms (Langfuse, LangSmith, Arize Phoenix,
+      Helicone, vendor APMs) vs plain OTel backends.
+13.2 Metrics
+    | Category       | Metrics                                                       |
+    |----------------|---------------------------------------------------------------|
+    | Latency        | TTFT p50/p95/p99, TPOT, E2E, queue wait time                  |
+    | Traffic        | Requests/s, tokens/min in/out by model/tenant                 |
+    | Errors         | Rate by type: 429, 5xx, timeouts, invalid JSON, refusals      |
+    | Saturation     | Event-loop lag, worker utilisation, queue depth, GPU KV-cache |
+    |                | usage, GPU utilisation, DB pool wait                          |
+    | Business/cost  | Cost per request/tenant/feature, cache hit rates              |
+    | Quality        | Eval scores, user feedback, task success, tool success rate   |
+13.3 Logging: structured JSON logs, correlation IDs, redaction, sampling of
+    full prompts/responses under privacy policy, retention.
+13.4 SLOs and error budgets: define SLIs (e.g., % of chat requests with
+    TTFT < 2 s and no error), burn-rate alerts, error-budget policy.
+13.5 Reliability patterns: timeouts everywhere, retries with budgets,
+    circuit breakers, fallbacks (other provider/model, cached answer,
+    "degraded mode" UI message), graceful shutdown with stream draining,
+    health checks (liveness vs readiness vs startup), chaos testing of
+    provider outages.
+13.6 Incident management: runbooks, on-call, postmortems; typical AI
+    incidents: provider outage, quality regression after prompt change,
+    cost spike from a loop, leaked data, GPU pool exhaustion.
+13.7 Debugging production issues
+    - Event-loop blocking (loop lag spikes, py-spy dump), memory leaks
+      (memray, growth per request), connection pool exhaustion, stuck
+      streams, retry storms, hot partitions, slow consumers.
+
+Senior should know: instrument an AI service so any request can be explained
+(which model, which prompt version, tokens, cost, latency per stage), define
+SLOs, and lead incident response.
+
+
+================================================================================
+MODULE 14: TESTING STRATEGIES AND QUALITY FOR AI BACKENDS
+================================================================================
+14.1 Test pyramid
+    | Layer               | What to test                                        |
+    |---------------------|-----------------------------------------------------|
+    | Unit                | Prompt rendering, token budgeting, parsers, rate    |
+    |                     | limiter math, retry classifier, tool arg validation |
+    | Contract            | Provider adapters vs recorded responses, internal   |
+    |                     | API schemas (Pydantic/OpenAPI), event schemas       |
+    | Integration         | API + DB + Redis + queue with testcontainers; fake  |
+    |                     | LLM server returning scripted streams and errors    |
+    | Record/replay       | VCR-style cassettes of real LLM responses for       |
+    |                     | deterministic tests                                 |
+    | Evaluation          | Golden datasets, LLM-as-judge, task success; run in |
+    |                     | CI (small set) and nightly (full set)               |
+    | Load/perf           | Streaming load tests (k6/Locust), soak tests        |
+    | Resilience          | Fault injection: 429s, timeouts, partial streams    |
+    | Security            | Injection, tenant isolation, authz tests            |
+14.2 Deterministic testing of non-deterministic systems: fakes and stubs,
+    seeds where supported, property-based assertions (valid JSON, cites
+    allowed IDs, no PII), statistical thresholds for evals.
+14.3 Fake LLM server: OpenAI-compatible mock that can stream, delay,
+    error, return malformed JSON, call tools - essential for CI.
+14.4 Code quality: typing (mypy/pyright strict), ruff, pre-commit, coverage
+    on core logic, ADRs for decisions, code review checklists for AI code
+    (timeouts? budgets? tenant scope? redaction?).
+14.5 Prompt and model changes as code changes: PR-gated evals, diff reports.
+
+Code example: testing retry + streaming behaviour with a fake provider
+----------------------------------------------------------------------
+    import pytest
+
+    class FakeProvider:
+        def __init__(self, script):            # list of exceptions or results
+            self.script, self.calls = list(script), 0
+        async def complete(self, messages, **kw):
+            self.calls += 1
+            item = self.script.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+    @pytest.mark.asyncio
+    async def test_retries_on_retryable_then_succeeds():
+        p = FakeProvider([RetryableError("overloaded", retry_after=0),
+                          RetryableError("rate", retry_after=0),
+                          Completion(text="ok")])
+        client = LLMClient(p, max_retries=3, base=0)
+        out = await client.complete([{"role": "user", "content": "hi"}])
+        assert out.text == "ok" and p.calls == 3
+
+    @pytest.mark.asyncio
+    async def test_does_not_retry_validation_errors():
+        p = FakeProvider([BadRequestError("invalid")])
+        with pytest.raises(BadRequestError):
+            await LLMClient(p).complete([])
+        assert p.calls == 1
+
+Senior should know: make AI backends testable with fakes, cassettes and
+evals, and gate prompt/model changes in CI.
+
+
+================================================================================
+MODULE 15: DEPLOYMENT, CI/CD AND INFRASTRUCTURE
+================================================================================
+15.1 Containers: slim images, multi-stage builds, non-root, CUDA base images
+    for GPU services, image size and pull time (matters for model servers),
+    model weights outside the image (volume/object store) vs baked in.
+15.2 Kubernetes for AI services
+    - CPU services: HPA on custom metrics (in-flight requests, queue depth).
+    - GPU services: NVIDIA device plugin/GPU operator, node pools, taints/
+      tolerations, MIG/time-slicing for small models, topology for multi-GPU.
+    - Long-lived streams: terminationGracePeriod, preStop hooks, connection
+      draining, readiness gates, PodDisruptionBudgets.
+    - KEDA for event-driven scaling of workers.
+15.3 CI/CD pipeline
+    - Lint, type check, unit, contract, integration (testcontainers),
+      security scans, build/sign images (SBOM), eval subset, deploy.
+    - Progressive delivery: canary by % or tenant, automated rollback on SLO
+      or eval regression (Argo Rollouts/Flagger), feature flags for model and
+      prompt switches.
+15.4 Config as code: model routing tables, prompt versions, quotas in
+    version control with review; runtime config service for fast switches.
+15.5 Infrastructure as code: Terraform/Pulumi for clusters, queues, DBs,
+    secrets; environments parity; ephemeral preview environments.
+15.6 Multi-region and DR: active-active vs active-passive, data residency,
+    provider region endpoints, RPO/RTO targets, backup restore drills.
+15.7 Model release management (self-hosted): model registry, versioned
+    deployments, shadow traffic, A/B, rollback.
+
+Senior should know: deploy streaming and GPU services safely, run
+progressive rollouts for prompts and models, and automate the pipeline.
+
+
+================================================================================
+MODULE 16: DISTRIBUTED SYSTEMS AND SCALABILITY FOR AI WORKLOADS
+================================================================================
+16.1 Capacity planning in tokens
+    - Peak concurrent streams = arrival rate x average stream duration
+      (Little's Law: L = lambda x W).
+      Example: 20 new chats/s x 15 s average duration = ~300 concurrent
+      streams to hold open.
+    - Tokens/min demand vs provider TPM limits; headroom; multiple keys/
+      accounts/regions; reserved capacity contracts.
+16.2 Connection scaling: holding many long-lived connections per pod (async
+    servers), file descriptor limits, load balancer idle timeouts, sticky
+    sessions only when needed.
+16.3 Backpressure and load shedding: admission control at the edge,
+    bounded queues, reject with 429/503 + Retry-After early, priority-based
+    shedding (drop batch before interactive).
+16.4 Partitioning and state
+    - Conversation affinity (route by conversation_id for cache locality),
+      consistent hashing, partitioned workers by tenant.
+    - Stateless app tier + external state (DB/Redis) as the default.
+16.5 Consistency: read-your-writes for conversation history, eventual
+    consistency for usage aggregates and search indexes, idempotency
+    everywhere at-least-once delivery exists.
+16.6 Distributed rate limiting accuracy vs performance; clock skew; Redis
+    cluster hot keys (shard keys per tenant); local token caching.
+16.7 Multi-provider and multi-region failover; health-based routing; avoid
+    synchronized retry storms (jitter, retry budgets).
+16.8 Fan-out stream delivery: pub/sub (Redis/NATS) to deliver one generation
+    to multiple viewers/devices; resumable streams stored in Redis Streams.
+
+Senior should know: do capacity math with Little's Law and token limits,
+design backpressure, and choose partitioning/affinity strategies.
+
+
+================================================================================
+MODULE 17: COST ENGINEERING AND FINOPS FOR AI
+================================================================================
+17.1 Cost model per request
+    cost = input_tokens x in_price + cached_tokens x cached_price
+         + output_tokens x out_price + tool/retrieval/infra costs
+    Track per tenant, feature, model, prompt version.
+17.2 Levers (always measure quality impact)
+    | Lever                         | Effect                                     |
+    |-------------------------------|--------------------------------------------|
+    | Model routing / cascades      | Cheap model first, escalate when needed    |
+    | Prompt caching                | Cheaper repeated prefixes, lower TTFT      |
+    | Context trimming              | Fewer input tokens (history summaries,     |
+    |                               | better retrieval, shorter system prompts)  |
+    | Output limits and formats     | max_tokens, concise styles, structured     |
+    | Batch APIs                    | Lower price for offline work               |
+    | Response caching              | Avoid repeat calls                         |
+    | Self-hosting at steady volume | Lower unit cost, higher fixed cost and ops |
+    | Distillation / fine-tuned     | Smaller model with similar task quality    |
+    | small models                  |                                            |
+    | Cancel on disconnect          | Stop paying for unseen tokens              |
+17.3 Budgets and guardrails: per-tenant spend limits, alerts on anomalies,
+    agent step/cost caps, kill switches.
+17.4 Unit economics: cost per conversation, per resolved ticket, per active
+    user; pricing plans aligned with cost (credits, token-based tiers).
+17.5 GPU FinOps: utilisation, idle GPUs, right-sizing, spot/preemptible for
+    batch, reserved capacity for baseline, bin-packing small models.
+
+Senior should know: build cost dashboards, forecast spend, and present
+cost-quality trade-offs to product and finance.
+
+
+================================================================================
+MODULE 18: ARCHITECTURE PATTERNS, SOLID, ECOSYSTEM AND TRENDS
+================================================================================
+18.1 Architecture styles for AI platforms
+    - Modular monolith first for a new AI product; extract services at
+      clear seams (gateway, ingestion, inference, eval) when scale or team
+      boundaries require.
+    - Microservices with async events for ingestion/usage; sync gRPC/HTTP
+      for latency-critical paths.
+    - Platform approach: shared gateway, prompt registry, eval service, tool
+      registry, observability, used by many product teams.
+18.2 Design patterns in AI backends
+    | Pattern             | Usage                                                 |
+    |---------------------|-------------------------------------------------------|
+    | Adapter             | Provider-neutral LLM client                           |
+    | Strategy            | Routing policies, retry policies, truncation policies |
+    | Chain of Resp. /    | Request pipeline: auth -> quota -> redact -> cache -> |
+    | Middleware          | route -> call -> meter                                |
+    | Decorator           | Add caching, tracing, retries to clients              |
+    | Factory / Registry  | Tools, models, prompts from config                    |
+    | Circuit breaker     | Provider failure isolation                            |
+    | Bulkhead            | Per-tenant/priority resource pools                    |
+    | Saga / Outbox       | Multi-step side effects, reliable events              |
+    | State machine       | Job and agent run lifecycles                          |
+    | CQRS / Event        | Usage ledger, audit trail, analytics                  |
+    | sourcing            |                                                       |
+18.3 SOLID applied
+    - S: separate prompt building, model calling, parsing, persistence.
+    - O: add a provider or tool by registration, not by editing the core.
+    - L: every provider adapter honours the same streaming/error contract.
+    - I: narrow interfaces (Completer, Streamer, Embedder, TokenCounter).
+    - D: business logic depends on interfaces; providers injected via config.
+18.4 Ecosystem awareness: provider SDKs, LiteLLM-style proxies, AI gateways,
+    vLLM/SGLang/TGI, Temporal, LangGraph, MCP, OpenTelemetry GenAI, eval
+    tools (promptfoo, DeepEval, RAGAS), observability tools (Langfuse etc.).
+18.5 Emerging practices to track (verify current state when you study):
+    - Agent runtimes and durable agents as a service.
+    - MCP adoption for tool ecosystems; remote MCP auth.
+    - Prefill/decode disaggregation and KV-cache-aware routing.
+    - Realtime voice/multimodal backends (WebRTC).
+    - Reasoning models: longer latencies, thinking-token budgets.
+    - Structured generation / constrained decoding at the server.
+
+Senior should know: choose an architecture that fits team and scale, apply
+patterns deliberately, and evaluate ecosystem tools critically.
+
+
+################################################################################
+6. ADVANCED CONCEPTS AND ARCHITECTURE
+################################################################################
+
+6.1 Reference architecture: company-wide AI platform
+----------------------------------------------------
+
+                         +------------------------------+
+  Web / Mobile / SDK --> | Edge: CDN, WAF, API Gateway  |  authN, coarse rate limits,
+                         | (TLS, request IDs)           |  request size limits
+                         +--------------+---------------+
+                                        |
+            +---------------------------+----------------------------+
+            v                           v                            v
+   +-----------------+        +-------------------+        +--------------------+
+   | Chat service    |        | Jobs API          |        | Agent runtime      |
+   | (SSE streaming, |        | (202 + status,    |        | (durable workflows,|
+   |  history, branch|        |  webhooks)        |        |  tool registry,    |
+   +--------+--------+        +---------+---------+        |  sandbox, HITL)    |
+            |                           |                  +---------+----------+
+            |                     Kafka / Temporal                   |
+            |                           |                            |
+            +-------------+-------------+----------------------------+
+                          v
+              +---------------------------+       +--------------------+
+              | LLM GATEWAY               |-----> | Hosted providers   |
+              | - authz per model/tenant  |       | (A, B, C regions)  |
+              | - token-aware rate limits |       +--------------------+
+              | - fair queuing, priorities|
+              | - routing + fallback      |       +--------------------+
+              | - prompt/semantic cache   |-----> | Self-hosted pool   |
+              | - redaction, moderation   |       | vLLM/SGLang on GPUs|
+              | - usage metering events   |       | KV-aware router    |
+              +-------------+-------------+       +--------------------+
+                            |
+           usage events --> Kafka --> Stream processor --> Usage DB / billing / dashboards
+
+  Shared services: Postgres (convos, jobs, usage), Redis (limits, cache,
+  stream fan-out), object store (files, logs), retrieval service, prompt
+  registry, eval service, feature flags, secrets/KMS, OTel collector ->
+  traces/metrics/logs backends.
+
+6.2 Request lifecycle of one streamed chat message (deep dive)
+-------------------------------------------------------------
+  1. Client POST /v1/conversations/{id}/messages (Idempotency-Key).
+  2. Edge validates JWT -> tenant_id, user_id into request context.
+  3. Chat service: authz (user owns conversation), persist user message
+     (short DB transaction, commit), load recent history (Redis -> DB).
+  4. Build prompt: system prompt vN (from registry), summarised history,
+     retrieved context (parallel call with timeout), tools allowed for user.
+  5. Token budget check; truncate or summarise if needed.
+  6. Gateway call: quota pre-charge (estimated tokens), route to model,
+     open upstream stream.
+  7. Stream tokens to client via SSE; also append to Redis Stream for
+     resumability; heartbeat every ~15 s.
+  8. On tool call events: execute tool via agent runtime, stream status
+     events ("searching..."), continue generation.
+  9. On completion: persist assistant message with usage, reconcile quota,
+     emit usage event, close stream.
+  10. On client disconnect: cancel upstream (stop billing), persist partial
+     message marked "interrupted".
+  11. Trace closes with spans for each step; sampled for async eval.
+
+6.3 Key architectural trade-offs
+--------------------------------
+| Decision                   | Option A                    | Option B                     | Decide by                         |
+|----------------------------|-----------------------------|------------------------------|-----------------------------------|
+| Model hosting              | Hosted APIs                 | Self-hosted on GPUs          | Volume, data residency, team, SLO |
+| Gateway                    | Build in-house              | Adopt OSS/managed gateway    | Custom policy needs, team size    |
+| Long work                  | Queue + workers             | Durable workflow engine      | Steps, waits, human approvals     |
+| Streaming protocol         | SSE                         | WebSocket                    | Direction, infra, client types    |
+| Language for proxy         | Python                      | Go/Rust                      | Connection count, latency, team   |
+| Tenancy isolation          | Shared + row-level security | Per-tenant DB/cluster        | Compliance, tenant size, cost     |
+| Rate limiting              | Central Redis               | Local + periodic sync        | Accuracy needs vs QPS             |
+| Agent design               | Single agent + tools        | Multi-agent                  | Eval results, cost, latency       |
+| Fallback                   | Same-tier other provider    | Smaller model / cached answer| Quality vs availability needs     |
+| Architecture               | Modular monolith            | Microservices                | Team boundaries, scale            |
+
+6.4 Inference platform internals (self-hosted)
+---------------------------------------------
+  Clients -> Gateway -> KV/prefix-aware router -> vLLM replicas (GPU pods)
+                              |                       |  continuous batching
+                              |                       |  PagedAttention KV cache
+                              v                       v
+                       routing signals:        metrics exported:
+                       - prefix hash match     - num_requests_waiting
+                       - queue length          - KV cache usage %
+                       - KV cache usage        - TTFT / TPOT histograms
+  Autoscaler (KEDA/HPA) scales replicas on queue depth + KV usage;
+  minimum warm replicas avoid cold starts; model weights loaded from local
+  NVMe cache or a fast object store.
+
+6.5 Failure-mode catalogue for AI backends
+-----------------------------------------
+| #   | Failure                          | Detect                       | Mitigate                                  |
+|-----|----------------------------------|------------------------------|-------------------------------------------|
+| B1  | Provider overload / 429          | Error rate by code           | Backoff, fallback route, queue, shed      |
+| B2  | Provider outage                  | Circuit breaker opens        | Failover provider, degraded mode          |
+| B3  | Event loop blocked               | Loop lag metric spikes       | Remove sync calls, offload CPU work       |
+| B4  | Retry storm                      | Retries > budget             | Retry budgets, jitter, breaker            |
+| B5  | Stream cut by proxy              | Client errors at fixed time  | Heartbeats, timeouts config, no buffering |
+| B6  | DB pool exhaustion               | Pool wait time               | No tx during LLM call, pool sizing        |
+| B7  | Agent infinite loop / cost spike | Steps/cost per run           | Budgets, loop detection, kill switch      |
+| B8  | Invalid structured output        | Parse failure rate           | Schema/constrained output, repair, retry  |
+| B9  | Prompt regression                | Eval drop, feedback drop     | Versioned prompts, eval gates, rollback   |
+| B10 | Cross-tenant leak                | Isolation tests, reports     | Tenant from token, scoped keys, RLS       |
+| B11 | GPU OOM / KV exhaustion          | KV usage %, preemptions      | Limit max context, scale, quantise        |
+| B12 | Cold start latency               | Startup time, queue growth   | Warm pools, cached weights, min replicas  |
+| B13 | Memory leak in workers           | RSS growth per request       | memray, bounded caches, worker recycling  |
+| B14 | Duplicate side effects           | Duplicate records            | Idempotency keys, outbox, dedup           |
+
+
+################################################################################
+7. REAL-WORLD PRODUCTION USE CASES
+################################################################################
+
+7.1 Enterprise use cases and backend requirements
+-------------------------------------------------
+| Use case                          | Backend focus                                              |
+|-----------------------------------|------------------------------------------------------------|
+| Customer-facing chat assistant    | SSE at scale, history, quotas, safety, latency SLOs        |
+| Internal LLM platform/gateway     | Multi-team quotas, routing, cost attribution, policies     |
+| Document processing (invoices,    | Batch/durable workflows, structured extraction, HITL,      |
+| contracts, claims)                | accuracy metrics, throughput, cost per document            |
+| Support ticket triage + drafting  | Event-driven (ticket created -> classify -> draft), CRM    |
+|                                   | integration, idempotency                                   |
+| Coding assistant backend          | Low-latency completion, streaming, context assembly from   |
+|                                   | repos, prefix caching                                      |
+| Voice agent / call center         | Realtime streaming (ASR -> LLM -> TTS), tight latency      |
+|                                   | budgets, barge-in handling                                 |
+| Agentic workflow automation       | Tool registry, permissions, approvals, durable execution   |
+| Search with AI answers            | Retrieval integration, caching, citations                  |
+| Content moderation / classification| High-throughput small models, batching, self-hosting      |
+| Personalisation / recommendations | Embedding services, feature stores, online/offline split   |
+
+7.2 Common production challenges and senior responses
+----------------------------------------------------
+1) "Chat is slow."
+   Break latency into queue wait, prefill (TTFT), decode (TPOT x tokens),
+   tools, retrieval. Fixes: stream earlier, cut prompt length, prompt
+   caching, faster model for simple turns, parallel retrieval/tool calls,
+   limit output length, region closer to users.
+
+2) "We hit provider rate limits at peak."
+   Token-aware gateway limits, priority queues, spread across keys/regions/
+   providers, batch offline work into off-peak, negotiate capacity, cache.
+
+3) "The bill tripled this month."
+   Cost attribution per feature/tenant/prompt version; find the driver
+   (longer contexts, agent loops, a new feature, abuse); apply budgets,
+   routing, caching; add anomaly alerts.
+
+4) "Structured extraction fails a few percent of the time."
+   Schema-constrained output, validation + repair loop, smaller schemas,
+   few-shot examples, fall back to a stronger model, human review queue.
+
+5) "Streams break after ~60 seconds behind the corporate proxy."
+   Heartbeats, increase LB idle timeout, disable proxy buffering, resumable
+   streams with Last-Event-ID.
+
+6) "One tenant's batch job slowed everyone down."
+   Fair queuing, per-tenant concurrency limits, separate batch pool,
+   priority-based admission.
+
+7) "Agents occasionally do something they should not."
+   Least-privilege tools, per-user credentials, approval gates, allow-lists,
+   injection tests, audit logs, kill switch.
+
+8) "Deploys drop active conversations."
+   Graceful shutdown with draining, longer grace periods for streaming pods,
+   resumable streams, durable workflows for long work.
+
+7.3 Performance bottlenecks and troubleshooting
+-----------------------------------------------
+| Symptom                                  | Likely cause                         | Investigation / fix                         |
+|------------------------------------------|--------------------------------------|---------------------------------------------|
+| All requests on a pod slow together      | Event loop blocked (sync call, CPU)  | Loop lag metric, py-spy dump, offload       |
+| TTFT high, TPOT fine                     | Long prompts, queueing, no prefix    | Trim prompt, prompt caching, scale, check   |
+|                                          | cache                                | queue wait span                             |
+| TPOT high on self-hosted                 | Batch too large, GPU saturated       | Tune max batch/num seqs, add replicas       |
+| p99 spikes only                          | Provider tail, GC, retries, cold pods| Per-span traces, hedging, warm pools        |
+| "Too many connections" in Postgres       | Transactions held during LLM calls,  | Short transactions, PgBouncer, pool sizing  |
+|                                          | pool per worker too big              |                                             |
+| Redis CPU high                           | Hot keys (global limiter), big Lua   | Shard keys, local buckets, simpler scripts  |
+| Worker memory grows until OOM            | Unbounded caches, large responses    | memray, bounded LRU, max-requests recycling |
+|                                          | kept in memory                       |                                             |
+| Queue lag grows during peak              | Consumers limited by provider TPM    | Priorities, scale within quota, batch API   |
+| GPU pods preempting requests             | KV cache exhausted                   | Lower max context/concurrency, more GPUs,   |
+|                                          |                                      | quantised KV cache                          |
+
+7.4 Common mistakes and better practices
+----------------------------------------
+| Mistake                                        | Better practice                                      |
+|------------------------------------------------|------------------------------------------------------|
+| Sync LLM SDK in async handler                  | Async clients, or to_thread; monitor loop lag        |
+| No timeouts on LLM calls                       | Connect/read/total timeouts, per-stage budgets       |
+| Retrying everything, forever                   | Classify errors, retry budgets, jitter               |
+| Rate limiting by requests only                 | Limit by tokens too (input + output estimate)        |
+| DB transaction open during model call          | Commit before calling the model                      |
+| Prompts as inline strings in code              | Versioned prompt registry linked to evals            |
+| Logging full prompts with PII                  | Redaction, sampling, retention policy                |
+| Trusting model output (SQL/HTML/shell)         | Validate, escape, sandbox, least privilege           |
+| Tenant ID read from request body               | Derive from auth token only                          |
+| No cost attribution                            | Usage events per tenant/feature/prompt version       |
+| Long work inside HTTP requests                 | Jobs API + queue/durable workflow                    |
+| Ignoring client disconnects                    | Cancel upstream generation                           |
+| Shipping prompt/model changes without evals    | CI eval gates + canary + rollback                    |
+
+7.5 Best-practices summary
+--------------------------
+- Treat models as slow, costly, rate-limited, unreliable dependencies.
+- Centralise model access in a gateway; meter everything.
+- Async all the way; bound concurrency; propagate cancellation.
+- Durable execution for anything long or multi-step.
+- Version prompts, models, tools and configs; gate with evals.
+- Security: identity-derived tenancy, untrusted model output, least-
+  privilege tools, approvals for side effects.
+- Observability per request: model, prompt version, tokens, cost, latency.
+
+
+################################################################################
+8. PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+################################################################################
+
+Lab environment: Python 3.12, FastAPI, Docker Compose (Postgres, Redis,
+Kafka/Redpanda, Temporal dev server, Jaeger/Grafana stack), one hosted LLM API
+key and/or a local model (Ollama, or vLLM if you have a GPU), k6 or Locust.
+Build a FAKE LLM SERVER first (Lab 1) so most labs run without paid calls.
+
+--------------------------------------------------------------------------------
+LAB 1: Fake LLM server for development and testing             [Intermediate]
+--------------------------------------------------------------------------------
+Objective: deterministic testing of AI backends.
+Problem: real model calls are slow, costly and non-deterministic in CI.
+Technical requirements: FastAPI, SSE, OpenAI-compatible request/response shape.
+Implementation tasks:
+  1. /v1/chat/completions with stream=true/false.
+  2. Configurable behaviours via headers or a scenario file: fixed text,
+     delay per token, 429 with Retry-After, 500, timeout, mid-stream
+     disconnect, malformed JSON, tool calls.
+  3. Return usage (token counts) in the final event.
+Expected output: Docker image used by all later labs and CI.
+Evaluation criteria: realistic streaming format, all failure modes scriptable.
+Advanced challenges: latency distributions (p50/p99) to simulate real
+  providers; record/replay mode proxying a real provider.
+
+--------------------------------------------------------------------------------
+LAB 2: Production-grade streaming chat API                     [Intermediate]
+--------------------------------------------------------------------------------
+Objective: build a robust SSE chat endpoint.
+Tasks:
+  1. Conversations and messages in Postgres (schema from Module 8).
+  2. SSE streaming with heartbeats, error events, final usage event.
+  3. Cancel upstream on client disconnect; save partial message.
+  4. Idempotency key on message creation.
+  5. Resumable streams: store tokens in Redis Streams; support Last-Event-ID.
+Expected output: API + small HTML/JS client that survives reconnects.
+Evaluation: no lost or duplicated tokens on reconnect; no DB transaction
+  open during generation; disconnect cancels upstream (verify in fake server).
+Advanced: conversation branching (edit/regenerate).
+
+--------------------------------------------------------------------------------
+LAB 3: Provider-agnostic LLM client library                    [Intermediate]
+--------------------------------------------------------------------------------
+Objective: a reusable integration layer.
+Tasks:
+  1. Interface + two adapters (one real provider, one fake/local).
+  2. Timeouts, error classification, retries with full jitter, Retry-After.
+  3. Structured output with Pydantic + repair loop.
+  4. Token counting and context truncation strategy.
+  5. Usage capture callback.
+Expected output: package with >90% unit test coverage on core logic.
+Evaluation: correct retry semantics (tested with fake server failures).
+Advanced: retry budget (token bucket on retries); circuit breaker per model.
+
+--------------------------------------------------------------------------------
+LAB 4: Async performance and event-loop debugging              [Intermediate+]
+--------------------------------------------------------------------------------
+Objective: find and fix concurrency problems.
+Tasks:
+  1. Given a provided buggy service (write one with: sync HTTP call in async
+     route, CPU-heavy JSON processing, unbounded gather of 1,000 calls,
+     shared global dict cache without bounds), load test it.
+  2. Add an event-loop lag metric; use py-spy to find blocking frames.
+  3. Fix each issue; re-run load test.
+Expected output: before/after latency and throughput table + write-up.
+Evaluation: root causes correctly identified with evidence.
+Advanced: memory leak hunt with memray; worker recycling policy.
+
+--------------------------------------------------------------------------------
+LAB 5: LLM gateway with token-aware rate limiting              [Advanced]
+--------------------------------------------------------------------------------
+Objective: central control point for model calls.
+Tasks:
+  1. Proxy service exposing an OpenAI-compatible API.
+  2. API keys -> tenant; per-tenant RPM and TPM limits (Redis Lua token
+     bucket); pre-charge and reconcile.
+  3. Routing table (YAML): model aliases -> provider/model, weights,
+     fallbacks; hot reload.
+  4. Circuit breaker per upstream; fallback on open circuit.
+  5. Usage events to Kafka; consumer aggregates per tenant/day.
+Expected output: gateway passing an integration test suite with the fake
+  server simulating outages and 429s.
+Evaluation: limit accuracy under concurrency, failover correctness, metrics.
+Advanced: weighted fair queuing across tenants; priority classes;
+  rewrite the hot path in Go and compare.
+
+--------------------------------------------------------------------------------
+LAB 6: Durable document extraction pipeline                    [Advanced]
+--------------------------------------------------------------------------------
+Objective: reliable long-running AI processing.
+Tasks:
+  1. Jobs API: POST /extractions (202), GET status, DELETE cancel, webhook.
+  2. Temporal workflow: parse -> extract fields with LLM (structured) ->
+     validate -> human review when low confidence -> save.
+  3. Batch submission of 10,000 docs with concurrency limited to TPM.
+  4. Kill workers mid-run; prove the workflow resumes without duplicates.
+Expected output: dashboard of progress, accuracy on a labelled sample, cost
+  per document.
+Evaluation: idempotency, resumability, correct cancellation.
+Advanced: use a provider batch API path for non-urgent jobs and compare
+  cost/latency.
+
+--------------------------------------------------------------------------------
+LAB 7: Agent runtime with tool registry and sandbox            [Advanced]
+--------------------------------------------------------------------------------
+Objective: safe action-taking agents.
+Tasks:
+  1. Tool registry with schemas, permission scopes, rate limits.
+  2. Agent loop with step/token/time budgets and checkpointing.
+  3. Code execution tool in a locked-down container (no network, CPU/mem/
+     time limits, read-only root, non-root user).
+  4. Approval gate for a side-effecting tool (e.g., "send_email").
+  5. Expose two tools as an MCP server; consume them from the agent.
+Expected output: agent that solves sample tasks; trace per run.
+Evaluation: budgets enforced, unauthorised tools rejected, sandbox escape
+  attempts fail.
+Advanced: indirect prompt injection test (tool returns a malicious
+  instruction); verify no privileged action happens.
+
+--------------------------------------------------------------------------------
+LAB 8: Self-hosted inference benchmarking (GPU optional: cloud)  [Advanced]
+--------------------------------------------------------------------------------
+Objective: understand inference performance.
+Tasks:
+  1. Run vLLM (or SGLang) with a small open model.
+  2. Benchmark with your own prompt/output length distribution at
+     concurrency 1, 8, 32, 64: tokens/s, TTFT, TPOT p50/p95.
+  3. Toggle prefix caching with a shared long system prompt; compare TTFT.
+  4. Try a quantised variant; compare memory, throughput and a small
+     quality eval.
+  5. Compute KV cache capacity from model config and verify with metrics.
+Expected output: benchmark report + sizing recommendation for a target load.
+Evaluation: sound methodology (warm-up, multiple runs, realistic inputs).
+Advanced: autoscale on queue depth with KEDA in a kind/k3d cluster
+  (CPU model) and measure cold start.
+
+--------------------------------------------------------------------------------
+LAB 9: Caching layers and cost reduction                       [Advanced]
+--------------------------------------------------------------------------------
+Objective: reduce cost and latency safely.
+Tasks:
+  1. Restructure prompts for prefix caching; measure cached-token share.
+  2. Exact response cache with correct keys and TTL; single-flight for
+     concurrent identical requests.
+  3. Semantic cache scoped by tenant + prompt version; threshold tuning with
+     a labelled set of paraphrase / non-paraphrase pairs.
+  4. Model cascade: cheap model + confidence check, escalate otherwise.
+Expected output: cost per 1,000 requests before/after, quality delta.
+Evaluation: no cross-tenant hits (tests), quality loss within agreed limit.
+Advanced: stampede test with 500 concurrent identical requests.
+
+--------------------------------------------------------------------------------
+LAB 10: Observability, SLOs and incident drill                 [Advanced]
+--------------------------------------------------------------------------------
+Objective: run an AI service like an SRE.
+Tasks:
+  1. OTel tracing across API -> gateway -> provider -> Kafka -> worker
+     (propagate context through message headers).
+  2. Metrics: TTFT, TPOT, tokens, cost, errors by type, loop lag, queue depth.
+  3. Define 2 SLOs; burn-rate alerts in Grafana/Prometheus.
+  4. Drill: inject (a) provider 50% 429s, (b) blocked loop, (c) agent loop
+     cost spike, (d) prompt regression. Detect, mitigate, write postmortems.
+Expected output: dashboards, alerts, 4 postmortems.
+Evaluation: time to detect/mitigate, quality of postmortems.
+Advanced: automated rollback on SLO burn during a canary.
+
+--------------------------------------------------------------------------------
+LAB 11: Security and multi-tenancy hardening                   [Advanced]
+--------------------------------------------------------------------------------
+Objective: prove isolation and safety.
+Tasks:
+  1. Postgres row-level security by tenant; tenant from JWT in context.
+  2. Tenant-scoped cache keys, queue messages, traces.
+  3. Spend limits per API key; denial-of-wallet test (huge max_tokens,
+     parallel requests).
+  4. Output handling: render model output safely in HTML; reject model-
+     generated SQL outside an allow-list.
+  5. Security test suite in CI: cross-tenant access, injection prompts.
+Expected output: threat model document + passing tests.
+Evaluation: fail-closed defaults, coverage of attack paths.
+Advanced: secrets rotation without downtime; audit log tamper evidence.
+
+--------------------------------------------------------------------------------
+LAB 12: CI/CD with eval gates and progressive delivery         [Expert]
+--------------------------------------------------------------------------------
+Objective: ship prompt/model/code changes safely.
+Tasks:
+  1. GitHub Actions: lint, types, tests, integration with testcontainers,
+     image build + SBOM + scan.
+  2. Eval job on a golden set (extraction accuracy or answer quality) with
+     thresholds; post results to the PR.
+  3. Deploy to Kubernetes with canary (Argo Rollouts or Flagger); analysis
+     on error rate, TTFT, and an online quality proxy.
+  4. Feature flag to switch model routing per tenant.
+Expected output: working pipeline + runbook.
+Evaluation: a deliberately bad prompt change is blocked or auto-rolled back.
+Advanced: shadow traffic for a new model with offline comparison.
+
+
+################################################################################
+9. END-TO-END ENTERPRISE PROJECT
+################################################################################
+
+PROJECT: "Nexus" - Multi-Tenant AI Platform with Gateway, Chat and Agents
+------------------------------------------------------------------------
+
+Business context
+  A SaaS company wants an internal AI platform that its product teams and
+  enterprise customers (tenants) use for: streaming chat assistants, an
+  agent that performs actions in business tools, and bulk document
+  extraction. Requirements: strict tenant isolation, cost control per
+  tenant, high availability across model providers, and full auditability.
+
+Functional requirements
+  F1  LLM Gateway: OpenAI-compatible API, API keys/JWT, per-tenant RPM/TPM
+      limits and monthly budgets, routing table with fallbacks, usage
+      metering, prompt caching support, PII redaction policy per tenant.
+  F2  Chat service: conversations with branching, SSE streaming,
+      resumable streams, cancel on disconnect, history summarisation.
+  F3  Agent runtime: tool registry (at least: search_docs, create_ticket,
+      run_python in sandbox), budgets, approvals for side effects, durable
+      runs (Temporal), MCP server for tools.
+  F4  Extraction jobs: jobs API + workflows, structured outputs with
+      validation, human review queue, webhooks, batch mode.
+  F5  Admin console API: tenants, keys, quotas, routing config, usage and
+      cost reports, audit log search.
+  F6  Feedback API and eval service: golden sets, CI and nightly runs.
+
+Non-functional requirements
+  N1  Latency SLO: e.g., 99% of chat requests TTFT < 2.5 s excluding model
+      provider queueing beyond control (define your SLI precisely).
+  N2  Availability: survive a full outage of one model provider.
+  N3  Security: RLS, scoped caches, secrets in vault, sandbox isolation,
+      injection test suite, audit log.
+  N4  Observability: OTel traces end-to-end incl. queues; dashboards; SLO
+      alerts.
+  N5  Scalability: documented path to 10x traffic; load test at target.
+  N6  Cost: cost per tenant per day visible within 15 minutes.
+
+Architecture deliverable
+
+  [Clients] -> [Edge/API GW] -> [Chat svc] ----+
+                             -> [Jobs API] ----+--> [LLM Gateway] -> providers / vLLM
+                             -> [Agent svc] ---+        |
+                                   |                    +--> Kafka(usage) -> [Usage agg] -> Postgres
+                              [Temporal] <-> [Workers: extraction, agent activities]
+                                   |
+                       [Tool services] [Sandbox pool] [MCP server]
+  Data: Postgres (RLS) | Redis (limits, cache, streams) | S3 (files) | Retrieval svc
+  Ops: OTel collector -> Tempo/Jaeger, Prometheus, Loki, Grafana; Argo Rollouts
+
+Suggested repository layout
+  nexus/
+    services/ gateway/ chat/ agents/ jobs/ usage/ admin/ eval/ fake_llm/
+    libs/
+      llm_client/    (adapters, retries, structured output, token budget)
+      tenancy/       (context, RLS session setup, scoped keys)
+      telemetry/     (OTel setup, GenAI attributes)
+      ratelimit/     (Redis Lua token bucket, fair queue)
+    workflows/       (Temporal workflows and activities)
+    sandbox/         (container profiles, runner)
+    deploy/ helm/ terraform/ grafana/ rollouts/
+    tests/ unit/ contract/ integration/ security/ load/ evals/
+    docs/ design.md adr/ runbooks/ threat-model.md
+
+Milestones
+  M1 (week 1)  Fake LLM server, LLM client lib, chat service with SSE.
+  M2 (week 2)  Gateway: keys, RPM/TPM limits, routing, fallbacks, metering.
+  M3 (week 3)  Jobs API + Temporal extraction workflow + review queue.
+  M4 (week 4)  Agent runtime, tool registry, sandbox, approvals, MCP.
+  M5 (week 5)  Security hardening, RLS, tests; observability + SLOs.
+  M6 (week 6)  Load tests, cost dashboards, CI/CD with eval gates and canary,
+               provider-outage game day, final design doc + demo.
+
+Deliverables
+  - Running system via docker compose and Helm.
+  - Design doc with capacity estimates and ADRs (gateway build vs buy,
+    queue vs Temporal, SSE vs WebSocket, tenancy model, routing policy).
+  - Load test report (concurrency, TTFT/TPOT, error rates, cost).
+  - Game-day report for a provider outage and a tenant flood.
+  - Threat model and security test results.
+  - Runbooks: provider outage, cost spike, stuck workflows, data leak report.
+
+Evaluation rubric
+| Area                   | Weight | Excellent looks like                                    |
+|------------------------|--------|---------------------------------------------------------|
+| Correctness/robustness | 20%    | Idempotent, resumable, cancellation-safe, no dup effects|
+| Scalability/perf       | 15%    | Meets SLO at target load; capacity math documented      |
+| Security/multi-tenancy | 20%    | RLS, scoped everything, sandbox, injection tests pass   |
+| Reliability/ops        | 15%    | Survives provider outage; SLO alerts; runbooks          |
+| Cost control           | 10%    | Per-tenant cost, budgets enforced, savings measured     |
+| Code/architecture      | 15%    | Clean interfaces, SOLID, patterns, ADRs, tests          |
+| Communication          | 5%     | Clear design doc and demo                               |
+
+Stretch goals
+  - KV/prefix-aware routing across vLLM replicas.
+  - Realtime voice path (WebRTC/WebSocket) with latency budget.
+  - Multi-region active-active with data residency per tenant.
+  - Fine-tuned small model replacing a large model for extraction, with
+    measured quality and cost.
+
+
+################################################################################
+10. SENIOR-LEVEL INTERVIEW QUESTION BANK
+################################################################################
+
+Note: these are realistic practice questions written to match senior-level
+interview standards at large technology companies. They are not actual or
+confidential questions from any specific company.
+
+Difficulty: [M] = Medium, [H] = Hard, [E] = Expert
+
+================================================================================
+10.1 CORE TECHNICAL QUESTIONS
+================================================================================
+
+Q1. [M] How is an LLM-backed API different from a normal backend API, and how
+    does that change your design?
+  Interviewer expects: concrete differences mapped to design decisions.
+  Answer:
+    - Latency is seconds, not ms -> streaming, async jobs for long work,
+      generous but explicit timeouts, many concurrent open connections.
+    - Cost per call -> metering, budgets, caching, model routing.
+    - Provider rate limits in tokens/min -> token-aware limiting, queues.
+    - Non-deterministic, sometimes invalid output -> validation, repair,
+      evals instead of exact assertions.
+    - Third-party dependency with outages -> fallbacks, circuit breakers.
+    - Output is untrusted and may be manipulated by injected content ->
+      treat as untrusted input, sandbox tools, least privilege.
+  Follow-up: Which of these would you build first in a new product?
+    (Timeouts + streaming + usage metering + basic quotas on day one.)
+
+Q2. [M] Explain TTFT and TPOT. What affects each?
+  Answer:
+    TTFT (time to first token) = network + queueing + prefill. Prefill cost
+    grows with prompt length; prefix/prompt caching cuts it.
+    TPOT (time per output token) = decode speed, driven by model size,
+    memory bandwidth, batch size/concurrency on the server.
+    End-to-end ~ TTFT + TPOT x output_tokens, so long outputs dominate
+    total time; streaming hides it from users perceptually.
+  Follow-up: Users complain about slowness but TTFT is fine. What next?
+    (Output too long -> tighten instructions/max_tokens; slow TPOT -> model
+    choice or server saturation; tool calls in between.)
+
+Q3. [M] SSE vs WebSocket for streaming model responses?
+  Answer:
+    SSE: one-way server->client over plain HTTP, simple, works with most
+    proxies/LBs, auto-reconnect with Last-Event-ID, easy auth via normal
+    headers/cookies. Enough for most chat (client sends new messages with
+    POST). WebSocket: bidirectional, good for realtime voice, collaborative
+    or interactive agents with mid-stream user input; harder with some
+    proxies, needs own reconnect/resume logic and auth renewal.
+    Pitfalls for both: proxy buffering, idle timeouts, heartbeats.
+
+Q4. [M] How do you handle long-running AI tasks (e.g., an agent that takes
+    5 minutes)?
+  Answer:
+    Do not hold an HTTP request open for the whole run. Use POST /jobs ->
+    202 + job_id with an idempotency key; execute in a durable workflow or
+    queue worker; expose status/progress via GET, SSE progress stream, or
+    webhooks; support cancel; persist checkpoints so a worker crash
+    resumes rather than restarts; enforce budgets.
+
+Q5. [M] How do you make LLM calls reliable?
+  Answer: explicit timeouts (connect/read/total), classify errors, retry
+    only retryable ones with exponential backoff + full jitter honouring
+    Retry-After, retry budgets to prevent storms, circuit breakers per
+    upstream, fallback models/providers, idempotency for side effects,
+    validation of structured output with repair, and observability per call.
+
+================================================================================
+10.2 INTERNAL WORKING MECHANISM QUESTIONS
+================================================================================
+
+Q6. [H] Explain how the asyncio event loop works and what happens if you
+    call a blocking function inside a coroutine.
+  Interviewer expects: loop mechanics, cooperative scheduling, consequences,
+  detection and fixes.
+  Answer:
+    The event loop runs one thread. It keeps a queue of ready callbacks
+    (task steps) and uses the OS selector (epoll/kqueue/IOCP) to wait for
+    I/O readiness and timers. A coroutine runs until it awaits something
+    not ready; then control returns to the loop, which runs other ready
+    tasks. Scheduling is cooperative: the loop cannot pre-empt a coroutine.
+    A blocking call (sync HTTP, time.sleep, heavy CPU, sync DB driver) holds
+    the thread, so no other task progresses: all concurrent requests on
+    that worker stall, heartbeats stop, timeouts fire everywhere.
+    Detect: loop-lag metric (schedule a periodic callback and measure
+    delay), asyncio debug mode slow-callback warnings, py-spy dump.
+    Fix: async libraries, asyncio.to_thread / run_in_executor for blocking
+    I/O, process pools or separate services for CPU-bound work.
+  Follow-up: Does the GIL matter here? (For to_thread with CPU-bound Python
+    code, yes - threads won't run Python bytecode in parallel on standard
+    builds; use processes.)
+
+Q7. [H] What is the KV cache and why does it limit concurrency in LLM
+    serving?
+  Answer:
+    During decoding, each new token attends to all previous tokens. Instead
+    of recomputing keys and values for past tokens, the server stores them
+    per layer: the KV cache. Its size per token ~ 2 x layers x kv_heads x
+    head_dim x bytes. It grows linearly with sequence length and number of
+    concurrent sequences. GPU memory left after loading weights is the KV
+    budget, so it caps how many tokens can be in flight; when exhausted,
+    servers queue or preempt requests. PagedAttention allocates KV in
+    blocks to avoid fragmentation and enable prefix sharing; GQA, KV
+    quantisation and shorter contexts increase capacity.
+  Follow-up: How would you route requests to maximise prefix cache hits?
+    (Hash the shared prefix (system prompt/document) and route consistently
+    to replicas holding it, balanced against load.)
+
+Q8. [H] Explain continuous batching. Why is it better than static batching?
+  Answer:
+    Static batching waits to fill a batch and runs until the longest
+    sequence finishes; short requests wait and GPU slots sit idle.
+    Continuous (in-flight) batching schedules at the iteration level: after
+    each decode step, finished sequences leave and waiting ones join. GPU
+    utilisation and throughput go up and queueing latency goes down. Trade-
+    off: larger running batches increase per-token latency; servers expose
+    limits (max sequences, max batched tokens) and chunked prefill to keep
+    long prompts from stalling decodes.
+
+Q9. [H] How does a distributed token-bucket rate limiter work and what are
+    the pitfalls?
+  Answer:
+    Each key has capacity C and refill rate R. On request: refill tokens by
+    (now - last) x R up to C, then allow if tokens >= cost and subtract.
+    In Redis, do this atomically in a Lua script (read-modify-write in one
+    step). For LLMs, cost = estimated tokens (prompt + max_tokens), then
+    reconcile with actual usage.
+    Pitfalls: clock skew (use Redis TIME), hot keys for large tenants (shard
+    the bucket, or local buckets with periodic sync), requests bigger than
+    capacity (reject immediately), latency of an extra Redis round trip (pipeline
+    or local pre-check), fairness between tenants (need fair queuing, not
+    just limits), and what to do on Redis failure (fail open vs closed -
+    choose per risk).
+
+Q10. [M] How do Postgres connection pools interact with async LLM services?
+  Answer:
+    Each worker has a pool (e.g., asyncpg); PgBouncer multiplexes many
+    client connections into fewer server connections. The danger in AI
+    services: holding a connection (or a transaction) while awaiting a
+    multi-second LLM call keeps it busy, exhausting the pool at modest
+    traffic. Rule: acquire, do short DB work, release before the model
+    call; persist results in a new short transaction afterwards. In
+    transaction-pooling mode, avoid session-level features (prepared
+    statements, SET) or configure accordingly.
+
+================================================================================
+10.3 CODING AND PROBLEM-SOLVING QUESTIONS
+================================================================================
+
+Q11. [M] Implement a sliding-window rate limiter (in-memory, thread/async safe)
+     that limits both requests per minute and tokens per minute.
+  Answer:
+    import asyncio, time
+    from collections import deque
+
+    class DualLimiter:
+        def __init__(self, rpm: int, tpm: int, window: float = 60.0):
+            self.rpm, self.tpm, self.window = rpm, tpm, window
+            self.events: deque[tuple[float, int]] = deque()   # (ts, tokens)
+            self.tokens_in_window = 0
+            self.lock = asyncio.Lock()
+
+        def _evict(self, now):
+            while self.events and now - self.events[0][0] >= self.window:
+                _, t = self.events.popleft()
+                self.tokens_in_window -= t
+
+        async def try_acquire(self, tokens: int) -> float:
+            """Returns 0 if allowed, else seconds to wait."""
+            async with self.lock:
+                now = time.monotonic()
+                self._evict(now)
+                if tokens > self.tpm:
+                    raise ValueError("request exceeds TPM capacity")
+                if len(self.events) < self.rpm and self.tokens_in_window + tokens <= self.tpm:
+                    self.events.append((now, tokens))
+                    self.tokens_in_window += tokens
+                    return 0.0
+                return max(0.0, self.window - (now - self.events[0][0]))
+
+        async def acquire(self, tokens: int):
+            while (wait := await self.try_acquire(tokens)) > 0:
+                await asyncio.sleep(wait)
+  What the interviewer looks for: correct eviction, both limits, O(1)
+    amortised, lock usage, oversize requests, computing wait time.
+  Follow-up: Make it distributed. (Redis sorted set per key or Lua token
+    bucket; discuss accuracy vs cost.)
+
+Q12. [H] Implement a micro-batcher: collect individual embedding requests and
+     send them upstream in batches of up to N items or every T ms, returning
+     each caller its own result.
+  Answer:
+    import asyncio
+
+    class MicroBatcher:
+        def __init__(self, fn, max_batch=64, max_wait_ms=10):
+            self.fn, self.max_batch, self.max_wait = fn, max_batch, max_wait_ms / 1000
+            self.queue: asyncio.Queue = asyncio.Queue()
+            self._task = None
+
+        def start(self):
+            self._task = asyncio.create_task(self._loop())
+
+        async def submit(self, item):
+            fut = asyncio.get_running_loop().create_future()
+            await self.queue.put((item, fut))
+            return await fut
+
+        async def _loop(self):
+            while True:
+                item, fut = await self.queue.get()
+                batch = [(item, fut)]
+                deadline = asyncio.get_running_loop().time() + self.max_wait
+                while len(batch) < self.max_batch:
+                    timeout = deadline - asyncio.get_running_loop().time()
+                    if timeout <= 0:
+                        break
+                    try:
+                        batch.append(await asyncio.wait_for(self.queue.get(), timeout))
+                    except asyncio.TimeoutError:
+                        break
+                asyncio.create_task(self._run(batch))      # don't block collection
+
+        async def _run(self, batch):
+            items = [i for i, _ in batch]
+            try:
+                results = await self.fn(items)
+                for (_, fut), r in zip(batch, results):
+                    if not fut.done():
+                        fut.set_result(r)
+            except Exception as e:
+                for _, fut in batch:
+                    if not fut.done():
+                        fut.set_exception(e)
+  Follow-ups: bound in-flight batches with a semaphore (backpressure);
+    handle caller cancellation; graceful shutdown that flushes the queue.
+
+Q13. [H] Parse an SSE stream from an upstream provider into events, handling
+     chunks that split lines arbitrarily.
+  Answer:
+    async def parse_sse(byte_iter):
+        buf = ""
+        event = {"event": "message", "data": []}
+        async for chunk in byte_iter:
+            buf += chunk.decode("utf-8")          # use incremental decoder for
+            while "\n" in buf:                    # multi-byte chars split across chunks
+                line, buf = buf.split("\n", 1)
+                line = line.rstrip("\r")
+                if line == "":                    # blank line = dispatch
+                    if event["data"]:
+                        yield event["event"], "\n".join(event["data"])
+                    event = {"event": "message", "data": []}
+                elif line.startswith(":"):
+                    continue                      # comment / heartbeat
+                else:
+                    field, _, value = line.partition(":")
+                    value = value[1:] if value.startswith(" ") else value
+                    if field == "data":
+                        event["data"].append(value)
+                    elif field == "event":
+                        event["event"] = value
+  Interviewer looks for: buffering across chunks, blank-line dispatch,
+    multi-line data, comments, UTF-8 split handling (codecs incremental
+    decoder), and "[DONE]" sentinels for some providers.
+
+Q14. [M] Implement retry with exponential backoff and full jitter, honouring
+     Retry-After, with an overall deadline.
+  Answer:
+    import asyncio, random, time
+
+    async def retry(fn, *, is_retryable, max_attempts=5, base=0.25, cap=10, deadline_s=30):
+        start = time.monotonic()
+        for attempt in range(1, max_attempts + 1):
+            try:
+                return await fn()
+            except Exception as e:
+                if not is_retryable(e) or attempt == max_attempts:
+                    raise
+                ra = getattr(e, "retry_after", None)
+                delay = ra if ra is not None else random.uniform(0, min(cap, base * 2 ** attempt))
+                if time.monotonic() - start + delay > deadline_s:
+                    raise
+                await asyncio.sleep(delay)
+
+Q15. [H] Design and code a weighted fair queue across tenants so one tenant
+     cannot starve others.
+  Answer sketch (deficit round robin):
+    from collections import deque, defaultdict
+
+    class DRRQueue:
+        def __init__(self, quantum: dict[str, int], default_q=1000):
+            self.q = defaultdict(deque); self.deficit = defaultdict(int)
+            self.quantum, self.default_q = quantum, default_q
+            self.active = deque()
+
+        def push(self, tenant, item, cost):
+            if not self.q[tenant]:
+                self.active.append(tenant)
+            self.q[tenant].append((item, cost))
+
+        def pop(self):
+            while self.active:
+                t = self.active[0]
+                self.deficit[t] += self.quantum.get(t, self.default_q)
+                item, cost = self.q[t][0]
+                if cost <= self.deficit[t]:
+                    self.q[t].popleft(); self.deficit[t] -= cost
+                    if not self.q[t]:
+                        self.active.popleft(); self.deficit[t] = 0
+                    else:
+                        self.active.rotate(-1)
+                    return t, item
+                self.active.rotate(-1)
+            return None
+    Cost = estimated tokens; quantum = tenant weight (tier). Discuss priority
+    classes on top, max queue time, and distributed versions.
+
+================================================================================
+10.4 DEBUGGING AND TROUBLESHOOTING SCENARIOS
+================================================================================
+
+Q16. [H] Under load, every request on a pod becomes slow at the same moment,
+     then recovers. CPU is moderate. What is going on?
+  Answer: classic event-loop blocking. A request performs a blocking
+    operation (sync HTTP/DB call, large JSON parse, regex on huge text,
+    tokenisation of a long document) and freezes the loop. Confirm with loop
+    lag metrics correlated with spikes and py-spy dump during a spike. Fix
+    by moving work to threads/processes or async libraries; add a lint
+    rule/check for sync clients in async code; keep the loop-lag alert.
+
+Q17. [H] Streaming responses cut off at exactly 60 seconds in production but
+     not locally. Diagnose.
+  Answer: an intermediary idle/response timeout (load balancer, ingress,
+    corporate proxy, CDN) or buffering that prevents bytes from flowing so
+    the connection looks idle. Check LB idle timeout settings, ingress
+    annotations (proxy-read-timeout, buffering off), and whether heartbeats
+    are being sent during long tool calls/thinking phases. Fix: heartbeats
+    every ~15 s, raise timeouts where allowed, disable buffering, resumable
+    streams for reconnects.
+
+Q18. [H] After a deploy, costs per conversation rose sharply but quality is
+     unchanged. How do you investigate?
+  Answer: compare usage events by prompt version and model before/after:
+    input tokens up? (history not being summarised, retrieval sending more
+    chunks, prompt cache broken by a dynamic value placed in the prefix -
+    e.g., a timestamp in the system prompt), output tokens up? (instruction
+    change, max_tokens raised), more calls per conversation? (retry storm,
+    agent loops, duplicate requests from client retry without idempotency).
+    Roll back or fix; add a cost-per-conversation regression check to CI/
+    canary analysis.
+
+Q19. [H] Postgres "remaining connection slots are reserved" errors appear
+     when traffic doubles, though queries are fast.
+  Answer: connections held during long awaits (LLM calls/streams) inside a
+    session or transaction; pools per worker x workers x pods exceed
+    max_connections. Fix: release connections before model calls, PgBouncer
+    transaction pooling, right-size pools, scale read replicas only if reads
+    dominate. Verify with pg_stat_activity (state = 'idle in transaction').
+
+Q20. [E] A customer reports their agent emailed an external address with
+     internal data after reading a web page. Walk through response and
+     prevention.
+  Answer: incident response (disable the tool or feature flag, preserve
+    traces, notify security/customer per policy). Root cause: indirect prompt
+    injection in fetched content + an email tool with excessive agency.
+    Prevention: separate untrusted content, require human approval for
+    outbound emails (or restrict recipients to allow-listed domains), scope
+    tool credentials to the user, egress controls, output DLP checks for
+    sensitive data, injection test suite with such pages, audit and alerting
+    on unusual tool usage.
+
+================================================================================
+10.5 PERFORMANCE OPTIMISATION QUESTIONS
+================================================================================
+
+Q21. [H] How would you reduce p95 latency of a chat endpoint from 6 s to 2 s
+     (time to first visible output)?
+  Answer: trace to break down: auth/DB/history load, retrieval, prompt
+    assembly, queue wait at gateway, TTFT at provider. Typical actions:
+    stream immediately (send a status event early); parallelise retrieval and
+    history load; cache history in Redis; reduce prompt length; enable prompt
+    caching with a stable prefix; route simple turns to a faster model;
+    remove an unnecessary pre-processing LLM call (or run it in parallel);
+    choose a closer region; pre-warm connections (HTTP/2 keep-alive).
+    Measure each change.
+
+Q22. [H] Your self-hosted model serves 30 req/s but you need 90. Options?
+  Answer: profile first (prefill-bound vs decode-bound, KV utilisation).
+    Options: more replicas (linear cost), tune batching limits, enable prefix
+    caching, quantise weights/KV cache, speculative decoding (latency),
+    shorter max context, faster GPU type, tensor parallelism for large
+    models, route easy requests to a smaller model, offload batch traffic to
+    off-peak. Validate quality for quantised/small models with evals.
+
+Q23. [M] How do you choose the number of Uvicorn/Gunicorn workers and
+     concurrency limits for an LLM proxy?
+  Answer: one event loop per worker; for I/O-bound proxying, workers ~
+    number of cores (more for safety only if some CPU work exists), each
+    handling hundreds to thousands of concurrent streams. Set a per-worker
+    in-flight limit to protect memory and upstream quotas; use Little's Law
+    (concurrency = rate x duration) to size; load test with realistic stream
+    durations; watch loop lag, memory per connection and FD limits.
+
+================================================================================
+10.6 SYSTEM DESIGN AND ARCHITECTURE QUESTIONS
+================================================================================
+
+Q24. [E] Design an LLM gateway for a company with 200 internal teams and
+     multiple model providers.
+  Interviewer expects: requirements, APIs, limiting, routing, metering,
+  reliability, security, scale, trade-offs.
+  Answer outline:
+    1. Requirements: OpenAI-compatible API, team/project keys, per-team
+       quotas (RPM/TPM/budget), model allow-lists, routing + fallbacks,
+       logging policy, PII redaction, cost attribution, <~20 ms overhead,
+       high availability.
+    2. Data plane: stateless proxy (Go or async Python) behind LB; auth ->
+       policy check -> rate limit (Redis Lua, local pre-check) -> cache ->
+       route -> upstream stream pass-through -> usage capture.
+    3. Control plane: config service (routing tables, quotas, keys) pushed to
+       proxies; admin UI; audit.
+    4. Metering: async usage events -> Kafka -> aggregation -> billing
+       tables and dashboards; idempotent event IDs; reconciliation with
+       provider invoices.
+    5. Reliability: per-upstream circuit breakers, health-based routing,
+       retry budgets, regional deployments, Redis failure policy (fail open
+       with local limits for low-risk tiers).
+    6. Fairness: priority classes, fair queuing when upstream capacity is
+       scarce; reserved capacity for critical products.
+    7. Security: secrets never leave gateway; key scopes; redaction; data
+       residency routing; no-log mode.
+    8. Trade-offs: build vs adopt OSS; streaming pass-through vs buffering
+       for moderation; central vs sidecar deployment.
+  Follow-ups: How do you count tokens for streaming responses when the
+    provider only reports usage at the end and the client disconnects?
+    (Count streamed tokens locally as fallback; request usage-in-stream
+    option; reconcile from provider usage APIs.)
+
+Q25. [E] Design the backend for a ChatGPT-style consumer chat product with
+     millions of daily users.
+  Key points: edge + auth, chat service (stateless, SSE), conversation
+    storage (partitioned Postgres or a wide-column store at large scale,
+    hot cache in Redis), branching model, streaming fan-out (Redis Streams /
+    pub-sub for multi-device), resumable streams, attachments via object
+    storage + async processing, gateway with quotas by plan, abuse
+    prevention, model routing by plan/task, moderation, memory/personalisation
+    service, observability, capacity math (Little's Law for concurrent
+    streams), multi-region, data deletion and export.
+
+Q26. [E] Design a self-hosted inference platform serving several open models
+     to internal teams.
+  Key points: model registry, deployment templates (vLLM/SGLang), GPU node
+    pools and scheduling, autoscaling on queue depth/KV usage, warm pools,
+    weight caching, KV/prefix-aware routing, multi-LoRA serving, quotas,
+    metrics (TTFT/TPOT/KV/GPU util), benchmarking per model, canary for new
+    model versions, cost per million tokens per model, fallback to hosted
+    APIs during capacity crunch.
+
+Q27. [E] Design an agent execution platform that runs user-defined agents with
+     tools, for enterprise customers.
+  Key points: durable workflows per run, tool registry with scopes and per-
+    tenant credentials (OAuth on behalf of user), sandbox pool (microVMs),
+    approvals, budgets, MCP integration, audit trails, event streaming of
+    run progress, versioning of agent definitions, evals per agent, quotas
+    and fair scheduling, failure recovery, injection defences.
+
+Q28. [H] Design bulk document extraction for 10 million documents in a week.
+  Key points: capacity math (docs x tokens per doc vs TPM across providers
+    and/or self-hosted throughput), batch APIs for cost, pipeline stages
+    with queues, idempotent per-document processing, durable progress,
+    sampling QA + human review, retries/DLQ, cost estimate and budget
+    guard, output schema versioning, throughput dashboards, pause/resume.
+
+================================================================================
+10.7 PRODUCTION SCENARIO AND TRADE-OFF QUESTIONS
+================================================================================
+
+Q29. [H] Hosted API or self-hosted open model for a new feature?
+  Answer: compare on quality (evals on your task), latency SLOs, data
+    residency/privacy requirements, traffic volume and shape (steady high
+    volume favours self-hosting; spiky or low volume favours APIs), team
+    capability for GPU ops, total cost (GPUs, engineers, idle capacity vs
+    per-token prices), and vendor risk. A common path: start hosted, measure,
+    self-host specific high-volume narrow tasks with smaller models later.
+
+Q30. [H] Queue + workers or a durable workflow engine?
+  Answer: queue + workers for single-step, independent tasks with simple
+    retries. Durable workflows when you have multi-step processes, long
+    waits (timers, human approvals), compensation logic, need to resume
+    exactly where you left off, or visibility into each step. Cost: new
+    infrastructure and determinism constraints in workflow code.
+
+Q31. [H] Python or Go for the LLM gateway?
+  Answer: Python if the gateway contains rich logic close to the ML
+    ecosystem (tokenisers, redaction models) and the team is Python-first;
+    async Python handles many streams fine. Go/Rust when you need very high
+    connection counts, minimal per-request overhead, lower memory per
+    connection, and predictable tail latency. Hybrid: Go data plane, Python
+    control plane and policy services.
+
+Q32. [M] Fail open or fail closed when the rate-limit store (Redis) is down?
+  Answer: depends on risk. Fail closed protects budgets and upstream quotas
+    but causes an outage; fail open keeps the product up but risks overspend
+    and abuse. A good middle ground: fall back to conservative local
+    in-memory limits per pod, alert, and fail closed for free/untrusted
+    tiers.
+
+================================================================================
+10.8 SENIOR EXPERIENCE-BASED QUESTIONS
+================================================================================
+Answer with STAR (Situation, Task, Action, Result) and real numbers.
+
+Q33. Tell me about the most difficult production incident you handled. What
+     did you change in the system afterwards?
+Q34. Describe a time you reduced latency or cost significantly. How did you
+     measure it and what trade-offs did you accept?
+Q35. Tell me about a design you proposed that others disagreed with. How did
+     you reach a decision?
+Q36. How did you introduce reliability practices (SLOs, runbooks, on-call)
+     to a team that did not have them?
+Q37. Describe a time you had to say no to shipping an AI feature. What data
+     did you use?
+Q38. How do you mentor engineers who are new to building with LLMs?
+
+================================================================================
+10.9 RAPID-FIRE CONCEPT CHECKS
+================================================================================
+- Prefill vs decode? Prefill processes the prompt in parallel (compute-bound);
+  decode generates tokens sequentially (memory-bandwidth-bound).
+- Why stream? Lower perceived latency; early cancel; progress feedback.
+- Why cancel on disconnect? Stop paying for tokens nobody reads; free capacity.
+- What is a retry budget? Limit retries to a fraction of traffic to avoid storms.
+- Full jitter? Sleep random(0, min(cap, base x 2^n)) to desynchronise clients.
+- Little's Law? L = lambda x W (concurrency = arrival rate x time in system).
+- Idempotency key? Client-provided key so retries do not duplicate effects.
+- Transactional outbox? Write state + event in one DB transaction; relay later.
+- Circuit breaker states? Closed, open, half-open.
+- Bulkhead? Isolated resource pools so one workload cannot exhaust all.
+- GQA? Fewer KV heads than query heads -> smaller KV cache.
+- PagedAttention? KV cache in blocks like OS pages; less fragmentation.
+- Why not hold a DB transaction during an LLM call? Pool exhaustion, locks.
+- Why tenant ID from token? Request body is attacker-controlled.
+- Denial of wallet? Abuse that drives up your model spend; cap and monitor.
+
+
+################################################################################
+11. TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+################################################################################
+
+11.1 Coding challenges (45-60 min each; write tests)
+----------------------------------------------------
+C1. Distributed token bucket
+    Implement acquire(key, cost) on Redis with Lua, server time, oversize
+    rejection, and a local fallback when Redis is unavailable. Test with
+    1,000 concurrent coroutines and verify no over-admission.
+
+C2. Async micro-batcher with backpressure
+    Extend Q12: max in-flight batches, per-item timeout, caller cancellation
+    removes the item if not yet sent, graceful shutdown flush.
+
+C3. Streaming SSE proxy
+    Write an async proxy that forwards an upstream SSE stream to the client,
+    counts output tokens on the fly, injects heartbeats, stops upstream on
+    client disconnect, and emits a final usage event even on interruption.
+
+C4. Circuit breaker
+    Implement closed/open/half-open with a rolling failure-rate window,
+    minimum request volume, cool-down, and limited probe requests in
+    half-open. Make it safe for concurrent async use.
+
+C5. Context window packer
+    Given system prompt, tools, conversation turns (with token counts),
+    retrieved chunks (with scores) and a max context, produce the prompt
+    that keeps: system + tools always, latest user turn always, then the
+    most recent turns and highest-scoring chunks, plus a summary placeholder
+    for dropped history. Reserve output tokens. Explain complexity.
+
+C6. Weighted fair scheduler
+    Extend Q15 with priority classes (interactive > batch), aging to prevent
+    starvation, and max queue time with expiry callbacks.
+
+C7. Idempotent job processor
+    Implement process(job) with an idempotency table (Postgres INSERT ... ON
+    CONFLICT), leases with expiry for crashed workers, and exactly-once
+    side effects via the outbox pattern. Write a test that crashes the
+    worker between steps.
+
+C8. Structured output validator + repair loop
+    Given a Pydantic schema and an LLM function, return a valid object or a
+    typed failure after N attempts; feed validation errors back; enforce a
+    total token budget; record metrics.
+
+C9. LRU cache with TTL and single-flight
+    Async-safe; concurrent misses for the same key trigger only one upstream
+    call; exceptions propagate to all waiters; bounded size.
+
+C10. Usage aggregator
+    Stream of usage events (may contain duplicates and arrive out of order)
+    -> per tenant per minute totals with exactly-once semantics; late events
+    up to 10 minutes accepted; output corrections for late updates.
+
+11.2 System design challenges (45-60 min each)
+----------------------------------------------
+Answer framework:
+  1. Clarify requirements (functional, non-functional, constraints).
+  2. Capacity math: QPS, concurrent streams (Little's Law), tokens/min,
+     storage, GPU count or provider quota, cost per day.
+  3. API design and data model.
+  4. High-level architecture.
+  5. Deep dives: 2-3 hardest components.
+  6. Reliability: failure modes, fallbacks, idempotency.
+  7. Security and multi-tenancy.
+  8. Observability, SLOs, cost.
+  9. Trade-offs and evolution.
+
+D1. LLM gateway for 200 teams (Q24).
+D2. Consumer chat backend at millions of users (Q25).
+D3. Self-hosted inference platform (Q26).
+D4. Enterprise agent execution platform (Q27).
+D5. 10M-document extraction pipeline in one week (Q28).
+D6. Realtime voice assistant backend
+    Focus: streaming ASR -> LLM -> TTS pipeline, end-to-end latency budget,
+    barge-in/interruptions, WebRTC/WebSocket, partial transcripts, session
+    state, scaling long-lived sessions, regional placement.
+D7. AI code-review bot for a large monorepo
+    Focus: event-driven (PR webhooks), diff context assembly, rate limits,
+    idempotent comments, cost per PR, prioritisation, feedback loop.
+D8. Usage-based billing system for an AI API product
+    Focus: metering accuracy, idempotent events, aggregation, invoicing,
+    disputes, real-time balance checks for prepaid credits, reconciliation.
+
+11.3 Mock interview plan (last 2 weeks)
+---------------------------------------
+| Day   | Activity                                                      |
+|-------|---------------------------------------------------------------|
+| 1-3   | 2 coding challenges/day (C1-C6), timed, with tests            |
+| 4-5   | System design D1 and D2, full write-ups with capacity math    |
+| 6     | Debugging scenarios Q16-Q20 explained out loud                |
+| 7     | Behavioural stories Q33-Q38 in STAR format                    |
+| 8-10  | Coding C7-C10 + design D3, D4                                 |
+| 11-12 | Full mock loops (coding + design + behavioural) with a peer   |
+| 13-14 | Fix gaps; revise checklist; re-do weakest design              |
+
+
+################################################################################
+12. FINAL 6-YEAR EXPERIENCED DEVELOPER READINESS CHECKLIST
+################################################################################
+Mark each item only when you can explain it without notes AND have built it.
+
+Fundamentals
+  [ ] Explain tokens, prefill vs decode, TTFT/TPOT, and estimate latency.
+  [ ] List every LLM-specific failure mode and the handling for each.
+
+Python and concurrency
+  [ ] Explain the asyncio event loop, cancellation, TaskGroup, timeouts.
+  [ ] Detect and fix event-loop blocking with metrics and py-spy.
+  [ ] Explain the GIL, when to use threads vs processes, free-threading status.
+  [ ] Profile CPU and memory (py-spy, memray) and fix a leak.
+
+APIs and integration
+  [ ] Build robust SSE streaming (heartbeats, disconnect cancel, resume).
+  [ ] Design a jobs API with idempotency, status, cancel, webhooks.
+  [ ] Build a provider-agnostic LLM client with retries, budgets,
+      structured-output repair, token budgeting and usage capture.
+
+Gateway and traffic
+  [ ] Implement token-aware distributed rate limiting (Redis Lua).
+  [ ] Implement fair queuing and priority classes.
+  [ ] Configure routing, fallbacks, circuit breakers and retry budgets.
+
+Inference
+  [ ] Explain KV cache, PagedAttention, continuous batching, quantisation,
+      speculative decoding, tensor parallelism.
+  [ ] Size GPUs (weights + KV cache) for a target load and benchmark it.
+  [ ] Choose autoscaling signals and handle cold starts.
+  [ ] Make a build-vs-buy recommendation with a cost model.
+
+Workflows and data
+  [ ] Build durable multi-step workflows with retries, timers, approvals.
+  [ ] Guarantee idempotency (dedup keys, outbox, leases).
+  [ ] Model conversations with branching; never hold DB tx during LLM calls.
+  [ ] Build an idempotent usage ledger and cost dashboards.
+
+Caching and cost
+  [ ] Structure prompts for prompt caching and measure cached-token share.
+  [ ] Implement exact + semantic caches with correct scoping and invalidation.
+  [ ] Present cost per request/tenant and the levers to reduce it.
+
+Agents
+  [ ] Build a budgeted, durable agent loop with a permissioned tool registry.
+  [ ] Sandbox code execution and gate side effects with approvals.
+  [ ] Expose and consume tools via MCP.
+
+Security
+  [ ] Threat-model an AI feature (OWASP LLM Top 10 categories).
+  [ ] Enforce tenant isolation across DB, cache, queue, traces, vectors.
+  [ ] Defend against indirect prompt injection and denial of wallet.
+
+Operations
+  [ ] Instrument end-to-end OTel traces across queues and workflows.
+  [ ] Define SLOs with burn-rate alerts; run an incident drill.
+  [ ] Ship prompt/model changes with CI eval gates, canary and rollback.
+  [ ] Deploy streaming and GPU workloads on Kubernetes safely.
+
+Interview
+  [ ] Solve C1-C10 under time limits with tests.
+  [ ] Present D1-D8 with capacity math in 45 minutes.
+  [ ] Prepare 6+ STAR stories with real metrics.
+  [ ] Complete the "Nexus" project with design doc, load test, game day.
+
+================================================================================
+                                   END OF SYLLABUS
+================================================================================

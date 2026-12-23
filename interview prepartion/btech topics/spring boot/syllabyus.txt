@@ -1,0 +1,2540 @@
+================================================================================
+                              SPRING BOOT
+     Senior-Level Industry Syllabus, Labs, Project & Interview Preparation
+              Target: Developer with ~6 years of experience
+================================================================================
+
+Assumption (target role): No role was given, so this syllabus targets
+"Senior Backend Engineer (Java / Spring Boot, Microservices)". This is an
+engineer who designs, builds, secures, scales and runs production Spring Boot
+services.
+
+Default stack used in examples (swap freely):
+  Java 21 (LTS), Spring Boot 3.x (Spring Framework 6.x), Maven or Gradle,
+  Spring MVC + Spring WebFlux, Spring Data JPA (Hibernate 6), PostgreSQL,
+  Flyway, Redis, Apache Kafka, Spring Security 6 + OAuth2/OIDC (Keycloak or
+  any IdP), Resilience4j, Micrometer + OpenTelemetry, Prometheus, Grafana,
+  JUnit 5, Mockito, AssertJ, Testcontainers, Docker, Kubernetes, GitHub
+  Actions / Jenkins.
+
+Version note: Spring Boot 3.x needs Java 17+ and uses the jakarta.* package
+namespace (not javax.*). Spring Boot 4 / Spring Framework 7 is the newer
+generation; this syllabus calls out notable changes, but always check the
+official release notes for the exact version you use.
+
+TABLE OF CONTENTS
+  1.  Subject overview and industry relevance
+  2.  Target role and experience expectations
+  3.  Prerequisites
+  4.  Complete module-wise syllabus (map)
+  5.  Detailed topics and subtopics (Modules 1-21)
+  6.  Advanced concepts and architecture
+  7.  Real-world production use cases
+  8.  Practical hands-on labs
+  9.  End-to-end enterprise project
+  10. Senior-level interview question bank
+  11. Top-company-style coding and system design challenges
+  12. Final 6-year experienced developer readiness checklist
+
+
+################################################################################
+1. SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+################################################################################
+
+What Spring Boot is
+-------------------
+Spring Boot is an opinionated framework on top of the Spring Framework. It
+lets you build production-ready Java applications with very little setup:
+  - Auto-configuration: creates sensible beans based on the classpath and
+    your properties (e.g. a DataSource when a JDBC driver is present).
+  - Starters: curated dependency sets (spring-boot-starter-web, -data-jpa,
+    -security, -actuator ...) with tested, compatible versions.
+  - Embedded server: Tomcat (default), Jetty, Undertow or Netty inside an
+    executable JAR - no external app server needed.
+  - Production features: Actuator (health, metrics, info), externalised
+    configuration, graceful shutdown, observability.
+
+High-level runtime view
+-----------------------
+  HTTP request
+      |
+      v
+  +------------------- Embedded server (Tomcat / Netty) ---------------------+
+  |  Servlet filters (Security filter chain, tracing, CORS)                  |
+  |        |                                                                 |
+  |        v                                                                 |
+  |  DispatcherServlet -> HandlerMapping -> HandlerAdapter -> @RestController|
+  |        |                                                     |           |
+  |        |                         Service layer (@Service, @Transactional,|
+  |        |                         AOP proxies: tx, cache, security, retry)|
+  |        |                                                     |           |
+  |        |                    Repositories (Spring Data) / clients (REST,  |
+  |        |                    Kafka, Redis)                    |           |
+  +--------|-----------------------------------------------------|-----------+
+           |                                                     v
+    Actuator / Micrometer  <------ metrics, traces, logs   DB / Cache / Broker
+                 ApplicationContext (IoC container) holds all beans
+
+Why it matters
+--------------
+- Java remains a main language for enterprise back ends (banking, insurance,
+  telecom, e-commerce, government), and Spring Boot is the most widely used
+  framework in that ecosystem.
+- It is the default base for microservices in many Java shops, often with
+  Spring Cloud, Kafka and Kubernetes.
+- Senior interviews go beyond annotations: they test HOW Spring works inside
+  (proxies, bean lifecycle, auto-configuration, transactions) and how to run
+  it in production (performance, security, observability, resilience).
+
+Scope of Spring Boot engineering
+--------------------------------
+| Area                      | What you must master                            |
+|---------------------------|-------------------------------------------------|
+| Spring Core               | IoC container, DI, bean lifecycle, scopes, AOP  |
+| Boot internals            | Auto-configuration, conditions, startup, starters|
+| Web                       | Spring MVC internals, REST design, WebFlux      |
+| Data                      | JDBC, JPA/Hibernate internals, transactions     |
+| Integration               | Kafka/RabbitMQ, REST clients, caching, batch    |
+| Security                  | Spring Security filter chain, OAuth2, JWT       |
+| Distributed systems       | Spring Cloud, resilience, tracing, sagas        |
+| Performance               | JVM tuning, thread models, virtual threads, AOT |
+| Quality                   | Testing pyramid, slice tests, Testcontainers    |
+| Operations                | Actuator, Micrometer, Docker, Kubernetes, CI/CD |
+| Architecture              | Layered, hexagonal, modular monolith, DDD       |
+
+Key insight for seniors: Spring "magic" is just a few mechanisms used again
+and again: the bean lifecycle, BeanPostProcessors, proxies (AOP) and
+conditional auto-configuration. If you understand those four, you can debug
+almost any Spring problem.
+
+
+################################################################################
+2. TARGET ROLE AND EXPERIENCE EXPECTATIONS
+################################################################################
+
+Role: Senior Backend Engineer - Java / Spring Boot (also matches: Senior Java
+Developer, Microservices Engineer, Backend Tech Lead, Platform Engineer for
+Java services).
+
+What a ~6-year engineer is expected to do
+------------------------------------------
+| Dimension        | Mid-level (2-4 yrs)            | Senior (~6 yrs)                  |
+|------------------|--------------------------------|----------------------------------|
+| Spring knowledge | Uses annotations correctly     | Explains proxies, lifecycle,     |
+|                  |                                | auto-config; writes custom starter|
+| Data access      | Writes repositories            | Fixes N+1, tunes pool and fetch  |
+|                  |                                | plans, designs transactions/locks|
+| API design       | Builds CRUD endpoints          | Versioning, idempotency, errors, |
+|                  |                                | pagination, backward compat      |
+| Security         | Copies a config                | Designs OAuth2/JWT flows, method |
+|                  |                                | security, threat-models APIs     |
+| Performance      | Adds caching                   | Profiles (JFR, heap/thread dumps)|
+|                  |                                | and fixes root causes            |
+| Distributed      | Calls other services           | Resilience, outbox, sagas,       |
+|                  |                                | idempotent consumers, tracing    |
+| Testing          | Unit tests with mocks          | Test strategy: slices,           |
+|                  |                                | Testcontainers, contract tests   |
+| Operations       | Deploys with help              | Owns SLOs, dashboards, alerts,   |
+|                  |                                | incidents, zero-downtime deploys |
+| Leadership       | Delivers tickets               | Design docs, code reviews,       |
+|                  |                                | mentoring, tech-debt decisions   |
+
+Interview expectations
+----------------------
+- Deep "how does it work" questions: auto-configuration, bean lifecycle,
+  @Transactional proxies, Spring Security filter chain, DispatcherServlet,
+  Hibernate persistence context.
+- Coding: build a REST endpoint with validation and error handling, fix an
+  N+1 query, write a thread-safe service, implement idempotency, write tests.
+- Debugging: "transaction not rolling back", "bean not found", "memory leak",
+  "connection pool exhausted", "high latency after deploy".
+- System design with Spring: order processing, payments, notification
+  service, URL shortener, rate limiter, event-driven microservices.
+- Behavioral: incidents you owned, migrations you led (e.g. Boot 2 -> 3),
+  trade-offs, mentoring.
+
+
+################################################################################
+3. PREREQUISITES
+################################################################################
+
+| Area                  | Must know before starting                          |
+|-----------------------|----------------------------------------------------|
+| Core Java             | OOP, collections, generics, exceptions, streams,   |
+|                       | lambdas, Optional, records, interfaces             |
+| Java concurrency      | Threads, ExecutorService, CompletableFuture,       |
+|                       | synchronized, volatile, java.util.concurrent       |
+| JVM basics            | Heap vs stack, GC basics, class loading            |
+| Build tools           | Maven or Gradle: dependencies, plugins, profiles   |
+| HTTP and REST         | Methods, status codes, headers, JSON, idempotency  |
+| SQL and databases     | Joins, indexes, transactions, isolation levels     |
+| Git and Linux         | Branching, basic shell, processes, logs            |
+| Containers            | Docker basics (image, container, port mapping)     |
+| Design basics         | SOLID, common GoF patterns, clean code             |
+
+Self-check: you can build a small REST CRUD app with Spring Boot and a
+database, and explain what a Java thread pool and a database index do.
+
+
+################################################################################
+4. COMPLETE MODULE-WISE SYLLABUS (MAP)
+################################################################################
+
+| #  | Module                                               | Level        | Priority |
+|----|------------------------------------------------------|--------------|----------|
+| 1  | Modern Java for Spring Boot developers               | Fundamental  | High     |
+| 2  | Spring Core: IoC container, DI and bean lifecycle    | Fundamental  | Critical |
+| 3  | Spring AOP and proxies                               | Intermediate | Critical |
+| 4  | Spring Boot internals: auto-config, starters, startup| Intermediate | Critical |
+| 5  | Configuration management and profiles                | Fundamental  | High     |
+| 6  | Spring MVC internals and REST API engineering        | Intermediate | Critical |
+| 7  | Reactive programming with WebFlux and Reactor        | Advanced     | Medium   |
+| 8  | Data access: JDBC, Spring Data JPA, Hibernate        | Intermediate | Critical |
+| 9  | Transaction management deep dive                     | Advanced     | Critical |
+| 10 | Caching and NoSQL (Redis, MongoDB)                   | Intermediate | High     |
+| 11 | Messaging, events and async processing (Kafka etc.)  | Advanced     | High     |
+| 12 | REST clients and service-to-service communication    | Intermediate | High     |
+| 13 | Spring Security, OAuth2 and JWT                      | Advanced     | Critical |
+| 14 | Microservices with Spring Cloud and resilience       | Advanced     | High     |
+| 15 | Concurrency, threading models and virtual threads    | Advanced     | High     |
+| 16 | JVM performance, memory and startup optimization     | Advanced     | High     |
+| 17 | Observability: Actuator, Micrometer, tracing, logs   | Intermediate | Critical |
+| 18 | Testing strategy and code quality                    | Intermediate | Critical |
+| 19 | Build, packaging, containers, Kubernetes and CI/CD   | Intermediate | High     |
+| 20 | Architecture: layered, hexagonal, modular monolith,  | Advanced     | High     |
+|    | DDD, SOLID and design patterns in Spring             |              |          |
+| 21 | Batch, scheduling, production troubleshooting and   | Advanced     | High     |
+|    | modern/emerging Spring features                      |              |          |
+
+Suggested learning sequence (part-time, ~10-12 hrs/week)
+--------------------------------------------------------
+  Phase A (weeks 1-3)  : Modules 1, 2, 3, 4, 5      -> how Spring really works
+  Phase B (weeks 4-6)  : Modules 6, 8, 9            -> web + data + transactions
+  Phase C (weeks 7-9)  : Modules 10, 11, 12, 13     -> integration and security
+  Phase D (weeks 10-12): Modules 14, 15, 16, 17     -> distributed, performance, ops
+  Phase E (weeks 13-14): Modules 18, 19, 20, 21, 7  -> quality, delivery, architecture
+  Phase F (weeks 15-20): Labs, enterprise project, mock interviews
+
+Dependency view
+---------------
+  [1 Java] -> [2 Core IoC] -> [3 AOP/Proxies] -> [4 Boot internals] -> [5 Config]
+                                   |                    |
+                                   v                    v
+                     [9 Transactions] <- [8 Data] <- [6 MVC/REST] -> [7 WebFlux]
+                                   |                    |
+                                   v                    v
+                     [10 Cache] [11 Messaging] [12 Clients] [13 Security]
+                                   \           |           /
+                                    v          v          v
+                           [14 Spring Cloud] [15 Concurrency] [16 JVM perf]
+                                   |
+                                   v
+                     [17 Observability] [18 Testing] [19 CI/CD/K8s]
+                                   |
+                                   v
+                     [20 Architecture] [21 Batch, troubleshooting, modern]
+
+
+################################################################################
+5. DETAILED TOPICS AND SUBTOPICS (MODULES 1-21)
+################################################################################
+
+Each module lists topics -> subtopics, then "What a 6-year engineer should
+know".
+
+================================================================================
+MODULE 1: MODERN JAVA FOR SPRING BOOT DEVELOPERS
+================================================================================
+1.1 Language features used daily in Spring Boot 3 code
+    - Records (DTOs, @ConfigurationProperties, projections).
+    - Sealed interfaces + pattern matching for switch (domain results,
+      error types).
+    - Text blocks (SQL, JSON in tests), var, enhanced instanceof.
+    - Optional done right (return type, not field or parameter).
+1.2 Java 21 concurrency
+    - Virtual threads (Project Loom): cheap threads for blocking I/O.
+    - Structured concurrency and scoped values (preview/incubating status
+      depends on JDK version - know the idea, check status).
+1.3 Collections and streams performance
+    - ArrayList vs LinkedList, HashMap internals (buckets, treeification),
+      ConcurrentHashMap, immutable collections (List.of), stream pitfalls
+      (boxing, parallel streams in servers).
+1.4 Javax -> Jakarta migration
+    - Package rename (javax.persistence -> jakarta.persistence, servlet,
+      validation), impact on libraries, migration tools (OpenRewrite).
+
+What a 6-year engineer should know:
+  Write idiomatic modern Java, use records and sealed types for clear domain
+  models, and understand when virtual threads help.
+
+================================================================================
+MODULE 2: SPRING CORE - IoC CONTAINER, DEPENDENCY INJECTION, BEAN LIFECYCLE
+================================================================================
+2.1 Inversion of Control and DI
+    - BeanFactory vs ApplicationContext (events, i18n, environment, AOP
+      integration, eager singleton creation).
+    - Constructor injection (preferred: immutable, testable, fails fast) vs
+      setter vs field injection (avoid in production code).
+    - @Component, @Service, @Repository (adds exception translation),
+      @Controller, @Configuration + @Bean.
+    - Resolving multiple candidates: @Primary, @Qualifier, injecting
+      List<Interface> / Map<String, Interface> (strategy pattern for free).
+    - ObjectProvider<T> for lazy/optional dependencies; @Lazy.
+2.2 Bean definition and registration
+    - BeanDefinition, component scanning, @Import, ImportSelector,
+      ImportBeanDefinitionRegistrar, programmatic registration.
+    - @Configuration(proxyBeanMethods = true) "full" mode (CGLIB ensures
+      @Bean methods return the same singleton) vs lite mode
+      (proxyBeanMethods = false, faster startup, used by Boot auto-configs).
+2.3 Bean scopes
+    | Scope      | Meaning                               | Pitfall                     |
+    |------------|---------------------------------------|-----------------------------|
+    | singleton  | One per container (default)           | Must be thread-safe         |
+    | prototype  | New instance per lookup               | Injected into singleton only|
+    |            |                                       | once; no destroy callback   |
+    | request    | One per HTTP request                  | Needs scoped proxy in       |
+    | session    | One per HTTP session                  | singletons                  |
+    | application| One per ServletContext                |                             |
+    - Scoped proxies (proxyMode = ScopedProxyMode.TARGET_CLASS).
+2.4 Bean lifecycle (know this order)
+      1. Instantiate (constructor)
+      2. Populate properties / inject dependencies
+      3. Aware callbacks (BeanNameAware, BeanFactoryAware,
+         ApplicationContextAware)
+      4. BeanPostProcessor.postProcessBeforeInitialization
+      5. @PostConstruct -> InitializingBean.afterPropertiesSet -> init-method
+      6. BeanPostProcessor.postProcessAfterInitialization
+         (AOP proxies are usually created HERE)
+      7. Bean ready; on shutdown: @PreDestroy -> DisposableBean.destroy ->
+         destroy-method
+2.5 Container extension points
+    - BeanFactoryPostProcessor (changes bean definitions before beans exist,
+      e.g. property placeholder resolution) vs BeanPostProcessor (changes
+      bean instances).
+    - SmartLifecycle (start/stop ordering, e.g. Kafka listeners),
+      SmartInitializingSingleton, FactoryBean.
+2.6 Circular dependencies
+    - Boot 2.6+ forbids circular references by default; constructor cycles
+      always fail. Fix the design (extract a third bean, use events), not the
+      flag (spring.main.allow-circular-references).
+2.7 Application events
+    - ApplicationEventPublisher, @EventListener, ordering, @Async listeners,
+      @TransactionalEventListener (AFTER_COMMIT phase), built-in events
+      (ApplicationReadyEvent, ContextClosedEvent).
+2.8 Environment and SpEL
+    - PropertySources, @Value, Spring Expression Language basics.
+
+What a 6-year engineer should know:
+  Explain the full bean lifecycle and where proxies are created, choose
+  scopes safely, use extension points, and solve circular dependencies by
+  redesign.
+
+================================================================================
+MODULE 3: SPRING AOP AND PROXIES
+================================================================================
+3.1 AOP concepts
+    - Aspect, join point (method execution in Spring AOP), pointcut, advice
+      (@Before, @After, @AfterReturning, @AfterThrowing, @Around), weaving.
+3.2 Proxy mechanics
+    | Proxy type    | How                          | When                          |
+    |---------------|------------------------------|-------------------------------|
+    | JDK dynamic   | Implements bean's interfaces | Interface-based (if configured)|
+    | CGLIB         | Subclass of the bean class   | Boot default                  |
+    |               |                              | (proxyTargetClass = true)     |
+    - CGLIB limits: final classes/methods cannot be advised; private methods
+      are never intercepted.
+3.3 The self-invocation problem (most common Spring bug)
+    - Calling this.method() inside the same bean skips the proxy ->
+      @Transactional, @Cacheable, @Async, @Retryable, @PreAuthorize on the
+      inner method do NOT apply.
+    - Fixes: move the method to another bean (best), inject self via
+      ObjectProvider/@Lazy, or use AspectJ weaving (compile/load time).
+3.4 Where Spring itself uses proxies
+    - @Transactional, @Cacheable, @Async, @PreAuthorize, @Validated method
+      validation, @Retryable, Spring Data repository interfaces, @Configuration
+      classes, scoped beans.
+3.5 Writing aspects for cross-cutting concerns
+    - Timing/metrics, audit logging, multi-tenancy context; ordering
+      aspects with @Order; performance cost of @Around on hot paths.
+
+    @Aspect
+    @Component
+    public class TimingAspect {
+        private final MeterRegistry registry;
+        public TimingAspect(MeterRegistry registry) { this.registry = registry; }
+
+        @Around("@annotation(timed)")
+        public Object time(ProceedingJoinPoint pjp, Timed timed) throws Throwable {
+            Timer.Sample sample = Timer.start(registry);
+            try {
+                return pjp.proceed();
+            } finally {
+                sample.stop(registry.timer(timed.value(),
+                        "method", pjp.getSignature().getName()));
+            }
+        }
+    }
+
+What a 6-year engineer should know:
+  Explain JDK vs CGLIB proxies, predict when an annotation will NOT work
+  (self-invocation, private/final methods), and write a clean custom aspect.
+
+================================================================================
+MODULE 4: SPRING BOOT INTERNALS - AUTO-CONFIGURATION, STARTERS, STARTUP
+================================================================================
+4.1 @SpringBootApplication
+    = @SpringBootConfiguration + @EnableAutoConfiguration + @ComponentScan.
+4.2 How auto-configuration works
+    - @EnableAutoConfiguration imports AutoConfigurationImportSelector.
+    - Candidate classes are listed in
+      META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+      (Boot 2.7+; the old spring.factories key for auto-config was removed in
+      Boot 3).
+    - Each class is an @AutoConfiguration guarded by conditions:
+      @ConditionalOnClass, @ConditionalOnMissingBean (your bean wins),
+      @ConditionalOnProperty, @ConditionalOnBean, @ConditionalOnWebApplication,
+      @ConditionalOnResource, ordering with before/after.
+    - Back-off principle: define your own bean and the default steps aside.
+    - Debugging: run with --debug or debug=true for the CONDITIONS EVALUATION
+      REPORT; Actuator /actuator/conditions; exclude via
+      @SpringBootApplication(exclude = ...) or spring.autoconfigure.exclude.
+4.3 Starters and dependency management
+    - spring-boot-starter-parent / spring-boot-dependencies BOM; overriding
+      managed versions safely; why mixing versions breaks things.
+4.4 SpringApplication startup sequence (simplified)
+      1. Create SpringApplication, detect web type (SERVLET / REACTIVE / NONE)
+      2. Load ApplicationContextInitializers and listeners
+      3. Prepare Environment (property sources, profiles)
+      4. Print banner, create ApplicationContext
+      5. Refresh context: bean definitions -> BeanFactoryPostProcessors ->
+         BeanPostProcessors -> singletons created -> embedded server started
+      6. Call ApplicationRunner / CommandLineRunner beans
+      7. Publish ApplicationReadyEvent (app ready for traffic)
+    - FailureAnalyzers turn startup exceptions into readable messages.
+    - Startup tracing: ApplicationStartup / BufferingApplicationStartup and
+      /actuator/startup to find slow beans.
+4.5 Embedded servers
+    - Tomcat (default), Jetty, Undertow; Netty for WebFlux; switching by
+      excluding the starter; server.* tuning (threads, connections, timeouts,
+      compression, HTTP/2).
+4.6 Executable JAR layout
+    - Nested JARs in BOOT-INF/lib, BOOT-INF/classes, Boot's launcher class
+      loader; layered JARs for efficient Docker images.
+4.7 Writing a custom starter
+    - Separate autoconfigure module + starter module, @AutoConfiguration,
+      @ConfigurationProperties with metadata (spring-boot-configuration-
+      processor), conditions, tests with ApplicationContextRunner.
+
+What a 6-year engineer should know:
+  Explain auto-configuration step by step, read the conditions report to
+  debug "why is (or isn't) this bean here", and build a reusable starter for
+  company-wide concerns (logging, security, tracing).
+
+================================================================================
+MODULE 5: CONFIGURATION MANAGEMENT AND PROFILES
+================================================================================
+5.1 Externalised configuration
+    - Property source order (higher wins, simplified): command-line args >
+      SPRING_APPLICATION_JSON > OS environment variables > profile-specific
+      application-{profile}.yml > application.yml > @PropertySource > defaults.
+    - Relaxed binding (MY_APP_TIMEOUT -> my.app.timeout).
+    - spring.config.import for extra files, config trees (Kubernetes mounted
+      secrets), Vault, Config Server.
+5.2 Type-safe configuration
+    - @ConfigurationProperties with records (constructor binding),
+      validation with @Validated, Duration/DataSize types, metadata for IDE
+      auto-complete. Prefer over scattered @Value.
+
+    @ConfigurationProperties(prefix = "payment.gateway")
+    @Validated
+    public record GatewayProperties(
+            @NotNull URI baseUrl,
+            @NotNull Duration connectTimeout,
+            @Min(1) int maxRetries) { }
+
+5.3 Profiles
+    - spring.profiles.active, profile groups, @Profile on beans, profile-
+      specific documents in one YAML (spring.config.activate.on-profile).
+    - Anti-pattern: business logic switching on profile names; use feature
+      flags or properties instead.
+5.4 Secrets
+    - Never in Git; use environment variables, Kubernetes Secrets (ideally
+      from an external secret manager), HashiCorp Vault, cloud secret
+      managers; rotation; masking in /actuator/env.
+5.5 Dynamic configuration
+    - Spring Cloud Config, @RefreshScope trade-offs, feature flag tools.
+
+What a 6-year engineer should know:
+  Know the precedence order, design validated typed configuration, and
+  manage secrets and per-environment config safely.
+
+================================================================================
+MODULE 6: SPRING MVC INTERNALS AND REST API ENGINEERING
+================================================================================
+6.1 Request processing pipeline
+      Servlet container thread -> Filter chain -> DispatcherServlet
+      -> HandlerMapping (finds @RequestMapping method)
+      -> HandlerInterceptor.preHandle
+      -> HandlerAdapter (resolves arguments via HandlerMethodArgumentResolver,
+         e.g. @RequestBody uses HttpMessageConverter / Jackson)
+      -> Controller method
+      -> Return value handler (HttpMessageConverter writes JSON)
+      -> HandlerInterceptor.postHandle / afterCompletion
+      -> Exceptions -> HandlerExceptionResolver (@ExceptionHandler,
+         @ControllerAdvice)
+    - Filter vs Interceptor vs AOP: when to use each.
+6.2 REST API design
+    - Resource naming, HTTP method semantics, status codes (200/201/202/204/
+      400/401/403/404/409/412/422/429/500/503).
+    - Pagination (offset vs keyset/cursor), filtering, sorting.
+    - Idempotency: PUT/DELETE natural; POST with Idempotency-Key header.
+    - Optimistic concurrency with ETag / If-Match (412 on conflict).
+    - Versioning: URI (/v1), header, media type; backward-compatible changes.
+      (Spring Framework 7 adds built-in API versioning support.)
+    - Long-running operations: 202 Accepted + status resource.
+6.3 Validation
+    - Jakarta Bean Validation (@Valid, @NotNull, @Size, custom validators,
+      groups), method-level validation with @Validated.
+6.4 Error handling
+    - @RestControllerAdvice + ProblemDetail (RFC 9457 "Problem Details for
+      HTTP APIs", supported since Spring 6) for consistent error bodies.
+
+    @RestControllerAdvice
+    class ApiErrors {
+        @ExceptionHandler(OrderNotFoundException.class)
+        ProblemDetail notFound(OrderNotFoundException ex) {
+            ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+                    HttpStatus.NOT_FOUND, ex.getMessage());
+            pd.setTitle("Order not found");
+            pd.setProperty("orderId", ex.orderId());
+            return pd;
+        }
+    }
+
+6.5 Jackson and serialisation
+    - ObjectMapper customisation (Jackson2ObjectMapperBuilderCustomizer),
+      dates (JavaTimeModule, ISO-8601), unknown properties, DTOs vs exposing
+      entities (never expose JPA entities directly: lazy loading, leaking
+      fields, tight coupling). Note: Boot 4 moves to Jackson 3.
+6.6 Documentation and contracts
+    - OpenAPI 3 with springdoc-openapi; API-first (generate from spec) vs
+      code-first trade-off.
+6.7 Other web concerns
+    - CORS, file upload/download (streaming large files), content
+      negotiation, compression, HTTP caching headers, async MVC
+      (DeferredResult, Callable, SseEmitter), WebSockets basics.
+
+What a 6-year engineer should know:
+  Trace a request through DispatcherServlet, design consistent, versioned,
+  idempotent APIs with standard error bodies, and choose the right layer
+  (filter, interceptor, advice, aspect) for each cross-cutting need.
+
+================================================================================
+MODULE 7: REACTIVE PROGRAMMING WITH WEBFLUX AND REACTOR
+================================================================================
+7.1 Reactive basics
+    - Reactive Streams (Publisher, Subscriber, Subscription, backpressure),
+      Project Reactor Mono and Flux, cold vs hot publishers.
+    - Operators: map, flatMap (concurrency), concatMap, switchMap, zip,
+      onErrorResume, retryWhen, timeout, buffer, window.
+7.2 Threading model
+    - Event loop (Netty, few threads); NEVER block on event-loop threads;
+      Schedulers.boundedElastic for unavoidable blocking calls;
+      BlockHound to detect blocking.
+7.3 WebFlux stack
+    - Annotated controllers vs functional endpoints (RouterFunction),
+      WebClient, R2DBC for reactive SQL, reactive Redis/Mongo/Kafka.
+7.4 Context and observability
+    - Reactor Context instead of ThreadLocal; MDC and tracing propagation
+      (context-propagation library).
+7.5 When to choose reactive
+    | Choose WebFlux when                      | Choose MVC (+ virtual threads) when   |
+    |------------------------------------------|---------------------------------------|
+    | Streaming (SSE, WebSocket), gateways,    | Typical CRUD / business services      |
+    | very high concurrency fan-out            | Blocking libraries (JPA, JDBC)        |
+    | Whole stack is non-blocking              | Team is new to reactive; simpler      |
+    |                                          | debugging and stack traces            |
+
+What a 6-year engineer should know:
+  Explain backpressure and the event-loop model, avoid blocking calls, and
+  make an honest WebFlux vs MVC + virtual threads decision.
+
+================================================================================
+MODULE 8: DATA ACCESS - JDBC, SPRING DATA JPA AND HIBERNATE INTERNALS
+================================================================================
+8.1 Connection pooling (HikariCP, Boot default)
+    - Pool sizing (start small; default maximum is 10; size by DB capacity,
+      not by thread count), connectionTimeout, maxLifetime below DB/proxy
+      timeouts, leakDetectionThreshold, metrics (active, idle, pending).
+8.2 JDBC options
+    - JdbcTemplate, NamedParameterJdbcTemplate, JdbcClient (Spring 6.1+
+      fluent API), batch updates, when plain SQL beats JPA (reports, bulk
+      operations).
+8.3 JPA / Hibernate internals
+    - EntityManager and persistence context (first-level cache, identity
+      guarantee within a transaction).
+    - Entity states: transient, managed, detached, removed.
+    - Dirty checking and flush (flush modes AUTO/COMMIT; flush before query).
+    - Lazy loading via proxies; LazyInitializationException.
+    - Open Session In View (spring.jpa.open-in-view is true by default and
+      Boot logs a warning): hides lazy-loading problems and holds DB
+      connections during view rendering -> disable it in APIs.
+8.4 The N+1 problem and fetching
+    - Cause: lazy association accessed in a loop -> 1 + N queries.
+    - Fixes: JOIN FETCH, @EntityGraph, batch fetching
+      (hibernate.default_batch_fetch_size / @BatchSize), DTO projections.
+    - Pagination + collection fetch join warning (in-memory pagination).
+    - Detect with SQL logging, Hibernate statistics, query count assertions
+      in tests.
+8.5 Mapping and modelling
+    - Relationships (OneToMany/ManyToOne owning side, bidirectional sync,
+      orphanRemoval, cascade pitfalls), embeddables, inheritance strategies,
+      enums, JSON columns, equals/hashCode for entities (use stable ID or
+      business key), ID generation strategies (sequence + batching vs
+      identity which disables JDBC insert batching).
+8.6 Spring Data repositories
+    - Derived queries, @Query (JPQL/native), projections (interface, record
+      DTO), Specifications / Querydsl, Pageable vs Slice, auditing
+      (@CreatedDate, @LastModifiedBy), @Modifying bulk updates (bypass
+      persistence context).
+8.7 Performance
+    - JDBC batching (hibernate.jdbc.batch_size, order_inserts), read-only
+      transactions, second-level cache (when it helps, invalidation risk),
+      index design, EXPLAIN ANALYZE, keyset pagination.
+8.8 Schema migrations
+    - Flyway or Liquibase; never ddl-auto=update in production; backward-
+      compatible migrations (expand -> migrate -> contract) for zero-downtime.
+8.9 Locking
+    - Optimistic (@Version, OptimisticLockException -> retry or 409) vs
+      pessimistic (@Lock(PESSIMISTIC_WRITE), SELECT ... FOR UPDATE, SKIP
+      LOCKED for job queues); deadlocks and lock ordering.
+
+What a 6-year engineer should know:
+  Explain the persistence context and dirty checking, find and fix N+1,
+  size the connection pool, choose locking strategies, and run zero-downtime
+  migrations.
+
+================================================================================
+MODULE 9: TRANSACTION MANAGEMENT DEEP DIVE
+================================================================================
+9.1 How @Transactional works
+    - TransactionInterceptor (via AOP proxy) -> PlatformTransactionManager
+      (JpaTransactionManager, DataSourceTransactionManager) -> binds
+      connection/EntityManager to the current thread
+      (TransactionSynchronizationManager, ThreadLocal) -> commit/rollback.
+9.2 Rollback rules
+    - Default: rollback on RuntimeException and Error; NOT on checked
+      exceptions -> use rollbackFor = Exception.class when needed.
+    - Catching an exception inside and continuing can lead to
+      UnexpectedRollbackException ("rollback-only" marked by inner REQUIRED
+      method).
+9.3 Propagation
+    | Propagation   | Behaviour                                                  |
+    |---------------|------------------------------------------------------------|
+    | REQUIRED      | Join existing or create new (default)                      |
+    | REQUIRES_NEW  | Suspend current, start a new independent transaction       |
+    |               | (audit logs); uses a second connection -> pool pressure     |
+    | NESTED        | Savepoint inside current (JDBC managers only)              |
+    | SUPPORTS      | Join if exists, else run without                           |
+    | MANDATORY     | Fail if no transaction                                     |
+    | NOT_SUPPORTED | Suspend and run without                                    |
+    | NEVER         | Fail if a transaction exists                               |
+9.4 Isolation levels and anomalies
+    - READ_COMMITTED (PostgreSQL default), REPEATABLE_READ, SERIALIZABLE;
+      dirty read, non-repeatable read, phantom, lost update, write skew.
+9.5 Common pitfalls
+    - Self-invocation, private/final methods, @Transactional on controllers,
+      long transactions holding connections while calling remote APIs,
+      readOnly = true semantics (flush mode, DB hints - not a security
+      control), transactions across threads (@Async loses the transaction).
+9.6 Programmatic transactions
+    - TransactionTemplate for fine-grained control.
+9.7 Transactions and messaging
+    - Dual-write problem (DB commit + Kafka send are not atomic) ->
+      transactional outbox pattern; @TransactionalEventListener(AFTER_COMMIT)
+      for in-process side effects.
+9.8 Distributed transactions
+    - Why XA/2PC is usually avoided in microservices; sagas (choreography vs
+      orchestration) with compensating actions.
+
+What a 6-year engineer should know:
+  Explain exactly what the proxy does, predict rollback behaviour, pick
+  propagation/isolation deliberately, keep transactions short, and solve
+  dual writes with the outbox pattern.
+
+================================================================================
+MODULE 10: CACHING AND NOSQL (REDIS, MONGODB)
+================================================================================
+10.1 Spring Cache abstraction
+    - @EnableCaching, @Cacheable, @CachePut, @CacheEvict, @Caching; key
+      generation (SpEL keys), condition/unless, sync = true (stampede
+      protection inside one JVM).
+    - Providers: Caffeine (local, in-process), Redis (distributed).
+10.2 Cache design
+    - Cache-aside vs read-through vs write-through vs write-behind.
+    - TTLs and jitter, invalidation strategies, cache stampede (request
+      coalescing, locks, early refresh), hot keys, negative caching.
+    - Two-level cache (Caffeine L1 + Redis L2) and consistency trade-offs.
+    - Serialisation formats (JSON vs JDK serialisation; versioning of cached
+      objects across deployments).
+10.3 Redis with Spring Data Redis
+    - RedisTemplate vs StringRedisTemplate, Lettuce client (default),
+      pipelining, Lua scripts (atomic operations), distributed locks (and
+      their limits), rate limiting, pub/sub, Redis Streams, Spring Session.
+10.4 MongoDB with Spring Data MongoDB (awareness level)
+    - Document modelling (embed vs reference), indexes, MongoTemplate,
+      transactions on replica sets.
+
+What a 6-year engineer should know:
+  Choose local vs distributed cache, design TTL and invalidation, prevent
+  stampedes, and know that @Cacheable has the same proxy limitations as
+  @Transactional.
+
+================================================================================
+MODULE 11: MESSAGING, EVENTS AND ASYNC PROCESSING
+================================================================================
+11.1 Apache Kafka with Spring for Apache Kafka
+    - KafkaTemplate (producer: acks=all, idempotence, retries, batching,
+      compression), @KafkaListener (consumer groups, concurrency, partitions).
+    - Offsets and commit modes (AckMode), at-least-once semantics,
+      exactly-once within Kafka (transactions) and its limits.
+    - Error handling: DefaultErrorHandler, retries with backoff, non-blocking
+      retry topics (@RetryableTopic), dead-letter topics (DLT).
+    - Ordering: key-based partitioning; poison messages; rebalancing
+      and max.poll.interval.ms issues.
+    - Schemas: Avro/Protobuf + Schema Registry, compatibility rules.
+11.2 RabbitMQ with Spring AMQP (awareness)
+    - Exchanges (direct, topic, fanout), queues, bindings, acks, prefetch,
+      DLX; when RabbitMQ vs Kafka.
+11.3 Spring Cloud Stream (binder abstraction) and its trade-offs.
+11.4 Reliable messaging patterns
+    - Transactional outbox (table + relay via polling or CDC/Debezium).
+    - Idempotent consumer (processed-message table or natural idempotency).
+    - Inbox pattern, event versioning, event-carried state transfer.
+11.5 In-process async
+    - @Async with a custom ThreadPoolTaskExecutor (never rely on unbounded
+      defaults), exception handling (AsyncUncaughtExceptionHandler,
+      CompletableFuture), context propagation (MDC, security context,
+      tracing) with TaskDecorator.
+    - @Scheduled (fixedRate vs fixedDelay vs cron), scheduler thread pool,
+      ShedLock to run a job on one instance only in a cluster.
+
+What a 6-year engineer should know:
+  Build reliable producers/consumers with retries and DLTs, guarantee
+  idempotency, solve dual writes with outbox, and configure async executors
+  with bounded queues and context propagation.
+
+================================================================================
+MODULE 12: REST CLIENTS AND SERVICE-TO-SERVICE COMMUNICATION
+================================================================================
+12.1 Client options
+    | Client           | Style              | Notes                               |
+    |------------------|--------------------|-------------------------------------|
+    | RestTemplate     | Blocking, template | Maintenance mode; still common      |
+    | RestClient       | Blocking, fluent   | Spring 6.1+; modern default for MVC |
+    | WebClient        | Reactive           | For WebFlux / streaming             |
+    | @HttpExchange    | Declarative iface  | Backed by RestClient/WebClient      |
+    | OpenFeign        | Declarative iface  | Spring Cloud; widely used           |
+12.2 Production client configuration
+    - Connection pools (Apache HttpClient / Reactor Netty), connect and read
+      timeouts (ALWAYS set), max connections per route, keep-alive, TLS.
+    - Error decoding, retries only for idempotent calls, circuit breakers,
+      bulkheads, rate limiters (Resilience4j).
+    - Propagating trace headers and auth tokens (OAuth2 client credentials).
+12.3 gRPC (awareness)
+    - Protobuf contracts, streaming, when it beats REST (internal,
+      low-latency, strongly typed).
+
+    @HttpExchange("/api/v1/inventory")
+    public interface InventoryClient {
+        @GetExchange("/{sku}")
+        StockDto stock(@PathVariable String sku);
+    }
+
+    @Bean
+    InventoryClient inventoryClient(RestClient.Builder builder) {
+        RestClient rc = builder.baseUrl("http://inventory").build();
+        return HttpServiceProxyFactory
+                .builderFor(RestClientAdapter.create(rc))
+                .build()
+                .createClient(InventoryClient.class);
+    }
+
+What a 6-year engineer should know:
+  Pick a client, configure pools/timeouts properly, and combine retries and
+  circuit breakers without creating retry storms.
+
+================================================================================
+MODULE 13: SPRING SECURITY, OAUTH2 AND JWT
+================================================================================
+13.1 Architecture
+    - DelegatingFilterProxy -> FilterChainProxy -> one or more
+      SecurityFilterChain beans (matched by request).
+    - Important filters (order matters): CORS, CSRF, authentication filters
+      (BearerTokenAuthenticationFilter, UsernamePasswordAuthenticationFilter),
+      ExceptionTranslationFilter, AuthorizationFilter.
+    - AuthenticationManager -> ProviderManager -> AuthenticationProvider(s);
+      UserDetailsService; PasswordEncoder (BCrypt / Argon2 via
+      DelegatingPasswordEncoder).
+    - SecurityContextHolder (ThreadLocal by default) and propagation to
+      async threads.
+13.2 Spring Security 6 configuration style
+    - WebSecurityConfigurerAdapter was removed; define SecurityFilterChain
+      beans with the lambda DSL.
+
+    @Configuration
+    @EnableMethodSecurity
+    class SecurityConfig {
+        @Bean
+        SecurityFilterChain api(HttpSecurity http) throws Exception {
+            http
+              .securityMatcher("/api/**")
+              .authorizeHttpRequests(auth -> auth
+                  .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                  .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                  .anyRequest().authenticated())
+              .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+              .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+              .csrf(csrf -> csrf.disable());   // OK for stateless bearer-token APIs only
+            return http.build();
+        }
+    }
+
+13.3 Authentication options
+    - Session-based (form login) vs stateless token-based; OAuth2/OIDC with an
+      identity provider (Keycloak, Okta, Entra ID, Auth0, Cognito).
+    - Roles: resource server (validates JWT via issuer JWKS), OAuth2 client
+      (authorization code + PKCE for web apps, client credentials for
+      service-to-service), Spring Authorization Server (if you must run your
+      own).
+    - JWT details: signature validation, issuer/audience checks, expiry and
+      clock skew, mapping claims to authorities (JwtAuthenticationConverter),
+      key rotation, short-lived access tokens + refresh tokens, revocation
+      limits of JWTs.
+13.4 Authorisation
+    - URL-based rules, method security (@PreAuthorize with SpEL,
+      @PostAuthorize), domain object security (ownership checks), multi-
+      tenant authorisation; avoid IDOR (insecure direct object reference).
+13.5 Web security concerns
+    - CSRF (needed for cookie-based sessions), CORS configuration, security
+      headers (HSTS, CSP, X-Content-Type-Options), mTLS between services.
+13.6 Application security (OWASP Top 10 in Spring)
+    - SQL injection (parameterised queries; careful with native queries),
+      mass assignment (use DTOs), deserialisation risks, SSRF via user-
+      supplied URLs, secrets in logs, dependency scanning (OWASP Dependency-
+      Check, Snyk, Dependabot), Actuator exposure (only health/info public).
+13.7 Testing security
+    - spring-security-test: @WithMockUser, jwt() request post-processor,
+      testing 401 vs 403 paths.
+
+What a 6-year engineer should know:
+  Draw the filter chain, configure a JWT resource server and client
+  credentials flow, implement method-level and ownership checks, and secure
+  Actuator and secrets.
+
+================================================================================
+MODULE 14: MICROSERVICES WITH SPRING CLOUD AND RESILIENCE
+================================================================================
+14.1 When microservices (and when not)
+    - Benefits: independent deploys, team autonomy, scaling per service.
+    - Costs: network failures, distributed data, observability, ops load.
+    - Often start with a modular monolith (Module 20) and split by bounded
+      context when needed.
+14.2 Spring Cloud building blocks
+    | Need                  | Spring option                 | K8s-native alternative    |
+    |-----------------------|-------------------------------|---------------------------|
+    | Service discovery     | Eureka / Consul               | Kubernetes Services + DNS |
+    | Config                | Spring Cloud Config           | ConfigMaps / Secrets      |
+    | API gateway           | Spring Cloud Gateway          | Ingress / Gateway API,    |
+    |                       |                               | Envoy, cloud gateways     |
+    | Client load balancing | Spring Cloud LoadBalancer     | kube-proxy / service mesh |
+    | Resilience            | Resilience4j (CircuitBreaker) | Service mesh policies     |
+    | Tracing               | Micrometer Tracing (replaced  | OpenTelemetry Operator    |
+    |                       | Spring Cloud Sleuth)          |                           |
+14.3 Resilience patterns (Resilience4j)
+    - Timeouts (TimeLimiter), Retry with exponential backoff + jitter,
+      CircuitBreaker (closed/open/half-open, failure-rate and slow-call
+      thresholds), Bulkhead (semaphore/thread pool), RateLimiter, fallbacks.
+    - Order of decorators matters (e.g. Retry outside CircuitBreaker).
+    - Retry storms and retry budgets.
+14.4 Data in microservices
+    - Database per service, API composition, CQRS, event sourcing
+      (awareness), sagas, eventual consistency, idempotency everywhere.
+14.5 API gateway concerns
+    - Routing, auth token relay, rate limiting, request size limits, CORS,
+      aggregation (BFF pattern), canary routing.
+14.6 Communication styles
+    - Sync REST/gRPC vs async events; choreography vs orchestration
+      (Temporal / Camunda / custom orchestrator).
+
+What a 6-year engineer should know:
+  Decide whether to split services, choose Spring Cloud vs platform-native
+  components, configure Resilience4j correctly, and design sagas with
+  idempotent steps.
+
+================================================================================
+MODULE 15: CONCURRENCY, THREADING MODELS AND VIRTUAL THREADS
+================================================================================
+15.1 Thread model of a Spring MVC app
+    - One request = one server thread (Tomcat default max threads is 200);
+      blocking I/O holds the thread; pool exhaustion -> queueing -> timeouts.
+    - Little's law: concurrency = throughput * latency (e.g. 500 req/s *
+      0.2 s = 100 busy threads).
+15.2 Thread safety of beans
+    - Singletons are shared: no mutable request state in fields; use local
+      variables, immutable objects, thread-safe collections, atomic classes.
+    - ThreadLocal usage (security context, MDC, transactions) and leaks in
+      thread pools (always clear).
+15.3 Executors in Spring
+    - ThreadPoolTaskExecutor: core/max size, queue capacity, rejection
+      policy (CallerRunsPolicy for backpressure), graceful shutdown
+      (setWaitForTasksToCompleteOnShutdown).
+    - CompletableFuture composition with explicit executors; timeouts
+      (orTimeout), parallel fan-out to downstream services.
+15.4 Virtual threads (Java 21 + Boot 3.2+)
+    - spring.threads.virtual.enabled=true makes Tomcat, @Async and other
+      executors use virtual threads.
+    - Benefits: many more concurrent blocking requests with simple code.
+    - Caveats: pinning (synchronized blocks around blocking I/O on some JDK
+      versions - improved in newer JDKs), ThreadLocal-heavy code multiplies
+      memory, downstream limits still apply (DB pool of 10 does not grow -
+      use semaphores/bulkheads), CPU-bound work gains nothing.
+15.5 Concurrency control in business logic
+    - Optimistic locking, idempotency keys, distributed locks (Redis /
+      database advisory locks) and their failure modes, single-writer
+      patterns via Kafka partitioning.
+
+What a 6-year engineer should know:
+  Size thread pools with Little's law, keep beans stateless, propagate
+  context across threads, and use virtual threads knowing their limits.
+
+================================================================================
+MODULE 16: JVM PERFORMANCE, MEMORY AND STARTUP OPTIMIZATION
+================================================================================
+16.1 JVM memory model for services
+    - Heap (young/old generations), metaspace (class metadata - large in
+      Spring apps), thread stacks, direct/off-heap buffers (Netty), code cache.
+    - Container awareness: -XX:MaxRAMPercentage (e.g. 70-75%) instead of fixed
+      -Xmx; leave room for non-heap memory to avoid OOMKilled.
+16.2 Garbage collectors
+    | GC        | Strength                              | Typical use               |
+    |-----------|---------------------------------------|---------------------------|
+    | G1        | Balanced throughput/pause (default)   | Most services             |
+    | ZGC       | Very low pauses (generational in      | Latency-sensitive, large  |
+    |           | newer JDKs)                           | heaps                     |
+    | Parallel  | Max throughput, longer pauses         | Batch jobs                |
+    | Serial    | Small footprint                       | Tiny containers / CLI     |
+16.3 Profiling and diagnosis tools
+    - JDK Flight Recorder (JFR) + JDK Mission Control, async-profiler (CPU,
+      allocation, lock flame graphs), jcmd, jstack (thread dumps), heap dumps
+      (jcmd GC.heap_dump, -XX:+HeapDumpOnOutOfMemoryError) + Eclipse MAT,
+      GC logs (-Xlog:gc*).
+16.4 Common performance issues in Spring apps
+    - N+1 queries, missing indexes, connection pool starvation, huge JSON
+      payloads, excessive logging, reflection-heavy mapping in hot paths,
+      unbounded caches (memory leaks), regex/serialisation inefficiencies,
+      synchronous chains of remote calls.
+16.5 Startup time and footprint
+    - Lazy initialisation (spring.main.lazy-initialization; trade-off: errors
+      surface later), reducing classpath/auto-configs, CDS (Class Data
+      Sharing; Boot 3.3+ has support), CRaC checkpoint/restore (awareness),
+      Spring AOT + GraalVM native images (fast startup, low memory; longer
+      builds, reflection/config limitations, different runtime profile).
+16.6 Load testing
+    - Gatling, k6, JMeter; realistic data and think time; measure p50/p95/p99,
+      throughput, error rate; find the saturation point; warm-up (JIT).
+
+What a 6-year engineer should know:
+  Size JVM memory for containers, read GC logs and thread/heap dumps, profile
+  with JFR/async-profiler, and decide between JVM tuning, CDS and native
+  images.
+
+================================================================================
+MODULE 17: OBSERVABILITY - ACTUATOR, MICROMETER, TRACING, LOGGING
+================================================================================
+17.1 Spring Boot Actuator
+    - Endpoints: health (liveness/readiness groups), info, metrics,
+      prometheus, env, configprops, beans, conditions, mappings, loggers
+      (change log level at runtime), threaddump, heapdump, startup.
+    - Expose only what you need; separate management port; secure it.
+    - Custom HealthIndicator (but keep liveness free of dependency checks -
+      a DB outage should not restart all pods).
+17.2 Metrics with Micrometer
+    - MeterRegistry, Counter, Timer, Gauge, DistributionSummary, percentiles
+      and histograms (SLO buckets), tags and cardinality control (never tag
+      with user IDs or raw URLs).
+    - Built-in metrics: http.server.requests, JVM, HikariCP, Kafka, cache.
+    - RED (rate, errors, duration) and USE (utilisation, saturation, errors).
+17.3 Tracing
+    - Micrometer Observation API + Micrometer Tracing with OpenTelemetry or
+      Brave bridges; W3C traceparent propagation; exporters (OTLP) to Tempo,
+      Jaeger, Zipkin or vendors; sampling strategies.
+    - @Observed for custom spans; propagation through Kafka and @Async.
+17.4 Logging
+    - SLF4J + Logback (default) or Log4j2; MDC with traceId/spanId;
+      structured JSON logs (Boot 3.4+ has built-in structured logging
+      formats such as ECS/Logstash); log levels per package; avoid logging
+      PII and secrets; log sampling for noisy paths.
+17.5 SLOs and alerting
+    - Define SLIs (availability, latency), error budgets, alert on symptoms,
+      dashboards per service (Grafana), runbooks.
+
+What a 6-year engineer should know:
+  Set up metrics, traces and correlated logs for a service, design health
+  probes correctly for Kubernetes, and control metric cardinality.
+
+================================================================================
+MODULE 18: TESTING STRATEGY AND CODE QUALITY
+================================================================================
+18.1 Test pyramid for Spring Boot
+    | Level            | Tooling                                  | Speed   |
+    |------------------|------------------------------------------|---------|
+    | Unit             | JUnit 5, Mockito, AssertJ (no Spring)    | ms      |
+    | Slice            | @WebMvcTest, @DataJpaTest, @JsonTest,    | seconds |
+    |                  | @RestClientTest, @WebFluxTest            |         |
+    | Integration      | @SpringBootTest + Testcontainers         | seconds+|
+    | Contract         | Spring Cloud Contract / Pact             | seconds |
+    | End-to-end       | Deployed environment, few critical flows | minutes |
+    | Performance      | Gatling / k6                             | minutes |
+18.2 Key techniques
+    - @MockitoBean / @MockitoSpyBean (Boot 3.4+; replace the deprecated
+      @MockBean/@SpyBean) to replace beans in the context.
+    - Testcontainers with @ServiceConnection (Boot 3.1+) for real PostgreSQL,
+      Kafka, Redis; reuse containers to speed up suites.
+    - Context caching: same configuration -> reused ApplicationContext;
+      many different @MockitoBean combinations break caching and slow tests.
+    - MockMvc / WebTestClient / RestTestClient-style assertions, JSON path,
+      testing ProblemDetail errors.
+    - Testing transactions (rollback by default in @DataJpaTest; beware
+      false positives because flush never happens - call flush()).
+    - Testing async and Kafka (Awaitility), time (inject Clock).
+18.3 Code quality
+    - Static analysis (SonarQube, SpotBugs, Error Prone, Checkstyle),
+      ArchUnit for architecture rules (e.g. controllers must not call
+      repositories), mutation testing (PIT), coverage as a signal not a goal.
+    - Code review checklist: transactions, N+1, timeouts, error handling,
+      logging, security, tests.
+
+What a 6-year engineer should know:
+  Design a fast, reliable test suite using slices and Testcontainers, keep
+  context caching healthy, and enforce architecture rules automatically.
+
+================================================================================
+MODULE 19: BUILD, PACKAGING, CONTAINERS, KUBERNETES AND CI/CD
+================================================================================
+19.1 Build
+    - Maven vs Gradle (incremental builds, build cache), multi-module
+      projects, BOMs, reproducible builds, dependency updates and scanning.
+19.2 Container images
+    - Layered JARs (dependencies / spring-boot-loader / snapshot-deps /
+      application) for cache-friendly Docker layers.
+    - Cloud Native Buildpacks (mvn spring-boot:build-image) or Jib vs a
+      hand-written multi-stage Dockerfile; minimal base images (distroless),
+      non-root user, image scanning, SBOM.
+19.3 Kubernetes deployment
+    - Liveness, readiness and startup probes mapped to Actuator health
+      groups (management.endpoint.health.probes.enabled).
+    - Graceful shutdown (server.shutdown=graceful +
+      spring.lifecycle.timeout-per-shutdown-phase) with preStop delay so the
+      load balancer stops sending traffic first.
+    - Resource requests/limits and JVM memory flags; HPA on CPU or custom
+      metrics; PodDisruptionBudgets; ConfigMaps and Secrets.
+19.4 Deployment strategies
+    - Rolling, blue-green, canary (Argo Rollouts / Flagger), feature flags;
+      backward-compatible DB migrations and API changes for zero downtime.
+19.5 CI/CD pipeline
+    - Build -> unit/slice tests -> static analysis -> integration tests
+      (Testcontainers) -> image build + scan -> deploy to staging -> smoke
+      and contract tests -> progressive production rollout -> automatic
+      rollback on SLO breach. GitOps with Argo CD.
+
+What a 6-year engineer should know:
+  Produce small secure images, configure probes and graceful shutdown
+  correctly, and run zero-downtime deployments through an automated pipeline.
+
+================================================================================
+MODULE 20: ARCHITECTURE - LAYERED, HEXAGONAL, MODULAR MONOLITH, DDD, SOLID,
+           DESIGN PATTERNS IN SPRING
+================================================================================
+20.1 Architecture styles
+    | Style              | Idea                                 | Trade-off                    |
+    |--------------------|--------------------------------------|------------------------------|
+    | Layered            | Controller -> Service -> Repository  | Simple; can become anemic,   |
+    |                    |                                      | tangled across features      |
+    | Package-by-feature | Code grouped by business capability  | Better cohesion              |
+    | Hexagonal / ports  | Domain core; adapters for web, DB,   | Testable, swappable; more    |
+    | and adapters       | messaging behind interfaces (ports)  | boilerplate                  |
+    | Modular monolith   | One deployable, strict module        | Most microservice benefits   |
+    |                    | boundaries (Spring Modulith)         | without network cost         |
+    | Microservices      | Independently deployable services    | Max autonomy; high ops cost  |
+20.2 Domain-Driven Design with Spring
+    - Bounded contexts, aggregates and invariants (one transaction per
+      aggregate), entities vs value objects (records), domain events
+      (@DomainEvents / AbstractAggregateRoot, Spring Modulith event
+      publication registry), anti-corruption layers for legacy systems.
+20.3 SOLID in Spring code
+    - S: thin controllers, focused services; avoid "God services".
+    - O: add new behaviour via new beans (strategy implementations) rather
+      than if/else chains.
+    - L: subclass/implementation contracts (e.g. all PaymentProvider
+      implementations honour idempotency).
+    - I: small interfaces (ports) per use case.
+    - D: domain depends on interfaces; Spring wires implementations.
+20.4 Design patterns Spring uses (and you should recognise)
+    | Pattern            | Where in Spring                                     |
+    |--------------------|-----------------------------------------------------|
+    | Factory            | BeanFactory, FactoryBean                            |
+    | Singleton          | Default bean scope (container-managed)              |
+    | Proxy              | AOP, @Transactional, Spring Data repositories       |
+    | Template method    | JdbcTemplate, RestTemplate, TransactionTemplate     |
+    | Strategy           | PlatformTransactionManager, injected List<Strategy> |
+    | Observer           | ApplicationEvent / @EventListener                   |
+    | Chain of resp.     | Servlet filters, Security filter chain, interceptors|
+    | Adapter            | HandlerAdapter, @HttpExchange adapters              |
+    | Front controller   | DispatcherServlet                                   |
+    | Decorator          | TaskDecorator, BeanPostProcessor wrapping           |
+    | Builder            | RestClient.Builder, HttpSecurity DSL                |
+
+    Strategy via injected map (open/closed in practice):
+    public interface PaymentProvider { String type(); PaymentResult pay(PaymentRequest r); }
+
+    @Service
+    class PaymentService {
+        private final Map<String, PaymentProvider> providers;
+        PaymentService(List<PaymentProvider> list) {
+            this.providers = list.stream()
+                .collect(Collectors.toUnmodifiableMap(PaymentProvider::type, p -> p));
+        }
+        PaymentResult pay(PaymentRequest r) {
+            PaymentProvider p = providers.get(r.method());
+            if (p == null) throw new UnsupportedPaymentMethodException(r.method());
+            return p.pay(r);
+        }
+    }
+
+20.5 Multi-tenancy
+    - Database per tenant vs schema per tenant vs shared schema with tenant
+      column (Hibernate multi-tenancy, row-level security), tenant context
+      propagation, noisy neighbours.
+
+What a 6-year engineer should know:
+  Choose an architecture style for team size and domain, enforce module
+  boundaries, apply DDD aggregates and SOLID pragmatically, and recognise
+  the patterns inside Spring itself.
+
+================================================================================
+MODULE 21: BATCH, SCHEDULING, PRODUCTION TROUBLESHOOTING AND MODERN SPRING
+================================================================================
+21.1 Spring Batch
+    - Job, Step, chunk-oriented processing (reader -> processor -> writer,
+      commit interval), JobRepository (restartability), skip/retry policies,
+      partitioning and remote chunking for scale, idempotent re-runs.
+21.2 Scheduling at scale
+    - @Scheduled + ShedLock, Quartz (clustered), Kubernetes CronJobs; choose
+      by need for persistence, clustering and observability.
+21.3 Production troubleshooting playbook
+    | Symptom                           | First checks                             |
+    |-----------------------------------|------------------------------------------|
+    | Latency spike                     | Traces, DB slow queries, pool pending    |
+    |                                   | metrics, GC pauses, downstream latency   |
+    | "Connection is not available,     | Long transactions, leaks (leak detection)|
+    | request timed out" (Hikari)       | remote calls inside @Transactional,      |
+    |                                   | pool size vs DB max_connections          |
+    | OutOfMemoryError / OOMKilled      | Heap dump + MAT, unbounded caches/queues,|
+    |                                   | large result sets, container limits vs   |
+    |                                   | MaxRAMPercentage, metaspace, direct mem  |
+    | High CPU                          | async-profiler / JFR flame graph, GC     |
+    |                                   | thrashing, busy loops, regex, logging    |
+    | Threads stuck                     | Thread dump: BLOCKED/WAITING on locks,   |
+    |                                   | pools, missing timeouts                  |
+    | App fails to start                | FailureAnalyzer message, conditions      |
+    |                                   | report, missing property/bean            |
+    | Bean not injected / wrong bean    | Component scan packages, @Conditional,   |
+    |                                   | profiles, multiple candidates            |
+    | @Transactional / @Cacheable not   | Self-invocation, private method, bean not|
+    | working                           | proxied, wrong exception type            |
+    | Kafka consumer lag growing        | Slow processing, rebalances, poison      |
+    |                                   | messages, partition count vs concurrency |
+21.4 Migration skills
+    - Boot 2.x -> 3.x: Java 17 baseline, javax -> jakarta, Spring Security 6
+      DSL changes, Sleuth -> Micrometer Tracing, property renames (use
+      spring-boot-properties-migrator), Hibernate 6 query changes;
+      automation with OpenRewrite recipes.
+    - Boot 3 -> 4 (awareness, verify in release notes): Spring Framework 7,
+      newer Jakarta EE baseline, JSpecify null-safety annotations, built-in
+      API versioning, Jackson 3, more modular auto-configuration.
+21.5 Emerging Spring ecosystem
+    - Spring AI (LLM clients, vector stores, tool calling) for adding AI
+      features to Spring apps; Spring Modulith; GraalVM native images;
+      virtual threads as default for I/O-heavy services; Docker Compose
+      support for local development (Boot 3.1+).
+
+What a 6-year engineer should know:
+  Run batch jobs safely, debug production issues with a repeatable playbook,
+  and lead framework upgrades with low risk.
+
+
+################################################################################
+6. ADVANCED CONCEPTS AND ARCHITECTURE
+################################################################################
+
+6.1 Reference architecture: event-driven Spring Boot microservices
+------------------------------------------------------------------
+  Clients (web/mobile/partners)
+        |
+  +-----v------------------+       +----------------------+
+  | API Gateway            |------>| Identity Provider    |
+  | (Spring Cloud Gateway) |       | (OAuth2 / OIDC)      |
+  | auth, rate limit, route|       +----------------------+
+  +-----+---------+--------+
+        |         |
+  +-----v----+ +--v--------+    +----------+
+  | Order    | | Catalog   |    | Payment  |
+  | service  | | service   |    | service  |
+  | (MVC+JPA)| | (MVC+     |    | (MVC+JPA)|
+  | outbox   | |  Redis)   |    | idempot. |
+  +--+---+---+ +-----------+    +----+-----+
+     |   |  events via outbox relay   ^
+     |   +------------> Kafka --------+------> Notification service
+     v                    |                    (consumer, DLT, retries)
+  PostgreSQL              v
+                     Analytics / search indexers
+  Cross-cutting: Micrometer + OTel traces -> Tempo/Jaeger, Prometheus,
+  Grafana, centralised JSON logs, Resilience4j on every remote call,
+  Kubernetes with probes, HPA, graceful shutdown.
+
+6.2 Transactional outbox in Spring (core idea)
+----------------------------------------------
+    @Transactional
+    public Order placeOrder(PlaceOrder cmd) {
+        Order order = orderRepository.save(Order.from(cmd));
+        outboxRepository.save(OutboxEvent.of("order.placed",
+                order.getId(), toJson(new OrderPlaced(order.getId(), order.total()))));
+        return order;   // both rows commit or neither does
+    }
+
+    // Relay (separate component): poll unsent rows with
+    // SELECT ... FOR UPDATE SKIP LOCKED LIMIT 100, publish to Kafka,
+    // mark as sent; or use CDC (Debezium) on the outbox table.
+    // Consumers must be idempotent because delivery is at-least-once.
+
+6.3 Idempotent REST endpoint (POST with Idempotency-Key)
+--------------------------------------------------------
+  1. Client sends Idempotency-Key header.
+  2. Server inserts (key, request_hash, status=IN_PROGRESS) with a unique
+     constraint; if the key exists -> return stored response (or 409 if
+     still in progress, or 422 if the payload hash differs).
+  3. Process request, store response, set status=COMPLETED, all in a
+     transaction with the business change where possible.
+  4. Expire keys after a retention window.
+
+6.4 Performance optimisation summary
+------------------------------------
+| Bottleneck                 | Technique                                       |
+|----------------------------|-------------------------------------------------|
+| DB round trips (N+1)       | Fetch joins, entity graphs, batch fetching, DTOs|
+| Slow queries               | Indexes, EXPLAIN, keyset pagination             |
+| Write throughput           | JDBC batching, sequence IDs with pooled         |
+|                            | optimiser, bulk operations                      |
+| Connection starvation      | Short transactions, no remote calls inside tx,  |
+|                            | right pool size                                 |
+| Thread starvation          | Virtual threads or async, timeouts, bulkheads   |
+| Repeated reads             | Caffeine / Redis caching with sane TTLs         |
+| Serialisation cost         | Smaller DTOs, streaming, avoid huge payloads    |
+| GC pauses                  | Reduce allocation, right GC, heap sizing        |
+| Startup time               | Lazy init, CDS, AOT/native, fewer auto-configs  |
+| Remote call latency        | Parallel calls with CompletableFuture/structured|
+|                            | concurrency, caching, batching APIs             |
+
+6.5 Reliability patterns checklist
+----------------------------------
+  - Every remote call: timeout + (idempotent) retry with backoff + circuit
+    breaker + fallback or clear error.
+  - Every message consumer: idempotent, bounded retries, DLT, alert on DLT.
+  - Every write API: validation, idempotency for POST where duplicates hurt,
+    optimistic locking for updates.
+  - Every deployment: backward-compatible schema and API, graceful shutdown,
+    readiness gating, automated rollback.
+
+
+################################################################################
+7. REAL-WORLD PRODUCTION USE CASES
+################################################################################
+
+| Use case                       | Spring components                  | Hard problems                     |
+|--------------------------------|------------------------------------|-----------------------------------|
+| Banking core / payments APIs   | MVC, JPA, Security (OAuth2, mTLS), | Idempotency, consistency, audit,  |
+|                                | Kafka, outbox                      | regulatory logging                |
+| E-commerce order management    | MVC, JPA, Kafka, Redis, sagas      | Inventory reservation, flash-sale |
+|                                |                                    | load, eventual consistency        |
+| Insurance claims processing    | Spring Batch, workflow engine, JPA | Long-running processes, documents |
+| Telecom billing                | Spring Batch, partitioned jobs     | Huge volumes, restartability      |
+| Notification platform          | Kafka consumers, WebClient, Redis  | Fan-out, retries, rate limits of  |
+|                                |                                    | providers, deduplication          |
+| API gateway / BFF              | Spring Cloud Gateway (WebFlux)     | Latency, auth, rate limiting      |
+| Real-time dashboards           | WebFlux, SSE/WebSocket, Kafka      | Backpressure, many connections    |
+| Multi-tenant SaaS back end     | MVC, Hibernate multi-tenancy,      | Isolation, noisy neighbours,      |
+|                                | Security                           | per-tenant config                 |
+| Internal platform starters     | Custom auto-configuration          | Versioning, backward compatibility|
+| AI-enabled services            | Spring AI, RestClient, Redis       | Latency, cost, prompt safety      |
+
+Common production challenges and fixes
+--------------------------------------
+1. "Hikari pool exhausted at peak traffic."
+   Cause: a @Transactional method calling a slow payment API while holding a
+   connection. Fix: move the remote call outside the transaction, add
+   timeouts, keep transactions short; then re-check pool size.
+2. "Duplicate orders created when clients retry."
+   Fix: Idempotency-Key handling with a unique constraint; idempotent
+   consumers for async flows.
+3. "Pods restarted in a loop during a database outage."
+   Cause: DB check included in liveness probe. Fix: DB only in readiness;
+   liveness checks the app itself.
+4. "Memory grows until OOMKilled."
+   Causes: unbounded Caffeine cache / ConcurrentHashMap used as cache,
+   ThreadLocal leak, heap limit equal to container limit. Fix: bounded
+   caches, MaxRAMPercentage, heap dump analysis.
+5. "502 errors during each deployment."
+   Fix: graceful shutdown + preStop sleep + readiness probe; connection
+   draining at the load balancer.
+6. "Slow endpoint after adding a new field to the response."
+   Cause: lazy association serialised by Jackson triggering N+1 (with open-
+   in-view on). Fix: DTO projection, disable open-in-view, fetch plan.
+7. "Kafka consumer reprocesses the same messages repeatedly."
+   Cause: processing longer than max.poll.interval.ms -> rebalance -> no
+   commit. Fix: smaller max.poll.records, faster processing, async hand-off
+   with care, idempotency.
+
+Common mistakes and best practices
+----------------------------------
+| Mistake                                    | Best practice                          |
+|--------------------------------------------|----------------------------------------|
+| Field injection everywhere                 | Constructor injection                  |
+| Exposing JPA entities in APIs              | DTOs / records                         |
+| ddl-auto=update in production              | Flyway/Liquibase migrations            |
+| No timeouts on HTTP clients                | Explicit connect/read timeouts         |
+| @Transactional on everything               | Transactions on use-case service methods|
+| Catch-all exception handlers returning 200 | ProblemDetail with correct status codes|
+| Exposing all Actuator endpoints            | Expose minimum; secure management port |
+| Business logic in controllers              | Thin controllers, domain services      |
+| Mocking everything in tests                | Slices + Testcontainers for real I/O   |
+| Logging PII / tokens                       | Masking, structured logs, reviews      |
+
+
+################################################################################
+8. PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+################################################################################
+
+Lab overview
+| #  | Lab                                                  | Level        | Modules     |
+|----|------------------------------------------------------|--------------|-------------|
+| 1  | Inside the container: lifecycle, proxies, auto-config| Intermediate | 2, 3, 4     |
+| 2  | Build a custom Spring Boot starter                   | Intermediate | 4, 5        |
+| 3  | Production-grade REST API                            | Intermediate | 6, 18       |
+| 4  | JPA performance clinic (N+1, batching, locking)      | Advanced     | 8           |
+| 5  | Transaction behaviour lab                            | Advanced     | 9           |
+| 6  | Reliable Kafka: outbox, idempotency, retries, DLT    | Advanced     | 11, 9       |
+| 7  | Security: OAuth2 resource server + client credentials| Advanced     | 13          |
+| 8  | Resilience lab with Resilience4j and fault injection | Advanced     | 12, 14      |
+| 9  | Virtual threads vs platform threads vs WebFlux       | Advanced     | 7, 15       |
+| 10 | Observability: metrics, traces, logs, SLOs           | Intermediate | 17          |
+| 11 | Production troubleshooting lab (dumps, profiling)    | Advanced     | 16, 21      |
+| 12 | Zero-downtime delivery to Kubernetes                 | Advanced     | 19          |
+
+--------------------------------------------------------------------------------
+LAB 1: Inside the container - lifecycle, proxies and auto-configuration
+--------------------------------------------------------------------------------
+Objective: See Spring's internal mechanisms instead of guessing.
+Problem statement: Build a small app that prints the lifecycle of beans and
+  shows when proxies are applied and why auto-configs are chosen.
+Technical requirements: Boot 3.x, Java 21, Actuator.
+Implementation tasks:
+  1. A bean implementing Aware interfaces, @PostConstruct, InitializingBean,
+     @PreDestroy; a BeanPostProcessor that logs before/after init and the
+     bean's class name (spot CGLIB proxies).
+  2. A @Transactional service: call a transactional method from another bean
+     and via self-invocation; log TransactionSynchronizationManager
+     .isActualTransactionActive() in both cases.
+  3. Create a circular dependency and read the failure message; fix it by
+     redesign.
+  4. Run with --debug; find why DataSourceAutoConfiguration matched or not;
+     override an auto-configured bean and confirm back-off.
+  5. Use /actuator/beans, /actuator/conditions, /actuator/startup.
+Expected output: Log output and short notes explaining each observation.
+Evaluation criteria: Correct explanation of lifecycle order, proxy creation
+  point and self-invocation behaviour.
+Advanced challenges: Write a BeanFactoryPostProcessor that changes a bean
+  definition; compare proxyBeanMethods true vs false behaviour.
+
+--------------------------------------------------------------------------------
+LAB 2: Build a custom Spring Boot starter
+--------------------------------------------------------------------------------
+Objective: Package a company-wide concern as auto-configuration.
+Problem statement: Every service needs the same audit logging (who did what,
+  when, traceId) and a standard error format. Build "acme-platform-starter".
+Technical requirements: Multi-module Maven/Gradle (autoconfigure + starter),
+  spring-boot-configuration-processor, ApplicationContextRunner tests.
+Implementation tasks:
+  1. @AutoConfiguration registered in AutoConfiguration.imports.
+  2. @ConfigurationProperties("acme.audit") with validation and metadata.
+  3. Conditional beans: only when property enabled, only in servlet apps,
+     @ConditionalOnMissingBean so apps can override.
+  4. Provide a @RestControllerAdvice producing ProblemDetail with traceId.
+  5. Tests covering each condition with ApplicationContextRunner.
+Expected output: Starter consumed by a sample app with zero extra config.
+Evaluation criteria: Correct back-off, clean properties, tests for all
+  conditions, semantic versioning notes.
+Advanced challenges: Add a FailureAnalyzer for a misconfiguration; support
+  both MVC and WebFlux.
+
+--------------------------------------------------------------------------------
+LAB 3: Production-grade REST API
+--------------------------------------------------------------------------------
+Objective: Build an API that meets senior-level quality standards.
+Problem statement: "Product Catalog API" with products, categories and
+  inventory.
+Technical requirements: Spring MVC, validation, springdoc-openapi, Flyway,
+  PostgreSQL, Testcontainers, MockMvc.
+Implementation tasks:
+  1. CRUD with DTO records, MapStruct (or manual mapping), validation groups.
+  2. Keyset pagination, filtering, sorting with whitelisted fields.
+  3. ProblemDetail errors for 400/404/409/412/422.
+  4. ETag + If-Match optimistic concurrency on update.
+  5. Idempotency-Key for product creation.
+  6. OpenAPI docs; versioned under /api/v1.
+  7. Tests: @WebMvcTest for controller, @DataJpaTest with Testcontainers,
+     one @SpringBootTest end-to-end.
+Expected output: Running API, OpenAPI UI, passing test suite.
+Evaluation criteria: Correct status codes, consistent errors, no entity
+  leakage, test coverage of failure paths.
+Advanced challenges: Add HTTP caching (Cache-Control, conditional GET); add
+  rate limiting with a filter backed by Redis.
+
+--------------------------------------------------------------------------------
+LAB 4: JPA performance clinic
+--------------------------------------------------------------------------------
+Objective: Find and fix the most common data-access performance problems.
+Problem statement: An "Orders" endpoint returning 50 orders with items and
+  customer takes 3 seconds. Make it fast.
+Technical requirements: Hibernate 6, PostgreSQL in Testcontainers, a data
+  generator (100k orders), datasource-proxy or Hibernate statistics.
+Implementation tasks:
+  1. Reproduce the N+1 and record query count and latency.
+  2. Fix with JOIN FETCH / @EntityGraph / batch fetching / DTO projection;
+     compare query counts and memory.
+  3. Write a test that asserts the number of SQL statements.
+  4. Bulk insert 100k rows: measure IDENTITY vs SEQUENCE with batching
+     (hibernate.jdbc.batch_size, order_inserts).
+  5. Replace offset pagination with keyset pagination for deep pages;
+     add indexes and verify with EXPLAIN ANALYZE.
+  6. Disable open-in-view and fix resulting LazyInitializationExceptions
+     properly.
+  7. Implement optimistic locking with @Version and handle conflicts as 409.
+Expected output: Before/after report (queries, latency, memory).
+Evaluation criteria: Measured improvement, correct reasoning, regression
+  test in place.
+Advanced challenges: Second-level cache for reference data with correct
+  invalidation; a job queue using SELECT ... FOR UPDATE SKIP LOCKED.
+
+--------------------------------------------------------------------------------
+LAB 5: Transaction behaviour lab
+--------------------------------------------------------------------------------
+Objective: Predict and verify transaction semantics.
+Implementation tasks (write a test for each, predict the result first):
+  1. Checked exception thrown from @Transactional -> committed or rolled back?
+  2. Inner REQUIRED method throws, outer catches -> UnexpectedRollbackException.
+  3. REQUIRES_NEW for an audit log that must survive outer rollback; watch
+     pool usage with pool size 1 (deadlock-like wait).
+  4. @TransactionalEventListener(AFTER_COMMIT) vs @EventListener on rollback.
+  5. @Async inside a transaction - is the transaction propagated?
+  6. Lost update with two concurrent transactions; fix with @Version and with
+     SELECT FOR UPDATE; compare throughput.
+  7. Isolation: demonstrate a non-repeatable read at READ_COMMITTED.
+Expected output: Test suite documenting each behaviour with explanations.
+Evaluation criteria: Correct predictions and explanations.
+Advanced challenges: TransactionTemplate with programmatic retry on
+  optimistic lock failures; measure deadlocks with inconsistent lock order.
+
+--------------------------------------------------------------------------------
+LAB 6: Reliable Kafka - outbox, idempotency, retries, DLT
+--------------------------------------------------------------------------------
+Objective: Build at-least-once messaging that never loses or double-applies
+  business effects.
+Problem statement: Order service emits OrderPlaced; payment service charges;
+  notification service emails. Failures must not lose or duplicate charges.
+Technical requirements: Spring for Apache Kafka, PostgreSQL, Testcontainers
+  (Kafka + Postgres), Avro or JSON schemas.
+Implementation tasks:
+  1. Outbox table written in the same transaction as the order.
+  2. Relay with SKIP LOCKED polling; mark sent; metrics on lag.
+  3. Payment consumer: idempotent via processed_messages table with unique
+     event ID; manual acks after DB commit.
+  4. Retry topics with exponential backoff (@RetryableTopic) and a DLT;
+     alert on DLT messages; replay tool for DLT.
+  5. Kill services mid-flow (Testcontainers pause) and prove no loss and no
+     double charge.
+Expected output: Integration tests proving guarantees; architecture diagram.
+Evaluation criteria: Correct ordering per key, idempotency, observability of
+  the flow (trace across Kafka).
+Advanced challenges: Replace polling with Debezium CDC; implement an
+  orchestrated saga with compensation (refund on shipment failure).
+
+--------------------------------------------------------------------------------
+LAB 7: Security - OAuth2 resource server and client credentials
+--------------------------------------------------------------------------------
+Objective: Secure APIs the way enterprises do.
+Technical requirements: Spring Security 6, Keycloak in Docker/Testcontainers,
+  spring-security-test.
+Implementation tasks:
+  1. Resource server validating JWTs (issuer, audience); map realm roles to
+     authorities with a custom JwtAuthenticationConverter.
+  2. URL rules + @PreAuthorize method security + ownership check
+     (users can read only their own orders) to prevent IDOR.
+  3. Service-to-service call using OAuth2 client credentials with RestClient
+     and automatic token caching/refresh.
+  4. Two SecurityFilterChains: stateless API and session-based admin UI with
+     CSRF enabled.
+  5. Secure Actuator (separate port, only health public).
+  6. Tests for 401, 403 and allowed paths.
+Expected output: Secured services with passing security tests.
+Evaluation criteria: No over-permissive rules, correct CSRF/CORS choices,
+  token validation complete.
+Advanced challenges: mTLS between services; multi-tenant issuer resolution;
+  audit trail of security events.
+
+--------------------------------------------------------------------------------
+LAB 8: Resilience lab with fault injection
+--------------------------------------------------------------------------------
+Objective: Keep a service healthy while dependencies fail.
+Technical requirements: Resilience4j, WireMock or Toxiproxy for faults,
+  Gatling/k6, Micrometer.
+Implementation tasks:
+  1. Call a slow/failing "pricing" dependency; observe thread and pool
+     exhaustion without protection.
+  2. Add timeouts, retry with jitter (idempotent only), circuit breaker,
+     bulkhead and fallback (cached price).
+  3. Tune circuit breaker thresholds; show state transitions in metrics.
+  4. Demonstrate a retry storm, then fix with retry budget / circuit breaker
+     ordering.
+Expected output: Graphs of latency and error rate with and without
+  resilience; final configuration with reasoning.
+Evaluation criteria: Service stays within SLO during dependency failure.
+Advanced challenges: Adaptive concurrency limits; load shedding with 503 +
+  Retry-After.
+
+--------------------------------------------------------------------------------
+LAB 9: Virtual threads vs platform threads vs WebFlux
+--------------------------------------------------------------------------------
+Objective: Make an evidence-based concurrency model decision.
+Problem statement: An aggregator endpoint calls 3 downstream services (each
+  100-300 ms) and a database.
+Implementation tasks:
+  1. Implement with MVC + platform threads, MVC + virtual threads
+     (spring.threads.virtual.enabled=true), and WebFlux + WebClient.
+  2. Load test at increasing concurrency; record throughput, p99, memory,
+     CPU and thread counts.
+  3. Observe DB pool limit becoming the bottleneck with virtual threads; add
+     a semaphore/bulkhead.
+  4. Detect pinning with JFR events (jdk.VirtualThreadPinned).
+Expected output: Comparison report and recommendation.
+Evaluation criteria: Fair benchmark, correct interpretation, awareness of
+  downstream limits.
+Advanced challenges: Structured concurrency (if available in your JDK) for
+  fan-out with cancellation.
+
+--------------------------------------------------------------------------------
+LAB 10: Observability - metrics, traces, logs and SLOs
+--------------------------------------------------------------------------------
+Implementation tasks:
+  1. Micrometer + Prometheus + Grafana dashboards (RED metrics, JVM, Hikari,
+     Kafka lag).
+  2. OpenTelemetry tracing across HTTP and Kafka (Lab 6 services) to Tempo or
+     Jaeger; custom spans with @Observed.
+  3. Structured JSON logs with traceId; Loki or ELK; find a request by trace.
+  4. Define SLOs (99.9% availability, p95 < 300 ms) and burn-rate alerts.
+  5. Readiness vs liveness health groups with a custom indicator.
+Expected output: Dashboards, alert rules, a demo of tracing one request end
+  to end.
+Evaluation criteria: Low-cardinality metrics, actionable alerts, correlated
+  signals.
+Advanced challenges: Exemplars linking metrics to traces; tail-based
+  sampling.
+
+--------------------------------------------------------------------------------
+LAB 11: Production troubleshooting lab
+--------------------------------------------------------------------------------
+Objective: Practise diagnosis with real tools.
+Scenarios to inject (one at a time) and diagnose:
+  a. Memory leak via unbounded static map -> heap dump + Eclipse MAT.
+  b. Deadlock between two synchronized methods -> thread dump analysis.
+  c. Hikari pool exhaustion from a connection held during a remote call.
+  d. CPU spike from catastrophic regex backtracking -> async-profiler flame
+     graph.
+  e. GC pressure from excessive allocation in a hot loop -> JFR allocation
+     profiling.
+  f. Startup failure due to a missing property -> FailureAnalyzer output.
+  g. Container OOMKilled with heap below limit -> native memory tracking
+     (-XX:NativeMemoryTracking) and thread count.
+Expected output: For each: symptoms, evidence, root cause, fix, prevention.
+Evaluation criteria: Uses evidence, not guesses; writes a postmortem.
+Advanced challenges: Automate detection with alerts for each scenario.
+
+--------------------------------------------------------------------------------
+LAB 12: Zero-downtime delivery to Kubernetes
+--------------------------------------------------------------------------------
+Implementation tasks:
+  1. Build layered images with Buildpacks or Jib; run as non-root; scan.
+  2. Helm chart / Kustomize with probes mapped to Actuator health groups,
+     resource limits, HPA, PDB.
+  3. Graceful shutdown + preStop; prove no failed requests during a rolling
+     update under load.
+  4. Expand/contract DB migration: rename a column with zero downtime across
+     two releases.
+  5. CI pipeline: build, test (Testcontainers), scan, deploy to staging,
+     canary to production with automatic rollback (Argo Rollouts).
+Expected output: Pipeline run logs, zero-error rolling update proof.
+Evaluation criteria: No dropped requests, backward-compatible migrations,
+  reproducible pipeline.
+Advanced challenges: Native image build variant; compare startup, memory
+  and peak throughput with the JVM image.
+
+
+################################################################################
+9. END-TO-END ENTERPRISE PROJECT
+################################################################################
+
+Project: "ShopFlow" - Event-driven E-commerce Order Platform
+------------------------------------------------------------
+Business context
+  A retailer needs an order platform that handles flash sales, multiple
+  payment providers, inventory reservation and notifications, with strict
+  correctness (no double charges, no overselling) and auditability.
+
+Services (start as a Spring Modulith modular monolith, then extract two
+modules into services to practise both styles)
+  - catalog       : products, prices, search-friendly read model (Redis cache)
+  - inventory     : stock and reservations (optimistic locking, TTL holds)
+  - order         : order lifecycle state machine, outbox events
+  - payment       : provider strategies, idempotent charges, webhooks
+  - notification  : email/SMS via Kafka consumers, retries, DLT
+  - gateway       : Spring Cloud Gateway (auth relay, rate limiting)
+  - identity      : external IdP (Keycloak), no custom auth server
+
+Functional requirements
+  F1. Browse catalog, place order, pay, receive confirmation.
+  F2. Reserve stock at checkout; release on timeout or payment failure.
+  F3. Support two payment providers (strategy pattern) and webhooks.
+  F4. Order saga: reserve -> pay -> confirm, with compensations.
+  F5. Admin: refunds, order search, audit trail.
+  F6. Customers see only their own orders.
+
+Non-functional requirements (assumptions; adjust to your environment)
+  - Peak 1,000 orders/minute during flash sales; p95 checkout < 500 ms
+    (excluding provider latency); 99.9% availability.
+  - Zero double charges; zero oversell; all state changes audited.
+  - Zero-downtime deployments; full tracing across HTTP and Kafka.
+
+Architecture
+  Clients -> Gateway (JWT validation, rate limit) -> order / catalog APIs
+  order --(outbox)--> Kafka --> payment, inventory, notification
+  payment --(provider)--> external PSP; webhook -> payment (signature check,
+          idempotent processing) --(outbox)--> Kafka
+  Data: PostgreSQL per service, Redis for cache and rate limiting
+  Platform: Kubernetes, Helm, Argo CD, Prometheus, Grafana, Tempo, Loki
+
+Milestones and deliverables
+  M1 (week 1)   : Design doc: bounded contexts, aggregates, events, API
+                  contracts (OpenAPI), data model, SLOs, threat model.
+  M2 (week 2-3) : Modular monolith with Spring Modulith; module boundary
+                  tests; Flyway migrations; REST APIs with ProblemDetail.
+  M3 (week 4)   : Inventory reservation with optimistic locking; load test a
+                  flash sale (no oversell under concurrency).
+  M4 (week 5-6) : Outbox + Kafka + idempotent consumers; saga with
+                  compensations; DLT handling and replay.
+  M5 (week 7)   : Security: OAuth2 resource server, method security,
+                  ownership checks, webhook signature verification.
+  M6 (week 8)   : Resilience: timeouts, retries, circuit breakers for PSP;
+                  fallback behaviour defined with product.
+  M7 (week 9)   : Observability: dashboards, traces across Kafka, alerts.
+  M8 (week 10)  : Extract payment and notification into services; contract
+                  tests; Kubernetes deployment with zero-downtime rollout.
+  M9 (week 11)  : Performance and chaos: load test, kill pods/brokers, record
+                  results; write runbooks and a postmortem of one failure.
+  M10 (week 12) : Final architecture review: trade-offs, what you would do at
+                  10x scale.
+
+Evaluation criteria
+| Area           | Pass bar                                                   |
+|----------------|------------------------------------------------------------|
+| Correctness    | Concurrency tests prove no oversell and no double charge   |
+| API quality    | Versioned OpenAPI, consistent errors, idempotent POSTs     |
+| Data           | No N+1 on key endpoints; migrations backward-compatible    |
+| Reliability    | Survives broker/DB/PSP failures; DLT monitored             |
+| Security       | Tests for 401/403/IDOR; secrets externalised               |
+| Performance    | SLOs met at target load; report with bottleneck analysis   |
+| Operability    | Dashboards, alerts, runbooks, graceful shutdown proven     |
+| Code quality   | ArchUnit/Modulith rules pass; meaningful tests at all levels|
+| Documentation  | Design doc with alternatives considered and rejected       |
+
+Advanced extensions
+  - CQRS read model for order search (Elasticsearch/OpenSearch) fed by events.
+  - Multi-tenant mode (several brands) with tenant isolation.
+  - Native image build for the notification service; compare footprints.
+  - Spring AI-based "order assistant" endpoint with strict tool permissions.
+
+
+################################################################################
+10. SENIOR-LEVEL INTERVIEW QUESTION BANK
+################################################################################
+
+Note: These are realistic practice questions written to match senior-level
+industry interview standards. They are NOT actual or confidential questions
+from any specific company.
+
+Format for important questions:
+  Q  = question
+  EX = what the interviewer expects
+  A  = detailed answer
+  E  = practical example / code
+  F  = follow-up question
+
+================================================================================
+10.1 CORE TECHNICAL QUESTIONS
+================================================================================
+
+Q1. What is the difference between Spring Framework and Spring Boot?
+EX: Not "Boot is easier" - name the actual mechanisms.
+A:  Spring Framework provides the core: IoC container, DI, AOP, MVC,
+    transactions, data access abstractions. Spring Boot sits on top and adds
+    (1) auto-configuration driven by conditions on classpath/properties,
+    (2) starters with managed dependency versions, (3) embedded servers and
+    executable JARs, (4) externalised configuration with a defined
+    precedence, (5) production features via Actuator. Boot does not replace
+    Spring; every Boot app is a Spring app with sensible defaults that you
+    can override (back-off with @ConditionalOnMissingBean).
+F:  How would you find out which auto-configurations were applied and why?
+
+Q2. Why is constructor injection preferred over field injection?
+A:  Dependencies become explicit and final (immutable, thread-safe
+    publication), the object cannot exist in a half-initialised state, unit
+    tests can construct it without Spring or reflection, constructor cycles
+    fail fast (revealing design problems), and too many constructor
+    parameters is a visible signal of an SRP violation. Field injection
+    hides dependencies and requires reflection to test.
+
+Q3. Explain @Component vs @Service vs @Repository vs @Controller.
+A:  All are stereotypes detected by component scanning. @Repository also
+    enables persistence exception translation (vendor exceptions ->
+    DataAccessException hierarchy) via a post-processor. @Controller marks
+    MVC handlers; @RestController = @Controller + @ResponseBody. @Service has
+    no extra behaviour; it documents intent and can be targeted by pointcuts.
+
+Q4. What are bean scopes and what happens when a prototype bean is injected
+    into a singleton?
+A:  Singleton (one per container), prototype (new per lookup), and web scopes
+    (request, session, application). A prototype injected into a singleton is
+    created once at injection time, so the singleton always uses the same
+    instance. To get a new instance each time, inject ObjectProvider<T> and
+    call getObject(), use @Lookup method injection, or a scoped proxy.
+
+Q5. How does Spring Boot externalised configuration precedence work?
+A:  Many property sources are ordered; higher ones override lower ones.
+    Simplified order: command-line arguments, SPRING_APPLICATION_JSON, OS
+    environment variables, profile-specific files (application-prod.yml)
+    over generic application.yml, files outside the JAR over files inside,
+    @PropertySource, defaults. Relaxed binding maps env vars like
+    PAYMENT_GATEWAY_BASE_URL to payment.gateway.base-url. Check effective
+    values with /actuator/env (secured, values masked).
+
+================================================================================
+10.2 INTERNAL WORKING MECHANISM QUESTIONS
+================================================================================
+
+Q6. How does Spring Boot auto-configuration work internally?
+EX: Import selector, imports file, conditions, ordering, back-off, debugging.
+A:  @SpringBootApplication includes @EnableAutoConfiguration, which imports
+    AutoConfigurationImportSelector. It reads candidate class names from
+    META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration
+    .imports in every JAR on the classpath (Boot 3; older versions used
+    spring.factories), removes exclusions, and orders them (before/after
+    attributes). Each candidate is an @AutoConfiguration class whose
+    @Conditional annotations are evaluated: @ConditionalOnClass (library
+    present), @ConditionalOnMissingBean (user did not define one),
+    @ConditionalOnProperty, etc. Class-level conditions are checked early so
+    unneeded configs are skipped cheaply. Because user configuration is
+    processed first and auto-configs mostly use @ConditionalOnMissingBean,
+    your beans win. Debug with --debug (conditions evaluation report) or
+    /actuator/conditions.
+E:  @AutoConfiguration
+    @ConditionalOnClass(AuditClient.class)
+    @EnableConfigurationProperties(AuditProperties.class)
+    public class AuditAutoConfiguration {
+        @Bean
+        @ConditionalOnMissingBean
+        @ConditionalOnProperty(prefix = "acme.audit", name = "enabled",
+                               havingValue = "true", matchIfMissing = true)
+        AuditClient auditClient(AuditProperties props) {
+            return new AuditClient(props.endpoint());
+        }
+    }
+F:  Why do auto-configuration classes usually use proxyBeanMethods = false?
+    (Answer: avoids CGLIB subclassing - faster startup, lower memory, AOT
+    friendly; inter-bean calls are replaced by method parameters.)
+
+Q7. Walk through the Spring bean lifecycle. Where are AOP proxies created?
+A:  Instantiate -> inject dependencies -> Aware callbacks ->
+    BeanPostProcessor.postProcessBeforeInitialization -> @PostConstruct ->
+    afterPropertiesSet -> custom init-method -> BeanPostProcessor
+    .postProcessAfterInitialization -> ready. Proxies are normally created in
+    postProcessAfterInitialization by AbstractAutoProxyCreator (e.g. when a
+    bean has @Transactional methods), so the container stores and injects
+    the PROXY, not the raw object. For circular references, an early proxy
+    may be created via early singleton references. On shutdown: @PreDestroy
+    -> destroy() -> destroy-method (singletons only; prototypes are not
+    destroyed by the container).
+F:  Why does @Transactional inside @PostConstruct not work as expected?
+    (The proxy is not yet in place and @PostConstruct is called on the raw
+    bean; use ApplicationReadyEvent or a separate bean.)
+
+Q8. Why does @Transactional sometimes not work?
+EX: Proxy-based reasons, exception rules, configuration reasons.
+A:  1) Self-invocation: this.method() bypasses the proxy. 2) Method is
+    private/final (CGLIB cannot override; Spring 6 supports protected and
+    package-private for class-based proxies, but public is safest).
+    3) Bean is not a Spring bean (created with new). 4) Checked exception
+    thrown - default rollback is only for RuntimeException/Error. 5) The
+    exception is caught inside the method. 6) Wrong transaction manager when
+    multiple exist. 7) Work done in another thread (@Async, parallel
+    stream) - transactions are thread-bound. 8) Database/engine without
+    transactions (e.g. MySQL MyISAM).
+E:  @Service
+    class ReportService {
+        public void generateAll() {
+            for (var id : ids()) generateOne(id);   // NO transaction: self-call
+        }
+        @Transactional
+        public void generateOne(long id) { ... }
+    }
+    Fix: move generateOne to another bean, or use TransactionTemplate.
+
+Q9. Explain how Spring MVC handles a request (DispatcherServlet flow).
+A:  The servlet container gives the request to the filter chain (security,
+    CORS, tracing), then to DispatcherServlet. It asks HandlerMappings
+    (RequestMappingHandlerMapping) for a handler, runs interceptors'
+    preHandle, then uses a HandlerAdapter which resolves method arguments
+    (path variables, @RequestBody via HttpMessageConverters/Jackson,
+    validation), invokes the controller, and handles the return value (JSON
+    written by a message converter). Exceptions go to
+    HandlerExceptionResolvers (@ExceptionHandler in @ControllerAdvice,
+    ResponseStatusException, default resolver). Interceptors' afterCompletion
+    run last.
+F:  Where would you put request logging, authentication, and per-handler
+    metrics - and why?
+
+Q10. Explain the Spring Security filter chain and how a JWT request is
+     authenticated.
+A:  A DelegatingFilterProxy servlet filter delegates to FilterChainProxy,
+    which selects the first SecurityFilterChain whose matcher fits the
+    request. For a JWT resource server, BearerTokenAuthenticationFilter
+    extracts the token and calls the AuthenticationManager; the
+    JwtAuthenticationProvider uses a JwtDecoder (signature via the issuer's
+    JWKS keys, expiry, issuer, audience validators), then a converter maps
+    claims (scope/roles) to GrantedAuthorities. The resulting Authentication
+    is stored in the SecurityContextHolder. AuthorizationFilter then checks
+    URL rules; method security (@PreAuthorize) is checked by AOP later.
+    Failures: ExceptionTranslationFilter -> 401 (not authenticated) via the
+    AuthenticationEntryPoint, or 403 (authenticated but not allowed) via the
+    AccessDeniedHandler.
+
+Q11. What is the Hibernate persistence context and how does dirty checking
+     work?
+A:  The persistence context is a per-transaction (typically) map of managed
+    entities keyed by ID; it guarantees one Java instance per database row in
+    that context (first-level cache). When an entity is loaded, Hibernate
+    keeps a snapshot of its state. At flush (before commit, or before a query
+    that might be affected in AUTO mode), it compares current state with the
+    snapshot and issues UPDATEs for changed entities - you do not need to
+    call save() on managed entities. Large contexts make flush slow and use
+    memory; in batch jobs, flush and clear periodically.
+F:  What is the difference between persist, merge and Spring Data save()?
+
+Q12. What is the N+1 query problem and how do you fix it in Spring Data JPA?
+A:  Loading N parents with one query and then triggering one lazy query per
+    parent for an association gives 1 + N queries. Fixes: JOIN FETCH in a
+    @Query, @EntityGraph(attributePaths = "items"), batch fetching
+    (default_batch_fetch_size turns N queries into N/batch), or DTO
+    projections selecting exactly what the API needs. Watch out: fetch-
+    joining a collection with pagination makes Hibernate paginate in memory
+    (warning HHH90003004 in Hibernate 6) - instead page the IDs first, then
+    fetch with a join for those IDs.
+E:  @EntityGraph(attributePaths = {"customer", "items"})
+    @Query("select o from Order o where o.id in :ids")
+    List<Order> findWithDetailsByIdIn(@Param("ids") List<Long> ids);
+F:  How would you catch N+1 regressions in CI?
+
+Q13. How do virtual threads work and what changes for a Spring Boot app?
+A:  Virtual threads are lightweight threads scheduled by the JVM onto a small
+    pool of carrier (platform) threads. When a virtual thread blocks on I/O,
+    it unmounts and the carrier runs another virtual thread, so you can have
+    a very large number of concurrent blocking tasks. In Boot 3.2+ with Java
+    21, spring.threads.virtual.enabled=true makes Tomcat request handling and
+    Spring's task executors use virtual threads. Code stays imperative. Risks:
+    pinning (blocking while holding a monitor in some JDK versions), heavy
+    ThreadLocal use, and downstream limits - the DB connection pool still
+    caps concurrency, so requests just wait for connections instead of
+    threads.
+
+================================================================================
+10.3 CODING AND PROBLEM-SOLVING QUESTIONS
+================================================================================
+
+Q14. Implement an idempotent "create payment" endpoint.
+EX: Unique constraint, concurrency safety, same response on retry.
+E:
+    @PostMapping("/payments")
+    public ResponseEntity<PaymentResponse> create(
+            @RequestHeader("Idempotency-Key") String key,
+            @Valid @RequestBody CreatePayment req) {
+        return idempotency.execute(key, req, () -> paymentService.charge(req));
+    }
+
+    @Service
+    class IdempotencyService {
+        private final IdempotencyRepository repo;
+        private final TransactionTemplate tx;
+        // constructor omitted
+
+        ResponseEntity<PaymentResponse> execute(String key, CreatePayment req,
+                                                Supplier<PaymentResponse> action) {
+            String hash = Hashing.sha256(req);
+            try {
+                tx.executeWithoutResult(s ->
+                    repo.save(IdempotencyRecord.inProgress(key, hash)));  // unique(key)
+            } catch (DataIntegrityViolationException dup) {
+                IdempotencyRecord r = repo.findById(key).orElseThrow();
+                if (!r.requestHash().equals(hash))
+                    throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                            "Idempotency-Key reused with different payload");
+                if (r.inProgress())
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "In progress");
+                return ResponseEntity.status(r.status()).body(r.body());
+            }
+            PaymentResponse body = action.get();
+            tx.executeWithoutResult(s -> repo.complete(key, 201, body));
+            return ResponseEntity.status(201).body(body);
+        }
+    }
+    Discussion: the PSP call must also be idempotent (pass the key to the
+    provider); handle failure by deleting or marking the record failed;
+    expire records; what happens if the process crashes between charge and
+    complete (reconcile with the provider).
+
+Q15. Write a thread-safe, bounded, in-memory rate limiter bean (token bucket
+     per client) and explain its limits.
+E:
+    @Component
+    public class TokenBucketLimiter {
+        private record Bucket(double tokens, long lastNanos) {}
+        private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
+        private final double capacity = 100, refillPerSec = 50;
+
+        public boolean tryAcquire(String clientId) {
+            long now = System.nanoTime();
+            boolean[] allowed = {false};
+            buckets.compute(clientId, (k, b) -> {
+                double tokens = (b == null) ? capacity
+                        : Math.min(capacity, b.tokens() + (now - b.lastNanos()) / 1e9 * refillPerSec);
+                if (tokens >= 1) { tokens -= 1; allowed[0] = true; }
+                return new Bucket(tokens, now);
+            });
+            return allowed[0];
+        }
+    }
+    Limits: per-instance only (N pods -> N times the limit) -> use Redis + Lua
+    for a global limit; unbounded map -> evict idle keys (Caffeine with
+    expireAfterAccess); compute() is atomic per key in ConcurrentHashMap.
+
+Q16. Fix this code (interviewer shows):
+    @Transactional
+    public void transfer(long from, long to, BigDecimal amt) {
+        Account a = repo.findById(from).get();
+        Account b = repo.findById(to).get();
+        a.debit(amt); b.credit(amt);
+        auditClient.send(new AuditEvent(from, to, amt));   // HTTP call
+    }
+A:  Problems: (1) Lost updates under concurrency -> add @Version (optimistic,
+    retry on conflict) or lock rows with PESSIMISTIC_WRITE in a consistent
+    order (lower ID first) to avoid deadlocks. (2) Remote HTTP call inside a
+    transaction holds the DB connection and is not rolled back if commit
+    fails -> publish an outbox event or use @TransactionalEventListener
+    (AFTER_COMMIT) for best-effort, outbox for guaranteed delivery.
+    (3) Optional.get() -> throw a domain exception (404). (4) Validate amount
+    > 0 and sufficient balance inside the aggregate. (5) Use idempotency key
+    for transfer requests.
+
+Q17. Implement a Kafka consumer that is idempotent and safe on retries.
+E:
+    @KafkaListener(topics = "payments.requested", groupId = "payment-svc")
+    @Transactional
+    public void onMessage(PaymentRequested evt, @Header(KafkaHeaders.RECEIVED_KEY) String key) {
+        if (processed.existsById(evt.eventId())) return;        // duplicate
+        paymentService.charge(evt);                              // idempotent at PSP via eventId
+        processed.save(new ProcessedMessage(evt.eventId()));    // unique constraint
+        outbox.save(OutboxEvent.of("payments.completed", evt.orderId(), ...));
+    }
+    // Container config: DefaultErrorHandler with exponential backoff and a
+    // DeadLetterPublishingRecoverer; offsets committed after the listener
+    // returns successfully (DB tx committed first).
+    Discussion: a race between two duplicate deliveries is resolved by the
+    unique constraint (one fails and is treated as duplicate); ordering per
+    orderId via message key.
+
+Q18. Write a custom validation annotation for "end date after start date".
+E:
+    @Target(ElementType.TYPE) @Retention(RetentionPolicy.RUNTIME)
+    @Constraint(validatedBy = DateRangeValidator.class)
+    public @interface ValidDateRange {
+        String message() default "endDate must be after startDate";
+        Class<?>[] groups() default {};
+        Class<? extends Payload>[] payload() default {};
+    }
+
+    public class DateRangeValidator implements ConstraintValidator<ValidDateRange, BookingRequest> {
+        public boolean isValid(BookingRequest r, ConstraintValidatorContext c) {
+            if (r.startDate() == null || r.endDate() == null) return true; // @NotNull handles
+            return r.endDate().isAfter(r.startDate());
+        }
+    }
+
+    @ValidDateRange
+    public record BookingRequest(@NotNull LocalDate startDate, @NotNull LocalDate endDate) {}
+
+Q19. Fan out to three services in parallel with a total timeout of 500 ms
+     and partial results.
+E:
+    public Dashboard load(long userId) {
+        var profile = CompletableFuture.supplyAsync(() -> profileClient.get(userId), executor)
+                .completeOnTimeout(Profile.empty(), 500, TimeUnit.MILLISECONDS);
+        var orders  = CompletableFuture.supplyAsync(() -> orderClient.recent(userId), executor)
+                .completeOnTimeout(List.of(), 500, TimeUnit.MILLISECONDS);
+        var recs    = CompletableFuture.supplyAsync(() -> recClient.forUser(userId), executor)
+                .exceptionally(ex -> List.of())
+                .completeOnTimeout(List.of(), 500, TimeUnit.MILLISECONDS);
+        return CompletableFuture.allOf(profile, orders, recs)
+                .thenApply(v -> new Dashboard(profile.join(), orders.join(), recs.join()))
+                .join();
+    }
+    Discussion: use a dedicated bounded executor (or virtual threads); also
+    set HTTP client timeouts (completeOnTimeout does not cancel the
+    underlying call); propagate trace context (TaskDecorator / context-
+    propagation); consider structured concurrency where available.
+
+Q20. Write a test for a repository method using Testcontainers.
+E:
+    @DataJpaTest
+    @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+    @Testcontainers
+    class OrderRepositoryTest {
+        @Container @ServiceConnection
+        static PostgreSQLContainer<?> pg = new PostgreSQLContainer<>("postgres:16-alpine");
+
+        @Autowired OrderRepository repo;
+        @Autowired TestEntityManager em;
+
+        @Test
+        void findsOrdersWithItemsInOneQuery() {
+            var o = em.persistFlushFind(TestData.orderWithItems(3));
+            em.clear();
+            var found = repo.findWithDetailsByIdIn(List.of(o.getId()));
+            assertThat(found).singleElement()
+                    .satisfies(x -> assertThat(x.getItems()).hasSize(3));
+        }
+    }
+
+================================================================================
+10.4 DEBUGGING AND TROUBLESHOOTING SCENARIOS
+================================================================================
+
+Q21. After a release, the service throws "HikariPool-1 - Connection is not
+     available, request timed out after 30000ms" at peak. Approach?
+EX: Evidence first, typical root causes, short-term and long-term fix.
+A:  1) Check Hikari metrics: active = max, pending growing -> connections are
+    held too long or leaked. 2) Check what changed: a new remote call inside
+    a @Transactional method, a slow query (missing index after migration),
+    open-in-view holding connections during serialisation, REQUIRES_NEW
+    doubling connections per request, or a leak (connection not closed in
+    custom JDBC code - enable leakDetectionThreshold). 3) Thread dump: many
+    threads waiting in HikariPool.getConnection, and others inside a socket
+    read in a transactional method - points to the culprit. 4) Mitigate: roll
+    back, or temporarily raise pool size only if the DB can handle it.
+    5) Fix: move remote calls out of transactions, add timeouts, fix the
+    query, disable open-in-view; add an alert on pending connections.
+F:  Why can increasing the pool size make things worse?
+    (More concurrent queries can overload the database, raising latency for
+    all; the DB, not the pool, is the real capacity limit.)
+
+Q22. Memory keeps growing and pods get OOMKilled every few days.
+A:  Distinguish heap vs non-heap: if the JVM throws OutOfMemoryError, take a
+    heap dump (HeapDumpOnOutOfMemoryError) and analyse dominators in Eclipse
+    MAT - common culprits: unbounded caches/maps, listeners never removed,
+    ThreadLocal values in pooled threads, huge result sets. If the kernel
+    kills the container without a Java OOM, it is total process memory:
+    heap max too close to the container limit, metaspace growth (class
+    loading leaks, many proxies), thread stacks (too many threads), direct
+    buffers (Netty) - use Native Memory Tracking and set MaxRAMPercentage to
+    leave headroom.
+
+Q23. A @Cacheable method always hits the database. Why?
+A:  Possibilities: @EnableCaching missing; self-invocation; the key differs
+    each time (e.g. an argument without proper equals/hashCode, or a
+    timestamp parameter); `unless` condition excludes the result; cache
+    provider not configured (NoOpCacheManager in tests/profile); TTL too
+    short; the method is called on an object not managed by Spring.
+
+Q24. Application startup takes 90 seconds in Kubernetes and pods are killed
+     before becoming ready.
+A:  Immediate: add a startupProbe with a generous threshold so liveness does
+    not kill slow starts. Diagnose: /actuator/startup or
+    BufferingApplicationStartup to find slow beans (e.g. eager remote calls
+    in @PostConstruct, Hibernate schema validation on huge schemas, cache
+    warm-up, Flyway migrations on startup), CPU limits too low (JIT and class
+    loading are CPU-heavy at start). Fix: move warm-up to async after
+    ApplicationReadyEvent, run migrations as a separate job, raise CPU
+    requests, consider CDS or AOT/native.
+
+Q25. An endpoint returns 403 even though the user has the right role.
+A:  Check: role prefix (hasRole("ADMIN") expects authority "ROLE_ADMIN";
+    hasAuthority does not add a prefix), JWT claim mapping (scopes become
+    "SCOPE_x" by default; roles in a custom claim need a converter), which
+    SecurityFilterChain matched (order of chains and securityMatcher), CSRF
+    rejection for POST in a session-based chain (also 403), method security
+    expression errors. Enable logging.level.org.springframework.security=
+    TRACE in a non-production environment to see the decision.
+
+Q26. Kafka consumer lag keeps growing although CPU is low.
+A:  Low CPU + lag suggests the consumer waits on I/O: slow DB or HTTP calls
+    per message, too few partitions or listener concurrency lower than
+    partitions, frequent rebalances (processing exceeds
+    max.poll.interval.ms), retries blocking the partition on a poison
+    message. Fix: batch processing, increase concurrency up to partitions,
+    non-blocking retry topics + DLT, tune max.poll.records, faster I/O.
+
+================================================================================
+10.5 PERFORMANCE OPTIMIZATION QUESTIONS
+================================================================================
+
+Q27. A GET /orders endpoint has p99 of 2 s. How do you make it fast?
+A:  Measure first with traces: is time in DB, serialisation, or downstream?
+    Typical fixes in order: remove N+1 (entity graph / DTO projection), add
+    or fix indexes (EXPLAIN ANALYZE), keyset pagination instead of deep
+    OFFSET, select only needed columns, cache stable reference data, avoid
+    lazy loading during JSON serialisation (open-in-view off), reduce
+    payload size, parallelise independent downstream calls, and tune the
+    pool. Verify with a load test and keep a regression test (query count).
+
+Q28. How do you speed up bulk inserts of 1 million rows with JPA?
+A:  Use SEQUENCE IDs with a pooled optimiser (IDENTITY disables JDBC
+    batching in Hibernate), set hibernate.jdbc.batch_size (e.g. 50) and
+    order_inserts/order_updates, flush and clear the EntityManager every
+    batch to keep the persistence context small, disable unnecessary
+    cascades/listeners, or skip JPA and use JdbcTemplate.batchUpdate /
+    PostgreSQL COPY for the fastest path. Run in chunks with Spring Batch
+    for restartability.
+
+Q29. How do you choose thread pool and connection pool sizes?
+A:  Use Little's law with measured latency: concurrency = throughput x time.
+    For the DB pool, start small (e.g. near number of DB cores x 2 as a
+    rough start for a single service) and load-test; total connections
+    across all pods must stay below DB max_connections (pods x pool size).
+    For HTTP worker threads, size for expected concurrent blocking calls, or
+    use virtual threads and limit concurrency at the bottleneck (DB pool,
+    bulkhead). Always pair pools with timeouts and bounded queues.
+
+Q30. When would you use GraalVM native images for a Spring Boot service?
+A:  When fast startup and low memory matter more than peak throughput:
+    serverless/scale-to-zero, CLI tools, many small services with low
+    traffic. Trade-offs: long build times, reflection/proxy/resource hints
+    needed (Spring AOT generates most), some libraries unsupported, no JIT
+    (peak throughput may be lower than a warmed JVM; PGO can help),
+    different debugging/profiling tools. Alternatives: CDS, CRaC, smaller
+    classpath, lazy init.
+
+================================================================================
+10.6 SYSTEM DESIGN AND ARCHITECTURE QUESTIONS
+================================================================================
+
+Q31. Design an order processing system for an e-commerce site using Spring
+     Boot.
+EX: Clarify, services/modules, data ownership, consistency, failure modes.
+A (outline):
+  Clarify: peak orders/min, payment providers, inventory model, SLA.
+  Design: order, inventory, payment, notification modules/services; API
+    gateway with OAuth2; PostgreSQL per service; Kafka for events.
+  Flow: POST /orders (Idempotency-Key) -> order saved PENDING + outbox
+    OrderPlaced -> inventory reserves (optimistic locking on stock rows or
+    reservation table) -> payment charges (idempotent with PSP) -> order
+    CONFIRMED; compensation on failure (release stock, refund).
+  Consistency: saga (orchestrated by order service state machine for
+    visibility), outbox for dual writes, idempotent consumers.
+  Scale: stateless services behind HPA, Redis cache for catalog, partition
+    Kafka by orderId, read replicas for queries, CQRS search index.
+  Reliability: timeouts, circuit breaker around PSP, DLT and replay,
+    reconciliation job with PSP reports.
+  Observability: traces across Kafka, business metrics (orders/min,
+    payment failure rate), alerts.
+F:  How do you prevent overselling during a flash sale with 50k concurrent
+    buyers?
+    (Options: atomic conditional UPDATE stock = stock - 1 WHERE stock > 0,
+    Redis atomic decrement as a gate + DB reservation, queue-based
+    admission, pre-allocated tokens; discuss hot-row contention and
+    sharding stock counters.)
+
+Q32. Design a notification service (email, SMS, push) handling millions of
+     messages per day.
+A (key points): API + Kafka intake; per-channel worker pools; templates and
+  localisation; user preferences and quiet hours; provider abstraction
+  (strategy) with failover; per-provider rate limits (token bucket in Redis);
+  retries with backoff and DLT; deduplication by notification ID; priority
+  topics (OTP vs marketing); delivery status webhooks; metrics per provider;
+  GDPR (opt-out, retention).
+
+Q33. Monolith or microservices for a new product with 6 engineers?
+A:  Usually a modular monolith with Spring Modulith: one deployable, clear
+    module boundaries (verified by tests), in-process events with an event
+    publication registry, one database with schema per module. It avoids
+    network failures, distributed transactions and ops overhead while keeping
+    the option to extract modules later. Move to microservices when team
+    count grows, modules need independent scaling/release cadence, or
+    different tech/availability needs arise.
+
+Q34. Design an API rate limiter for a Spring Cloud Gateway serving 50k RPS.
+A (key points): Token bucket in Redis via Lua (atomic), keyed by API key /
+  user / IP; local in-memory pre-check to cut Redis calls; Redis Cluster for
+  scale; headers (X-RateLimit-Remaining, Retry-After) and 429; fail-open vs
+  fail-closed decision when Redis is down (usually fail-open with a local
+  limit); per-route policies; monitoring of rejections. Spring Cloud Gateway
+  includes a RequestRateLimiter filter with a Redis implementation.
+
+Q35. How would you design multi-tenancy in a Spring Boot SaaS application?
+A:  Compare: shared schema with tenant_id column (cheapest; needs strict
+    filtering - Hibernate filters or PostgreSQL row-level security; risk of
+    leaks), schema per tenant (Hibernate multi-tenancy with
+    CurrentTenantIdentifierResolver + MultiTenantConnectionProvider; more
+    migrations), database per tenant (strong isolation, expensive, good for
+    big regulated tenants). Tenant resolved from JWT claim in a filter,
+    stored in a context (ThreadLocal/ScopedValue) and propagated to async
+    work and Kafka headers; per-tenant rate limits; tests that prove no
+    cross-tenant access.
+
+================================================================================
+10.7 PRODUCTION-LEVEL SCENARIO QUESTIONS
+================================================================================
+
+Q36. Users get 502 errors for ~10 seconds during every deployment.
+A:  Pods are killed while still receiving traffic, or new pods receive
+    traffic before ready. Fix: readiness probe on /actuator/health/readiness;
+    server.shutdown=graceful with spring.lifecycle.timeout-per-shutdown-phase;
+    a preStop hook (short sleep) so endpoints are removed from the load
+    balancer before shutdown starts; terminationGracePeriodSeconds larger
+    than the shutdown timeout; maxUnavailable 0 / maxSurge 1 in rolling
+    updates; client retries for idempotent calls.
+
+Q37. You need to rename a database column used by a live service without
+     downtime.
+A:  Expand/contract: release 1 adds the new column and writes both (or a
+    trigger keeps them in sync) and backfills; release 2 reads from the new
+    column; release 3 stops writing the old column; release 4 drops it. Each
+    step is backward compatible with the previous app version, so rolling
+    deployments and rollbacks are safe.
+
+Q38. A third-party payment provider is slow (5 s responses) and your
+     checkout threads are exhausted.
+A:  Immediate: lower timeouts, open circuit breaker, bulkhead to isolate PSP
+    calls from other endpoints, return "payment pending" (202) and complete
+    asynchronously via webhook/polling. Long-term: async payment flow,
+    multiple PSPs with routing, SLO-based alerts on dependency latency.
+
+================================================================================
+10.8 TECHNICAL DECISION-MAKING AND TRADE-OFF QUESTIONS
+================================================================================
+
+Q39. JPA vs JdbcTemplate/JdbcClient vs jOOQ?
+A:  | Option        | Best for                               | Watch out              |
+    |---------------|----------------------------------------|------------------------|
+    | JPA/Hibernate | Rich domain models, CRUD, aggregates   | N+1, hidden SQL,       |
+    |               |                                        | persistence context    |
+    | JdbcClient    | Simple SQL, reports, bulk, full control| Manual mapping         |
+    | jOOQ          | Complex type-safe SQL, DB features     | Code generation, license|
+    |               |                                        | for some commercial DBs|
+    Many systems mix: JPA for writes on aggregates, SQL for read models.
+
+Q40. Spring MVC + virtual threads vs WebFlux?
+A:  MVC + virtual threads gives high concurrency for blocking I/O with simple
+    imperative code, normal stack traces and the full blocking ecosystem
+    (JPA, JDBC). WebFlux still fits streaming, very high connection counts
+    with backpressure, and fully non-blocking stacks (gateways). For typical
+    business services, MVC + virtual threads is usually the simpler choice;
+    decide with a load test of your workload.
+
+Q41. Kafka vs RabbitMQ?
+A:  Kafka: durable partitioned log, replay, very high throughput, ordering per
+    partition, consumer groups, stream processing - good for event streaming
+    and integration. RabbitMQ: flexible routing, per-message acks, priorities,
+    simpler work queues and RPC-style messaging, lower ops weight for small
+    scale. Choose by need for replay/retention, throughput, routing
+    complexity, and team experience.
+
+Q42. Spring Cloud (Eureka, Config, Gateway) vs Kubernetes-native features?
+A:  On Kubernetes, prefer platform services: DNS-based discovery, ConfigMaps/
+    Secrets, Ingress/Gateway API or a service mesh for mTLS and traffic
+    policies - fewer moving parts in each app. Spring Cloud remains useful
+    outside Kubernetes, for app-level features (Resilience4j, Gateway with
+    custom Java filters), or when teams want portability across platforms.
+
+Q43. When do you write a custom starter for your organisation?
+A:  When several services repeat the same configuration (security defaults,
+    logging/tracing format, error model, client setup) and you want one
+    versioned, tested place to change it. Avoid putting business logic or
+    too many opinions in it; keep everything overridable; version it with
+    semantic versioning and a changelog.
+
+================================================================================
+10.9 SENIOR DEVELOPER EXPERIENCE-BASED QUESTIONS (BEHAVIORAL + TECHNICAL)
+================================================================================
+Use STAR (Situation, Task, Action, Result) with numbers and reflection.
+
+Q44. Tell me about a production incident in a Spring Boot service you owned.
+Tip: Detection (alert or user report), timeline, how you found the root
+     cause (thread dump, traces, metrics), mitigation, permanent fix,
+     prevention (alerts, tests, runbook).
+
+Q45. Describe a major upgrade you led (e.g. Boot 2 -> 3, Java 11 -> 21).
+Tip: Planning (dependency audit, OpenRewrite, properties migrator), risk
+     control (feature branches, canary), issues found (javax -> jakarta,
+     Security DSL, Hibernate 6 query changes), results (performance, CVEs
+     removed).
+
+Q46. Tell me about a design decision you made that you would change now.
+Tip: Show learning: e.g. "split into microservices too early" or "used
+     open-in-view and paid for it later".
+
+Q47. How do you review Spring Boot code from other engineers?
+Tip: Checklist: transaction boundaries, N+1, timeouts, error handling and
+     status codes, security checks (ownership), logging/PII, tests at the
+     right level, configuration and secrets, backward compatibility.
+
+Q48. How did you improve the performance of a slow service?
+Tip: Baseline numbers, profiling evidence, the fix, before/after metrics,
+     how you prevented regression.
+
+================================================================================
+10.10 RAPID-FIRE REVISION QUESTIONS (answer in 1-3 lines each)
+================================================================================
+ 1. What does @SpringBootApplication combine?
+ 2. Where are auto-configuration classes registered in Boot 3?
+ 3. BeanFactoryPostProcessor vs BeanPostProcessor?
+ 4. What does proxyBeanMethods = false change?
+ 5. JDK dynamic proxy vs CGLIB?
+ 6. Which exceptions trigger rollback by default?
+ 7. REQUIRED vs REQUIRES_NEW vs NESTED?
+ 8. What is open-in-view and why disable it?
+ 9. persist vs merge?
+10. Why does IDENTITY generation disable JDBC batch inserts in Hibernate?
+11. Optimistic vs pessimistic locking?
+12. hasRole vs hasAuthority?
+13. When is CSRF protection needed?
+14. Liveness vs readiness vs startup probe?
+15. What does server.shutdown=graceful do?
+16. What is @ServiceConnection in tests?
+17. @MockitoBean vs @MockBean?
+18. Why do many different mocked beans slow down the test suite?
+19. What does @TransactionalEventListener(AFTER_COMMIT) give you?
+20. How do you propagate MDC/trace context into @Async threads?
+21. What is the transactional outbox pattern?
+22. Circuit breaker states?
+23. What metric tags should you avoid?
+24. What is Spring Modulith?
+25. What is a layered JAR and why does it help Docker builds?
+
+
+################################################################################
+11. TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+################################################################################
+
+These are practice challenges in the style of senior interviews at large
+technology companies. Time-box each one as indicated.
+
+11.1 Coding challenges (45-60 minutes each)
+-------------------------------------------
+| #   | Challenge                                                   | Skills tested                  |
+|-----|-------------------------------------------------------------|--------------------------------|
+| C1  | REST endpoint with validation, ProblemDetail errors, tests  | MVC, validation, MockMvc       |
+| C2  | Idempotent POST with Idempotency-Key and concurrency safety | Transactions, constraints      |
+| C3  | Fix an N+1 and prove it with a query-count test             | JPA internals, testing         |
+| C4  | Money transfer with no lost updates and no deadlocks        | Locking, isolation, ordering   |
+| C5  | Token-bucket rate limiter (local, then Redis + Lua)         | Concurrency, Redis             |
+| C6  | LRU cache with TTL, thread-safe, plus @Cacheable integration| Data structures, Spring Cache  |
+| C7  | Parallel fan-out with timeouts and partial results          | CompletableFuture, executors   |
+| C8  | Kafka idempotent consumer with retry topics and DLT         | Messaging, error handling      |
+| C9  | Custom auto-configuration with conditions + context tests   | Boot internals                 |
+| C10 | Custom @Around aspect for audit logging with SpEL params    | AOP, proxies                   |
+| C11 | Order state machine (PENDING -> PAID -> SHIPPED, with       | Domain modelling, sealed types |
+|     | invalid transitions rejected)                               |                                |
+| C12 | Keyset pagination API over 10M rows                         | SQL, API design                |
+
+Sample solution sketch - C11 order state machine with sealed types
+    public enum OrderStatus { PENDING, PAID, SHIPPED, CANCELLED }
+
+    public sealed interface OrderCommand permits Pay, Ship, Cancel {}
+    public record Pay(String paymentId) implements OrderCommand {}
+    public record Ship(String trackingNo) implements OrderCommand {}
+    public record Cancel(String reason) implements OrderCommand {}
+
+    @Entity
+    public class Order {
+        @Id private UUID id;
+        @Enumerated(EnumType.STRING) private OrderStatus status = OrderStatus.PENDING;
+        @Version private long version;
+
+        public void apply(OrderCommand cmd) {
+            status = switch (cmd) {
+                case Pay p when status == OrderStatus.PENDING     -> OrderStatus.PAID;
+                case Ship s when status == OrderStatus.PAID       -> OrderStatus.SHIPPED;
+                case Cancel c when status != OrderStatus.SHIPPED  -> OrderStatus.CANCELLED;
+                default -> throw new IllegalStateTransitionException(status, cmd);
+            };
+            // register a domain event here (e.g. via AbstractAggregateRoot)
+        }
+    }
+    Discussion: invariants live in the aggregate; @Version handles concurrent
+    commands; exception maps to 409 via ProblemDetail; events published
+    after commit via outbox.
+
+11.2 System design challenges (45-60 minutes each)
+--------------------------------------------------
+| #   | Design problem                                       | Key deep dives                         |
+|-----|------------------------------------------------------|----------------------------------------|
+| D1  | E-commerce order processing (saga, outbox)           | Consistency, idempotency, oversell     |
+| D2  | Payment service with multiple providers + webhooks   | Idempotency, reconciliation, security  |
+| D3  | Notification platform (email/SMS/push)               | Fan-out, provider limits, retries      |
+| D4  | URL shortener with analytics                         | ID generation, caching, async counting |
+| D5  | Distributed rate limiter / API gateway               | Redis, Lua, fail-open, multi-region    |
+| D6  | Banking ledger service                               | Double-entry, immutability, audit,     |
+|     |                                                      | exactly-once effects                   |
+| D7  | Hotel / ticket booking with seat holds               | Locking, TTL holds, contention         |
+| D8  | Multi-tenant SaaS back end                           | Isolation models, tenant context       |
+| D9  | Batch billing for 10M customers                      | Spring Batch partitioning, restart     |
+| D10 | Real-time order tracking dashboard                   | WebFlux/SSE, Kafka, backpressure       |
+| D11 | Migrate a legacy monolith to services                | Strangler fig, anti-corruption layer,  |
+|     |                                                      | data migration, dual running           |
+| D12 | Internal platform: golden-path Spring Boot template  | Starters, CI/CD, observability defaults|
+
+How you will be judged (self-scoring rubric, 1-4 each)
+| Dimension             | 4 = strong signal                                          |
+|-----------------------|------------------------------------------------------------|
+| Requirements          | Clarified scale, consistency needs, SLAs, constraints      |
+| API and data model    | Clean contracts, correct status codes, sensible schema     |
+| Consistency           | Correct transactions, locking, idempotency, outbox/saga    |
+| Scalability           | Stateless services, caching, partitioning, back-of-envelope|
+| Reliability           | Timeouts, retries, circuit breakers, DLT, graceful shutdown|
+| Security              | AuthN/AuthZ, ownership checks, secrets, threat awareness   |
+| Operations            | Metrics, traces, logs, alerts, deployment strategy         |
+| Spring depth          | Correct use and explanation of Spring mechanisms           |
+| Communication         | Structured, time-managed, diagrams, discusses trade-offs   |
+
+Worked mini-example - D7 seat hold design (core points)
+  - Table seat(id, show_id, status, hold_expires_at, version).
+  - Hold: UPDATE seat SET status='HELD', hold_expires_at=now()+interval
+    '10 minutes' WHERE id=:id AND (status='FREE' OR hold_expires_at < now())
+    -> 1 row updated = success; 0 = taken (atomic, no lost updates).
+  - Confirm on payment success in a transaction checking the hold owner.
+  - Expired holds are released lazily by the WHERE clause plus a cleanup job
+    (ShedLock-protected @Scheduled or SKIP LOCKED batch).
+  - Hot shows: queue-based admission (waiting room) to protect the DB.
+
+11.3 Mock interview plan (last 4 weeks)
+---------------------------------------
+  Week 1: Q1-Q13 aloud, C1, C2, C3, D1.
+  Week 2: Q14-Q26, C4, C7, C8, D2, D3.
+  Week 3: Q27-Q43, C5, C9, C10, D5, D7.
+  Week 4: Two full mock loops (coding, Spring deep-dive, system design,
+          behavioral) with a peer; review against the rubric; rehearse 5
+          STAR stories.
+
+
+################################################################################
+12. FINAL 6-YEAR EXPERIENCED DEVELOPER READINESS CHECKLIST
+################################################################################
+
+Mark each item only when you can explain it aloud AND have built or debugged
+it at least once.
+
+Spring Core and Boot internals
+[ ] Explain the bean lifecycle and where proxies are created
+[ ] Explain JDK vs CGLIB proxies and predict self-invocation failures
+[ ] Explain auto-configuration (imports file, conditions, back-off) and read
+    the conditions report
+[ ] Built and tested a custom starter with ApplicationContextRunner
+[ ] Know configuration precedence; use validated @ConfigurationProperties
+
+Web and APIs
+[ ] Trace a request through filters, DispatcherServlet and advice
+[ ] Design versioned, idempotent APIs with ProblemDetail errors, ETags and
+    keyset pagination
+[ ] Choose between MVC + virtual threads and WebFlux with evidence
+
+Data and transactions
+[ ] Explain persistence context, dirty checking, flush, entity states
+[ ] Detect and fix N+1; batch inserts; keyset pagination; indexes
+[ ] Predict rollback and propagation behaviour; keep transactions short
+[ ] Use optimistic and pessimistic locking correctly; avoid deadlocks
+[ ] Zero-downtime schema migrations with Flyway/Liquibase
+
+Integration
+[ ] Caching with correct TTL/invalidation and stampede protection
+[ ] Kafka producers/consumers with retries, DLT, idempotency and outbox
+[ ] HTTP clients with pools, timeouts, retries and circuit breakers
+
+Security
+[ ] Draw the Spring Security filter chain; configure SecurityFilterChain
+[ ] JWT resource server, client credentials, method security, IDOR checks
+[ ] Secure Actuator, secrets and dependencies (OWASP awareness)
+
+Concurrency and performance
+[ ] Size thread and connection pools with Little's law
+[ ] Propagate context to async threads; keep beans stateless
+[ ] Read thread dumps, heap dumps, GC logs; profile with JFR/async-profiler
+[ ] JVM memory settings for containers; know CDS/AOT/native trade-offs
+
+Distributed systems and architecture
+[ ] Saga design (choreography vs orchestration) with compensations
+[ ] Resilience4j patterns configured and tested under fault injection
+[ ] Modular monolith vs microservices decision; Spring Modulith boundaries
+[ ] DDD aggregates, SOLID and patterns applied in Spring code
+[ ] Multi-tenancy models and their trade-offs
+
+Testing and quality
+[ ] Test pyramid with slices, Testcontainers, contract tests
+[ ] Healthy context caching; query-count and security tests
+[ ] ArchUnit/static analysis in CI
+
+Delivery and operations
+[ ] Layered images, non-root, scanned; probes and graceful shutdown
+[ ] CI/CD with progressive rollout and automatic rollback
+[ ] Metrics, traces and structured logs correlated; SLOs and alerts
+[ ] Led or simulated a Boot major-version upgrade with OpenRewrite
+
+Portfolio and interview readiness
+[ ] Completed Labs 1-12 (at minimum 1, 4, 5, 6, 7, 11) with notes
+[ ] Completed the "ShopFlow" project with a design document
+[ ] 5 STAR stories: incident, performance win, upgrade, design trade-off,
+    mentoring
+[ ] Solved C1-C12 within time; delivered D1-D12 at least once
+[ ] Scored >= 3 on every rubric dimension in two mock interviews
+
+If every box is ticked, you are ready for senior Spring Boot / Java backend
+roles and their system design and deep-dive interview rounds.
+
+================================================================================
+                              END OF SYLLABUS
+================================================================================

@@ -312,6 +312,55 @@ Imagine HolidayLandmark runs inside Kitchen No. 12 in a food court.
 **Definition:** A program in execution - it has its own memory space, code, data, open files, and a Process Control Block (PCB).
 **Example:** Opening Chrome twice creates two separate processes; if one crashes the other keeps running.
 
+#### Difference between Program and Process
+
+**Simple:** A program is the recipe written on paper. A process is the cook actually cooking that recipe in the kitchen right now.
+
+```text
+   Feature            | Program                          | Process
+   -------------------+----------------------------------+----------------------------------
+   What it is         | Passive file of instructions     | Active instance of a program
+                      | (code on disk)                   | running in memory
+   Where it lives     | Disk / SSD (app.py, chrome.exe)  | RAM + CPU (loaded by the OS)
+   Lifetime           | Exists until the file is deleted | Starts when run, ends on exit/kill
+   Identity           | File name / path                 | PID given by the OS kernel
+   Resources          | None (just bytes on disk)        | Memory space, CPU time, open
+                      |                                  | files, sockets, threads, PCB
+   State              | No state                         | New/Ready/Running/Waiting/Terminated
+   Count              | One file                         | Many processes from one program
+                      |                                  | (Chrome opened twice = 2 PIDs)
+```
+
+**Developer example:**
+- While you write `app.py` or a Laravel/Node project in VS Code, it is only a **program** - files saved on disk.
+- When you run `python app.py`, `php artisan serve`, or `npm run build`, the OS loads that code into memory, gives it a **PID**, and it becomes a **process**. When the command finishes (or you press Ctrl+C), the process ends - the program file stays on disk.
+
+**Production example:**
+- On a server, deployment copies the code (program) to the machine. When the service starts (`systemctl start php8.4-fpm`, `pm2 start app.js`, `gunicorn app:app`, or a Docker container starting), it becomes running process(es).
+- See them on Linux:
+
+```bash
+top                          # live view: PID, USER, %CPU, %MEM, COMMAND (press q to quit)
+ps aux | grep -E "python|node|php-fpm"   # find the PID of your app's process
+pgrep -a node                # PID + command line of node processes
+```
+
+**Laravel commands that start background processes:**
+
+| Command | What it starts | Thread or process? |
+|---|---|---|
+| `php artisan serve` | Laravel development server | Server process |
+| `php artisan queue:work` | Persistent queue worker | Process |
+| `php artisan queue:listen` | Queue listener | Process |
+| `php artisan schedule:work` | Scheduler process | Process |
+| `php artisan reverb:start` | WebSocket server | Process |
+| `php artisan horizon` | Queue management system | Process |
+| `php artisan octane:start` | Long-running application server | Server process(es) |
+
+Each command turns Laravel code (the program) into a running process with its own PID. Check it with `ps aux | grep artisan` or `top`.
+
+**Interview line:** "A program becomes a process when the OS loads it into memory and starts executing it; one program can create many processes, each with its own PID."
+
 #### Thread
 
 **Definition:** The smallest unit of execution inside a process. Threads of the same process share its memory and files but each has its own stack, registers, and program counter.
@@ -472,6 +521,34 @@ print(balance)
 **Definition:** Two threads each hold one lock and wait forever for the other's lock.
 **Example:** Two cars on a narrow bridge from opposite sides - neither can move forward.
 **Precaution:** Always acquire locks in the SAME order everywhere, keep locks for a short time, and use timeouts: lock.acquire(timeout=2).
+
+**Real-life example - HolidayLandmark holiday package (landmark ticket + hotel room):**
+
+Two customers book the same holiday package. It includes a **landmark ticket (Resource 1)** and a **hotel room (Resource 2)**. To avoid double booking, each booking transaction locks the rows it touches.
+
+```text
+   Customer A's transaction              Customer B's transaction
+   ------------------------              ------------------------
+   LOCK landmark ticket row  (holds R1)  LOCK hotel room row  (holds R2)
+   wants hotel room row  ---> held by B  wants landmark ticket row ---> held by A
+            |                                      |
+            +-------- A waits for B, B waits for A +
+                          = DEADLOCK (neither can proceed)
+```
+
+**Mutual exclusion** is what makes the waiting happen: only one transaction can hold a row at a time, so the other must wait. It is one of the four Coffman conditions, and a deadlock needs all four at once.
+
+| Condition | In the booking example |
+|---|---|
+| Mutual exclusion | Only one transaction can lock a ticket or room row at a time. |
+| Hold and wait | A holds the ticket while waiting for the room. |
+| No preemption | The system can't forcibly take a lock from A or B. |
+| Circular wait | A waits for B, and B waits for A. |
+
+**Avoiding it:**
+- **Lock in a consistent order** - every booking always locks the landmark ticket first, then the hotel room. Then a cycle can't form.
+- **Deadlock detection** - databases detect the cycle and abort one transaction (the "deadlock victim"); PostgreSQL checks after `deadlock_timeout` (1 second by default), and MySQL InnoDB detects it right away. The app then retries the aborted transaction.
+- Removing any **one** of the four conditions prevents deadlock. Mutual exclusion usually can't be removed here, because it is what prevents double booking. In practice you break **circular wait** through lock ordering.
 
 #### Starvation
 

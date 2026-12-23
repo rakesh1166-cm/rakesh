@@ -363,6 +363,8 @@ https://www.debug.school/rakeshdevcotocus_468/provision-a-virtual-server-and-dep
 
 https://www.debug.school/rakeshdevcotocus_468/automate-aws-infrastructure-with-terraform-and-github-actions-33lp
 
+https://www.debug.school/rakeshdevcotocus_468/secure-infrastructure-provisioning-on-aws-with-terraform-and-github-actions-cicd-using-oidc-3ahc
+
 
 1.Infrastructure as Code (IaC) =process of managing and provisioning(asking) computing infrastructure using declartive configuration file
 Infrastructure==>servers, networks, databases, storage, and other computing resources.
@@ -410,3 +412,8 @@ What is AWS CloudFormation?==deploy the same application infrastructure in multi
  Practical Terraform Project: Create an AWS EC2 Instance==
 
  terraform output==instance_id = "i-0123456789abcdef0" ||public_ip = "13.233.120.100"
+
+ ================ci/cd terraform automation using ci tool git hub action work flow==================
+ https://www.debug.school/rakeshdevcotocus_468/secure-infrastructure-provisioning-on-aws-with-terraform-and-github-actions-cicd-using-oidc-3ahc
+======================terra form practical task in enteprise platform===========
+https://www.debug.school/rakeshdevcotocus_468/enterprise-aws-infrastructure-automation-and-devops-platform-engineering-using-terraform-1h7h

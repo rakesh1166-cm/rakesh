@@ -1,0 +1,1852 @@
+=====================================================================================
+        FLUTTER — SENIOR ENGINEER SYLLABUS (6+ YEARS EXPERIENCE)
+        Fundamentals -> Internals -> Architecture -> Production -> Labs -> Interviews
+=====================================================================================
+
+Assumption: No target role was given, so the target role is "Senior Flutter Engineer /
+Mobile Tech Lead (cross-platform: Android, iOS, Web, Desktop)".
+
+TABLE OF CONTENTS
+  1.  Subject overview and industry relevance
+  2.  Target role and experience expectations
+  3.  Prerequisites
+  4.  Complete module-wise syllabus (map)
+  5.  Detailed topics and subtopics (Modules 1-20)
+  6.  Advanced concepts and architecture (deep dives)
+  7.  Real-world production use cases
+  8.  Practical hands-on labs (Labs 1-14)
+  9.  End-to-end enterprise project
+  10. Senior-level interview question bank
+  11. Top-company-style coding and system design challenges
+  12. Final 6-year experienced developer readiness checklist
+
+
+=====================================================================================
+1. SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+=====================================================================================
+
+What Flutter is
+  - An open-source UI toolkit from Google for building natively compiled apps for
+    Android, iOS, Web, Windows, macOS, Linux and embedded devices from one codebase.
+  - Written in Dart. Flutter draws every pixel itself using its own rendering engine
+    (Impeller; Skia was the older backend) instead of wrapping native OEM widgets.
+
+Why it matters in industry
+  - One team ships to several platforms -> lower cost, consistent UX, faster releases.
+  - Near-native performance: Dart compiles AOT to ARM/x64 machine code in release.
+  - Fast developer loop: JIT + hot reload in debug mode.
+  - Used for consumer apps, fintech/banking, e-commerce, super-apps, internal
+    enterprise tools, kiosks / automotive / embedded dashboards.
+  - Can be added into existing native apps ("add-to-app"), so companies adopt it
+    screen by screen.
+
+Scope of this syllabus
+  Dart language -> Flutter framework internals -> state management -> architecture ->
+  networking/data -> platform integration -> performance -> testing -> security ->
+  CI/CD -> observability -> multi-platform -> team/tech leadership.
+
+  Flutter at a glance (layered architecture):
+
+  +--------------------------------------------------------------+
+  |  Your App (widgets, state, business logic)                   |
+  +--------------------------------------------------------------+
+  |  Framework (Dart)                                            |
+  |   Material / Cupertino                                       |
+  |   Widgets  (StatelessWidget, StatefulWidget, InheritedWidget)|
+  |   Rendering (RenderObject, layout, paint)                    |
+  |   Animation | Painting | Gestures                            |
+  |   Foundation (ChangeNotifier, Key, diagnostics)              |
+  +--------------------------------------------------------------+
+  |  Engine (C++)                                                |
+  |   Impeller / Skia, Dart runtime, text layout, platform       |
+  |   channels, accessibility bridge, compositor                 |
+  +--------------------------------------------------------------+
+  |  Embedder (platform-specific)                                |
+  |   Android (Java/Kotlin), iOS/macOS (ObjC/Swift),             |
+  |   Windows/Linux (C++), Web (JS/Wasm)                         |
+  +--------------------------------------------------------------+
+
+
+=====================================================================================
+2. TARGET ROLE AND EXPERIENCE EXPECTATIONS
+=====================================================================================
+
+Role: Senior Flutter Engineer / Mobile Tech Lead
+
+| Area                 | What a 6-year developer is expected to do                         |
+|----------------------|-------------------------------------------------------------------|
+| Language             | Write idiomatic, null-safe Dart 3 (records, patterns, sealed       |
+|                      | classes, class modifiers, extension types). Understand isolates,  |
+|                      | event loop, AOT vs JIT.                                           |
+| Framework internals  | Explain Widget/Element/RenderObject trees, build/layout/paint,    |
+|                      | keys, BuildContext, constraints model, rebuild scope.             |
+| Architecture         | Design layered, feature-modular apps; pick and justify state      |
+|                      | management; define module boundaries and dependency rules.        |
+| Performance          | Profile with DevTools, fix jank, reduce rebuilds, memory leaks,   |
+|                      | app size and startup time.                                        |
+| Platform             | Write platform channels / Pigeon / FFI; integrate native SDKs;    |
+|                      | handle permissions, background work, push notifications.          |
+| Quality              | Own testing strategy (unit, widget, golden, integration),         |
+|                      | lint rules, code review standards.                                |
+| Delivery             | Build CI/CD, flavors, code signing, store releases, staged        |
+|                      | rollouts, crash/ANR monitoring, feature flags.                    |
+| Security             | Secure storage, cert pinning, obfuscation, auth flows (OAuth2/    |
+|                      | PKCE), OWASP MASVS awareness.                                     |
+| Leadership           | Mentor, write design docs, make trade-off decisions, estimate,    |
+|                      | handle incidents, migrate legacy code safely.                     |
+
+Seniority signals interviewers look for
+  - Explains "why" and trade-offs, not only "how".
+  - Has debugged real production issues (jank, crashes, memory, platform bugs).
+  - Designs for change: testability, modularity, backward compatibility of APIs.
+  - Thinks about the backend contract, offline behavior, and the release pipeline.
+
+
+=====================================================================================
+3. PREREQUISITES
+=====================================================================================
+
+| Prerequisite                      | Level needed                                     |
+|-----------------------------------|--------------------------------------------------|
+| OOP + functional programming      | Strong (classes, interfaces, generics, closures) |
+| Data structures & algorithms      | Medium-strong (for coding rounds)                |
+| Async programming concepts        | Strong (futures/promises, streams, event loop)   |
+| Mobile fundamentals               | App lifecycle, permissions, store rules          |
+| Basic Android (Kotlin, Gradle)    | Working knowledge                                |
+| Basic iOS (Swift, Xcode, CocoaPods/SwiftPM) | Working knowledge                      |
+| HTTP, REST, JSON, WebSockets      | Strong                                           |
+| Git + branching workflows         | Strong                                           |
+| SQL / local databases             | Medium                                           |
+| Design patterns, SOLID            | Strong                                           |
+| Basic CI/CD concepts              | Medium                                           |
+
+
+=====================================================================================
+4. COMPLETE MODULE-WISE SYLLABUS (MAP)
+=====================================================================================
+
+| #  | Module                                             | Level         | Priority |
+|----|----------------------------------------------------|---------------|----------|
+| 1  | Dart language mastery (Dart 3)                     | Fundamental   | Critical |
+| 2  | Dart async, event loop and isolates                | Intermediate  | Critical |
+| 3  | Flutter architecture and rendering pipeline        | Advanced      | Critical |
+| 4  | Widgets, layout and the constraints model          | Fundamental   | Critical |
+| 5  | Navigation and routing                             | Intermediate  | High     |
+| 6  | State management (theory + major libraries)        | Intermediate+ | Critical |
+| 7  | App architecture, SOLID and design patterns        | Advanced      | Critical |
+| 8  | Networking, serialization and API integration      | Intermediate  | Critical |
+| 9  | Local persistence and offline-first                | Intermediate+ | High     |
+| 10 | Animations, custom painting and graphics           | Intermediate+ | Medium   |
+| 11 | Platform integration (channels, Pigeon, FFI)       | Advanced      | High     |
+| 12 | Performance engineering and memory                 | Advanced      | Critical |
+| 13 | Testing strategy and code quality                  | Intermediate+ | Critical |
+| 14 | Security                                           | Advanced      | High     |
+| 15 | Build system, flavors, CI/CD and release           | Advanced      | High     |
+| 16 | Monitoring, observability and production support   | Advanced      | High     |
+| 17 | Accessibility, i18n/l10n, theming, design systems  | Intermediate  | High     |
+| 18 | Multi-platform: Web, Desktop, add-to-app, embedded | Advanced      | Medium   |
+| 19 | Backend integration patterns (Firebase, GraphQL,   | Intermediate+ | Medium   |
+|    | realtime, BFF, push)                               |               |          |
+| 20 | Engineering leadership and large-codebase practice | Senior        | High     |
+
+Learning sequence:
+  M1 -> M2 -> M4 -> M3 -> M5 -> M6 -> M7 -> M8 -> M9 -> M13 -> M12 -> M10
+  -> M11 -> M14 -> M17 -> M15 -> M16 -> M18 -> M19 -> M20
+
+
+=====================================================================================
+5. DETAILED TOPICS AND SUBTOPICS
+=====================================================================================
+
+-------------------------------------------------------------------------------------
+MODULE 1: DART LANGUAGE MASTERY (DART 3)
+-------------------------------------------------------------------------------------
+1.1 Type system
+    - Sound static typing, type inference, `var`, `final`, `const`, `late`, `dynamic`
+      vs `Object?`.
+    - Sound null safety: `?`, `!`, `??`, `??=`, `?.`, flow analysis, type promotion
+      (and why fields do not promote unless private + final).
+    - Generics: bounded types, covariance of generic classes, reified generics at
+      runtime, generic methods.
+    - `typedef` and function types.
+1.2 Classes and OOP
+    - Constructors: generative, named, factory, redirecting, const, initializer lists,
+      super parameters.
+    - Abstract classes, implicit interfaces (`implements`), `extends`, mixins (`with`,
+      `on` constraints), mixin linearization order.
+    - Class modifiers (Dart 3): `sealed`, `final`, `base`, `interface`, `abstract`,
+      `mixin class` — what each allows outside the library.
+    - Extension methods and extension types (zero-cost wrappers, e.g. `UserId`).
+    - Operator overloading, `==` / `hashCode` contracts, `Comparable`.
+1.3 Modern Dart 3 features
+    - Records: positional/named fields, structural equality, multiple return values.
+    - Patterns: destructuring, `switch` expressions, guards (`when`), exhaustiveness
+      checking with sealed classes, `if-case`.
+    - Collection `if` / `for` / spread, collection literals.
+    - Enhanced enums with fields, methods and interfaces.
+1.4 Functional style
+    - First-class functions, closures and captured variables, tear-offs.
+    - Iterable laziness (`map`, `where` are lazy; `toList()` materializes).
+    - Immutability: `final` fields, `const` objects, `copyWith`, unmodifiable views.
+1.5 Error handling
+    - `Exception` vs `Error` (expected vs programmer bugs), `try/catch/on/finally`,
+      `rethrow`, stack traces, custom exception hierarchies.
+    - Result/Either types with sealed classes instead of throwing across layers.
+1.6 Libraries and packages
+    - `import`/`export`/`part`, `show`/`hide`, deferred imports (web code splitting).
+    - pub: `pubspec.yaml`, version constraints, `pubspec.lock`, dependency overrides,
+      workspaces (monorepo support), publishing a package.
+1.7 Code generation and tooling
+    - `build_runner`, `source_gen`, `json_serializable`, `freezed`.
+    - `dart analyze`, `dart format`, `dart fix`, custom lints (analyzer plugins).
+1.8 Compilation and runtime
+    - JIT (debug, hot reload) vs AOT (release, profile); kernel (.dill) files.
+    - Tree shaking, const canonicalization, `dart compile` targets (exe, aot-snapshot,
+      js, wasm).
+    - Garbage collection: generational GC (young-gen scavenger, old-gen mark-sweep/
+      compact), why short-lived widget objects are cheap.
+
+What a 6-year dev should know: model domain states with sealed classes + exhaustive
+switch, explain null-safety promotion rules, choose records vs classes, understand
+what makes code tree-shakable and const-friendly.
+
+-------------------------------------------------------------------------------------
+MODULE 2: DART ASYNC, EVENT LOOP AND ISOLATES
+-------------------------------------------------------------------------------------
+2.1 Event loop
+    - Single-threaded execution per isolate; microtask queue vs event queue.
+    - Ordering: synchronous code -> all microtasks -> next event.
+    - `scheduleMicrotask`, `Future.microtask`, `Future(() {})`, `Future.delayed`.
+2.2 Futures
+    - `async`/`await` desugaring, error propagation, unawaited futures (lint
+      `unawaited_futures`), `Future.wait`, `Future.any`, timeouts, `Completer`.
+2.3 Streams
+    - Single-subscription vs broadcast, `StreamController`, `async*`/`yield`,
+      transformers, backpressure (pause/resume), cancellation, `StreamSubscription`
+      leaks.
+    - Common operators (`map`, `asyncMap`, `debounce`-style via rxdart).
+2.4 Zones
+    - Error zones, `runZonedGuarded`, zone values, how crash reporters catch errors.
+2.5 Isolates and parallelism
+    - Isolates have separate heaps; communicate via `SendPort`/`ReceivePort` messages.
+    - `Isolate.run` / `compute` for one-off heavy work (JSON parsing, image decode,
+      crypto).
+    - Long-lived worker isolates, isolate groups (cheaper spawn, shared code),
+      `TransferableTypedData` to avoid copies.
+    - Platform channels from background isolates (`BackgroundIsolateBinaryMessenger`).
+    - When NOT to use isolates: I/O-bound work is already non-blocking.
+2.6 Concurrency pitfalls
+    - Race conditions between async calls (stale responses), cancellation tokens,
+      "latest-wins" patterns, debouncing/throttling, mutex patterns for async code.
+
+What a 6-year dev should know: predict output of mixed microtask/event code, move
+CPU work off the UI isolate, prevent stale-response races in search screens.
+
+-------------------------------------------------------------------------------------
+MODULE 3: FLUTTER ARCHITECTURE AND RENDERING PIPELINE
+-------------------------------------------------------------------------------------
+3.1 The three trees
+    - Widget: immutable configuration (cheap, rebuilt often).
+    - Element: mutable instance in the tree; holds state and the link between widget
+      and render object; `BuildContext` IS the Element.
+    - RenderObject: layout, paint, hit-testing (expensive, reused).
+    - Reconciliation: `Widget.canUpdate` = same runtimeType + same key.
+3.2 Frame lifecycle
+    - Vsync -> `SchedulerBinding.handleBeginFrame` (animations/tickers)
+      -> `handleDrawFrame`: build -> layout -> compositing bits -> paint
+      -> compositing (layer tree) -> semantics -> rasterization on raster thread.
+    - Frame budget: about 16.6 ms at 60 Hz, about 8.3 ms at 120 Hz, split across UI
+      and raster threads.
+3.3 Threads (runners)
+    - Platform thread, UI thread (Dart code), raster thread, I/O thread.
+    - Note: recent Flutter versions merge the platform and UI threads on Android/iOS
+      by default (helps synchronous platform interop); know your version's behavior.
+3.4 Layout
+    - "Constraints go down, sizes go up, parent sets position."
+    - `BoxConstraints` (tight, loose, unbounded), `RenderBox` vs `RenderSliver`.
+    - Relayout boundaries, `sizedByParent`, intrinsic dimensions (and why they are
+      expensive: O(N^2) risks).
+3.5 Painting and compositing
+    - Layers (`OffsetLayer`, `ClipRectLayer`, `OpacityLayer`, `PictureLayer`).
+    - Repaint boundaries (`RepaintBoundary`) and `isRepaintBoundary`.
+    - `saveLayer` cost; why `Opacity`, `ShaderMask`, `ColorFilter`, some clips are
+      expensive.
+3.6 Rendering engine
+    - Impeller: precompiled shaders, avoids runtime shader-compilation jank; default
+      on iOS and on modern Android devices (with fallback where unsupported).
+    - Skia (legacy backend), shader warm-up (historical approach).
+3.7 Bindings
+    - `WidgetsFlutterBinding`, `SchedulerBinding`, `GestureBinding`,
+      `ServicesBinding`, `RendererBinding`, `SemanticsBinding`.
+    - `WidgetsBindingObserver` for lifecycle; `AppLifecycleListener`.
+3.8 BuildContext and InheritedWidget
+    - `dependOnInheritedWidgetOfExactType` (subscribes) vs
+      `getInheritedWidgetOfExactType` (no subscription), `InheritedModel` aspects,
+      `updateShouldNotify`.
+    - Why `context` must not be used after `await` without a `mounted` check.
+3.9 Keys
+    - `ValueKey`, `ObjectKey`, `UniqueKey`, `GlobalKey` (cost + reparenting),
+      `PageStorageKey`. When keys are required (reordering stateful children).
+3.10 Hot reload vs hot restart
+    - Hot reload injects updated code into the running VM and rebuilds; state kept;
+      `initState`/global initializers not re-run; const and enum changes can need a
+      restart.
+
+What a 6-year dev should know: draw the three trees, explain exactly why a rebuild
+happens and how far it reaches, know which widgets create layers or `saveLayer`.
+
+-------------------------------------------------------------------------------------
+MODULE 4: WIDGETS, LAYOUT AND THE CONSTRAINTS MODEL
+-------------------------------------------------------------------------------------
+4.1 Widget types
+    - StatelessWidget, StatefulWidget + State lifecycle: `createState`, `initState`,
+      `didChangeDependencies`, `build`, `didUpdateWidget`, `deactivate`, `dispose`.
+    - InheritedWidget, ProxyWidget, RenderObjectWidget (Leaf/SingleChild/MultiChild).
+4.2 Layout widgets
+    - Row/Column/Flex, Expanded vs Flexible, MainAxisSize, Stack/Positioned, Align,
+      SizedBox, ConstrainedBox, FractionallySizedBox, AspectRatio, Wrap, Flow.
+    - LayoutBuilder, MediaQuery (use `MediaQuery.sizeOf` etc. to limit rebuilds),
+      OrientationBuilder.
+    - Common errors: "unbounded height", "RenderFlex overflowed", "Vertical viewport
+      was given unbounded height" — root cause and fixes.
+4.3 Scrolling
+    - ListView.builder / separated, GridView, CustomScrollView + slivers
+      (SliverList, SliverGrid, SliverAppBar, SliverPersistentHeader,
+      SliverMainAxisGroup), `itemExtent` / `prototypeItem` for performance.
+    - ScrollController, ScrollPhysics, NotificationListener, nested scrolling.
+    - Lazy building, `addAutomaticKeepAlives`, `cacheExtent`.
+4.4 Responsive and adaptive UI
+    - Breakpoints, adaptive layouts (phone/tablet/foldable/desktop), platform-adaptive
+      widgets, SafeArea, text scaling, keyboard insets.
+4.5 Forms and input
+    - Form, TextFormField, validators, focus management (FocusNode, FocusScope),
+      TextEditingController lifecycle, input formatters.
+4.6 Custom widgets and RenderObjects
+    - When composition is not enough: custom `RenderBox` with `performLayout`,
+      `paint`, `hitTestChildren`; `MultiChildLayoutDelegate`, `CustomSingleChildLayout`.
+
+-------------------------------------------------------------------------------------
+MODULE 5: NAVIGATION AND ROUTING
+-------------------------------------------------------------------------------------
+5.1 Navigator 1.0: push/pop, named routes, `onGenerateRoute`, returning results.
+5.2 Navigator 2.0 / Router API: RouterDelegate, RouteInformationParser, Page-based
+    declarative navigation.
+5.3 go_router (common industry choice): nested routes, ShellRoute /
+    StatefulShellRoute (bottom nav with preserved stacks), redirects (auth guards),
+    typed routes, error pages.
+5.4 Deep links and app links: Android App Links, iOS Universal Links, web URLs,
+    handling cold-start vs warm-start links, deferred deep links.
+5.5 Navigation state: restoring state (RestorationMixin), back button handling
+    (PopScope and predictive back on Android), modal flows, dialogs/bottom sheets.
+5.6 Architecture: navigation as state, decoupling features from route paths,
+    route-level dependency scoping.
+
+-------------------------------------------------------------------------------------
+MODULE 6: STATE MANAGEMENT
+-------------------------------------------------------------------------------------
+6.1 Theory
+    - Ephemeral (UI) state vs app state; derived state; single source of truth;
+      unidirectional data flow; immutability; rebuild granularity.
+6.2 Built-in tools
+    - setState, ValueNotifier/ValueListenableBuilder, ChangeNotifier/ListenableBuilder,
+      InheritedWidget/InheritedNotifier, StreamBuilder/FutureBuilder pitfalls
+      (creating the future inside build).
+6.3 Provider: ChangeNotifierProvider, ProxyProvider, `select`, `watch` vs `read`.
+6.4 Riverpod: providers as compile-safe global declarations, `ref.watch/read/listen`,
+    Notifier/AsyncNotifier, family, autoDispose, overrides for testing, code
+    generation, scoping.
+6.5 BLoC / Cubit: events -> states, event transformers (droppable, restartable,
+    sequential), BlocListener vs BlocBuilder vs BlocSelector, hydrated bloc.
+6.6 Others to know conceptually: MobX, Redux, Signals, GetX (and why many enterprise
+    teams avoid GetX: global magic, testability concerns).
+6.7 Choosing a solution (trade-off table)
+
+| Criteria            | setState/ValueNotifier | Provider | Riverpod      | BLoC          |
+|---------------------|------------------------|----------|---------------|---------------|
+| Learning curve      | Very low               | Low      | Medium        | Medium-high   |
+| Boilerplate         | Very low               | Low      | Low-medium    | Higher        |
+| Testability         | Fair                   | Good     | Very good     | Very good     |
+| Traceability        | Low                    | Medium   | Good          | Very good     |
+|                     |                        |          |               | (events log)  |
+| Context dependency  | Yes                    | Yes      | No (ref)      | Yes (provide) |
+| Large teams         | No                     | OK       | Good          | Good          |
+
+What a 6-year dev should know: justify a choice for a specific team/app, model async
+state (loading/data/error) properly, avoid over-rebuilding, test state logic without
+widgets.
+
+-------------------------------------------------------------------------------------
+MODULE 7: APP ARCHITECTURE, SOLID AND DESIGN PATTERNS
+-------------------------------------------------------------------------------------
+7.1 Layered architecture (Flutter team's recommended app architecture style)
+    UI layer (Views + ViewModels) -> Domain layer (optional use cases)
+    -> Data layer (Repositories + Services/data sources).
+7.2 Clean Architecture: entities, use cases, repository interfaces, dependency rule,
+    when it is over-engineering.
+7.3 Feature-first vs layer-first folder structure; multi-package monorepo (melos or
+    pub workspaces); enforcing module boundaries.
+7.4 Dependency injection: constructor injection, get_it (service locator), injectable,
+    Riverpod as DI, scoping and lifetimes.
+7.5 SOLID in Flutter
+    - S: separate widget, view model, repository.
+    - O: strategy for payment providers; extend without editing.
+    - L: fake repository must honor real repository contract.
+    - I: small interfaces (Reader/Writer) instead of a god repository.
+    - D: features depend on abstractions; data layer implements them.
+7.6 Design patterns used in Flutter
+    - Composite (widget tree), Observer (Listenable, Streams), Builder (builder
+      widgets), Strategy, Adapter (DTO -> domain mappers), Facade (SDK wrappers),
+      Repository, Factory, Singleton (and its testing cost), Command (UI actions with
+      running/error state), Decorator (interceptors).
+7.7 Error handling architecture: typed failures, Result type, mapping exceptions at
+    the data boundary, global error UI, retry policies.
+7.8 Modularization for large apps: feature packages, shared core/design system,
+    contracts packages, build-time benefits, ownership (CODEOWNERS).
+7.9 Super-app / micro-frontend patterns: feature registration, dynamic feature
+    loading constraints on mobile, server-driven UI (SDUI) trade-offs.
+
+-------------------------------------------------------------------------------------
+MODULE 8: NETWORKING, SERIALIZATION AND API INTEGRATION
+-------------------------------------------------------------------------------------
+8.1 HTTP clients: `http`, `dio` (interceptors, cancel tokens, retries), native-backed
+    clients (cronet_http, cupertino_http) for HTTP/2-3 and platform proxies.
+8.2 Auth: token storage, refresh-token flow with request queueing (single refresh
+    in flight), 401 handling, OAuth2 + PKCE, OpenID Connect.
+8.3 Serialization: manual `fromJson`, json_serializable, freezed unions, handling
+    unknown enum values, versioned APIs, parsing large JSON in an isolate.
+8.4 API design awareness: REST, GraphQL (caching, normalized cache), gRPC/protobuf,
+    pagination (cursor vs offset), idempotency keys for payments.
+8.5 Realtime: WebSockets (reconnect with exponential backoff + jitter, heartbeats),
+    Server-Sent Events, Firebase realtime listeners.
+8.6 Resilience: timeouts, retries with backoff, circuit-breaker idea, offline
+    detection (connectivity is not reachability), request deduplication, caching
+    (HTTP cache headers, ETags, stale-while-revalidate).
+8.7 Code generation from contracts: OpenAPI generators, retrofit-style clients.
+
+-------------------------------------------------------------------------------------
+MODULE 9: LOCAL PERSISTENCE AND OFFLINE-FIRST
+-------------------------------------------------------------------------------------
+9.1 Key-value: shared_preferences (async API), secure storage (Keychain/Keystore).
+9.2 Databases: sqflite, drift (typed SQLite, migrations, streams, isolates), Isar/
+    ObjectBox/Hive (know their trade-offs and maintenance status before choosing).
+9.3 Migrations: schema versioning, testing migrations, data backfill.
+9.4 Offline-first design: local DB as source of truth, outbox pattern for writes,
+    sync engine, conflict resolution (last-write-wins, version vectors, server
+    authority), background sync (WorkManager / BGTaskScheduler).
+9.5 Caching: in-memory LRU, image caching, cache invalidation policies.
+9.6 Files: path_provider, large file download with resume, storage quotas.
+
+-------------------------------------------------------------------------------------
+MODULE 10: ANIMATIONS, CUSTOM PAINTING AND GRAPHICS
+-------------------------------------------------------------------------------------
+10.1 Implicit animations (AnimatedContainer, AnimatedSwitcher, TweenAnimationBuilder).
+10.2 Explicit animations: AnimationController, Ticker/TickerProvider, Tween, Curves,
+     AnimatedBuilder (child optimization), staggered animations.
+10.3 Hero, page transitions, physics simulations (SpringSimulation).
+10.4 CustomPainter: Canvas API, `shouldRepaint`, paths, gradients, hit testing.
+10.5 Fragment shaders (`FragmentProgram`), Rive/Lottie for designer-made animations.
+10.6 Performance: animate transforms/opacity cheaply, avoid rebuilding big subtrees
+     per tick, RepaintBoundary around animated parts.
+
+-------------------------------------------------------------------------------------
+MODULE 11: PLATFORM INTEGRATION
+-------------------------------------------------------------------------------------
+11.1 Platform channels: MethodChannel, EventChannel, BasicMessageChannel, codecs
+     (StandardMessageCodec), threading rules (native handler thread vs main).
+11.2 Pigeon: type-safe generated channel code (Dart <-> Kotlin/Swift/ObjC/C++).
+11.3 Dart FFI: `dart:ffi`, ffigen (C/ObjC/Swift headers), jnigen (Java/Kotlin),
+     native memory (`malloc`/`calloc`, `NativeFinalizer`), build hooks / native
+     assets for bundling native code.
+11.4 Plugins: federated plugin architecture (app-facing, platform interface,
+     platform implementations), writing and testing a plugin.
+11.5 Platform views: AndroidView/UiKitView (maps, webviews, ads), hybrid composition
+     vs texture layer, performance cost.
+11.6 Native features: permissions, camera, location, biometrics, background tasks,
+     push notifications (FCM/APNs, data vs notification messages), widgets / app
+     extensions, in-app purchases, deep OS integration.
+11.7 Add-to-app: embedding Flutter in existing native apps, FlutterEngine
+     pre-warming, engine groups, memory implications.
+11.8 Build tooling per platform: Gradle (Kotlin DSL), AGP versions, minSdk/targetSdk;
+     Xcode, CocoaPods and Swift Package Manager support, entitlements, Info.plist.
+
+-------------------------------------------------------------------------------------
+MODULE 12: PERFORMANCE ENGINEERING AND MEMORY
+-------------------------------------------------------------------------------------
+12.1 Measuring first: always profile in `--profile` mode on a real, low-end device.
+     DevTools: Performance view (frame chart, UI vs raster time), CPU profiler,
+     Memory view (heap snapshots, diff, allocation tracing), Network, App Size tool,
+     rebuild tracking, "Highlight repaints", performance overlay.
+12.2 UI-thread jank causes: heavy build methods, big rebuild scope, sync JSON parsing,
+     image decoding, excessive layouts (intrinsics), large lists without builders.
+12.3 Raster-thread jank causes: saveLayer (Opacity, ShaderMask, clips with
+     antiAlias), large blurs (BackdropFilter), oversized images, many layers.
+12.4 Rebuild optimization: const constructors, splitting widgets, `select`-style
+     subscriptions, `child` parameter of builders, keys, avoiding work in build.
+12.5 Images: `cacheWidth`/`cacheHeight` (decode at display size), ResizeImage,
+     precacheImage, image formats (WebP/AVIF), CDN resizing, ImageCache limits.
+12.6 Lists: builder constructors, `itemExtent`, avoiding shrinkWrap in large lists,
+     pagination, keep-alive cost.
+12.7 Memory: leaks from undisposed controllers/subscriptions/timers, closures holding
+     BuildContext/State, global caches, GlobalKey misuse, native memory from
+     images/platform views; leak_tracker; Android/iOS native memory tools.
+12.8 Startup time: cold vs warm start, deferring init work, splash screen strategy,
+     lazy DI, avoiding blocking `main()` (await only what the first frame needs),
+     deferred components (Android) / deferred imports (web).
+12.9 App size: `--analyze-size`, split per ABI, tree shaking icons, removing unused
+     assets/packages, `--split-debug-info`, obfuscation.
+12.10 Battery and network: polling vs push, batching, background limits.
+12.11 Performance budgets and regression tests: benchmark integration tests
+     (`traceAction`, timeline summaries), CI tracking.
+
+-------------------------------------------------------------------------------------
+MODULE 13: TESTING STRATEGY AND CODE QUALITY
+-------------------------------------------------------------------------------------
+13.1 Test pyramid for Flutter: many unit tests, solid widget tests, fewer
+     integration/E2E tests, plus golden (screenshot) tests for design system.
+13.2 Unit tests: `test` package, mocktail/mockito, fakes vs mocks, testing streams
+     (`emitsInOrder`), fake time (`fake_async`), bloc_test, Riverpod
+     ProviderContainer with overrides.
+13.3 Widget tests: `testWidgets`, `pump` vs `pumpAndSettle` (and infinite animation
+     traps), finders, `tester.tap/enterText`, testing navigation, mocking HTTP.
+13.4 Golden tests: `matchesGoldenFile`, font loading, platform differences in
+     rendering, alchemist-style tooling, CI stability.
+13.5 Integration tests: `integration_test` package, Patrol (native dialogs/
+     permissions), running on Firebase Test Lab / device farms.
+13.6 Contract testing with backend, test data builders, flaky test management.
+13.7 Code quality: `flutter_lints`/`very_good_analysis`, strict analysis options
+     (strict-casts, strict-raw-types), custom lint rules, code review checklist,
+     coverage (as a signal, not a target), mutation testing awareness.
+13.8 Testability by design: DI, pure functions, clock/random abstractions,
+     injectable platform services.
+
+-------------------------------------------------------------------------------------
+MODULE 14: SECURITY
+-------------------------------------------------------------------------------------
+14.1 Threat model of a mobile app: the device and binary are in attacker's hands;
+     never trust the client; secrets in the app are not secret.
+14.2 Storage: flutter_secure_storage (Keychain/Keystore), encrypting local DB
+     (SQLCipher), clearing data on logout, no tokens in logs/shared prefs.
+14.3 Network: TLS only, certificate/public-key pinning (and rotation plan), no
+     cleartext (Android network security config, iOS ATS).
+14.4 Auth: OAuth2 + PKCE via system browser (AppAuth), biometric unlock wrapping a
+     key (not a boolean flag), session timeout, token refresh security.
+14.5 Code protection: `--obfuscate --split-debug-info`, root/jailbreak detection
+     (limits), Play Integrity / App Attest for backend attestation, anti-tampering.
+14.6 Platform: WebView security (JS bridges, allowed origins), deep link validation
+     (open redirect, parameter injection), screenshot protection (FLAG_SECURE),
+     clipboard exposure, exported Android components.
+14.7 Supply chain: pub package vetting (publisher, maintenance, permissions),
+     lockfiles, dependency scanning, SBOM.
+14.8 Standards: OWASP MASVS / MASTG, privacy (GDPR-style data minimization), store
+     privacy manifests (iOS privacy manifest, Play data safety).
+
+-------------------------------------------------------------------------------------
+MODULE 15: BUILD SYSTEM, FLAVORS, CI/CD AND RELEASE
+-------------------------------------------------------------------------------------
+15.1 Build modes: debug, profile, release; `--dart-define` / `--dart-define-from-file`
+     for config; flavors (Android productFlavors, iOS schemes/configurations).
+15.2 Environments: dev/staging/prod, separate Firebase projects, bundle IDs, icons.
+15.3 Code signing: Android keystore + Play App Signing; iOS certificates,
+     provisioning profiles, fastlane match.
+15.4 CI/CD: GitHub Actions / GitLab CI / Bitrise / Codemagic; pipeline stages:
+     analyze -> format check -> unit/widget tests -> golden tests -> build ->
+     integration tests on device farm -> sign -> upload (TestFlight / Play internal
+     track) -> staged rollout.
+15.5 Caching pub/Gradle/CocoaPods, reproducible builds, pinning Flutter SDK version
+     (FVM or similar), build number automation.
+15.6 Release management: semantic versioning, release trains, staged rollouts and
+     halting, phased release on iOS, hotfix process, release notes.
+15.7 Over-the-air updates: Shorebird-style code push (and store policy limits),
+     remote config, server-driven UI, forced update / minimum version check.
+15.8 Feature flags: remote config, kill switches, A/B tests, flag cleanup.
+
+-------------------------------------------------------------------------------------
+MODULE 16: MONITORING, OBSERVABILITY AND PRODUCTION SUPPORT
+-------------------------------------------------------------------------------------
+16.1 Crash reporting: Firebase Crashlytics / Sentry; `FlutterError.onError`,
+     `PlatformDispatcher.instance.onError`, symbol upload for obfuscated builds.
+16.2 ANRs (Android) and watchdog terminations (iOS); native crashes in plugins.
+16.3 Performance monitoring: startup traces, screen rendering (slow/frozen frames),
+     network traces, custom traces.
+16.4 Logging: structured logging, log levels, PII redaction, remote log upload on
+     demand.
+16.5 Analytics: event taxonomy, funnels, consent handling.
+16.6 Alerting and SLOs: crash-free users/sessions targets set by the team, regression
+     alerts per release, dashboards.
+16.7 Incident handling: triage, reproduce with exact version/device/OS, mitigate via
+     flag/rollout halt, root cause, postmortem.
+
+-------------------------------------------------------------------------------------
+MODULE 17: ACCESSIBILITY, I18N/L10N, THEMING AND DESIGN SYSTEMS
+-------------------------------------------------------------------------------------
+17.1 Accessibility: Semantics widget, labels, focus order, TalkBack/VoiceOver testing,
+     text scaling, contrast, tap target size, `SemanticsDebugger`, accessibility
+     guideline tests in widget tests.
+17.2 Internationalization: flutter_localizations, gen-l10n with ARB files, plurals,
+     gender, ICU messages, RTL layouts (Directionality, EdgeInsetsDirectional),
+     date/number/currency formatting (intl).
+17.3 Theming: ThemeData, ColorScheme, Material 3, ThemeExtension for custom tokens,
+     dark mode, dynamic color.
+17.4 Design system as a package: tokens (color, spacing, typography), components,
+     widget catalog (Widgetbook-style), golden tests, versioning.
+
+-------------------------------------------------------------------------------------
+MODULE 18: MULTI-PLATFORM — WEB, DESKTOP, ADD-TO-APP, EMBEDDED
+-------------------------------------------------------------------------------------
+18.1 Flutter Web: renderers (CanvasKit, skwasm with WebAssembly), JS interop
+     (`dart:js_interop`, `package:web`), SEO limitations, initial load size, URL
+     strategy, when Flutter Web is a good fit (app-like dashboards) vs not (content
+     sites).
+18.2 Desktop: window management, menus, keyboard shortcuts (Shortcuts/Actions),
+     mouse hover/right-click, file system access, packaging (MSIX, DMG, Snap).
+18.3 Adaptive input: touch, mouse, keyboard, stylus; platform conventions.
+18.4 Embedded / custom embedders: automotive/kiosk usage, custom embedder concept.
+18.5 Code sharing strategy: conditional imports, platform abstractions, per-platform
+     feature flags.
+
+-------------------------------------------------------------------------------------
+MODULE 19: BACKEND INTEGRATION PATTERNS
+-------------------------------------------------------------------------------------
+19.1 Firebase: Auth, Firestore (offline cache, security rules, query costs), Cloud
+     Functions, Remote Config, FCM, App Check.
+19.2 BFF (Backend for Frontend): shaping APIs for mobile, reducing round trips,
+     versioning for old app versions that stay installed.
+19.3 GraphQL clients: normalized caching, fragments, optimistic updates.
+19.4 Push notifications end-to-end: token registration, topics, silent pushes,
+     notification tap routing, permission UX.
+19.5 Dart on the server (awareness): shared models packages, Dart Frog / Serverpod.
+19.6 Backward compatibility: old clients in the wild, forced upgrade policy,
+     tolerant readers, feature negotiation.
+
+-------------------------------------------------------------------------------------
+MODULE 20: ENGINEERING LEADERSHIP AND LARGE-CODEBASE PRACTICE
+-------------------------------------------------------------------------------------
+20.1 Writing design docs / RFCs: problem, options, trade-offs, decision, rollout.
+20.2 Code review culture, architecture decision records (ADRs), lint-enforced rules.
+20.3 Migration strategy: Flutter/Dart SDK upgrades, deprecated APIs, state-management
+     migrations done incrementally (strangler pattern), native-to-Flutter migration.
+20.4 Dependency governance: approved packages, forking abandoned packages, upgrade
+     cadence.
+20.5 Team topology: feature teams vs platform team, shared design system ownership.
+20.6 Estimation, risk management, mentoring juniors, onboarding docs.
+20.7 Developer experience: build times, local tooling, codegen speed, scripts.
+
+
+=====================================================================================
+6. ADVANCED CONCEPTS AND ARCHITECTURE (DEEP DIVES)
+=====================================================================================
+
+6.1 Widget -> Element -> RenderObject (how a rebuild really works)
+-----------------------------------------------------------------
+  setState() marks the Element dirty -> BuildOwner adds it to the dirty list
+  -> next frame: buildScope() rebuilds dirty elements (depth order, parents first)
+  -> Element.updateChild(oldChild, newWidget):
+
+      newWidget == null                      -> deactivate old child
+      oldChild == null                       -> inflate new element
+      Widget.canUpdate(old.widget, new)      -> oldChild.update(newWidget) (reuse)
+        (same runtimeType && same key)
+      otherwise                              -> deactivate old, inflate new
+                                                (State is LOST here)
+
+  Key insight: identical(oldWidget, newWidget) short-circuits the rebuild of that
+  subtree. That is why `const` widgets and passing a pre-built `child` into a
+  builder are real optimizations.
+
+  Widget tree            Element tree                 Render tree
+  ------------           ------------                 -----------
+  Container        ->    StatelessElement
+   Padding         ->    SingleChildRenderObjectEl -> RenderPadding
+    Text           ->    StatelessElement
+     RichText      ->    LeafRenderObjectElement   -> RenderParagraph
+
+6.2 The constraints protocol (layout in one pass)
+-------------------------------------------------
+  Parent passes BoxConstraints(minW, maxW, minH, maxH) to child.layout().
+  Child chooses a size inside those constraints and returns it.
+  Parent positions the child (sets parentData.offset).
+  Single pass => layout is O(N) unless intrinsics are used (they ask children
+  "what would you be?" before real layout, which can become O(N^2) when nested).
+
+  Relayout boundary: if a RenderObject's size does not depend on its child
+  (tight constraints, sizedByParent, or parentUsesSize == false), a child's
+  relayout does not propagate up. Similar idea for paint: RepaintBoundary.
+
+6.3 Rendering engine (Impeller vs Skia)
+---------------------------------------
+| Aspect                  | Skia backend (legacy)        | Impeller                      |
+|-------------------------|------------------------------|-------------------------------|
+| Shader compilation      | At runtime, first use        | Precompiled at build time     |
+| First-run jank          | Common ("shader jank")       | Largely removed               |
+| Mitigation needed       | SkSL warm-up (fragile)       | Not needed                    |
+| Graphics APIs           | OpenGL / Metal               | Metal, Vulkan (GLES fallback) |
+  Senior point: Impeller removes compilation jank but does not fix expensive
+  scenes; saveLayer-heavy and blur-heavy UIs still cost raster time.
+
+6.4 Isolates and the memory model
+---------------------------------
+  - Each isolate: own heap, own event loop, no shared mutable memory -> no locks
+    needed for Dart objects, but messages are copied (except transferables and
+    objects sent within isolate groups where possible / immutable data).
+  - `Isolate.run(() => heavy(data))` returns the result; the closure must only
+    capture sendable data (no open sockets, no UI objects).
+
+    Future<List<Product>> parseProducts(String body) =>
+        Isolate.run(() {
+          final list = jsonDecode(body) as List<dynamic>;
+          return list.map((e) => Product.fromJson(e as Map<String, dynamic>))
+                     .toList();
+        });
+
+6.5 Recommended reference architecture
+--------------------------------------
+
+   +-------------------- Presentation (per feature) --------------------+
+   |  Screen widgets  <-- observes --  ViewModel / Notifier / Bloc       |
+   |        |                               | calls                      |
+   +--------|-------------------------------|----------------------------+
+            | user intents                  v
+   +-------------------------- Domain (optional) ------------------------+
+   |   Use cases (business rules)   Entities (pure Dart, sealed states)  |
+   |   Repository interfaces (abstract)                                  |
+   +----------------------------------|----------------------------------+
+                                      v implemented by
+   +------------------------------- Data --------------------------------+
+   |  Repository impl  -> Remote data source (dio/GraphQL)               |
+   |                   -> Local data source (drift/SQLite, secure store) |
+   |  DTOs + mappers, caching policy, sync/outbox                        |
+   +---------------------------------------------------------------------+
+   Cross-cutting: DI container, logging, analytics, feature flags, auth session,
+   error mapping, design system package.
+
+  Dependency rule: arrows point inward (presentation -> domain <- data). Domain
+  does not import Flutter.
+
+6.6 Modeling state with sealed classes (Dart 3)
+
+    sealed class OrdersState {}
+    final class OrdersLoading extends OrdersState {}
+    final class OrdersLoaded extends OrdersState {
+      OrdersLoaded(this.orders, {this.hasMore = false});
+      final List<Order> orders;
+      final bool hasMore;
+    }
+    final class OrdersError extends OrdersState {
+      OrdersError(this.failure);
+      final Failure failure;
+    }
+
+    Widget build(BuildContext context) => switch (state) {
+          OrdersLoading()            => const Center(child: CircularProgressIndicator()),
+          OrdersLoaded(:final orders) when orders.isEmpty => const EmptyView(),
+          OrdersLoaded(:final orders) => OrdersList(orders: orders),
+          OrdersError(:final failure) => ErrorView(failure: failure),
+        }; // compiler enforces exhaustiveness
+
+6.7 Token refresh with a single in-flight refresh (dio interceptor idea)
+
+    class AuthInterceptor extends QueuedInterceptor {
+      AuthInterceptor(this._session, this._dio);
+      final AuthSession _session;
+      final Dio _dio;
+
+      @override
+      void onRequest(RequestOptions o, RequestInterceptorHandler h) {
+        final token = _session.accessToken;
+        if (token != null) o.headers['Authorization'] = 'Bearer $token';
+        h.next(o);
+      }
+
+      @override
+      Future<void> onError(DioException e, ErrorInterceptorHandler h) async {
+        if (e.response?.statusCode != 401 || e.requestOptions.extra['retried'] == true) {
+          return h.next(e);
+        }
+        try {
+          await _session.refresh(); // QueuedInterceptor serializes callers
+          final opts = e.requestOptions
+            ..headers['Authorization'] = 'Bearer ${_session.accessToken}'
+            ..extra['retried'] = true;
+          h.resolve(await _dio.fetch(opts));
+        } catch (_) {
+          await _session.logout();
+          h.next(e);
+        }
+      }
+    }
+
+6.8 Offline-first sync (outbox pattern)
+
+   UI write -> local DB transaction { update entity (pending), insert outbox row }
+           -> UI updates instantly from DB stream
+   Sync worker (on connectivity / periodic / app resume):
+     read outbox in order -> send with idempotency key -> on 2xx mark synced
+     -> on 409 conflict apply policy (server wins / merge / ask user)
+     -> on 5xx/timeout backoff with jitter, keep row
+   Pull: fetch changes since lastSyncCursor -> upsert into DB -> streams refresh UI
+
+6.9 Platform interop decision table
+| Need                                      | Choose                               |
+|-------------------------------------------|--------------------------------------|
+| Call native SDK (Kotlin/Swift), async     | Pigeon (typed) over MethodChannel     |
+| Continuous native events (sensors, BLE)   | EventChannel / Pigeon event streams   |
+| C/C++ library, sync, hot path             | dart:ffi + ffigen                    |
+| Java/Kotlin APIs directly from Dart       | jnigen (evaluate maturity first)     |
+| Native UI component (maps, webview)       | Platform view (mind performance)     |
+| Whole native screen / existing app        | Add-to-app                           |
+
+6.10 Performance mental model
+   Frame = UI thread (build + layout + paint recording) + raster thread (GPU work).
+   - Long UI bars in DevTools -> too much Dart work (rebuilds, parsing, layout).
+   - Long raster bars -> scene is expensive to draw (saveLayer, blur, huge images).
+   Fix the thread that is slow; optimizing build will not fix raster jank.
+
+
+=====================================================================================
+7. REAL-WORLD PRODUCTION USE CASES
+=====================================================================================
+
+7.1 Enterprise usage patterns
+| Domain              | Typical Flutter usage                    | Key engineering concerns       |
+|---------------------|------------------------------------------|--------------------------------|
+| Banking / fintech   | Mobile banking, payments, KYC            | Security, pinning, biometrics, |
+|                     |                                          | audit logs, idempotent payments|
+| E-commerce          | Catalog, cart, checkout                  | Image perf, deep links, A/B    |
+|                     |                                          | tests, startup time            |
+| Super-apps          | Many mini-features in one app            | Modularization, team ownership,|
+|                     |                                          | app size, SDUI                 |
+| Logistics / field   | Driver/agent apps                        | Offline-first, background      |
+|                     |                                          | location, sync conflicts       |
+| Healthcare          | Patient portals, telemedicine            | Privacy compliance, a11y,      |
+|                     |                                          | secure storage                 |
+| Media / streaming   | Content browsing, players                | Platform views/textures,       |
+|                     |                                          | large lists, TV/desktop input  |
+| Internal tools      | Dashboards (mobile + web + desktop)      | Code sharing, auth (SSO)       |
+| Automotive / kiosk  | Embedded UI                              | Custom embedders, long uptime, |
+|                     |                                          | memory stability               |
+
+7.2 Common production challenges and how seniors handle them
+ 1. Jank on low-end Android scrolling a product grid
+    -> Profile mode; found full-resolution image decode + Opacity on every card.
+    -> Fix: cacheWidth, CDN thumbnails, replace Opacity with color alpha, itemExtent.
+ 2. Memory growth until OOM after long sessions
+    -> Heap snapshot diff shows growing State objects -> StreamSubscription never
+       cancelled in dispose(); fix and add leak_tracker in tests.
+ 3. Crash spike after release on one OS version
+    -> Crashlytics filter by version/OS -> native plugin crash -> halt staged
+       rollout, ship fix behind flag, add device to test matrix.
+ 4. "Logged out randomly" bug reports
+    -> Race: multiple parallel 401s each trigger refresh, later refresh invalidates
+       earlier token -> single-flight refresh queue.
+ 5. Search results show older query's results
+    -> Stale response race -> cancel previous request / restartable transformer /
+       compare request id.
+ 6. Slow cold start
+    -> main() awaited Firebase + remote config + DB + analytics sequentially ->
+       parallelize, defer non-critical init until after first frame.
+ 7. Old app versions break after backend change
+    -> Tolerant parsing (unknown enum -> fallback), API versioning, min-version gate.
+ 8. Large team merge conflicts and slow builds
+    -> Feature packages, codegen per package, ownership rules, CI caching.
+
+7.3 Architectural decisions and trade-offs
+| Decision                          | Option A                  | Option B                    |
+|-----------------------------------|---------------------------|-----------------------------|
+| Flutter vs native                 | One codebase, faster      | Best platform fidelity, but |
+|                                   | delivery                  | two teams                   |
+| Riverpod vs BLoC                  | Less boilerplate,         | Explicit events, strong     |
+|                                   | context-free DI           | traceability                |
+| Clean Architecture vs simple MVVM | Strict boundaries, more   | Faster, risk of coupling    |
+|                                   | files                     | as app grows                |
+| SQLite (drift) vs NoSQL boxes     | Relational queries,       | Simple, fast for small      |
+|                                   | migrations                | key-object data             |
+| Code push vs store release        | Fast fixes                | Policy-safe, full review    |
+| Server-driven UI                  | Ship UI without release   | Harder testing, versioning  |
+| Monorepo vs multi-repo packages   | Atomic changes            | Independent versioning      |
+
+7.4 Common mistakes and best practices
+| Mistake                                         | Best practice                         |
+|-------------------------------------------------|---------------------------------------|
+| Creating Future inside build for FutureBuilder  | Create in initState / state layer     |
+| Using context after await                       | Check `context.mounted` first         |
+| Not disposing controllers/subscriptions         | dispose() everything; lint for it     |
+| Giant build() methods                           | Extract widgets (not helper methods)  |
+| Business logic in widgets                       | ViewModel/Bloc/Notifier + repository  |
+| Profiling in debug mode                         | Profile mode, real low-end device     |
+| shrinkWrap ListView inside Column for long lists| CustomScrollView + slivers            |
+| Storing tokens in SharedPreferences             | Secure storage                        |
+| Hard-coded API keys treated as secret           | Server-side secrets, App Check        |
+| Catching all errors silently                    | Typed failures + reporting            |
+| GlobalKey everywhere                            | Lift state up / controllers           |
+
+
+=====================================================================================
+8. PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+=====================================================================================
+(Do these after finishing the theory. Each lab: Title, Objective, Problem, Technical
+requirements, Tasks, Expected output, Evaluation criteria, Advanced challenges.)
+
+-------------------------------------------------------------------------------------
+LAB 1: Event Loop and Async Ordering Workbench          [Intermediate | Module 2]
+-------------------------------------------------------------------------------------
+Objective: Build exact intuition of microtasks, events, streams and isolates.
+Problem: A CLI Dart program prints in an order the team cannot explain.
+Technical requirements: Pure Dart, `test` package, `fake_async`.
+Tasks:
+  1. Write 10 snippets mixing sync code, Future(), Future.microtask, scheduleMicrotask,
+     Future.delayed(Duration.zero), Stream listeners, await; predict output first.
+  2. Write tests that assert the actual order.
+  3. Parse a 50 MB JSON file on main isolate vs Isolate.run; measure time and
+     observe a Timer firing every 16 ms on the main isolate (show missed ticks).
+Expected output: Prediction sheet + passing tests + timing table.
+Evaluation: All predictions explained in writing; isolate version keeps timer smooth.
+Advanced: Build a long-lived worker isolate with request/response IDs and cancel.
+
+-------------------------------------------------------------------------------------
+LAB 2: Layout Debugging Clinic                          [Intermediate | Modules 3-4]
+-------------------------------------------------------------------------------------
+Objective: Fix the classic constraint errors from first principles.
+Problem: Given a screen that throws "RenderFlex overflowed", "unbounded height",
+         and "Incorrect use of ParentDataWidget".
+Technical requirements: Flutter app, DevTools Widget Inspector, layout explorer.
+Tasks:
+  1. Reproduce each error; write the constraint chain that causes it.
+  2. Fix each with the minimal correct widget (Expanded, Flexible, SizedBox, slivers).
+  3. Make the screen responsive for phone/tablet/desktop with LayoutBuilder.
+Expected output: Error-free responsive screen + short notes per bug.
+Evaluation: Correct root cause explanation, no "magic" shrinkWrap fixes on big lists.
+Advanced: Write a custom RenderBox that lays out children in a radial menu.
+
+-------------------------------------------------------------------------------------
+LAB 3: Keys and State Preservation                      [Intermediate | Module 3]
+-------------------------------------------------------------------------------------
+Objective: Prove when state is lost or kept.
+Problem: A reorderable list of stateful counter tiles shows wrong counts after reorder.
+Tasks:
+  1. Reproduce bug without keys, fix with ValueKey, explain with element matching.
+  2. Move a stateful widget between two parents using GlobalKey; measure cost.
+  3. Preserve scroll position across tabs with PageStorageKey / keep-alive.
+Expected output: Demo app + written explanation of Widget.canUpdate.
+Evaluation: Correct key choice per case; no unnecessary GlobalKeys.
+Advanced: Write a widget test that fails without keys and passes with them.
+
+-------------------------------------------------------------------------------------
+LAB 4: State Management Bake-off                        [Intermediate+ | Module 6]
+-------------------------------------------------------------------------------------
+Objective: Implement the same feature in three approaches and compare.
+Problem: "Cart" feature: add/remove items, quantity, coupon validation (async),
+         total price (derived), persistence.
+Technical requirements: ValueNotifier version, Riverpod version, BLoC version.
+Tasks:
+  1. Implement all three with identical UI.
+  2. Write unit tests for logic and widget tests for UI in each.
+  3. Count rebuilds (DevTools rebuild stats) when one quantity changes.
+Expected output: 3 branches + comparison table (LOC, tests, rebuilds, clarity).
+Evaluation: Only the changed tile + total rebuild; async coupon handles races.
+Advanced: Add undo/redo; add hydration (persist + restore state).
+
+-------------------------------------------------------------------------------------
+LAB 5: Resilient Networking Layer                       [Advanced | Module 8]
+-------------------------------------------------------------------------------------
+Objective: Production-grade API client.
+Problem: Flaky backend, expiring tokens, slow network.
+Technical requirements: dio, freezed/json_serializable, a mock server (local Dart
+  shelf server or a mock adapter).
+Tasks:
+  1. Typed client with Result<T, Failure> return types.
+  2. Auth interceptor with single-flight token refresh (test 10 parallel 401s ->
+     exactly one refresh call).
+  3. Retry with exponential backoff + jitter for idempotent requests only.
+  4. Cancellation for search; ETag caching; parse big responses in an isolate.
+Expected output: Package `api_client` with >90% logic test coverage.
+Evaluation: Refresh test passes; no retries on POST without idempotency key.
+Advanced: Add circuit breaker; add request tracing headers (correlation IDs).
+
+-------------------------------------------------------------------------------------
+LAB 6: Offline-First Notes App                          [Advanced | Module 9]
+-------------------------------------------------------------------------------------
+Objective: Local DB as source of truth with sync.
+Problem: Users edit notes on flights; edits must not be lost or duplicated.
+Technical requirements: drift (SQLite), outbox table, background sync trigger.
+Tasks:
+  1. Schema with migrations v1 -> v2 (add tags) + migration tests.
+  2. Outbox pattern with idempotency keys; sync on resume and connectivity change.
+  3. Conflict policy: server version number; show conflict UI when both changed.
+Expected output: App works fully offline and converges after reconnect.
+Evaluation: Kill app mid-sync -> no data loss, no duplicates (test it).
+Advanced: Background sync via WorkManager/BGTaskScheduler; encrypt DB.
+
+-------------------------------------------------------------------------------------
+LAB 7: Performance Rescue Mission                       [Advanced | Module 12]
+-------------------------------------------------------------------------------------
+Objective: Find and fix jank and memory leaks using evidence.
+Problem: Provided (or self-made) "bad" feed app: images at full res, Opacity
+  animations, BackdropFilter on every card, sync JSON parse, leaking listeners,
+  shrinkWrap ListView in Column, setState at the root on each scroll.
+Technical requirements: Profile mode on a real low-end Android device, DevTools.
+Tasks:
+  1. Record baseline: frame times (UI/raster), memory over 5 minutes, startup time.
+  2. Fix one issue at a time; record before/after for each.
+  3. Add a benchmark integration test producing a timeline summary in CI.
+Expected output: Performance report with screenshots and numbers you measured.
+Evaluation: Each fix linked to a measured metric; no guess-based changes.
+Advanced: Reduce APK/IPA size; measure with --analyze-size.
+
+-------------------------------------------------------------------------------------
+LAB 8: Custom Animation and Painter                     [Intermediate+ | Module 10]
+-------------------------------------------------------------------------------------
+Objective: Smooth custom graphics.
+Problem: Build an animated, interactive donut chart with tap-to-select segments.
+Tasks: CustomPainter with shouldRepaint, AnimationController, hit testing on arcs,
+  semantics labels for each segment, RepaintBoundary.
+Expected output: 60/120 fps chart, accessible via screen reader.
+Evaluation: No rebuild of parent per frame; painter repaints only when needed.
+Advanced: Add a fragment shader background effect.
+
+-------------------------------------------------------------------------------------
+LAB 9: Native Bridge with Pigeon and FFI                [Advanced | Module 11]
+-------------------------------------------------------------------------------------
+Objective: Integrate native code safely.
+Problem: Need device battery/thermal info (native APIs) and a fast C checksum lib.
+Tasks:
+  1. Pigeon API: BatteryApi with getInfo() and an event stream of changes
+     (Kotlin + Swift implementations).
+  2. FFI: compile a small C function (CRC32/SHA) and call it via ffigen bindings;
+     manage native memory correctly.
+  3. Package as a federated plugin with a platform interface and tests.
+Expected output: Plugin used by an example app on Android + iOS.
+Evaluation: No main-thread blocking, no leaks, errors mapped to Dart exceptions.
+Advanced: Call the plugin from a background isolate.
+
+-------------------------------------------------------------------------------------
+LAB 10: Testing Pyramid Build-out                       [Advanced | Module 13]
+-------------------------------------------------------------------------------------
+Objective: Full test strategy for an existing feature.
+Tasks: unit (mocktail, fake_async), widget (navigation, error states), golden tests
+  for design-system components in light/dark + large text, integration test of login
+  -> list -> detail with Patrol handling a permission dialog.
+Expected output: CI job running all suites; flaky test count = 0 over 20 runs.
+Evaluation: Tests verify behavior, not implementation; readable test names.
+Advanced: Contract tests against an OpenAPI schema.
+
+-------------------------------------------------------------------------------------
+LAB 11: Security Hardening                              [Advanced | Module 14]
+-------------------------------------------------------------------------------------
+Objective: Apply mobile security controls and verify them.
+Tasks: secure storage for tokens, public-key pinning with backup pin, obfuscated
+  release build with symbol upload, FLAG_SECURE on sensitive screens, deep link
+  parameter validation, biometric-protected key, run a MASVS-style checklist.
+Expected output: Security checklist with evidence (screenshots, configs, tests).
+Evaluation: Pinning rejects proxy MITM; tokens absent from logs and backups.
+Advanced: Integrate Play Integrity / App Attest verification with a test backend.
+
+-------------------------------------------------------------------------------------
+LAB 12: CI/CD Pipeline with Flavors                     [Advanced | Module 15]
+-------------------------------------------------------------------------------------
+Objective: Automated release to test tracks.
+Tasks: dev/staging/prod flavors with --dart-define-from-file; GitHub Actions
+  workflow: analyze, format, tests, goldens, build appbundle + ipa, sign via secrets,
+  fastlane upload to Play internal track and TestFlight; build number from CI.
+Expected output: Pushing a tag produces signed builds on both test tracks.
+Evaluation: No secrets in repo; caching reduces build time; reproducible.
+Advanced: Staged rollout automation + automatic halt if crash rate alert fires.
+
+-------------------------------------------------------------------------------------
+LAB 13: Observability and Incident Drill                [Advanced | Module 16]
+-------------------------------------------------------------------------------------
+Objective: Detect, triage and mitigate a production problem.
+Tasks: wire Crashlytics/Sentry (FlutterError.onError + PlatformDispatcher.onError),
+  custom traces for startup and checkout, structured logs with PII redaction,
+  feature-flag kill switch. Inject a bug behind a flag, "release" it, detect via
+  dashboard, kill it remotely, write a postmortem.
+Expected output: Dashboard + postmortem document.
+Evaluation: Time to detect and mitigate documented; readable de-obfuscated stacks.
+
+-------------------------------------------------------------------------------------
+LAB 14: Scenario Assignments (short, timed: 45-90 min each)
+-------------------------------------------------------------------------------------
+  a. Paginated infinite list with pull-to-refresh, error retry row, and no duplicate
+     page loads while scrolling fast.
+  b. Debounced search with cancellation and "latest wins".
+  c. Image gallery with zoom, hero transition and memory-safe thumbnails.
+  d. Form wizard (5 steps) with validation, state restoration after process death.
+  e. Chat screen: reverse list, WebSocket reconnect, optimistic send + retry.
+  f. Migrate a Provider feature to Riverpod/BLoC without breaking the app (strangler).
+  g. Make an existing screen fully accessible and RTL-ready.
+
+
+=====================================================================================
+9. END-TO-END ENTERPRISE PROJECT: "ShopSphere" — Multi-platform Commerce App
+=====================================================================================
+
+Objective
+  Build a production-grade commerce app (Android, iOS, Web admin view) that proves
+  senior-level architecture, performance, security, testing and delivery skills.
+
+Business scope
+  - Auth: email/OTP + social login via OAuth2 PKCE; biometric re-login.
+  - Catalog: categories, search with filters, infinite scroll, product detail.
+  - Cart and checkout: offline cart, coupon validation, payment SDK via native bridge,
+    idempotent order placement.
+  - Orders: history, live order tracking via WebSocket, push notifications.
+  - Profile: addresses, settings, language (EN + one RTL language), dark mode.
+  - Admin (web/desktop): order dashboard with role-based access.
+
+Architecture
+
+  apps/
+    shopsphere_mobile/        (flavors: dev, staging, prod)
+    shopsphere_admin/         (web + desktop)
+  packages/
+    core/                     (Result, Failure, logging, DI setup, env config)
+    design_system/            (tokens, components, goldens, catalog)
+    api_client/               (dio, interceptors, generated DTOs)
+    local_db/                 (drift schema, migrations, outbox)
+    analytics/                (facade over analytics vendors)
+    feature_auth/  feature_catalog/  feature_cart/  feature_checkout/
+    feature_orders/ feature_profile/
+    native_payments/          (federated plugin, Pigeon)
+  tool/                       (scripts, codegen, lint rules)
+
+  Rules: features depend on core + design_system + contracts, never on each other
+  directly (communicate via routes and shared interfaces); enforced by a custom
+  lint or import rules check in CI.
+
+  Data flow (example: add to cart offline)
+   Tap "Add" -> CartNotifier.add() -> CartRepository.add()
+     -> drift transaction (cart row + outbox row) -> stream emits -> badge updates
+     -> SyncService sends outbox when online (idempotency key) -> server cart merged
+
+Technical requirements
+  - Dart 3, null safety, strict analysis, very_good_analysis-style lints.
+  - State management: Riverpod or BLoC (justify in an ADR).
+  - go_router with StatefulShellRoute, auth redirect, deep links for product/order.
+  - Images via CDN sizes + cacheWidth; lists with slivers.
+  - Isolates for heavy parsing; WebSocket with backoff + heartbeat.
+  - Security: secure storage, pinning, obfuscation, FLAG_SECURE on payment.
+  - Observability: crash reporting, performance traces, structured logs, analytics.
+  - Feature flags + remote config + forced update gate.
+  - Accessibility: semantics, text scaling to 200%, contrast; l10n with ARB.
+
+Implementation phases
+  Phase 1 (foundation): monorepo, CI skeleton, design system, DI, env config, ADRs.
+  Phase 2 (core features): auth, catalog, cart with offline outbox.
+  Phase 3 (checkout): payment plugin via Pigeon, order idempotency, error UX.
+  Phase 4 (realtime): order tracking WebSocket, push notifications + deep links.
+  Phase 5 (quality): full test pyramid, goldens, Patrol E2E, performance budgets.
+  Phase 6 (production): flavors, signing, store uploads, staged rollout, dashboards,
+                        incident runbook.
+  Phase 7 (admin): web/desktop admin reusing packages; responsive layouts.
+
+Deliverables
+  - Source repo with README, architecture diagram, ADRs (state mgmt, DB, routing).
+  - CI pipeline producing signed test builds.
+  - Test report: unit/widget/golden/integration results + coverage.
+  - Performance report from profile mode on a low-end device (startup, frame times,
+    memory over a 10-minute session).
+  - Security checklist (MASVS-style) with evidence.
+  - Runbook: how to roll back / kill-switch / hotfix.
+
+Evaluation criteria
+| Area           | What "senior quality" looks like                                   |
+|----------------|--------------------------------------------------------------------|
+| Architecture   | Clear boundaries, testable, features independent, ADRs justified   |
+| Code quality   | Lints clean, small widgets, no logic in UI, consistent errors      |
+| Performance    | Smooth scroll on low-end device, fast first frame, no leaks        |
+| Reliability    | Offline works, no duplicate orders, graceful errors, retries       |
+| Security       | No secrets in app, tokens secure, pinning, obfuscation             |
+| Testing        | Meaningful pyramid, stable CI, goldens for design system           |
+| Delivery       | One-command release to test tracks, versioning, rollout plan       |
+| UX/a11y/l10n   | Screen-reader usable, RTL correct, large text not broken           |
+
+Advanced challenges
+  - Server-driven home screen with versioned schema and safe fallbacks.
+  - Code push / OTA evaluation document with store-policy analysis.
+  - Add a dynamic feature (Android deferred component) for the admin-only module.
+  - Load test the sync engine with 10k outbox rows.
+
+
+=====================================================================================
+10. SENIOR-LEVEL INTERVIEW QUESTION BANK
+=====================================================================================
+Note: These are realistic questions aligned with senior-level industry standards.
+They are NOT actual or confidential questions from any specific company.
+Format for key questions: Q / Interviewer expects / Answer / Example / Follow-up.
+
+-------------------------------------------------------------------------------------
+10.A CORE TECHNICAL (DART + FLUTTER BASICS, ASKED AT SENIOR DEPTH)
+-------------------------------------------------------------------------------------
+
+Q1. What is the difference between `final`, `const` and `late` in Dart?
+  Expects: compile-time vs runtime constants, canonicalization, lazy init risks.
+  Answer: `final` = assigned once, value known at runtime. `const` = compile-time
+    constant, deeply immutable and canonicalized (two identical const expressions
+    are the same object), which lets Flutter skip rebuilding const widgets. `late`
+    defers initialization; a `late final` with initializer is lazily computed on
+    first access; reading an uninitialized `late` throws LateInitializationError
+    at runtime, so it moves a compile-time guarantee to runtime.
+  Example:
+    const a = [1, 2]; const b = [1, 2]; print(identical(a, b)); // true
+    late final config = _loadConfig(); // runs on first access only
+  Follow-up: Why can't a constructor with a non-const field initializer be const?
+
+Q2. Why does `if (user.name != null) print(user.name.length);` fail to compile
+    when `name` is a public field?
+  Expects: type promotion rules.
+  Answer: Promotion only works on local variables and (since Dart 3.2) private
+    final fields of the same library. A public field could be overridden by a getter
+    returning different values on each call, so the compiler cannot prove it stays
+    non-null. Fix: copy to a local (`final name = user.name; if (name != null)...`)
+    or use a pattern: `if (user case User(:final name?)) ...`.
+  Follow-up: What does `!` cost at runtime?
+
+Q3. Explain sealed classes and why they help state modeling.
+  Expects: exhaustiveness, library restriction.
+  Answer: A `sealed` class cannot be extended/implemented outside its library, so
+    the compiler knows every subtype and enforces exhaustive `switch`. Adding a new
+    state forces all switches to handle it -> fewer runtime bugs. It is implicitly
+    abstract.
+  Follow-up: Difference between `sealed`, `final` and `base` modifiers?
+
+Q4. StatelessWidget vs StatefulWidget — where does the state actually live?
+  Expects: State lives in the Element-owned State object, not in the widget.
+  Answer: Widgets are immutable configuration and are recreated on every rebuild.
+    The State object is created once by `createState`, held by the StatefulElement,
+    and survives rebuilds as long as the element is reused (same type + key at the
+    same position). That is why state "jumps" when list items reorder without keys.
+  Follow-up: When is `didUpdateWidget` called, and what should you do in it?
+
+Q5. What is BuildContext?
+  Answer: It is the Element itself (Element implements BuildContext). It gives the
+    widget's location in the tree; lookups like `Theme.of(context)` walk up from
+    there. Using a context from above a Provider/Scaffold to find it fails because
+    the lookup starts at the wrong place. After an `await`, the element may be
+    unmounted, so check `context.mounted`.
+  Example:
+    onPressed: () async {
+      await repo.save();
+      if (!context.mounted) return;
+      Navigator.of(context).pop();
+    }
+
+-------------------------------------------------------------------------------------
+10.B INTERNAL WORKING MECHANISMS
+-------------------------------------------------------------------------------------
+
+Q6. Walk through what happens from setState() to pixels on screen.
+  Expects: dirty element, scheduleFrame, vsync, build/layout/paint/composite,
+    raster thread.
+  Answer:
+    1. setState runs the callback, calls `_element.markNeedsBuild()`.
+    2. Element is added to BuildOwner's dirty list; `scheduleFrame()` requests vsync.
+    3. On vsync: transient callbacks (animations) -> `drawFrame`.
+    4. Build: dirty elements rebuild; `updateChild` reuses or replaces children.
+    5. Layout: RenderObjects marked `needsLayout` are laid out (constraints down,
+       sizes up), stopping at relayout boundaries.
+    6. Paint: dirty repaint boundaries record display lists into layers.
+    7. Compositing: a layer tree (Scene) is built and sent to the engine.
+    8. Raster thread: Impeller rasterizes the scene with the GPU; frame presented.
+    9. Semantics tree updated for accessibility.
+  Follow-up: Which steps run on which thread? What happens if build takes 30 ms?
+
+Q7. How does Flutter decide whether to reuse an Element?
+  Answer: `Widget.canUpdate(old, new)`: same `runtimeType` and same `key`. For
+    multi-child widgets, the children list reconciliation matches from the start and
+    end, then uses keys for the middle section. Without keys, matching is by
+    position and type.
+  Follow-up: Cost of a GlobalKey and when reparenting happens.
+
+Q8. Why is `Opacity` sometimes expensive, and what are the alternatives?
+  Answer: Opacity with a value between 0 and 1 may require an offscreen layer
+    (saveLayer) to composite children together, which costs raster time and memory.
+    Alternatives: apply alpha directly to colors/images (`Color.withValues(alpha:)`,
+    `Image(opacity:)`), `FadeTransition`/`AnimatedOpacity` (which use an
+    OpacityLayer and avoid rebuilding), or design without translucent stacks.
+  Follow-up: How do you detect saveLayer calls? (DevTools / `checkerboardOffscreenLayers`).
+
+Q9. What is the difference between hot reload and hot restart?
+  Answer: Hot reload injects changed source into the running Dart VM (JIT) and
+    triggers a rebuild; State is preserved; `main()` and `initState` are not re-run,
+    static field initializers already evaluated keep old values. Hot restart
+    reloads the code and resets app state, re-running `main()`. Neither is available
+    in release (AOT).
+
+Q10. How do InheritedWidgets notify dependents efficiently?
+  Answer: Lookup is O(1) via a map of inherited widgets carried by each element.
+    `dependOnInheritedWidgetOfExactType` registers the caller as a dependent. When
+    the InheritedWidget is rebuilt and `updateShouldNotify` returns true, only
+    registered dependents are marked dirty (`didChangeDependencies`). InheritedModel
+    adds aspects so dependents rebuild only for the parts they use; e.g.
+    `MediaQuery.sizeOf(context)` rebuilds only on size changes, not keyboard insets.
+
+Q11. Explain the Dart event loop with this code. What prints?
+    void main() {
+      print('A');
+      Future(() => print('B'));
+      scheduleMicrotask(() => print('C'));
+      Future.microtask(() => print('D'));
+      Future.value(1).then((_) => print('E'));
+      print('F');
+    }
+  Answer: A F C D E B. Sync first (A, F), then the microtask queue in order
+    (C, D, and E because `then` on an already completed future schedules a
+    microtask), then the event queue (B).
+  Follow-up: Why can a long chain of microtasks freeze the UI?
+
+-------------------------------------------------------------------------------------
+10.C STATE MANAGEMENT AND ARCHITECTURE
+-------------------------------------------------------------------------------------
+
+Q12. How do you choose a state management approach for a new 30-engineer app?
+  Expects: criteria-driven decision, not personal preference.
+  Answer: Criteria: team familiarity, testability, traceability/debugging, async
+    support, DI story, boilerplate, community maturity, ability to scope state per
+    feature. For large teams I prefer an approach with explicit, testable units
+    (Riverpod Notifiers or BLoC) plus written conventions: one state class per
+    screen, sealed states, no business logic in widgets, repository layer below.
+    I would run a short spike with a real feature, document the decision in an ADR,
+    and add lint rules/templates so everyone follows it.
+  Follow-up: How would you migrate an existing GetX/Provider codebase incrementally?
+
+Q13. What belongs in a ViewModel/Notifier vs a Repository vs a Use case?
+  Answer: Repository: data access + caching + mapping DTO -> domain; hides
+    sources. Use case: business rule combining repositories (e.g. "checkout" =
+    validate cart + reserve stock + create order). ViewModel: UI state for one
+    screen, translates user intents to use-case calls, formats data for display.
+    Widgets: render state and forward events only.
+
+Q14. Implement a Riverpod AsyncNotifier for paginated products.
+    @riverpod
+    class ProductsPager extends _$ProductsPager {
+      String? _cursor;
+      bool _loadingMore = false;
+
+      @override
+      Future<List<Product>> build() async {
+        final page = await ref.watch(productRepoProvider).fetch(cursor: null);
+        _cursor = page.nextCursor;
+        return page.items;
+      }
+
+      Future<void> loadMore() async {
+        final current = state.value; // Riverpod 3: null while loading/error-without-data
+        if (_loadingMore || _cursor == null || current == null) return;
+        _loadingMore = true;
+        try {
+          final page = await ref.read(productRepoProvider).fetch(cursor: _cursor);
+          _cursor = page.nextCursor;
+          state = AsyncData([...current, ...page.items]);
+        } finally {
+          // On error we keep the existing list (state untouched) and the exception
+          // propagates to the caller, which shows a snackbar / "retry" row.
+          _loadingMore = false;
+        }
+      }
+    }
+  Interviewer expects: guard against duplicate loads, keep old data on error,
+    end-of-list handling, no UI code in the notifier.
+  Follow-up: How do you reset pagination when filters change? (watch filter provider
+    in build -> automatic rebuild).
+
+Q15. BLoC: how do you handle a search box that fires an event on every keystroke?
+  Answer: Use an event transformer: debounce + restartable (switchMap semantics) so
+    a new query cancels handling of the previous one.
+    // restartable() from bloc_concurrency, debounceTime() from rxdart
+    on<QueryChanged>(_onQuery,
+        transformer: (events, mapper) => restartable<QueryChanged>().call(
+            events.debounceTime(const Duration(milliseconds: 300)), mapper));
+  Follow-up: Difference between droppable, sequential, concurrent, restartable.
+
+Q16. How do you structure a Flutter monorepo for 6 feature teams?
+  Answer: Pub workspaces or melos; packages per feature + shared core, design
+    system, networking, contracts. Features never import each other; they talk
+    through routes or shared interfaces registered in DI. CODEOWNERS per package,
+    CI runs affected-package tests only, versioned design system, ADRs for shared
+    decisions.
+
+-------------------------------------------------------------------------------------
+10.D PERFORMANCE OPTIMIZATION
+-------------------------------------------------------------------------------------
+
+Q17. Users report scrolling jank on a feed. How do you investigate?
+  Expects: methodical, evidence-based process.
+  Answer:
+    1. Reproduce in profile mode on a low-end real device (debug mode is not
+       representative).
+    2. DevTools Performance: check if UI or raster thread exceeds budget.
+    3. UI-bound: enable rebuild tracking; look for large rebuilds per scroll, sync
+       work in build, layout of intrinsics, setState high in the tree.
+    4. Raster-bound: look for saveLayer, BackdropFilter, clipping, large images;
+       use "highlight repaints".
+    5. Check image decode sizes (cacheWidth), list builders, itemExtent.
+    6. Fix one thing, measure again, add a benchmark test to prevent regression.
+  Follow-up: How do you prove the fix in CI?
+
+Q18. How do you reduce app startup time?
+  Answer: Measure (time to first frame trace). Keep `main()` minimal: only await
+    what the first screen needs; run independent inits in parallel
+    (`Future.wait`); defer analytics/remote config/heavy SDKs until after first
+    frame; lazy DI singletons; avoid large synchronous asset loading; reduce plugin
+    count; on Android, use deferred components where useful; precache only
+    above-the-fold images.
+
+Q19. How do you find and fix a memory leak in Flutter?
+  Answer: DevTools Memory: take heap snapshots before/after navigating to a screen
+    and back several times; diff shows retained classes (e.g. 5 instances of
+    _DetailState). Inspect retaining path: usually an un-cancelled
+    StreamSubscription, a listener added to a global ChangeNotifier not removed, a
+    Timer, an AnimationController not disposed, or a closure in a singleton capturing
+    State/BuildContext. Fix in dispose(); add leak_tracker to widget tests. Also
+    check native memory (images, platform views) using Android Studio/Xcode tools.
+
+Q20. A list of 10,000 items with different heights scrolls badly. Options?
+  Answer: ListView.builder (lazy), avoid shrinkWrap, give `itemExtent` or
+    `prototypeItem` if heights can be fixed, reduce per-item widget depth, const
+    children, cache images at display size, avoid `IntrinsicHeight` in items,
+    use slivers for mixed content, paginate data, move filtering/sorting to an
+    isolate, keep-alive only where needed.
+
+-------------------------------------------------------------------------------------
+10.E DEBUGGING AND TROUBLESHOOTING SCENARIOS
+-------------------------------------------------------------------------------------
+
+Q21. Production crash: "setState() called after dispose()". Root cause and fix?
+  Answer: An async callback (Future, stream, timer) completes after the widget was
+    removed. Fix: cancel subscriptions/timers in dispose; check `mounted` after
+    awaits; better, move async logic to a state holder whose lifecycle is managed
+    (Notifier/Bloc) so widgets only render.
+
+Q22. Release build works on Android but crashes on iOS at launch. Steps?
+  Answer: Get the native crash log (Xcode Organizer / device logs / Crashlytics),
+    check symbolication. Common causes: missing Info.plist usage descriptions
+    (permissions), plugin native initialization errors, Swift/ObjC pod version
+    conflicts, code that differs in release (assertions), missing entitlements,
+    obfuscation without symbol upload making Dart traces unreadable. Reproduce with
+    `flutter run --release` on a device, then bisect recent dependency changes.
+
+Q23. Images show blank in a list randomly on some Android devices. How to debug?
+  Answer: Check memory pressure (ImageCache eviction, OOM in decoding), image sizes
+    vs display size, HTTP errors (log errorBuilder), cache headers, Wi-Fi proxy
+    issues, platform-specific codecs (e.g. some formats). Fix: decode at display size,
+    error/placeholder builders, retry, CDN-sized images, monitor network errors.
+
+Q24. After upgrading Flutter, golden tests fail everywhere. What do you do?
+  Answer: Expected when the rendering engine changes text/antialiasing. Review a
+    sample of diffs to confirm only pixel noise (not real UI regressions), then
+    regenerate goldens in the same pinned CI environment (same OS image + fonts),
+    in a dedicated PR reviewed by design-system owners.
+
+Q25. Users get logged out randomly. Hypotheses?
+  Answer: Concurrent refresh race invalidating rotating refresh tokens; secure
+    storage read failing after device restart (iOS keychain accessibility class
+    before first unlock, Android keystore issues after backup restore); clock skew
+    making tokens look expired; server-side session limits. Add logging around auth
+    state transitions (without logging tokens), single-flight refresh, correct
+    keychain accessibility.
+
+-------------------------------------------------------------------------------------
+10.F PLATFORM INTEGRATION
+-------------------------------------------------------------------------------------
+
+Q26. MethodChannel vs Pigeon vs FFI — when do you use each?
+  Answer: MethodChannel: quick, untyped async calls, string method names (error
+    prone). Pigeon: generates type-safe Dart + native code over channels; better for
+    any non-trivial API. FFI: direct, synchronous calls into C (or ObjC/Swift/Java via
+    ffigen/jnigen) without message serialization; best for hot paths and native
+    libraries, but you manage memory and threading.
+  Follow-up: What thread does the native side of a MethodChannel run on by default?
+    (Platform main thread; use a background task queue for heavy work.)
+
+Q27. How does a federated plugin work?
+  Answer: Split into: app-facing package (public Dart API), platform interface
+    package (abstract class with a default instance), and platform implementation
+    packages (Android, iOS, web, ...) that register themselves. Allows separate
+    owners per platform and swapping implementations, and adding platforms without
+    changing the public API.
+
+Q28. How do you handle push notification taps that must open a specific screen,
+    including when the app was terminated?
+  Answer: Handle three states: foreground (show local notification, route on tap),
+    background (onMessageOpenedApp-style callback), terminated (get initial message
+    at startup, after router is ready). Route through the same deep-link handler,
+    validate parameters, and wait for auth state before navigating.
+
+-------------------------------------------------------------------------------------
+10.G SECURITY
+-------------------------------------------------------------------------------------
+
+Q29. How would you secure API keys in a Flutter app?
+  Expects: understanding that client secrets are not secret.
+  Answer: Anything in the binary can be extracted (even with obfuscation or
+    --dart-define). Keep real secrets on the server; the app uses short-lived user
+    tokens. For third-party APIs, proxy through your backend. Restrict public keys
+    (e.g. Maps key restricted by package/signature). Use App Check / Play Integrity
+    / App Attest to make abuse harder.
+
+Q30. Explain certificate pinning trade-offs.
+  Answer: Pinning prevents MITM with user-installed or rogue CAs. Risks: certificate
+    rotation can brick the app for users who do not update -> pin the public key
+    (SPKI) of the intermediate or your own key, include backup pins, have a remote
+    kill switch / expiry, coordinate with backend teams.
+
+Q31. What does `--obfuscate` actually protect?
+  Answer: Renames Dart symbols in AOT output so reverse engineering is harder; it
+    does not encrypt strings or logic. Must keep `--split-debug-info` symbols to
+    de-obfuscate crash stack traces (upload to crash tool).
+
+-------------------------------------------------------------------------------------
+10.H TESTING AND QUALITY
+-------------------------------------------------------------------------------------
+
+Q32. Your widget test hangs on `pumpAndSettle`. Why?
+  Answer: A never-ending animation (CircularProgressIndicator, repeating
+    controller) keeps scheduling frames, so it never settles and times out. Use
+    `pump(duration)` for specific steps, or replace the indicator in tests, or
+    assert loading state before the future completes.
+
+Q33. How do you test code that depends on time (e.g. a 30-minute session timeout)?
+  Answer: Inject a Clock abstraction and use `fake_async` to elapse time
+    instantly; in widget tests, `tester.pump(const Duration(minutes: 30))` advances
+    fake time.
+    test('expires after 30 min', () {
+      fakeAsync((async) {
+        final s = Session(clock: clock);
+        s.start();
+        async.elapse(const Duration(minutes: 31));
+        expect(s.isExpired, isTrue);
+      });
+    });
+
+Q34. What makes a good test strategy for a Flutter team?
+  Answer: Mostly fast unit tests for logic, widget tests for screens/states
+    (loading/error/empty/data), golden tests for design system, a small set of
+    critical-path integration tests on real devices, contract tests with backend.
+    Tests run in CI on every PR; flaky tests are quarantined and fixed; coverage is
+    watched as a trend, not a hard target.
+
+-------------------------------------------------------------------------------------
+10.I SYSTEM DESIGN AND ARCHITECTURE
+-------------------------------------------------------------------------------------
+
+Q35. Design the mobile client of a chat application (like a messaging app).
+  Expects: requirements -> architecture -> data model -> sync -> scale concerns.
+  Answer outline:
+    Requirements: 1:1 + groups, offline send, delivery/read receipts, media,
+      push, end-to-end encryption (optional scope), pagination of history.
+    Client architecture:
+      UI (chat list, conversation) <- ViewModels <- MessageRepository
+      MessageRepository = local DB (source of truth) + WebSocket gateway + REST
+        history API + outbox.
+    Send flow: insert message with clientId + status=pending -> render immediately
+      -> outbox sends over socket -> server ack with serverId/timestamp -> update row.
+      Retry with backoff; idempotency via clientId.
+    Receive: socket events -> upsert by serverId -> DB stream updates UI; on
+      reconnect, fetch missed messages since last cursor (sequence numbers per
+      conversation for gap detection).
+    Ordering: server-assigned sequence; client shows pending messages at bottom.
+    Media: upload to object storage with resumable upload, thumbnails, send message
+      referencing media id; download lazily, cache with size limits.
+    Push: wake app / show notification; tap -> deep link to conversation.
+    Performance: reversed ListView.builder, pagination upward, image cache sizing,
+      isolate for decrypt/parse.
+    Reliability: socket heartbeats, reconnect with jitter, app lifecycle handling
+      (disconnect in background, rely on push).
+    Security: TLS + pinning, secure key storage, E2E via a vetted protocol library
+      (FFI) if required.
+  Follow-up: How do you handle the same account on two devices? Message edits?
+
+Q36. Design a super-app shell hosting independently developed mini-apps.
+  Answer: Host app with shared core (auth, networking, design system, analytics,
+    navigation registry). Each mini-app is a package implementing a `MiniApp`
+    interface (routes, deep-link prefixes, permissions, feature flag). Registry
+    built at compile time (mobile stores restrict downloading executable code).
+    Independent release cadence via feature flags and remote config; server-driven
+    entry points; strict dependency rules; per-mini-app performance and crash
+    attribution; app-size budget per team.
+
+Q37. Design offline-first field-service app (technicians without connectivity).
+  Answer: Local SQLite as source of truth, job downloads before shift, outbox for
+    updates/photos, background sync with constraints (Wi-Fi/charging for photos),
+    conflict policy per entity (server authority for assignment, field-level merge
+    for notes), sync status UI, data retention and encryption at rest, battery-aware
+    location tracking, telemetry to measure sync failures.
+
+-------------------------------------------------------------------------------------
+10.J TRADE-OFF AND DECISION QUESTIONS
+-------------------------------------------------------------------------------------
+
+Q38. When would you NOT choose Flutter?
+  Answer: When the app is mostly deep platform-specific features with little UI
+    (e.g. a thin wrapper around OS extensions), when exact native look and newest
+    OS UI features on day one are mandatory, very tight binary-size constraints,
+    content/SEO-heavy websites (Flutter Web is weak for SEO), or when the team and
+    existing codebase are strongly native and the cost of change is not justified.
+
+Q39. Riverpod vs BLoC for a banking app?
+  Answer: Both work. BLoC gives explicit events (good audit/debug trail, clear for
+    compliance-minded teams) at the cost of boilerplate. Riverpod gives
+    compile-safe DI, easy overrides for testing and less code. I decide by team
+    skills and conventions; the more important part is consistent architecture,
+    sealed states and a strong repository layer.
+
+Q40. Code push (OTA) for Flutter — would you adopt it?
+  Answer: Benefits: fast hotfixes without store review. Risks: store policy limits
+    (no changing the app's primary purpose), security of the update channel,
+    version matrix complexity, rollback strategy. I would adopt it only for bug
+    fixes with staged rollout + monitoring, and keep store releases as the main
+    path.
+
+-------------------------------------------------------------------------------------
+10.K SENIOR EXPERIENCE-BASED (BEHAVIORAL + TECHNICAL)
+-------------------------------------------------------------------------------------
+Q41. Tell me about the hardest production bug you fixed in a mobile app.
+  Expects: STAR format, data-driven diagnosis, systemic fix (tests, monitoring),
+    what you would do differently.
+Q42. Describe an architecture decision you made that turned out wrong. What did you
+     do?
+Q43. How did you migrate a large codebase (SDK upgrade, null safety, state mgmt)
+     without stopping feature work?
+  Good answer points: incremental (strangler), feature flags, automated codemods
+    (dart fix), lint rules to stop new legacy code, tracking progress, communication.
+Q44. How do you review a junior's PR that "works" but is poorly structured?
+Q45. How do you balance tech debt vs feature delivery with product managers?
+Q46. How did you improve release quality or speed in a previous team? Which metrics
+     did you track (crash-free sessions, release frequency, lead time)?
+
+-------------------------------------------------------------------------------------
+10.L RAPID-FIRE (SHORT ANSWERS EXPECTED)
+-------------------------------------------------------------------------------------
+ - Expanded vs Flexible?  (Expanded = Flexible with fit: tight)
+ - Why prefer extracting widgets over helper methods?  (own element -> separate
+   rebuild scope, const possible, better DevTools inspection)
+ - mainAxisSize.min in Column?  (shrink to children on main axis)
+ - What does `const` constructor require?  (all fields final, const initializers)
+ - Stream vs Future?  (many values vs one)
+ - Broadcast stream drawback?  (late listeners miss events; no buffering)
+ - compute() vs Isolate.run?  (compute is Flutter wrapper; Isolate.run is core Dart)
+ - What is a Ticker?  (calls back once per frame; vsync-driven; mute when hidden)
+ - SingleTickerProviderStateMixin vs TickerProviderStateMixin?  (one vs many
+   controllers)
+ - What are slivers?  (scrollable pieces laid out with SliverConstraints, lazily)
+ - What is `RepaintBoundary`?  (separate layer so repaint does not spread)
+ - What does `AutomaticKeepAliveClientMixin` do?  (keeps off-screen list item alive)
+ - What is `WidgetsBinding.instance.addPostFrameCallback` for?  (run after the
+   current frame, e.g. measure size, show dialog after build)
+ - `Key` on a TextField in a list?  (preserve controller/focus state on reorder)
+
+
+=====================================================================================
+11. TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+=====================================================================================
+
+11.1 Coding challenges (Dart, 30-45 min each, explain complexity)
+-------------------------------------------------------------------------------------
+C1. LRU cache for decoded images with a byte budget (not item count).
+    Hint: LinkedHashMap gives insertion order; on get, remove + reinsert.
+    class LruCache<K, V> {
+      LruCache(this.maxBytes, this.sizeOf);
+      final int maxBytes;
+      final int Function(V) sizeOf;
+      final _map = <K, V>{}; // Dart's default Map is a LinkedHashMap
+      int _bytes = 0;
+
+      V? get(K key) {
+        final v = _map.remove(key);
+        if (v != null) _map[key] = v; // mark most-recently used
+        return v;
+      }
+
+      void put(K key, V value) {
+        final old = _map.remove(key);
+        if (old != null) _bytes -= sizeOf(old);
+        _map[key] = value;
+        _bytes += sizeOf(value);
+        while (_bytes > maxBytes && _map.isNotEmpty) {
+          final eldest = _map.keys.first;
+          _bytes -= sizeOf(_map.remove(eldest) as V);
+        }
+      }
+    }
+    Follow-up: make it safe for concurrent async loaders (dedupe in-flight loads with
+    a Map<K, Future<V>>).
+
+C2. Debouncer and Throttler utilities with cancel(), plus unit tests using fake_async.
+
+C3. Retry with exponential backoff + full jitter, max attempts, retry only on
+    retryable errors.
+    Future<T> retry<T>(Future<T> Function() task,
+        {int maxAttempts = 5,
+        Duration base = const Duration(milliseconds: 200),
+        bool Function(Object e)? retryIf,
+        Random? random}) async {
+      final rnd = random ?? Random();
+      for (var attempt = 1;; attempt++) {
+        try {
+          return await task();
+        } catch (e) {
+          final canRetry = attempt < maxAttempts && (retryIf?.call(e) ?? true);
+          if (!canRetry) rethrow;
+          final capMs = base.inMilliseconds * (1 << (attempt - 1));
+          await Future.delayed(Duration(milliseconds: rnd.nextInt(capMs + 1)));
+        }
+      }
+    }
+
+C4. Single-flight: `Future<T> once(String key, Future<T> Function() f)` so concurrent
+    callers with the same key share one in-flight Future (used for token refresh).
+
+C5. Merge k sorted streams of timestamped events into one ordered stream (heap based;
+    discuss what "ordered" means when streams are unbounded).
+
+C6. Implement a minimal state container: `Store<S>` with `dispatch`, reducer,
+    middleware, and `select` that notifies only when the selected slice changes.
+
+C7. Write a custom `RenderBox` that wraps chips into lines with a max line count and
+    a "+N" overflow chip (layout algorithm + hit testing).
+
+C8. Diff two lists of items by id and produce insert/remove/move operations for an
+    AnimatedList (discuss O(n) vs LCS-based approaches).
+
+C9. Classic DSA set to practice in Dart: sliding window, two pointers, BFS/DFS on
+    grids, topological sort (feature-module build order), interval merging
+    (calendar), heap top-K, trie (autocomplete), union-find.
+
+11.2 Flutter UI coding challenges (live-coding style, 45-60 min)
+-------------------------------------------------------------------------------------
+ U1. Infinite feed with pagination, pull-to-refresh, error row, empty state.
+ U2. Typeahead search with debounce, cancellation, highlighting matched text.
+ U3. Swipe-to-delete list with undo snackbar and correct keys.
+ U4. Collapsing header profile page with slivers (SliverAppBar + tabs + lists).
+ U5. Countdown/OTP input field with auto-advance focus and paste support.
+ U6. Draggable bottom sheet map overlay with snapping points.
+
+11.3 System design challenges (mobile client focus, 45-60 min)
+-------------------------------------------------------------------------------------
+Use this answer framework for every one:
+  1. Clarify requirements (functional + non-functional: offline, latency, scale,
+     platforms, security).
+  2. High-level client architecture diagram (layers, modules).
+  3. Data model + local storage.
+  4. API contract (REST/GraphQL/WebSocket), pagination, versioning.
+  5. Key flows (sequence of steps), error and retry handling.
+  6. Performance (lists, images, startup), battery, data usage.
+  7. Security and privacy.
+  8. Observability, feature flags, rollout.
+  9. Testing strategy.
+  10. Trade-offs and what you would do with more time.
+
+ S1. News/social feed app with offline reading, images/video, likes with optimistic
+     updates.
+ S2. Ride-hailing rider app: live driver location on map, ETA updates, trip state
+     machine, payments, background location constraints.
+ S3. Messaging app (see Q35) with media, receipts, multi-device.
+ S4. Food delivery super-app with mini-apps (grocery, pharmacy) and shared cart.
+ S5. Banking app: login, accounts, transfers with idempotency, step-up auth,
+     fraud signals, session handling, accessibility compliance.
+ S6. Video streaming client: catalog, adaptive streaming via native player
+     (platform view/texture), downloads for offline with DRM, continue watching
+     sync across devices, TV remote input.
+ S7. Collaborative document/whiteboard app: realtime sync (CRDT/OT awareness),
+     offline edits, conflict resolution, canvas performance.
+ S8. Design a reusable design-system package for 10 apps: tokens, theming,
+     versioning, golden tests, docs catalog, migration of breaking changes.
+ S9. Design an analytics/event SDK in Flutter: batching, persistence, retry,
+     sampling, privacy consent, minimal performance impact.
+ S10. Design the CI/CD and release system for a 50-engineer Flutter org.
+
+Sample deep answer — S2 Ride-hailing trip state machine
+  sealed class TripState {}
+  Idle -> Requesting -> DriverAssigned -> DriverArriving -> OnTrip -> Completed
+                    \-> NoDriversFound            \-> Cancelled (by rider/driver)
+  - Source of truth: server; client keeps a local projection and reconciles on
+    reconnect (GET /trip/current) to recover after app kill.
+  - Live location: WebSocket stream of driver positions (throttled, e.g. every few
+    seconds), client interpolates marker animation between points.
+  - Map: platform view (native maps SDK) -> minimize Flutter overlays on top,
+    avoid rebuilding the map widget, update markers via controller.
+  - Background: foreground service / background modes rules per OS; push for
+    critical state changes when socket is closed.
+  - Payments: idempotency key per trip; handle 3DS/SCA flows via native SDK.
+  - Observability: trace "request -> assigned" latency, socket disconnect rate.
+
+
+=====================================================================================
+12. FINAL 6-YEAR EXPERIENCED DEVELOPER READINESS CHECKLIST
+=====================================================================================
+Mark each item only when you can explain it AND have done it in code.
+
+Dart language
+ [ ] Explain null-safety promotion rules and use patterns/records/sealed classes.
+ [ ] Predict output of mixed microtask/event-queue code.
+ [ ] Use isolates (Isolate.run and long-lived workers) correctly.
+ [ ] Explain AOT vs JIT, tree shaking, and generational GC basics.
+
+Flutter internals
+ [ ] Draw Widget/Element/RenderObject trees and explain reconciliation + keys.
+ [ ] Explain the frame pipeline and the threads involved.
+ [ ] Explain constraints model and fix any layout error from first principles.
+ [ ] Explain InheritedWidget dependency mechanism and rebuild scope.
+ [ ] Know what triggers saveLayer and how Impeller changed shader jank.
+ [ ] Write a custom RenderBox and a CustomPainter.
+
+State and architecture
+ [ ] Implement the same feature in Riverpod and BLoC, and argue trade-offs.
+ [ ] Design layered architecture with repositories, DI and typed failures.
+ [ ] Structure a modular monorepo with enforced boundaries.
+ [ ] Write an ADR for a major technical decision.
+
+Data, networking, offline
+ [ ] Build an API client with interceptors, single-flight refresh, retries,
+     cancellation.
+ [ ] Implement offline-first with outbox, idempotency and conflict handling.
+ [ ] Write and test DB migrations.
+
+Platform
+ [ ] Build a Pigeon-based plugin and an FFI binding.
+ [ ] Handle deep links, push notifications (all app states), permissions.
+ [ ] Understand Gradle/Xcode configuration, signing and flavors.
+
+Performance
+ [ ] Profile in profile mode; distinguish UI vs raster jank.
+ [ ] Find a memory leak with heap snapshot diffs.
+ [ ] Improve startup time and app size with measured results.
+
+Quality and security
+ [ ] Own a test pyramid: unit, widget, golden, integration (on device farm).
+ [ ] Apply secure storage, pinning, obfuscation + symbol upload, MASVS checks.
+ [ ] Explain why client-side secrets are not secret.
+
+Delivery and operations
+ [ ] Build a CI/CD pipeline to TestFlight and Play tracks.
+ [ ] Run staged rollouts, feature flags, kill switches, forced update.
+ [ ] Set up crash/performance monitoring and handle an incident end to end.
+
+UX quality
+ [ ] Make screens accessible (screen readers, text scaling, contrast).
+ [ ] Localize with ARB, plurals and RTL support.
+ [ ] Build/consume a versioned design-system package.
+
+Interview readiness
+ [ ] Answer every Q in Section 10 aloud in 2-3 minutes with an example + trade-off.
+ [ ] Solve C1-C8 in Dart without an IDE's help, with tests.
+ [ ] Present 2 system designs (S1-S10) end to end using the 10-step framework.
+ [ ] Prepare 5 STAR stories: hardest bug, wrong decision, migration, mentoring,
+     production incident.
+ [ ] Complete the ShopSphere enterprise project (or an equivalent) and be ready to
+     walk through its architecture and trade-offs.
+
+Suggested study plan (12 weeks, ~10-12 hrs/week)
+| Weeks | Focus                                   | Labs           |
+|-------|-----------------------------------------|----------------|
+| 1-2   | Modules 1-4 (Dart, async, internals)    | Labs 1, 2, 3   |
+| 3-4   | Modules 5-7 (navigation, state, arch)   | Lab 4          |
+| 5-6   | Modules 8-9 (network, offline)          | Labs 5, 6      |
+| 7     | Modules 10-11 (animation, platform)     | Labs 8, 9      |
+| 8     | Modules 12-13 (performance, testing)    | Labs 7, 10     |
+| 9     | Modules 14-17 (security, CI/CD, obs.)   | Labs 11-13     |
+| 10-11 | Modules 18-20 + enterprise project      | ShopSphere     |
+| 12    | Interview bank, coding, system design   | Lab 14, mocks  |
+
+=====================================================================================
+                                   END OF SYLLABUS
+=====================================================================================

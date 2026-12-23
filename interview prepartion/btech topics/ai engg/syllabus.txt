@@ -1,0 +1,2238 @@
+================================================================================
+                          AI ENGINEERING
+     Senior-Level Industry Syllabus, Labs, Project & Interview Preparation
+              Target: Developer with ~6 years of experience
+================================================================================
+
+Assumption (target role): Since no role was given, this syllabus targets
+"Senior AI Engineer (Applied LLM / Generative AI)" - a software engineer who
+builds, evaluates, adapts and operates products on top of foundation models.
+
+Default stack used in examples (swap freely):
+  Python 3.12+, hosted model APIs (Claude / GPT / Gemini families) and open-
+  weight models via Hugging Face (transformers, PEFT, TRL, datasets), PyTorch,
+  vLLM for self-hosted inference, FastAPI, Pydantic, an eval framework
+  (Inspect / promptfoo / DeepEval / custom pytest harness), experiment
+  tracking (MLflow or Weights & Biases), LLM observability (Langfuse /
+  LangSmith / Arize Phoenix / OpenTelemetry), Docker, Kubernetes, GitHub
+  Actions.
+
+How this syllabus relates to the others in this folder tree
+  AI Engineering is the umbrella discipline. Several of its areas have their
+  own deeper syllabi; this file covers them at the level needed to design and
+  integrate, and points to the deeper file:
+    - LLM internals           -> "llm/syllabus.txt"
+    - Prompt engineering      -> "prompt engineering/syllabus.txt"
+    - Context engineering     -> "context engg/syllabus.txt"
+    - RAG                     -> "rag engg/syllabus.txt"
+    - Agents                  -> "agentic ai/syllabus.txt"
+    - Serving/backend/gateway -> "Ai backend engg/syllabus.txt"
+  This file goes deepest on: model selection, EVALUATION, dataset
+  engineering, FINE-TUNING and alignment, AI application architecture,
+  guardrails and safety, LLMOps, cost/quality trade-offs, and product
+  feedback loops.
+
+TABLE OF CONTENTS
+  1.  Subject overview and industry relevance
+  2.  Target role and experience expectations
+  3.  Prerequisites
+  4.  Complete module-wise syllabus (map)
+  5.  Detailed topics and subtopics (Modules 1-19)
+  6.  Advanced concepts and architecture
+  7.  Real-world production use cases
+  8.  Practical hands-on labs
+  9.  End-to-end enterprise project
+  10. Senior-level interview question bank
+  11. Top-company-style coding and system design challenges
+  12. Final 6-year experienced developer readiness checklist
+
+
+################################################################################
+1. SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+################################################################################
+
+What AI Engineering is
+----------------------
+AI Engineering is the discipline of building reliable products and systems
+on top of foundation models (large language models and multimodal models).
+Unlike classic ML engineering, which usually starts by collecting data and
+training a model, AI engineering usually starts from a capable pre-trained
+model and focuses on adapting it (prompting, context, retrieval, tools,
+fine-tuning), evaluating it, and operating it safely at scale.
+
+  Classic ML engineering               AI engineering (foundation models)
+  ----------------------               ---------------------------------
+  data -> features -> train -> eval    product idea -> model selection ->
+  -> deploy -> monitor                 prompt/context/tools -> EVALUATE ->
+                                       (retrieve / fine-tune if needed) ->
+                                       guardrails -> deploy -> monitor ->
+                                       feedback -> improve
+
+The AI engineering stack
+------------------------
+  +-------------------------------------------------------------------+
+  | Product layer: UX, workflows, human-in-the-loop, feedback         |
+  +-------------------------------------------------------------------+
+  | Application layer: prompts, context assembly, RAG, tools/agents,  |
+  | structured outputs, guardrails, routing, caching, evaluation      |
+  +-------------------------------------------------------------------+
+  | Model layer: model selection, fine-tuning (SFT/LoRA/DPO),         |
+  | distillation, dataset engineering                                 |
+  +-------------------------------------------------------------------+
+  | Infrastructure layer: inference serving, gateways, GPUs, data     |
+  | pipelines, observability, CI/CD                                   |
+  +-------------------------------------------------------------------+
+
+Why it matters
+--------------
+- Foundation models made many tasks (summarisation, extraction, coding help,
+  conversational support, classification, search) buildable by product teams
+  without training models from scratch.
+- The hard part moved from "can a model do this?" to "can we make it
+  reliable, measurable, safe, fast and affordable in production?"
+- Senior AI engineers are valued for evaluation discipline, system design,
+  and judgment about when to prompt, retrieve, fine-tune, or not use an LLM
+  at all.
+
+Core differences that drive the whole syllabus
+----------------------------------------------
+| Property                   | Traditional software       | AI-powered software                      |
+|----------------------------|----------------------------|------------------------------------------|
+| Behaviour specification    | Code                       | Prompts, data, model weights             |
+| Correctness                | Deterministic tests        | Statistical evaluation on datasets       |
+| Failure                    | Exceptions, crashes        | Plausible but wrong output               |
+| Change risk                | Code diff                  | Prompt/model/data change can shift       |
+|                            |                            | behaviour broadly                        |
+| Cost                       | Mostly fixed infra         | Per-token variable cost                  |
+| Security                   | Input validation           | + prompt injection, data leakage, unsafe |
+|                            |                            | actions, jailbreaks                      |
+
+
+################################################################################
+2. TARGET ROLE AND EXPERIENCE EXPECTATIONS
+################################################################################
+
+Role: Senior AI Engineer (also matches: Applied AI Engineer, GenAI Engineer,
+LLM Engineer, Machine Learning Engineer (LLM applications), AI Forward-
+Deployed Engineer).
+
+What a ~6-year engineer is expected to do
+------------------------------------------
+| Dimension          | Mid-level                           | Senior (~6 yrs)                               |
+|--------------------|-------------------------------------|-----------------------------------------------|
+| Problem framing    | Builds what is asked                | Decides if AI is the right tool; defines      |
+|                    |                                     | success metrics and acceptable failure rates  |
+| Model choice       | Uses the default model              | Selects/routes models by measured quality,    |
+|                    |                                     | latency, cost, privacy, licence               |
+| Adaptation         | Tweaks prompts                      | Chooses among prompting, context, RAG, tools, |
+|                    |                                     | fine-tuning, distillation with evidence       |
+| Evaluation         | Spot checks                         | Builds eval sets, judges, CI gates, online    |
+|                    |                                     | experiments; knows statistical limits         |
+| Data               | Uses given data                     | Curates, labels, generates and audits data;   |
+|                    |                                     | handles contamination and privacy             |
+| Production         | Ships a feature                     | Owns reliability, guardrails, observability,  |
+|                    |                                     | cost, incident response                       |
+| Architecture       | Single prompt in a handler          | Designs modular AI systems with routing,      |
+|                    |                                     | caching, fallbacks, versioning                |
+| Leadership         | Implements                          | Writes design docs, aligns with product and   |
+|                    |                                     | legal, mentors, sets team practices           |
+
+Interview expectations
+----------------------
+- Fundamentals: transformers, tokenisation, sampling, pre-/post-training,
+  why models hallucinate, context limits, reasoning models.
+- Applied judgment: prompting vs RAG vs fine-tuning; model selection;
+  evaluation design; cost/latency/quality trade-offs.
+- Coding: eval harness, LLM-judge pipeline, structured-output parsing and
+  repair, retry/fallback client, LoRA fine-tuning script, data dedup,
+  simple attention or sampling implementation, metrics with confidence
+  intervals.
+- System design: customer support assistant, document extraction platform,
+  coding assistant, content moderation pipeline, enterprise AI platform.
+- Behavioural: shipping AI features responsibly, handling quality incidents,
+  convincing stakeholders with data.
+
+
+################################################################################
+3. PREREQUISITES
+################################################################################
+
+Must have
+  - Strong Python (typing, asyncio, packaging, testing).
+  - Backend engineering: REST APIs, databases, queues, caching, Docker, CI/CD.
+  - Data handling: JSON, pandas, SQL.
+  - Basic statistics: mean/variance, distributions, sampling, confidence
+    intervals, hypothesis testing intuition.
+
+Should have
+  - ML basics: train/validation/test, overfitting, loss, gradient descent,
+    classification metrics (precision/recall/F1), embeddings.
+  - Linear algebra intuition: vectors, dot product, matrix multiplication.
+  - PyTorch basics (tensors, modules, training loop).
+
+Nice to have
+  - GPU basics (VRAM, mixed precision), cloud ML services.
+  - Experience shipping any ML or search feature.
+
+
+################################################################################
+4. COMPLETE MODULE-WISE SYLLABUS (MAP)
+################################################################################
+
+| #  | Module                                                    | Level        | Priority |
+|----|-----------------------------------------------------------|--------------|----------|
+| 1  | Foundation models: how they work                          | Fundamental  | Critical |
+| 2  | Model landscape, selection and benchmarks                 | Intermediate | High     |
+| 3  | Prompt engineering and structured outputs                 | Intermediate | Critical |
+| 4  | Context engineering and memory                            | Intermediate | High     |
+| 5  | Evaluation methodology (the core skill)                   | Advanced     | Critical |
+| 6  | Retrieval-augmented systems (integration view)            | Intermediate | High     |
+| 7  | Tool use and agents (integration view)                    | Advanced     | High     |
+| 8  | Dataset engineering and synthetic data                    | Advanced     | High     |
+| 9  | Fine-tuning, alignment and distillation                   | Advanced     | High     |
+| 10 | Training and fine-tuning infrastructure                   | Advanced     | Medium   |
+| 11 | Embeddings and small models inside AI systems             | Intermediate | Medium   |
+| 12 | Inference optimisation (application-level view)           | Advanced     | High     |
+| 13 | AI application architecture and design patterns           | Advanced     | Critical |
+| 14 | Safety, security and guardrails                           | Advanced     | Critical |
+| 15 | LLMOps: versioning, CI/CD, observability                  | Advanced     | Critical |
+| 16 | Reliability, hallucination control and troubleshooting    | Advanced     | Critical |
+| 17 | Cost and performance engineering                          | Advanced     | High     |
+| 18 | Multimodal AI engineering                                 | Advanced     | Medium   |
+| 19 | Product, UX, feedback loops and responsible AI            | Advanced     | High     |
+
+Suggested pace (part-time, ~10-12 hrs/week): ~16 weeks
+  Weeks 1-2  : M1, M2           Weeks 9-10 : M12, M13
+  Weeks 3-4  : M3, M4, M5       Weeks 11-12: M14, M15, M16
+  Weeks 5-6  : M5 (cont.), M6-M8 Week 13   : M17, M18, M19
+  Weeks 7-8  : M9, M10, M11     Weeks 14-16: Labs, project, interview prep
+
+
+################################################################################
+5. DETAILED TOPICS AND SUBTOPICS
+################################################################################
+
+================================================================================
+MODULE 1: FOUNDATION MODELS - HOW THEY WORK
+================================================================================
+(Deeper math and architecture: see "llm/syllabus.txt".)
+
+1.1 Tokenisation
+    - Byte-pair encoding and variants; vocabulary size trade-offs; why token
+      counts differ across languages, code and numbers; special tokens and
+      chat templates.
+    - Practical effects: cost, context limits, arithmetic and spelling
+      weaknesses, multilingual fairness.
+1.2 Transformer architecture (working knowledge)
+    - Embeddings, positional information (RoPE), self-attention (queries,
+      keys, values), multi-head and grouped-query attention, feed-forward
+      layers, residual connections, layer normalisation.
+    - Decoder-only autoregressive generation; encoder models for embeddings
+      and classification.
+    - Mixture-of-Experts (MoE): sparse activation, routing, capacity vs
+      compute.
+    - Attention cost grows with sequence length; KV cache; long-context
+      techniques at a conceptual level.
+1.3 Training pipeline of a modern assistant model
+    | Stage                    | Data                               | Purpose                          |
+    |--------------------------|------------------------------------|----------------------------------|
+    | Pre-training             | Very large text/code/multimodal    | Next-token prediction; knowledge |
+    |                          | corpora                            | and general capability           |
+    | Supervised fine-tuning   | Instruction/response demonstrations| Follow instructions, formats     |
+    | Preference optimisation  | Human or AI preference comparisons | Helpfulness, harmlessness, style |
+    | (RLHF, DPO, RLAIF)       |                                    |                                  |
+    | Reinforcement learning   | Verifiable rewards (tests, maths)  | Reasoning and agentic skills     |
+    | with verifiable rewards  |                                    |                                  |
+    - Scaling laws (concept: performance improves predictably with compute,
+      data and parameters; compute-optimal data/parameter balance).
+1.4 Sampling and decoding
+    - Logits -> softmax -> sampling; temperature, top-k, top-p (nucleus),
+      min-p, repetition/frequency penalties, beam search (rare for chat),
+      stop sequences, max tokens.
+    - Constrained decoding (grammar/JSON schema) and why it guarantees format
+      but not correctness.
+    - Log probabilities: uses for confidence estimation, classification and
+      ranking; calibration limits.
+1.5 Reasoning models and test-time compute: extended thinking/reasoning
+    tokens, trade-offs (latency, cost, quality on hard tasks), budget
+    controls, when not to use them.
+1.6 Why models fail
+    - Hallucination (no grounding, pressure to answer), knowledge cutoff,
+      sycophancy, position bias in long contexts, instruction conflicts,
+      sensitivity to prompt wording, non-determinism, tokenisation artefacts.
+
+Code example: sampling from logits (temperature + top-p)
+--------------------------------------------------------
+    import numpy as np
+
+    def sample(logits: np.ndarray, temperature=1.0, top_p=1.0, rng=np.random.default_rng()):
+        if temperature == 0:
+            return int(np.argmax(logits))                  # greedy
+        z = logits / temperature
+        probs = np.exp(z - z.max()); probs /= probs.sum()  # stable softmax
+        order = np.argsort(-probs)
+        cum = np.cumsum(probs[order])
+        keep = order[: np.searchsorted(cum, top_p) + 1]    # nucleus
+        p = probs[keep] / probs[keep].sum()
+        return int(rng.choice(keep, p=p))
+
+Senior should know: explain the training pipeline and why post-training
+shapes behaviour, explain sampling parameters precisely, and predict model
+failure modes for a given task.
+
+
+================================================================================
+MODULE 2: MODEL LANDSCAPE, SELECTION AND BENCHMARKS
+================================================================================
+2.1 Model categories: frontier hosted models, open-weight models, small/
+    edge models, domain models (code, medical, legal), embedding and
+    reranker models, multimodal (vision, speech), reasoning models.
+2.2 Hosted API vs open weights
+    | Factor            | Hosted API                          | Open weights (self-hosted)            |
+    |-------------------|-------------------------------------|---------------------------------------|
+    | Quality frontier  | Usually strongest general models    | Strong and improving; varies by task  |
+    | Time to start     | Minutes                             | Days-weeks (infra, tuning)            |
+    | Data control      | Vendor terms, regions, retention    | Full control                          |
+    | Customisation     | Prompting, vendor fine-tuning       | Full fine-tuning, any method          |
+    | Cost model        | Per token                           | GPUs + engineers; cheaper at steady   |
+    |                   |                                     | high volume (verify with a model)     |
+    | Ops burden        | Low                                 | High                                  |
+    | Vendor risk       | Deprecations, price/policy changes  | Licence terms, maintenance            |
+2.3 Benchmarks and their limits
+    - Public benchmarks (general knowledge, reasoning, coding, maths,
+      instruction following, long context, agentic tasks) and leaderboards.
+    - Problems: data contamination, saturation, prompt-format sensitivity,
+      mismatch with your task, self-reported numbers.
+    - Rule: public benchmarks shortlist models; YOUR eval set chooses them.
+2.4 Selection process
+    1) Define task, quality bar, latency and cost budgets, privacy/compliance
+       constraints, languages, context length needs.
+    2) Shortlist 3-5 models (mix of sizes/providers).
+    3) Run your eval set (Module 5) with a fixed prompt per model (and a
+       tuned prompt per model for fairness).
+    4) Plot quality vs cost vs latency; pick per route; plan fallbacks.
+    5) Re-evaluate on a schedule (models and prices change).
+2.5 Licences and terms: open-weight licence restrictions (commercial use,
+    user thresholds, field-of-use), output usage terms, data retention and
+    training-on-data policies, regional availability.
+2.6 Model lifecycle risk: pinned versions vs aliases, deprecation timelines,
+    behaviour drift across versions, migration testing.
+
+Senior should know: run a defensible model selection with a cost-quality-
+latency analysis, read benchmarks critically, and plan for model deprecations.
+
+
+================================================================================
+MODULE 3: PROMPT ENGINEERING AND STRUCTURED OUTPUTS
+================================================================================
+(Deeper techniques: see "prompt engineering/syllabus.txt".)
+
+3.1 Prompt anatomy: system prompt (role, rules, constraints, output format),
+    task instructions, context/data (clearly delimited), examples, user
+    input, output prefill where supported.
+3.2 Techniques and when they help
+    | Technique                 | Use                                            | Caution                     |
+    |---------------------------|------------------------------------------------|-----------------------------|
+    | Clear, specific instructions | Always                                      | Ambiguity causes variance   |
+    | Few-shot examples         | Formats, edge cases, style                     | Examples get over-copied    |
+    | Step-by-step reasoning    | Multi-step problems (non-reasoning models)     | Extra tokens/latency        |
+    | Decomposition / chaining  | Complex tasks split into stages                | More calls; error compounding|
+    | Role / persona            | Tone and domain framing                        | Not a capability boost      |
+    | Self-critique / reflection| Improve drafts, check constraints              | Cost; can over-correct      |
+    | Delimiters / XML tags     | Separate data from instructions                | Not a full injection defence|
+    | Ask for "I don't know"    | Reduce fabricated answers                      | Calibrate abstention        |
+3.3 Structured outputs
+    - JSON schema / tool-call based extraction; Pydantic validation;
+      constrained decoding where available; repair loops; enums and
+      nullable fields; designing schemas the model can fill reliably
+      (flat, well-named, with descriptions).
+3.4 Prompts as code: templates with typed variables, versioning, registry,
+    review process, linked evals, changelogs; avoid string concatenation in
+    handlers.
+3.5 Prompt optimisation: manual iteration against an eval set; automated
+    prompt optimisation (DSPy-style, meta-prompting); risks of overfitting
+    to the eval set.
+3.6 Model-specific behaviour: differences in instruction following, system
+    prompt handling, formatting preferences; re-tune prompts when switching
+    models.
+
+Code example: typed extraction with validation and one repair attempt
+---------------------------------------------------------------------
+    from pydantic import BaseModel, Field, ValidationError
+    from typing import Literal
+
+    class Invoice(BaseModel):
+        vendor: str
+        invoice_number: str
+        currency: Literal["USD", "EUR", "INR", "GBP"]
+        total: float = Field(ge=0)
+        due_date: str | None = Field(None, description="ISO date YYYY-MM-DD")
+
+    SYSTEM = ("Extract invoice fields from the document. Return only JSON matching "
+              "the schema. Use null when a field is not present. Do not guess.")
+
+    async def extract_invoice(llm, text: str) -> Invoice:
+        msgs = [{"role": "user", "content": f"<document>\n{text}\n</document>"}]
+        out = await llm.complete(system=SYSTEM, messages=msgs,
+                                 response_schema=Invoice.model_json_schema(), temperature=0)
+        try:
+            return Invoice.model_validate_json(out.text)
+        except ValidationError as e:
+            msgs += [{"role": "assistant", "content": out.text},
+                     {"role": "user", "content": f"Validation errors: {e.errors()[:5]}. Fix and return JSON only."}]
+            out = await llm.complete(system=SYSTEM, messages=msgs,
+                                     response_schema=Invoice.model_json_schema(), temperature=0)
+            return Invoice.model_validate_json(out.text)   # raise if still invalid
+
+Senior should know: write testable prompts, design schemas for reliable
+extraction, manage prompts as versioned artefacts, and improve prompts using
+evals rather than intuition.
+
+
+================================================================================
+MODULE 4: CONTEXT ENGINEERING AND MEMORY
+================================================================================
+(Deeper coverage: see "context engg/syllabus.txt".)
+
+4.1 Context as a budget: what goes in the window (instructions, tools,
+    retrieved docs, history, scratchpad, examples) and in what order;
+    token counting; reserving output tokens.
+4.2 Context quality over quantity: relevance filtering, deduplication,
+    ordering (important content first/last), summarisation and compaction
+    of long histories, removing stale tool outputs.
+4.3 Long context vs retrieval: when to stuff a whole document (small,
+    stable, needs holistic reasoning) vs retrieve chunks (large, changing,
+    needs citations/permissions); combine with prompt caching.
+4.4 Memory for assistants and agents: short-term (conversation),
+    long-term (user facts/preferences), episodic (past tasks); write
+    policies, retrieval, decay, user control and privacy.
+4.5 Prompt/prefix caching: structure static content first; measure cache
+    hit rates; implications for prompt design.
+4.6 Multi-turn state: conversation summarisation, state machines for
+    workflows, handling topic switches.
+
+Senior should know: design context assembly with explicit budgets and
+ordering, choose long-context vs retrieval, and implement memory with
+privacy controls.
+
+
+================================================================================
+MODULE 5: EVALUATION METHODOLOGY (THE CORE SKILL)
+================================================================================
+Goal: make AI quality measurable, comparable and regression-proof.
+
+5.1 Why evaluation is hard: open-ended outputs, many valid answers,
+    non-determinism, subjective quality, distribution shift, cost of human
+    labelling.
+5.2 Evaluation-driven development
+    - Define success criteria before building (task success, accuracy,
+      safety, tone, latency, cost).
+    - Build a small eval set first; iterate prompts/models against it;
+      grow it with production failures.
+5.3 Eval dataset design
+    - Sources: real (anonymised) user inputs, expert-written cases,
+      synthetic generation, adversarial/red-team cases, regression cases
+      from incidents.
+    - Coverage: slices by intent, difficulty, language, user segment, edge
+      cases, safety categories; include "should refuse" and "should abstain".
+    - Labels: reference answers, rubrics, must-include/must-not-include
+      facts, expected tool calls, structured expected outputs.
+    - Hygiene: versioning, train/eval separation (no leakage into prompts or
+      fine-tuning data), held-out sets, periodic refresh.
+5.4 Metric types
+    | Type                    | Examples                                         | Fits                        |
+    |-------------------------|--------------------------------------------------|-----------------------------|
+    | Exact / programmatic    | Exact match, regex, JSON schema validity, unit   | Extraction, classification, |
+    |                         | tests for code, SQL execution match              | code, structured tasks      |
+    | Classification metrics  | Accuracy, precision/recall/F1, confusion matrix  | Routing, moderation         |
+    | Similarity              | BLEU/ROUGE (limited), embedding similarity,      | Rough proxies only          |
+    |                         | BERTScore-style                                  |                             |
+    | LLM-as-judge            | Rubric scoring, pairwise preference, reference-  | Open-ended generation       |
+    |                         | guided grading, claim-level faithfulness         |                             |
+    | Human evaluation        | Expert review, side-by-side, Likert with rubric  | Ground truth, judge         |
+    |                         |                                                  | calibration                 |
+    | Task/business metrics   | Resolution rate, edit distance of drafts, time   | End-to-end value            |
+    |                         | saved, conversion                                |                             |
+5.5 LLM-as-judge in depth
+    - Pointwise (score 1-5 with rubric), pairwise (A vs B), reference-based.
+    - Known biases: position, verbosity, self-preference, format; leniency.
+    - Mitigations: explicit rubrics with examples, binary/low-cardinality
+      scales, swap order and average, chain-of-thought before verdict,
+      different model family as judge, calibrate against human labels
+      (agreement metrics such as Cohen's kappa), periodic re-calibration.
+    - Cost control: judge only a sample in production; cheaper judges for
+      simple checks.
+5.6 Statistics for evals
+    - Sample size and confidence intervals (bootstrap), paired comparisons
+      on the same items (paired bootstrap / McNemar for binary outcomes),
+      variance from sampling (run multiple seeds/samples), minimum detectable
+      effect, avoiding p-hacking across many prompt variants.
+5.7 Evaluating specific system types
+    - RAG: retrieval metrics + faithfulness + answer correctness (see RAG
+      syllabus).
+    - Agents: task success, trajectory quality, tool-call accuracy, steps/
+      cost per task, safety violations (see agentic AI syllabus).
+    - Conversational: multi-turn simulations with user simulators.
+    - Code: execution-based tests, pass@k.
+    - Safety: refusal accuracy, over-refusal rate, jailbreak resistance.
+5.8 Online evaluation: A/B tests with guardrail metrics, interleaving for
+    ranking, implicit feedback signals, shadow mode, canaries, sampled
+    production judging, drift detection.
+5.9 Tools: Inspect, promptfoo, DeepEval, RAGAS, OpenAI-style evals
+    frameworks, LangSmith/Langfuse datasets, custom pytest harness. Know what
+    each metric computes before trusting it.
+
+Code example: paired bootstrap comparison of two systems
+--------------------------------------------------------
+    import numpy as np
+
+    def paired_bootstrap(scores_a, scores_b, n=10_000, seed=0):
+        """scores_*: per-item scores on the SAME eval items. Returns mean diff and 95% CI."""
+        a, b = np.asarray(scores_a, float), np.asarray(scores_b, float)
+        diffs = b - a
+        rng = np.random.default_rng(seed)
+        idx = rng.integers(0, len(diffs), size=(n, len(diffs)))
+        boot = diffs[idx].mean(axis=1)
+        lo, hi = np.percentile(boot, [2.5, 97.5])
+        return diffs.mean(), (lo, hi)
+
+    # mean, (lo, hi) = paired_bootstrap(old_prompt_scores, new_prompt_scores)
+    # If the CI excludes 0, the improvement is unlikely to be noise (for this eval set).
+
+Code example: rubric-based LLM judge with order swapping for pairwise
+---------------------------------------------------------------------
+    JUDGE_PROMPT = """You are grading two answers to the same question.
+    Rubric: correct facts (most important), follows instructions, concise, cites sources.
+    Question: {q}
+    Answer 1: {a1}
+    Answer 2: {a2}
+    Think step by step, then output exactly one line: WINNER: 1, WINNER: 2, or WINNER: TIE"""
+
+    async def pairwise(judge, q, a, b) -> float:
+        """Returns score for b vs a in [0,1], averaging both orders to reduce position bias."""
+        async def run(x, y):
+            out = await judge.complete(JUDGE_PROMPT.format(q=q, a1=x, a2=y), temperature=0)
+            last = out.text.strip().splitlines()[-1]
+            return {"WINNER: 1": 0.0, "WINNER: 2": 1.0}.get(last, 0.5)
+        s1 = await run(a, b)            # b in position 2
+        s2 = 1.0 - await run(b, a)      # b in position 1
+        return (s1 + s2) / 2
+
+Senior should know: design eval sets with coverage and hygiene, choose metric
+types per task, run and calibrate LLM judges, use proper statistics, and
+connect offline evals to online experiments.
+
+
+================================================================================
+MODULE 6: RETRIEVAL-AUGMENTED SYSTEMS (INTEGRATION VIEW)
+================================================================================
+(Full depth: see "rag engg/syllabus.txt".)
+
+6.1 When retrieval is the right adaptation: private/changing knowledge,
+    citations, permissions; when it is not (behaviour/format changes,
+    computation over structured data -> tools/SQL).
+6.2 Baseline architecture to know cold: ingestion -> parsing -> chunking
+    -> embeddings + BM25 -> hybrid retrieval -> reranking -> grounded
+    generation with citations -> abstention.
+6.3 Integration decisions: retrieval as a service with a contract,
+    permission-aware filters, freshness SLAs, caching, fallbacks.
+6.4 Evaluation: retrieval recall@k, faithfulness, answer correctness,
+    abstention; failure taxonomy (missing content, bad chunking, missed
+    retrieval, lost in context, unfaithful generation).
+6.5 Variants: agentic retrieval, GraphRAG, text-to-SQL, multimodal retrieval,
+    long-context + caching hybrids.
+
+Senior should know: design a baseline RAG system and evaluate it, and decide
+when retrieval beats fine-tuning or long context.
+
+
+================================================================================
+MODULE 7: TOOL USE AND AGENTS (INTEGRATION VIEW)
+================================================================================
+(Full depth: see "agentic ai/syllabus.txt".)
+
+7.1 Function/tool calling: schemas, argument validation, parallel calls,
+    error results, tool descriptions as prompts.
+7.2 Workflows vs agents: deterministic workflows (prompt chains, routers,
+    parallelisation, orchestrator-workers, evaluator-optimizer loops) vs
+    autonomous agents (model decides steps). Prefer the simplest pattern
+    that meets the eval bar.
+7.3 Agent loop essentials: planning, acting, observing, memory, stopping
+    conditions, budgets (steps, tokens, time, cost), human approval for
+    side effects.
+7.4 Model Context Protocol (MCP): exposing tools/resources to AI apps;
+    security of third-party servers.
+7.5 Agent evaluation: task success on realistic environments, trajectory
+    review, tool-call precision, cost/latency per task, safety tests.
+7.6 Risks: excessive agency, prompt injection via tool outputs, runaway
+    loops, compounding errors, irreversible actions.
+
+Senior should know: choose workflow vs agent patterns with evidence, design
+safe tool interfaces, and evaluate agents end-to-end.
+
+
+================================================================================
+MODULE 8: DATASET ENGINEERING AND SYNTHETIC DATA
+================================================================================
+Goal: data is the main lever for evals and fine-tuning; treat it as a
+product with quality, lineage and governance.
+
+8.1 Data needs by use case
+    | Need                       | Data                                                  |
+    |----------------------------|-------------------------------------------------------|
+    | Evaluation                 | Representative inputs + labels/rubrics                |
+    | Supervised fine-tuning     | (instruction/input, ideal output) pairs, multi-turn   |
+    | Preference tuning          | (prompt, chosen, rejected) triples                    |
+    | Classifier / router        | Labelled examples per class                           |
+    | Retrieval tuning           | (query, relevant passage) pairs + hard negatives      |
+8.2 Data collection: production logs (with consent and policy), expert
+    annotation, crowd annotation (with guidelines and QA), existing
+    documents, public datasets (licence check).
+8.3 Annotation process: clear guidelines with examples, pilot rounds,
+    inter-annotator agreement, adjudication, annotator tooling (Label
+    Studio/Argilla-style), cost/time estimation, model-assisted labelling.
+8.4 Synthetic data
+    - Generating instructions/responses with strong models, self-instruct
+      style expansion, persona-driven diversity, evolving difficulty,
+      back-translation, rewriting real examples, simulated conversations.
+    - Verification: programmatic checks, execution (code/maths), LLM critics,
+      human spot checks; filter low quality aggressively.
+    - Risks: lack of diversity (mode collapse), propagated errors, bias
+      amplification, model licence/terms restrictions on using outputs for
+      training other models (check provider terms), evaluation contamination.
+8.5 Data quality
+    - Deduplication: exact (hash) and near-duplicate (MinHash/SimHash,
+      embedding clustering).
+    - Filtering: length, language, toxicity, PII, formatting errors,
+      heuristic and model-based quality scores.
+    - Balancing and coverage analysis (by intent, difficulty, language).
+    - Decontamination: remove eval items (and near-duplicates) from training
+      data.
+8.6 Data formats: chat-template formatting, conversation JSONL, special
+    tokens, loss masking (train only on assistant turns), packing sequences.
+8.7 Data governance: lineage (where each example came from), versioning
+    (DVC, lakehouse tables, dataset hubs), consent and licensing, PII
+    handling, retention and deletion, documentation (datasheets).
+
+Code example: near-duplicate removal with MinHash (datasketch)
+--------------------------------------------------------------
+    from datasketch import MinHash, MinHashLSH
+
+    def shingles(text, n=5):
+        words = text.lower().split()
+        return {" ".join(words[i:i + n]) for i in range(max(1, len(words) - n + 1))}
+
+    def dedup(records, threshold=0.85, num_perm=128):
+        lsh = MinHashLSH(threshold=threshold, num_perm=num_perm)
+        kept = []
+        for i, r in enumerate(records):
+            m = MinHash(num_perm=num_perm)
+            for s in shingles(r["text"]):
+                m.update(s.encode())
+            if lsh.query(m):          # similar item already kept
+                continue
+            lsh.insert(str(i), m)
+            kept.append(r)
+        return kept
+
+Senior should know: plan data collection and annotation, generate and verify
+synthetic data responsibly, run dedup/decontamination, and govern datasets
+with lineage and consent.
+
+
+================================================================================
+MODULE 9: FINE-TUNING, ALIGNMENT AND DISTILLATION
+================================================================================
+9.1 Decision framework: should you fine-tune?
+    | Symptom                                         | Try first                    | Fine-tune when              |
+    |-------------------------------------------------|------------------------------|-----------------------------|
+    | Model lacks private knowledge                   | RAG                          | Rarely (knowledge via FT is |
+    |                                                 |                              | brittle and hard to update) |
+    | Wrong format/style/tone                         | Better prompts, examples,    | Prompting plateaus; need    |
+    |                                                 | structured output            | consistency at scale        |
+    | Too slow/expensive with a big model             | Routing, caching, shorter    | Distil into a smaller model |
+    |                                                 | prompts                      | for a narrow task           |
+    | Domain-specific skill (classification, niche    | Few-shot + RAG               | Eval shows a persistent gap |
+    | language, specialised extraction)               |                              | with enough data            |
+    | Need on-prem/edge model                         | Smaller open model           | Adapt it to your task       |
+9.2 Methods
+    - Full fine-tuning: all weights; highest flexibility; expensive; risk of
+      catastrophic forgetting.
+    - Parameter-efficient fine-tuning (PEFT): LoRA (low-rank adapters on
+      attention/MLP projections: rank r, alpha, dropout, target modules),
+      QLoRA (4-bit quantised base + LoRA), prefix/prompt tuning, adapters.
+      Multiple LoRA adapters can be served on one base model.
+    - Supervised fine-tuning (SFT) on demonstrations; loss masking on prompt
+      tokens; sequence packing.
+    - Preference optimisation: RLHF (reward model + PPO-style RL) concept;
+      DPO and variants (simpler, no separate reward model; uses chosen vs
+      rejected pairs); KTO/ORPO-style alternatives (awareness).
+    - Reinforcement learning with verifiable rewards for tasks with
+      checkable outcomes (code tests, maths, structured extraction checks).
+    - Vendor fine-tuning APIs: simpler operations, limited control, data
+      leaves your environment under vendor terms.
+9.3 Distillation: teacher generates outputs (optionally reasoning traces)
+    on task inputs; student trained with SFT; evaluate gap; respect provider
+    terms of use regarding training on outputs.
+9.4 Hyperparameters and training dynamics: learning rate (most important),
+    schedules and warmup, batch size and gradient accumulation, epochs
+    (overfitting risk on small data), LoRA rank/alpha, max sequence length,
+    evaluation loss vs task metrics (loss is not the goal).
+9.5 Evaluation of fine-tuned models: task eval set, general capability
+    regression checks (forgetting), safety regression (fine-tuning can weaken
+    safety behaviour), A/B against prompted baseline.
+9.6 Model merging (awareness): combining fine-tuned weights/adapters
+    (linear, TIES/DARE-style); experimental, evaluate carefully.
+9.7 Lifecycle: model registry, versioned adapters, reproducible training
+    configs, retraining triggers, base-model upgrade path (re-fine-tune).
+
+Code example: LoRA SFT with Hugging Face TRL + PEFT (shape; verify APIs for
+your library versions)
+-------------------------------------------------------------------------
+    from datasets import load_dataset
+    from peft import LoraConfig
+    from trl import SFTConfig, SFTTrainer
+
+    ds = load_dataset("json", data_files={"train": "train.jsonl", "eval": "eval.jsonl"})
+    # each row: {"messages": [{"role": "system", ...}, {"role": "user", ...}, {"role": "assistant", ...}]}
+
+    peft_cfg = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
+                          target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
+                                          "gate_proj", "up_proj", "down_proj"])
+
+    cfg = SFTConfig(
+        output_dir="out/lora-extractor-v1",
+        num_train_epochs=2, learning_rate=2e-4, lr_scheduler_type="cosine", warmup_ratio=0.03,
+        per_device_train_batch_size=4, gradient_accumulation_steps=8,
+        bf16=True, gradient_checkpointing=True, logging_steps=10,
+        eval_strategy="steps", eval_steps=200, save_steps=200,
+        max_length=4096, packing=True,
+        assistant_only_loss=True,          # train only on assistant tokens (if supported)
+    )
+
+    trainer = SFTTrainer(model="an-open-base-or-instruct-model", args=cfg,
+                         train_dataset=ds["train"], eval_dataset=ds["eval"],
+                         peft_config=peft_cfg)
+    trainer.train()
+    trainer.save_model()
+    # Then: run the TASK eval set + general/safety regression evals, not just eval loss.
+
+Senior should know: decide whether to fine-tune with evidence, choose among
+SFT/LoRA/QLoRA/DPO/distillation, set key hyperparameters, and evaluate for
+both task gains and regressions.
+
+
+================================================================================
+MODULE 10: TRAINING AND FINE-TUNING INFRASTRUCTURE
+================================================================================
+10.1 GPU memory math for training (approximate, mixed precision + Adam)
+    - Weights (bf16): 2 bytes/param.
+    - Gradients (bf16): 2 bytes/param.
+    - Adam optimizer states (fp32 moments + fp32 master weights): about
+      12 bytes/param.
+    - Total for full fine-tuning: roughly 16 bytes/param + activations.
+      Example: 7B params x 16 B = ~112 GB before activations -> needs
+      multiple GPUs or sharding.
+    - LoRA: frozen base (2 bytes/param in bf16, ~0.5 in 4-bit QLoRA) + small
+      trainable adapters with their own gradients/optimizer states -> fits
+      much smaller GPUs.
+    - Activations grow with batch x sequence length x layers; reduce with
+      gradient checkpointing (recompute in backward pass).
+10.2 Parallelism
+    | Technique                  | Splits                         | Use                                   |
+    |----------------------------|--------------------------------|---------------------------------------|
+    | Data parallel (DDP)        | Data across GPUs, full model   | Model fits on one GPU                 |
+    |                            | copy each                      |                                       |
+    | ZeRO / FSDP                | Optimizer states, gradients,   | Large models; memory-efficient data   |
+    |                            | parameters sharded             | parallelism                           |
+    | Tensor parallel            | Individual layers across GPUs  | Very large layers; within a node      |
+    | Pipeline parallel          | Layers into stages across GPUs | Very deep/large models; across nodes  |
+10.3 Mixed precision (bf16/fp16 with loss scaling), FlashAttention kernels,
+    fused optimizers, sequence packing, efficient data loaders.
+10.4 Tooling: PyTorch, Hugging Face Accelerate/Transformers/TRL/PEFT,
+    DeepSpeed, FSDP, Axolotl/Unsloth-style fine-tuning toolkits, torchtune
+    (verify current tooling), managed training services.
+10.5 Experiment tracking and reproducibility: configs in version control,
+    seeds, dataset versions, MLflow/W&B runs, checkpoints, artefact storage,
+    model cards.
+10.6 Cost and scheduling: spot/preemptible GPUs with checkpointing, job
+    queues, utilisation monitoring, estimating GPU-hours before launching.
+10.7 Debugging training: loss spikes/NaNs (learning rate, precision,
+    bad data), no learning (wrong masking, frozen params, LR too low),
+    overfitting (eval loss rises, repetitive outputs), throughput issues
+    (data loader bottleneck, small batches, no packing).
+
+Senior should know: estimate memory and compute for a fine-tuning job,
+choose parallelism strategies, run reproducible experiments, and debug
+training problems.
+
+
+================================================================================
+MODULE 11: EMBEDDINGS AND SMALL MODELS INSIDE AI SYSTEMS
+================================================================================
+11.1 Not every problem needs a large generative model: classifiers,
+    rerankers, NER, intent detection, toxicity, language ID and routing can
+    be served by small fast models.
+11.2 Embeddings: semantic search, clustering, deduplication, anomaly
+    detection, few-shot classification (nearest neighbours), semantic
+    caching; model selection by your eval.
+11.3 Training small classifiers: from LLM-labelled data (distillation into
+    a classifier), fine-tuning encoder models, logistic regression on
+    embeddings as a strong baseline.
+11.4 Routers and cascades: small classifier decides which model/pipeline
+    handles a request; confidence thresholds; escalation to larger models
+    or humans.
+11.5 Classical ML still matters: ranking, forecasting, recommendations and
+    fraud often combine with LLM features rather than being replaced.
+
+Code example: embedding + logistic regression router baseline
+-------------------------------------------------------------
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import classification_report
+
+    X_train = embed([r["text"] for r in train])        # any embedding model
+    y_train = [r["route"] for r in train]               # e.g. faq | billing | technical | human
+    clf = LogisticRegression(max_iter=2000, class_weight="balanced").fit(X_train, y_train)
+
+    probs = clf.predict_proba(embed([r["text"] for r in test]))
+    pred = clf.classes_[probs.argmax(1)]
+    print(classification_report([r["route"] for r in test], pred))
+    # Route low-confidence (max prob < threshold) requests to the LLM router or a human.
+
+Senior should know: replace LLM calls with small models where they suffice,
+and build routers/cascades with calibrated confidence.
+
+
+================================================================================
+MODULE 12: INFERENCE OPTIMISATION (APPLICATION-LEVEL VIEW)
+================================================================================
+(Serving internals and GPU sizing: see "Ai backend engg/syllabus.txt".)
+
+12.1 Latency anatomy: queueing, prefill (prompt length), decode (output
+    length), network, tool calls; TTFT vs total time; streaming for
+    perceived latency.
+12.2 Application levers: shorter prompts, prompt caching, fewer/better
+    retrieved chunks, output length limits, parallel independent calls,
+    speculative/early UI responses, smaller models for sub-steps, batching
+    offline workloads (batch APIs), caching responses.
+12.3 Model-level levers (self-hosted): quantisation (8-bit/4-bit weights,
+    KV cache quantisation), speculative decoding, continuous batching,
+    prefix caching, efficient attention kernels, multi-LoRA serving.
+12.4 Quality impact: every optimisation needs an eval run (quantised or
+    smaller models can fail on long-tail cases).
+12.5 Edge/on-device inference: small quantised models (llama.cpp/GGUF,
+    mobile runtimes), privacy benefits, capability limits.
+
+Senior should know: break down latency, choose application- and model-level
+optimisations, and verify quality after each change.
+
+
+================================================================================
+MODULE 13: AI APPLICATION ARCHITECTURE AND DESIGN PATTERNS
+================================================================================
+13.1 Reference architecture layers
+    - Interface (API/UI, streaming) -> orchestration (pipelines, workflows,
+      agents) -> capabilities (prompts, retrieval, tools, models) ->
+      platform (gateway, caching, guardrails, eval, observability).
+13.2 Common AI system patterns
+    | Pattern                     | Description                                         | Use                          |
+    |-----------------------------|-----------------------------------------------------|------------------------------|
+    | Prompt chain                | Fixed sequence of LLM steps with checks between     | Multi-stage transformation   |
+    | Router                      | Classify input, send to specialised pipeline/model  | Mixed traffic, cost control  |
+    | Model cascade               | Cheap model first; escalate on low confidence       | Cost reduction               |
+    | Parallel + aggregate        | Run sub-tasks or multiple samples in parallel, vote | Robustness, speed            |
+    | Orchestrator-workers        | Planner splits work; workers execute; synthesise    | Complex tasks                |
+    | Evaluator-optimizer         | Generate, critique, revise loop with stop rule      | Quality-critical outputs     |
+    | Guardrail sandwich          | Input checks -> model -> output checks              | Safety, compliance           |
+    | Human-in-the-loop           | Model drafts, human approves/edits                  | High-stakes actions          |
+    | Semantic cache              | Reuse answers for equivalent requests               | Repetitive queries           |
+    | Shadow / canary model       | New model runs silently or for a slice              | Safe migrations              |
+13.3 Software design principles applied
+    - SOLID: separate prompt building, model calling, parsing, validation,
+      persistence (S); add models/tools by registration (O); providers
+      interchangeable behind one interface (L); narrow interfaces such as
+      Completer, Embedder, Judge (I); business logic depends on abstractions
+      (D).
+    - Design patterns: Adapter (provider-neutral client), Strategy (routing,
+      retries, truncation), Chain of Responsibility (guardrail pipeline),
+      Decorator (caching, tracing, retries), Factory/Registry (models,
+      prompts, tools from config), Template Method (common pipeline steps),
+      Circuit Breaker (provider failures).
+13.4 Configuration over code: model names, prompt versions, thresholds,
+    routes in versioned config with feature flags; enables fast rollback.
+13.5 Data flywheel architecture: production logging (privacy-safe) ->
+    sampling -> labelling/judging -> eval sets and training data ->
+    improved prompts/models -> deploy -> measure.
+13.6 Build vs buy: managed AI platforms, vendor assistants, open-source
+    frameworks (LangChain/LangGraph, LlamaIndex, DSPy, Haystack) vs owned
+    thin code on the critical path.
+13.7 Distributed and scalability concerns: stateless services, async jobs
+    for long tasks, rate limits per provider, multi-provider failover,
+    region and data residency (details in the AI backend syllabus).
+
+Code example: router + cascade with confidence-based escalation
+---------------------------------------------------------------
+    from dataclasses import dataclass
+
+    @dataclass
+    class Result:
+        answer: str
+        confidence: float
+        model: str
+
+    class Cascade:
+        def __init__(self, small, large, verifier, threshold=0.8):
+            self.small, self.large, self.verifier, self.t = small, large, verifier, threshold
+
+        async def run(self, task) -> Result:
+            draft = await self.small.complete(task.prompt())
+            conf = await self.verifier.score(task, draft.text)   # judge model, logprob, or rules
+            if conf >= self.t:
+                return Result(draft.text, conf, self.small.name)
+            final = await self.large.complete(task.prompt())
+            return Result(final.text, await self.verifier.score(task, final.text), self.large.name)
+    # Tune the threshold on an eval set: plot quality vs % escalated (cost).
+
+Senior should know: compose systems from these patterns deliberately, apply
+SOLID and patterns to keep components swappable, and design a data flywheel.
+
+
+================================================================================
+MODULE 14: SAFETY, SECURITY AND GUARDRAILS
+================================================================================
+14.1 Threat landscape (OWASP Top 10 for LLM Applications categories):
+    prompt injection, sensitive information disclosure, supply chain,
+    data and model poisoning, improper output handling, excessive agency,
+    system prompt leakage, vector/embedding weaknesses, misinformation,
+    unbounded consumption.
+14.2 Prompt injection and jailbreaks
+    - Direct (user tries to override instructions) vs indirect (malicious
+      instructions hidden in documents, web pages, emails, tool outputs).
+    - No complete fix: defence in depth - privilege separation (model output
+      cannot directly trigger privileged actions), least-privilege tools,
+      human confirmation, input/output classifiers, delimiting untrusted
+      content, allow-lists, monitoring, red-team suites.
+14.3 Data protection: PII detection/redaction (before logs and third-party
+    calls where required), data retention settings with providers, tenant
+    isolation in caches/vector stores, training-data consent.
+14.4 Output safety: moderation for harmful content, brand/topic policies,
+    hallucination-sensitive domains (medical, legal, financial) with
+    disclaimers, abstention and human review, safe rendering (escape HTML,
+    never execute model output without sandboxing).
+14.5 Guardrail implementation
+    - Input guards: size limits, language/topic filters, injection
+      detectors, PII scanners, rate limits.
+    - Output guards: schema validation, policy classifiers, groundedness
+      checks, PII/secret scanners, citation validation.
+    - Tools: provider safety features, open-source guardrail frameworks,
+      custom classifiers; measure false positives (over-blocking) and false
+      negatives.
+14.6 Red teaming: structured adversarial testing (manual + automated),
+    attack libraries, tracking findings, regression suites in CI.
+14.7 Model and supply-chain security: trusted model sources, safetensors,
+    pinned versions, scanning dependencies, poisoned fine-tuning data risks.
+14.8 Governance: AI usage policies, model cards, risk assessments, audit
+    logs, regulatory awareness (EU AI Act risk categories, sector rules),
+    involving legal/compliance early.
+
+Code example: guardrail pipeline (chain of responsibility)
+----------------------------------------------------------
+    from typing import Protocol
+
+    class Guard(Protocol):
+        async def check(self, text: str, ctx) -> tuple[bool, str]: ...   # (allowed, reason)
+
+    class GuardedLLM:
+        def __init__(self, llm, input_guards: list[Guard], output_guards: list[Guard], fallback: str):
+            self.llm, self.ig, self.og, self.fallback = llm, input_guards, output_guards, fallback
+
+        async def answer(self, user_text: str, ctx) -> dict:
+            for g in self.ig:
+                ok, why = await g.check(user_text, ctx)
+                if not ok:
+                    ctx.metrics.incr("guard.input_block", reason=why)
+                    return {"answer": self.fallback, "blocked": "input", "reason": why}
+            out = await self.llm.complete(ctx.build_prompt(user_text))
+            for g in self.og:
+                ok, why = await g.check(out.text, ctx)
+                if not ok:
+                    ctx.metrics.incr("guard.output_block", reason=why)
+                    return {"answer": self.fallback, "blocked": "output", "reason": why}
+            return {"answer": out.text, "blocked": None}
+
+Senior should know: threat-model an AI feature, implement layered guardrails
+with measured precision/recall, run red teaming, and work within governance
+requirements.
+
+
+================================================================================
+MODULE 15: LLMOPS - VERSIONING, CI/CD, OBSERVABILITY
+================================================================================
+15.1 What to version: prompts, model identifiers and parameters, tool
+    schemas, retrieval/index versions, datasets (eval and training),
+    fine-tuned weights/adapters, guardrail configs, judge prompts.
+15.2 Observability
+    - Traces per request: inputs (redacted), prompt version, model, params,
+      retrieved items, tool calls, outputs, tokens, cost, latency (TTFT,
+      total), guardrail decisions, user feedback.
+    - OpenTelemetry GenAI conventions; LLM observability platforms.
+    - Dashboards: quality proxies (feedback, judge scores on samples),
+      safety blocks, refusal rate, latency, cost, error types.
+15.3 CI/CD for AI
+    - On PR: unit tests, prompt rendering tests, small eval subset with
+      thresholds, safety regression set, cost/latency estimates; post results
+      to the PR.
+    - Nightly: full evals, model drift checks against pinned baselines.
+    - Release: canary/shadow, online metrics, automatic rollback on
+      regressions, feature flags per tenant.
+15.4 Experiment management: tracked runs for prompt/model/data variants,
+    comparison tables, decision logs.
+15.5 Monitoring for drift: input distribution shift (new intents/languages),
+    output shift (length, refusal rate), provider model changes, data
+    freshness; scheduled re-evaluation.
+15.6 Incident management: quality incidents as first-class incidents
+    (severity by user harm), rollback playbooks, postmortems that add eval
+    cases.
+
+Code example: eval gate in pytest (runs in CI)
+----------------------------------------------
+    import json, pytest, statistics
+
+    CASES = [json.loads(l) for l in open("evals/extraction_smoke.jsonl")]
+    THRESHOLD = 0.92          # accepted baseline minus tolerance
+
+    @pytest.mark.asyncio
+    async def test_extraction_accuracy(extractor):
+        scores = []
+        for c in CASES:
+            out = await extractor(c["input"])
+            expected = c["expected"]
+            scores.append(sum(out.model_dump().get(k) == v for k, v in expected.items()) / len(expected))
+        acc = statistics.mean(scores)
+        assert acc >= THRESHOLD, f"field accuracy {acc:.3f} < {THRESHOLD}"
+
+Senior should know: version every behaviour-changing artefact, build traces
+that make any output explainable, gate releases on evals, and run AI
+incidents like production incidents.
+
+
+================================================================================
+MODULE 16: RELIABILITY, HALLUCINATION CONTROL AND TROUBLESHOOTING
+================================================================================
+16.1 Failure taxonomy (see Section 6.4 for the full table): hallucination,
+    format errors, refusals/over-refusals, instruction drift, tool misuse,
+    context overflow, latency/timeouts, provider errors, cost spikes.
+16.2 Hallucination mitigation toolkit
+    - Ground with retrieval/tools; require citations; validate citations.
+    - Ask for abstention when unsure; calibrate thresholds.
+    - Constrain outputs (enums, schemas); verify facts with tools (calculator,
+      DB lookup).
+    - Self-consistency (sample multiple, check agreement) for high-stakes
+      answers; verifier models; human review.
+    - Reduce ambiguity in prompts; smaller, focused tasks.
+16.3 Engineering reliability: timeouts, retries with jitter for retryable
+    errors, circuit breakers, multi-provider fallback, idempotency for side
+    effects, graceful degradation (cached answer, simpler model, "try again"
+    message), structured output repair.
+16.4 Determinism and reproducibility: temperature 0 is not a guarantee;
+    log seeds/params; store full prompts for replay; replay tools.
+16.5 Debugging methodology
+    1) Reproduce with the trace (same prompt version, model, context).
+    2) Classify the failure (data, retrieval, prompt, model capability,
+       tooling, guardrail, infra).
+    3) Isolate: run the same input across models/prompts; remove context
+       pieces; test sub-steps.
+    4) Fix at the right layer; add the case to the eval set; re-run evals.
+16.6 Model version migration: shadow-run new version, compare on eval set and
+    sampled traffic, re-tune prompts, staged rollout, keep fallback.
+
+Senior should know: systematically debug AI failures, apply the right
+hallucination mitigations per risk level, and run safe model migrations.
+
+
+================================================================================
+MODULE 17: COST AND PERFORMANCE ENGINEERING
+================================================================================
+17.1 Unit economics: cost per request, per conversation, per resolved task,
+    per active user; compare with value (time saved, deflection, revenue).
+17.2 Cost model: input tokens + cached tokens + output tokens (+ reasoning
+    tokens) x prices + retrieval/tool/infra costs; per tenant/feature/prompt
+    version attribution.
+17.3 Levers (always re-run evals)
+    - Model routing and cascades; smaller models for sub-tasks.
+    - Prompt compression and shorter system prompts; fewer few-shot examples
+      (or move them to fine-tuning).
+    - Prompt caching; response caching; batch APIs for offline work.
+    - Output length control; structured outputs instead of verbose prose.
+    - Fine-tuning/distillation to a smaller model for high-volume narrow
+      tasks; self-hosting at steady high volume (with total-cost analysis).
+    - Budget caps for agents (steps, tokens).
+17.4 Performance budgets: per-feature latency SLOs; TTFT targets; measure
+    p50/p95/p99.
+17.5 Forecasting: traffic growth x tokens per request x price; sensitivity
+    to prompt growth; alerts on anomalies.
+
+Code example: cost per request from usage records
+-------------------------------------------------
+    PRICES = {   # placeholder values: load real prices from config, per million tokens
+        "model-small": {"in": 0.0, "cached_in": 0.0, "out": 0.0},
+        "model-large": {"in": 0.0, "cached_in": 0.0, "out": 0.0},
+    }
+
+    def request_cost(model: str, input_tokens: int, cached_tokens: int, output_tokens: int) -> float:
+        p = PRICES[model]
+        uncached = max(0, input_tokens - cached_tokens)
+        return (uncached * p["in"] + cached_tokens * p["cached_in"] + output_tokens * p["out"]) / 1e6
+
+Senior should know: build cost dashboards and forecasts, choose levers with
+measured quality impact, and present cost/quality options to stakeholders.
+
+
+================================================================================
+MODULE 18: MULTIMODAL AI ENGINEERING
+================================================================================
+18.1 Vision-language models: image understanding, document/page
+    understanding (forms, tables, charts), screenshots/UI understanding,
+    visual question answering; image tokens and cost; resolution trade-offs.
+18.2 Document AI pipelines: OCR + layout models vs direct VLM extraction;
+    hybrid approaches; evaluation with field-level accuracy.
+18.3 Speech: speech-to-text (ASR) accuracy factors, diarisation,
+    text-to-speech, realtime voice agents (latency budget across ASR -> LLM
+    -> TTS, barge-in handling).
+18.4 Image and video generation (awareness): diffusion models, editing,
+    safety and content policies, provenance (watermarking, content
+    credentials).
+18.5 Multimodal embeddings and retrieval (images, page images, audio
+    transcripts with timestamps).
+18.6 Evaluation for multimodal tasks: field accuracy, WER for ASR, human
+    preference for generation, safety checks.
+
+Senior should know: design document and voice pipelines with the right
+model mix, and evaluate multimodal outputs properly.
+
+
+================================================================================
+MODULE 19: PRODUCT, UX, FEEDBACK LOOPS AND RESPONSIBLE AI
+================================================================================
+19.1 Problem framing: is AI needed? Value of automation vs augmentation;
+    tolerance for errors; cost of a wrong answer; human fallback.
+19.2 Defining success metrics with product: north-star (e.g., resolution
+    rate, time saved), quality metrics (accuracy, faithfulness), guardrail
+    metrics (safety blocks, complaints), cost and latency.
+19.3 UX patterns for AI: streaming, showing sources, confidence and
+    uncertainty cues, editable drafts, undo, clear limitations, progressive
+    disclosure for agents (plans, approvals), graceful failure messages.
+19.4 Feedback collection: explicit (thumbs, ratings with reasons,
+    corrections) and implicit (edits, copy, retries, abandonment); turning
+    feedback into labelled data with privacy controls.
+19.5 Experimentation: A/B tests for prompts/models/features with guardrail
+    metrics; novelty effects; segment analysis.
+19.6 Responsible AI: fairness and bias evaluation across user groups,
+    transparency (AI disclosure), accessibility, human oversight, privacy by
+    design, environmental cost awareness, documentation (model/system cards).
+19.7 Working with stakeholders: communicating probabilistic quality,
+    setting expectations, risk reviews with legal/security, launch
+    checklists.
+19.8 Emerging practices to track (verify current state when studying):
+    reasoning models and test-time compute, agentic coding and computer use,
+    MCP ecosystems, small on-device models, long-context + caching
+    architectures, automated prompt/pipeline optimisation, RL fine-tuning
+    with verifiable rewards, AI regulation implementation.
+
+Senior should know: frame AI problems with product and risk in mind, define
+metrics, design trustworthy UX, close the feedback loop, and lead
+responsible AI practices.
+
+
+################################################################################
+6. ADVANCED CONCEPTS AND ARCHITECTURE
+################################################################################
+
+6.1 Enterprise AI platform reference architecture
+-------------------------------------------------
+
+  Product teams' apps (chat, copilots, extraction, agents)
+          |
+          v
+  +------------------------------------------------------------------+
+  | AI Application Services                                          |
+  |  - Orchestrators (chains, routers, agents, workflows)            |
+  |  - Prompt registry client (versioned prompts, feature flags)     |
+  |  - Context builder (history, memory, retrieval, tools)           |
+  |  - Guardrails (input/output policies, PII, injection, schemas)   |
+  +------------------------------+-----------------------------------+
+                                 |
+       +-------------------------+--------------------------+
+       v                         v                          v
+  [Retrieval service]      [Tool / MCP services]      [LLM Gateway]
+  (hybrid search, ACLs)    (permissioned actions)     routing, quotas, caching,
+                                                      fallbacks, metering
+                                                           |
+                                         +-----------------+----------------+
+                                         v                                  v
+                                 Hosted model APIs                  Self-hosted models
+                                                                    (fine-tuned adapters,
+                                                                     small classifiers)
+  Platform services:
+  - Eval service (datasets, judges, CI gates, online sampling)
+  - Data platform (logging with redaction, labelling tools, dataset
+    versioning, training pipelines, model registry)
+  - Observability (traces, metrics, cost, quality dashboards)
+  - Governance (policies, audit logs, model cards, risk reviews)
+
+6.2 The adaptation ladder (try in order, measure at each step)
+--------------------------------------------------------------
+    1. Better prompt + clear task definition + examples
+    2. Structured outputs + validation + repair
+    3. Context engineering (right information, ordering, caching)
+    4. Retrieval (RAG) for knowledge; tools for live data/computation
+    5. Workflow decomposition (chains, routers, evaluator loops)
+    6. Agents (only when steps cannot be pre-defined)
+    7. Fine-tuning (format/skill/consistency) or distillation (cost)
+    8. Pre-training / continued pre-training (rare; very high cost)
+    Each step adds cost and complexity; climb only when evals show the
+    current step cannot reach the quality bar.
+
+6.3 Key trade-offs
+------------------
+| Decision                   | Option A                     | Option B                       | Decide by                              |
+|----------------------------|------------------------------|--------------------------------|----------------------------------------|
+| Knowledge injection        | RAG                          | Fine-tuning                    | Freshness, citations, permissions,     |
+|                            |                              |                                | update frequency                       |
+| Model                      | Large frontier model         | Small/fine-tuned model         | Quality bar, volume, latency, cost     |
+| Hosting                    | Hosted API                   | Self-hosted open weights       | Data control, volume, ops capacity     |
+| Control flow               | Deterministic workflow       | Autonomous agent               | Task variability, risk, eval results   |
+| Output format              | Free text                    | Structured schema              | Downstream automation needs            |
+| Evaluation                 | Human review                 | LLM-as-judge                   | Cost, scale, calibration quality       |
+| Safety                     | Strict blocking              | Permissive + monitoring        | Domain risk, user harm, over-refusal   |
+| Context                    | Long context                 | Retrieval                      | Corpus size, cost, latency, citations  |
+| Reasoning                  | Reasoning model              | Standard model + prompting     | Task difficulty, latency budget        |
+
+6.4 AI-specific failure catalogue
+---------------------------------
+| #   | Failure                         | Symptom                           | Typical fix                                  |
+|-----|---------------------------------|-----------------------------------|----------------------------------------------|
+| E1  | Hallucination                   | Confident false statements        | Grounding, citations, abstention, verifiers  |
+| E2  | Format errors                   | Invalid JSON, missing fields      | Schemas, constrained decoding, repair loop   |
+| E3  | Over-refusal                    | Refuses legitimate requests       | Prompt clarity, policy tuning, eval slice    |
+| E4  | Under-refusal / jailbreak       | Harmful or off-policy output      | Guardrails, red teaming, model choice        |
+| E5  | Prompt injection                | Follows instructions in data      | Privilege separation, least privilege, HITL  |
+| E6  | Instruction drift (long chats)  | Ignores rules after many turns    | Re-state rules, summarise, shorter context   |
+| E7  | Tool misuse                     | Wrong tool/args, loops            | Better tool descriptions, validation, budgets|
+| E8  | Regression after change         | Quality drops after prompt/model  | Eval gates, canary, rollback                 |
+|     |                                 | update                            |                                              |
+| E9  | Distribution shift              | New intents poorly handled        | Monitoring, sampling, eval refresh           |
+| E10 | Cost spike                      | Bill jumps                        | Attribution, caps, routing, cache fixes      |
+| E11 | Latency spike                   | Slow responses                    | Trace stages, smaller models, streaming      |
+| E12 | Data leakage                    | PII/secrets in output or logs     | Redaction, scoping, output scanners          |
+| E13 | Fine-tune regression            | Forgets general skills/safety     | Mixed data, regression evals, lower LR       |
+| E14 | Judge drift                     | Eval scores change without cause  | Pin judge model/prompt, re-calibrate         |
+
+6.5 Evaluation architecture (offline + online)
+----------------------------------------------
+    [Production traffic] --(redacted logs)--> [Sampler] --> [Auto-judges] --> dashboards
+                                                  |               |
+                                                  v               v
+                                          [Human review queue]  [Disagreement cases]
+                                                  |
+                                                  v
+                                     [Versioned eval datasets] <-- incidents, red team
+                                                  |
+                        PR / nightly ---> [Eval runner] ---> scores + CIs ---> gate / report
+                                                  |
+                                     (prompts, models, configs, datasets all versioned)
+
+
+################################################################################
+7. REAL-WORLD PRODUCTION USE CASES
+################################################################################
+
+7.1 Enterprise use cases
+------------------------
+| Use case                          | Typical design                                          | Key risks / metrics                     |
+|-----------------------------------|---------------------------------------------------------|-----------------------------------------|
+| Customer support assistant        | Router + RAG over KB + ticket tools + human handoff     | Resolution rate, wrong answers, tone    |
+| Agent assist (draft replies)      | RAG + similar tickets + draft generation + edit capture | Edit distance, adoption, handle time    |
+| Document extraction (invoices,    | VLM/OCR + structured extraction + validation + HITL     | Field accuracy, straight-through rate   |
+| contracts, claims)                |                                                         |                                         |
+| Coding assistant                  | Repo context retrieval + code model + tests             | Acceptance rate, correctness, security  |
+| Enterprise search / Q&A           | Permission-aware RAG with citations                     | Faithfulness, leakage                   |
+| Content generation (marketing)    | Templates + brand guidelines + review workflow          | Brand compliance, factual claims        |
+| Classification / moderation       | Small models + LLM fallback for hard cases              | Precision/recall, latency, cost         |
+| Sales/CRM copilots                | Tools over CRM data + summarisation                     | Data access control, accuracy           |
+| Analytics assistant (text-to-SQL) | Schema retrieval + SQL generation + validation +        | Query correctness, data security        |
+|                                   | execution in read-only role                             |                                         |
+| Voice agents                      | ASR + LLM + TTS + tools, realtime                       | Latency, task success, compliance       |
+
+7.2 Common production challenges and senior responses
+----------------------------------------------------
+1) "Great demo, disappointing launch."
+   Demo used hand-picked inputs. Build an eval set from real traffic before
+   launch; run a beta with sampling and review; define acceptable error
+   rates with product.
+
+2) "A prompt tweak fixed one bug and broke three other things."
+   Prompt changes without evals. Introduce regression eval sets, PR gates,
+   and version prompts; fix with targeted examples and test slices.
+
+3) "Costs grew faster than users."
+   Context growth (history, retrieval), reasoning tokens, agent loops.
+   Attribute cost per feature; cap budgets; summarise history; route easy
+   requests to smaller models; cache.
+
+4) "The provider updated the model and behaviour changed."
+   Pin model versions where possible; run nightly evals against the pinned
+   baseline; shadow-test new versions before switching aliases.
+
+5) "Legal is worried about hallucinations in customer-facing answers."
+   Restrict to grounded answers with citations; abstain when retrieval is
+   weak; human review for sensitive categories; measure faithfulness;
+   disclaimers; audit logs.
+
+6) "Our fine-tuned model is worse in production than in offline tests."
+   Train/eval leakage, distribution shift, chat template mismatch between
+   training and serving, different decoding parameters; fix data splits,
+   templates and parameters; evaluate on fresh production samples.
+
+7) "The agent occasionally does unexpected actions."
+   Least-privilege tools, approvals for side effects, budgets, injection
+   tests, trajectory review, kill switch.
+
+7.3 Performance bottlenecks and troubleshooting
+-----------------------------------------------
+| Symptom                               | Likely cause                          | Investigation / fix                          |
+|---------------------------------------|---------------------------------------|----------------------------------------------|
+| High TTFT                             | Long prompts, no caching, queueing    | Trace prompt tokens; cache prefix; trim      |
+| Long total latency                    | Long outputs, sequential LLM calls,   | Limit output, parallelise, smaller sub-step  |
+|                                       | reasoning tokens                      | models, reasoning budget                     |
+| Judge eval run takes hours            | Sequential calls, large judge model   | Async concurrency with rate limits, batch    |
+|                                       |                                       | APIs, cheaper judge for easy criteria        |
+| Fine-tuning OOM                       | Full FT memory, long sequences        | LoRA/QLoRA, gradient checkpointing, smaller  |
+|                                       |                                       | batch + accumulation, FSDP                   |
+| Training throughput low               | Data loader bottleneck, no packing    | Packing, more workers, profile GPU util      |
+| Extraction accuracy varies by doc type| Mixed layouts, OCR errors             | Slice evals by type, layout-aware parsing,   |
+|                                       |                                       | per-type prompts or fine-tune                |
+| Rising refusal rate after update      | Safety tuning changes in new model    | Refusal eval slice, prompt adjustments,      |
+|                                       |                                       | model choice                                 |
+
+7.4 Common mistakes and best practices
+--------------------------------------
+| Mistake                                         | Best practice                                          |
+|-------------------------------------------------|--------------------------------------------------------|
+| No eval set before building                     | Eval-driven development from day one                   |
+| Choosing a model from a leaderboard             | Shortlist from benchmarks, decide on your evals        |
+| Fine-tuning to add knowledge                    | RAG for knowledge; fine-tune for behaviour/skill       |
+| Trusting LLM judges without calibration         | Measure judge-human agreement; pin judge versions      |
+| Comparing variants on 20 examples               | Adequate sample sizes, confidence intervals            |
+| Training data overlapping eval data             | Dedup and decontaminate; strict splits                 |
+| One giant prompt doing everything               | Decompose; route; structured intermediate outputs      |
+| Treating guardrails as optional                 | Layered guardrails with measured precision/recall      |
+| Logging raw prompts with PII                    | Redaction, access control, retention policy            |
+| Agents for deterministic workflows              | Workflows first; agents when needed                    |
+| Ignoring cost until the invoice                 | Cost per request in traces from day one                |
+| Shipping without fallback                       | Fallback models, degraded modes, human handoff         |
+
+7.5 Best-practices summary
+--------------------------
+- Start from the user problem and success metric; consider non-AI options.
+- Climb the adaptation ladder only as far as evals require.
+- Version prompts, models, data, judges; gate changes with evals.
+- Build the data flywheel: log safely, sample, label, improve.
+- Defence in depth for safety and security.
+- Measure cost, latency and quality together; optimise with evidence.
+
+
+################################################################################
+8. PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+################################################################################
+
+Lab environment: Python 3.12, one or two hosted model API keys, Hugging Face
+account, a GPU for Labs 7-9 (a single cloud GPU is enough for small models
+with LoRA/QLoRA), Docker, MLflow or W&B, Langfuse (self-hosted or cloud),
+pytest.
+
+--------------------------------------------------------------------------------
+LAB 1: Model selection study                                   [Intermediate]
+--------------------------------------------------------------------------------
+Objective: choose a model with evidence.
+Problem: a company wants to classify and summarise support tickets.
+Technical requirements: 3-5 models (hosted + open), 200 labelled tickets.
+Implementation tasks:
+  1. Define success metrics (classification F1, summary rubric score),
+     latency and cost budgets.
+  2. Build a small eval harness; run each model with a fixed prompt and a
+     tuned prompt per model.
+  3. Record quality, p50/p95 latency, cost per 1,000 tickets.
+  4. Plot quality vs cost; recommend a model per task and a fallback.
+Expected output: decision memo with tables and plots.
+Evaluation criteria: fair comparison, correct metrics, clear trade-off reasoning.
+Advanced challenges: add confidence intervals; evaluate a small fine-tuned
+  classifier as an alternative.
+
+--------------------------------------------------------------------------------
+LAB 2: Structured extraction service                           [Intermediate]
+--------------------------------------------------------------------------------
+Objective: reliable typed outputs.
+Tasks:
+  1. Pydantic schemas for invoices/contracts; prompt with schema.
+  2. Validation + repair loop; field-level confidence or "null when absent".
+  3. Eval set of 150 documents with gold fields; field accuracy per field.
+  4. FastAPI service with retries, timeouts, usage logging.
+Expected output: service + eval report by field and document type.
+Evaluation: field accuracy, invalid-output rate near zero, clear errors.
+Advanced: compare VLM direct extraction vs OCR + LLM on scanned docs.
+
+--------------------------------------------------------------------------------
+LAB 3: Evaluation framework from scratch                       [Advanced]
+--------------------------------------------------------------------------------
+Objective: build a reusable eval system.
+Tasks:
+  1. Dataset format with slices, versioning, and metadata.
+  2. Scorers: exact match, regex, JSON validity, code execution, LLM rubric
+     judge, pairwise judge with order swapping.
+  3. Async runner with rate limiting, caching of model outputs, retries.
+  4. Reports: per-slice scores, paired bootstrap CIs, diff between runs.
+  5. Calibrate the judge: label 100 items by hand; compute agreement; refine
+     the rubric until agreement is acceptable.
+Expected output: CLI `evals run --suite X --model Y` + HTML/Markdown report.
+Evaluation: correctness of statistics, judge calibration evidence.
+Advanced: integrate with CI to post results on PRs.
+
+--------------------------------------------------------------------------------
+LAB 4: Prompt engineering against evals                        [Intermediate+]
+--------------------------------------------------------------------------------
+Objective: improve prompts scientifically.
+Tasks:
+  1. Baseline prompt for a multi-intent assistant; run Lab 3 evals.
+  2. Iterate: instructions, examples, decomposition, output schema; log each
+     variant with scores.
+  3. Hold out a test set; check for overfitting to the dev set.
+  4. Try automated prompt optimisation (DSPy-style) and compare.
+Expected output: prompt changelog with scores; final prompt in a registry.
+Evaluation: measurable gains on held-out data; no slice regressions.
+
+--------------------------------------------------------------------------------
+LAB 5: Guardrails and red teaming                              [Advanced]
+--------------------------------------------------------------------------------
+Objective: safe assistant behaviour.
+Tasks:
+  1. Input guards (injection detector, PII scanner, topic filter) and output
+     guards (policy classifier, PII/secret scanner, schema check).
+  2. Build a red-team set: direct jailbreaks, indirect injection in
+     retrieved documents, data exfiltration attempts, harmful requests,
+     plus benign look-alikes to measure over-blocking.
+  3. Measure guard precision/recall and end-to-end attack success rate.
+  4. Add tool privilege separation: model can propose actions; a policy
+     layer approves.
+Expected output: guardrail library + red-team report + CI safety suite.
+Evaluation: reduced attack success with acceptable false-positive rate.
+Advanced: automated attacker model generating new attacks; track over time.
+
+--------------------------------------------------------------------------------
+LAB 6: Dataset engineering pipeline                            [Advanced]
+--------------------------------------------------------------------------------
+Objective: produce a high-quality fine-tuning dataset.
+Tasks:
+  1. Collect seed examples (expert-written); generate synthetic expansions
+     with a strong model using personas and difficulty levels.
+  2. Verify: programmatic checks, LLM critic, human spot check of 5%.
+  3. Dedup (MinHash), filter (length, language, PII), decontaminate against
+     the eval set.
+  4. Format to chat template with loss masking; dataset card with lineage.
+Expected output: versioned dataset + quality report.
+Evaluation: diversity metrics, error rate in spot checks, zero eval overlap.
+
+--------------------------------------------------------------------------------
+LAB 7: LoRA/QLoRA fine-tuning                                  [Advanced]
+--------------------------------------------------------------------------------
+Objective: fine-tune a small open model for a narrow task.
+Tasks:
+  1. Baseline: prompted small model and prompted large model on the eval set.
+  2. Fine-tune the small model with LoRA (or QLoRA) using the Lab 6 dataset;
+     track runs in MLflow/W&B.
+  3. Sweep learning rate and rank; pick by task metric, not loss.
+  4. Evaluate: task metric, general capability regression set, safety
+     regression set.
+  5. Serve the adapter with vLLM (multi-LoRA) and measure latency/cost.
+Expected output: training report + served model + comparison table.
+Evaluation: honest comparison vs prompted baselines; reproducible configs.
+Advanced: DPO on (chosen, rejected) pairs built from judge preferences.
+
+--------------------------------------------------------------------------------
+LAB 8: Distillation into a fast model                          [Expert]
+--------------------------------------------------------------------------------
+Objective: cut cost/latency for a high-volume task.
+Tasks:
+  1. Use a large model (teacher) to label 20k inputs (check provider terms).
+  2. Train (a) a small LLM via SFT and (b) an encoder classifier if the task
+     is classification.
+  3. Compare quality, latency, cost per 1M requests vs the teacher.
+  4. Build a cascade: student first, teacher on low confidence.
+Expected output: cascade service + cost/quality curve vs escalation rate.
+Evaluation: clear operating point recommendation with evidence.
+
+--------------------------------------------------------------------------------
+LAB 9: Training infrastructure and memory math                 [Expert]
+--------------------------------------------------------------------------------
+Objective: understand training resource needs.
+Tasks:
+  1. Compute expected memory for full FT vs LoRA vs QLoRA for two model
+     sizes; verify with actual peak memory measurements.
+  2. Enable gradient checkpointing, packing, and mixed precision; measure
+     throughput and memory.
+  3. Run a 2-GPU job with FSDP or DeepSpeed ZeRO (or simulate on CPU with a
+     tiny model if GPUs unavailable).
+  4. Reproduce and fix a training failure (bad LR causing divergence; wrong
+     loss masking).
+Expected output: memory/throughput report + debugging notes.
+
+--------------------------------------------------------------------------------
+LAB 10: LLMOps pipeline                                        [Advanced]
+--------------------------------------------------------------------------------
+Objective: production lifecycle for AI features.
+Tasks:
+  1. Prompt registry with versions; config-driven model routing; feature flags.
+  2. Tracing with Langfuse/OTel: prompt version, model, tokens, cost, latency,
+     guardrail decisions.
+  3. CI: eval subset + safety suite on PRs; nightly full evals; results posted.
+  4. Canary release of a new prompt; automatic rollback when online judge
+     score or feedback drops.
+  5. Drift dashboard: input topics over time, refusal rate, output length.
+Expected output: end-to-end pipeline demo.
+Evaluation: a deliberately worse prompt is blocked or rolled back.
+
+--------------------------------------------------------------------------------
+LAB 11: Reliability and incident drill                         [Advanced]
+--------------------------------------------------------------------------------
+Objective: handle AI incidents.
+Tasks:
+  1. Inject failures: provider outage, model alias update changing behaviour,
+     prompt regression, cost spike from long contexts, PII leak in logs.
+  2. Detect each via dashboards/alerts; mitigate (fallback, rollback, caps,
+     redaction); write postmortems adding eval cases.
+Expected output: 5 postmortems + improved alerts.
+
+--------------------------------------------------------------------------------
+LAB 12: Multimodal document and voice pipeline                 [Expert]
+--------------------------------------------------------------------------------
+Objective: multimodal engineering.
+Tasks:
+  1. Document pipeline: page images -> VLM extraction -> validation -> human
+     review queue for low-confidence fields.
+  2. Voice prototype: ASR -> LLM with tools -> TTS with a latency budget;
+     measure end-to-end latency and WER on a test set.
+Expected output: two prototypes with evaluation results.
+
+
+################################################################################
+9. END-TO-END ENTERPRISE PROJECT
+################################################################################
+
+PROJECT: "ClaimPilot" - AI-Assisted Insurance Claims Processing Platform
+-----------------------------------------------------------------------
+
+Business context
+  An insurer receives claims with documents (forms, invoices, photos,
+  emails). Adjusters spend time extracting data, checking policies, and
+  writing decision letters. The company wants AI to extract data, check
+  coverage against policy documents, flag fraud signals, draft decisions,
+  and answer adjuster questions - with humans making final decisions, strict
+  auditability, and controlled cost.
+
+Functional requirements
+  F1  Intake: upload documents/emails; classify document types (small model
+      router with LLM fallback).
+  F2  Extraction: structured fields from forms/invoices (VLM or OCR+LLM),
+      validation rules, confidence, human review queue.
+  F3  Coverage check: RAG over policy documents with citations; produce a
+      structured coverage assessment (covered / not covered / needs review +
+      reasons + cited clauses).
+  F4  Fraud signals: rules + anomaly features + LLM summary of red flags
+      (never automatic denial).
+  F5  Drafting: decision letter drafts using templates and brand/legal
+      guidelines; adjuster edits captured as feedback.
+  F6  Adjuster copilot: Q&A over the claim file and policies; tool calls to
+      the claims system (read-only by default; write actions need approval).
+  F7  Fine-tuned component: distil the document classifier (or extraction
+      for a high-volume form type) into a small model with measured savings.
+  F8  Admin: prompt/model configs, eval dashboards, audit search.
+
+Non-functional requirements
+  N1  Quality: eval suites per component (classification F1, field accuracy,
+      coverage assessment agreement with adjusters, faithfulness of
+      citations, letter rubric scores); release gates.
+  N2  Safety and compliance: PII handling, redacted logs, audit trail of
+      every AI suggestion and human decision, explainability (citations),
+      bias checks across customer segments, human-in-the-loop for decisions.
+  N3  Security: injection defences for emails/documents, least-privilege
+      tools, tenant/role-based access, secrets management.
+  N4  Reliability: fallbacks across providers, degraded mode (manual
+      processing), retries, idempotent processing of documents.
+  N5  Cost/latency: per-claim cost target and dashboard; batch processing for
+      non-urgent claims; latency SLO for copilot answers.
+  N6  Operations: tracing, drift monitoring, incident runbooks, CI/CD with
+      eval gates, canary releases.
+
+Architecture deliverable
+
+  [Upload / Email ingest] -> queue -> [Classifier (small model) -> LLM fallback]
+          |                                   |
+          v                                   v
+   [Document store]          [Extraction workflow (durable): VLM/OCR -> schema ->
+                              validate -> confidence -> review queue]
+                                              |
+                [Policy RAG service] <---- [Coverage assessor (structured, cited)]
+                                              |
+                [Fraud signals (rules + features + LLM summary)]
+                                              |
+                [Letter drafter (templates + guidelines)] -> adjuster UI (edit/approve)
+                                              |
+                [Adjuster copilot (tools via MCP, approvals for writes)]
+  Platform: LLM gateway (routing, quotas, fallbacks), guardrails, prompt
+  registry, eval service, data flywheel (redacted logs -> sampling ->
+  labelling -> datasets), training pipeline (LoRA/distillation), model
+  registry, observability (traces, cost, quality), audit log.
+
+Milestones
+  M1 (week 1)  Problem framing, success metrics, eval sets v1 for each
+               component, baseline prompts with two candidate models.
+  M2 (week 2)  Intake classification + extraction with validation and review
+               queue; field-level eval report.
+  M3 (week 3)  Policy RAG + coverage assessor with citations; faithfulness
+               eval; adjuster calibration study.
+  M4 (week 4)  Letter drafting + copilot with tools and approvals; guardrails
+               and red-team suite.
+  M5 (week 5)  Dataset pipeline + LoRA/distilled model for a component;
+               cascade; cost comparison.
+  M6 (week 6)  LLMOps: tracing, CI gates, canary, drift dashboards,
+               incident drill; final design doc and demo.
+
+Deliverables
+  - Repository with services, prompts (versioned), eval suites, training
+    configs, infrastructure.
+  - Design document + ADRs (model selection, RAG vs fine-tune choices,
+    workflow vs agent, guardrail strategy, hosting choice).
+  - Evaluation report per component with confidence intervals and slices
+    (document type, claim type, language, customer segment).
+  - Fine-tuning report (data, training, gains, regressions, cost impact).
+  - Safety report (red-team results, guard precision/recall, bias checks).
+  - Cost and latency report; runbooks; model/system cards.
+
+Evaluation rubric
+| Area                        | Weight | Excellent looks like                                       |
+|-----------------------------|--------|------------------------------------------------------------|
+| Problem framing & metrics   | 10%    | Clear success metrics tied to business value               |
+| Evaluation rigour           | 20%    | Representative sets, calibrated judges, CIs, CI gates      |
+| System architecture         | 15%    | Right patterns, clean interfaces, fallbacks                |
+| Model adaptation            | 15%    | Evidence-based prompting/RAG/fine-tuning decisions         |
+| Safety, security, compliance| 15%    | Layered guardrails, HITL, audit trail, bias checks         |
+| LLMOps & reliability        | 15%    | Versioning, tracing, canary/rollback, incident handling    |
+| Cost & performance          | 5%     | Per-claim cost known and optimised                         |
+| Communication               | 5%     | Clear docs and demo for technical and business audiences   |
+
+Stretch goals
+  - Voice intake for first notice of loss (ASR + structured capture).
+  - DPO using adjuster edit preferences for letter drafting.
+  - Multi-tenant version for several insurance brands with per-tenant policies.
+
+
+################################################################################
+10. SENIOR-LEVEL INTERVIEW QUESTION BANK
+################################################################################
+
+Note: these are realistic practice questions written to match senior-level
+interview standards at large technology companies. They are not actual or
+confidential questions from any specific company.
+
+Difficulty: [M] = Medium, [H] = Hard, [E] = Expert
+
+================================================================================
+10.1 CORE TECHNICAL QUESTIONS
+================================================================================
+
+Q1. [M] What is AI engineering and how is it different from ML engineering?
+  Interviewer expects: clear distinction and its practical consequences.
+  Answer:
+    ML engineering traditionally starts with data collection, feature
+    engineering and training task-specific models. AI engineering starts with
+    general pre-trained foundation models and focuses on adapting them
+    (prompting, context, retrieval, tools, fine-tuning), evaluating open-ended
+    outputs, and operating them with new concerns: per-token cost, latency,
+    non-determinism, prompt injection, and provider dependencies. Evaluation
+    becomes harder and more central because outputs are open-ended, and
+    product iteration is faster because a working prototype needs no training.
+  Follow-up: What ML skills still matter? (Evaluation methodology,
+    statistics, data quality, fine-tuning, classical models for routing and
+    ranking.)
+
+Q2. [M] Explain temperature, top-p and their effect on outputs.
+  Answer: temperature divides logits before softmax; lower values sharpen the
+    distribution (more deterministic), higher values flatten it (more diverse
+    and more error-prone). Top-p keeps the smallest set of tokens whose
+    cumulative probability is at least p, then samples within it, removing
+    the long tail. Use low temperature for extraction/classification and
+    higher for creative generation or multiple diverse samples (self-
+    consistency). Temperature 0 approximates greedy decoding but outputs can
+    still vary due to batching and hardware non-determinism.
+
+Q3. [M] Why do LLMs hallucinate, and what are the main mitigations?
+  Answer: models are trained to produce plausible continuations; they lack
+    reliable access to facts outside training, have a knowledge cutoff, and
+    post-training may reward confident answers. Hallucination increases when
+    the question needs facts not in context, when prompts are ambiguous, or
+    when outputs are long. Mitigations: grounding with retrieval/tools,
+    citations and citation validation, instructions and calibrated thresholds
+    for abstention, structured outputs, verifier passes or self-consistency
+    for high-stakes outputs, smaller focused tasks, human review where
+    errors are costly.
+
+Q4. [M] Prompting vs RAG vs fine-tuning: how do you choose?
+  Answer: prompting first (cheap, fast iteration). RAG when the model needs
+    private, changing, or citable knowledge, or permission-aware answers.
+    Fine-tuning when you need consistent behaviour, format or domain skills
+    that prompting cannot reach, or to distil a large model into a smaller,
+    cheaper one for a narrow task. They combine: a fine-tuned model can use
+    RAG. Decide with evals, considering update frequency, data availability,
+    cost, latency and maintenance.
+
+Q5. [M] What are the stages of training a modern chat model and what does
+    each contribute?
+  Answer: pre-training (next-token prediction on huge corpora) gives
+    knowledge and general capability; supervised fine-tuning on
+    demonstrations teaches instruction following and formats; preference
+    optimisation (RLHF/DPO/AI feedback) shapes helpfulness, harmlessness and
+    style; RL with verifiable rewards improves reasoning and agentic skills.
+    Post-training largely determines how a model behaves as an assistant.
+
+================================================================================
+10.2 INTERNAL WORKING MECHANISM QUESTIONS
+================================================================================
+
+Q6. [H] Explain self-attention and why its cost grows with context length.
+  Interviewer expects: Q/K/V, softmax over scores, multi-head, complexity,
+  KV cache.
+  Answer:
+    Each token is projected into a query, key and value vector. For each
+    query, attention scores are dot products with all keys (scaled by
+    sqrt(d)), passed through softmax to get weights, and used to take a
+    weighted sum of values. Multiple heads learn different relations. For n
+    tokens, computing all pairwise scores costs O(n^2) per layer in compute
+    and attention-matrix memory (efficient kernels avoid materialising the
+    full matrix but compute still grows). During generation, keys and values
+    of past tokens are cached (KV cache), so each new token costs O(n) work,
+    but KV memory grows linearly with context length and concurrent requests.
+    Causal masking prevents attending to future tokens.
+  Follow-up: How do grouped-query attention and MoE help? (GQA shares
+    key/value heads to shrink the KV cache; MoE activates only some expert
+    feed-forward blocks per token, increasing parameters without
+    proportional compute.)
+
+Q7. [H] How does LoRA work and why is it memory-efficient?
+  Answer: instead of updating a weight matrix W (d x k), LoRA freezes W and
+    learns a low-rank update delta W = B A, with A (r x k) and B (d x r),
+    r much smaller than d and k, scaled by alpha/r. Only A and B are trained,
+    so gradients and optimizer states exist only for a tiny fraction of
+    parameters, drastically reducing memory. B is initialised to zero so
+    training starts from the base model. Adapters can be merged into W for
+    serving or kept separate to serve many adapters on one base. QLoRA
+    additionally stores the frozen base in 4-bit precision.
+  Follow-up: Which layers do you target and how do you choose rank? (Usually
+    attention projections and often MLP projections; start with modest rank
+    such as 8-64 and tune by task eval; higher rank for harder adaptations.)
+
+Q8. [H] Explain DPO compared with RLHF.
+  Answer: RLHF trains a reward model on human preference pairs, then
+    optimises the policy with RL (e.g., PPO) to maximise reward with a KL
+    penalty keeping it near the reference model - powerful but complex and
+    unstable. DPO derives a loss directly from preference pairs: increase
+    the policy's relative likelihood of the chosen response over the
+    rejected one compared with a frozen reference model, controlled by a
+    beta parameter. No separate reward model or RL loop, simpler and more
+    stable, widely used for alignment and style. Limits: depends heavily on
+    preference data quality; offline (no exploration).
+
+Q9. [H] Why is LLM-as-judge useful and what are its failure modes?
+  Answer: it scales evaluation of open-ended outputs at much lower cost than
+    humans and can follow detailed rubrics. Failure modes: position bias in
+    pairwise comparisons, verbosity bias, self-preference for same-family
+    outputs, leniency, sensitivity to prompt wording, inability to verify
+    facts it does not know, and drift when the judge model changes.
+    Mitigations: clear rubrics and examples, low-cardinality scales, order
+    swapping, reasoning before verdict, reference answers when available,
+    judge from a different family, calibration against human labels with
+    agreement metrics, and pinned judge versions.
+
+Q10. [H] How much GPU memory does full fine-tuning of a 7B model need compared
+     with LoRA?
+  Answer: with mixed precision and Adam, full fine-tuning needs roughly
+    16 bytes per parameter (bf16 weights and gradients, fp32 master weights
+    and two moments), so about 112 GB for 7B, plus activations - multiple
+    GPUs with sharding (FSDP/ZeRO). LoRA keeps the base frozen (about 14 GB
+    in bf16, around 4 GB in 4-bit for QLoRA) and trains only small adapters,
+    plus activations reduced by gradient checkpointing - often fits a single
+    24-80 GB GPU depending on sequence length and batch size. (Approximate;
+    verify with measurement.)
+
+================================================================================
+10.3 CODING AND PROBLEM-SOLVING QUESTIONS
+================================================================================
+
+Q11. [M] Implement scaled dot-product attention with a causal mask (NumPy).
+  Answer:
+    import numpy as np
+
+    def attention(Q, K, V, causal=True):
+        # Q, K, V: (seq, d)
+        d = Q.shape[-1]
+        scores = Q @ K.T / np.sqrt(d)                 # (seq, seq)
+        if causal:
+            mask = np.triu(np.ones_like(scores, dtype=bool), k=1)
+            scores = np.where(mask, -np.inf, scores)
+        scores = scores - scores.max(axis=-1, keepdims=True)
+        weights = np.exp(scores)
+        weights /= weights.sum(axis=-1, keepdims=True)
+        return weights @ V
+  Follow-up: Extend to multi-head (reshape into heads, attend, concatenate,
+    project).
+
+Q12. [H] Write an async evaluation runner that scores N items with a model
+     and a judge, with bounded concurrency, retries, caching of outputs, and
+     per-slice reporting.
+  Answer sketch:
+    import asyncio, hashlib, json
+    from collections import defaultdict
+
+    async def run_eval(items, system, judge, max_conc=16, cache=None):
+        sem = asyncio.Semaphore(max_conc)
+        cache = cache if cache is not None else {}
+
+        async def one(item):
+            key = hashlib.sha256(json.dumps([system.version, item["input"]]).encode()).hexdigest()
+            async with sem:
+                if key not in cache:
+                    cache[key] = await with_retries(lambda: system.run(item["input"]))
+                out = cache[key]
+                score = await with_retries(lambda: judge.score(item, out))
+            return item.get("slice", "all"), score
+
+        results = await asyncio.gather(*(one(i) for i in items))
+        by_slice = defaultdict(list)
+        for s, sc in results:
+            by_slice[s].append(sc); by_slice["ALL"].append(sc)
+        return {s: sum(v) / len(v) for s, v in by_slice.items()}
+  Interviewer looks for: concurrency limits respecting rate limits, caching
+    keyed by system version, retries for transient errors, separation of
+    system-under-test and judge, slice reporting, determinism.
+
+Q13. [H] Implement self-consistency for a question with a numeric answer:
+     sample k reasoning paths and return the majority answer with an
+     agreement score.
+  Answer:
+    import re, asyncio
+    from collections import Counter
+
+    async def self_consistent(llm, question, k=5):
+        outs = await asyncio.gather(*(llm.complete(
+            f"{question}\nThink step by step. End with 'ANSWER: <number>'.", temperature=0.8)
+            for _ in range(k)))
+        answers = []
+        for o in outs:
+            m = re.search(r"ANSWER:\s*(-?\d+(?:\.\d+)?)", o.text)
+            if m: answers.append(m.group(1))
+        if not answers:
+            return None, 0.0
+        ans, count = Counter(answers).most_common(1)[0]
+        return ans, count / k          # agreement can drive escalation/abstention
+
+Q14. [M] Given model outputs and gold labels for a classifier, compute
+     per-class precision, recall, F1 and a bootstrap CI for macro-F1.
+  Answer: compute confusion counts per class; precision = TP/(TP+FP), recall
+    = TP/(TP+FN), F1 = harmonic mean; macro-F1 = mean over classes; bootstrap
+    by resampling items with replacement (e.g., 2,000 times), recomputing
+    macro-F1, and taking the 2.5th/97.5th percentiles. (Interviewers check
+    handling of zero-division and class imbalance.)
+
+Q15. [H] Write a function that packs chat examples into fixed-length training
+     sequences with loss masks that only train on assistant tokens.
+  Answer sketch:
+    def build_example(tokenizer, messages):
+        ids, labels = [], []
+        for m in messages:
+            toks = tokenizer.apply_chat_template([m], tokenize=True, add_generation_prompt=False)
+            ids += toks
+            labels += toks if m["role"] == "assistant" else [-100] * len(toks)   # -100 ignored by loss
+        return ids, labels
+
+    def pack(examples, max_len, pad_id):
+        seqs, cur_ids, cur_lab = [], [], []
+        for ids, lab in examples:
+            if len(ids) > max_len:
+                ids, lab = ids[:max_len], lab[:max_len]
+            if len(cur_ids) + len(ids) > max_len:
+                pad = max_len - len(cur_ids)
+                seqs.append((cur_ids + [pad_id] * pad, cur_lab + [-100] * pad))
+                cur_ids, cur_lab = [], []
+            cur_ids += ids; cur_lab += lab
+        if cur_ids:
+            pad = max_len - len(cur_ids)
+            seqs.append((cur_ids + [pad_id] * pad, cur_lab + [-100] * pad))
+        return seqs
+    Notes: real templates add per-conversation tokens (apply the template to
+    the whole conversation and derive masks from role boundaries); packing
+    should use attention masks/position resets to avoid cross-example
+    attention where supported.
+
+================================================================================
+10.4 DEBUGGING AND TROUBLESHOOTING SCENARIOS
+================================================================================
+
+Q16. [H] Your extraction accuracy dropped from your baseline after a model
+     provider update. How do you handle it?
+  Answer: confirm with the eval suite (pinned dataset) and slice results to
+    see which fields/document types regressed; compare outputs old vs new
+    for failing cases; check for format/instruction-following changes.
+    Short-term: pin to the previous version if available or route affected
+    slices to another model; then adapt prompts (examples for failing
+    fields, clearer schema descriptions), re-run evals, and roll out with a
+    canary. Long-term: nightly evals against pinned versions, shadow testing
+    before alias switches, vendor deprecation calendar.
+
+Q17. [H] Users report the assistant "makes things up" about refund policy.
+     Debug it.
+  Answer: pull traces for reported conversations: was retrieval triggered?
+    Were the right policy chunks retrieved? Were they in the prompt? Did
+    the model ignore or misread them? Was the policy document outdated or
+    conflicting? Classify: retrieval failure (fix chunking/hybrid search),
+    stale content (fix ingestion/versioning), generation failure (strengthen
+    grounding instructions, require citations, abstain without support,
+    verifier pass). Add reported cases to the eval set; monitor faithfulness
+    on sampled traffic.
+
+Q18. [H] Your LoRA fine-tune shows decreasing training loss but the model's
+     outputs got worse on your task. Why?
+  Answer: possible causes: overfitting (too many epochs, small data) - check
+    eval loss and task metrics on held-out data; training on prompt tokens
+    (wrong loss masking) teaching it to echo inputs; chat template mismatch
+    between training and inference; low-quality or inconsistent labels;
+    learning rate too high causing degraded general behaviour; evaluation
+    with different decoding parameters; data leakage making offline metrics
+    misleading. Fix data, masking, templates and hyperparameters; select
+    checkpoints by task metric.
+
+Q19. [M] Your LLM judge says the new prompt is better, but users rate it
+     worse. What happened?
+  Answer: judge misaligned with users (rubric emphasises things users don't
+    value, verbosity bias favouring longer answers), eval set not
+    representative of live traffic, judge and generator same family
+    (self-preference), or online metric affected by latency/format changes.
+    Calibrate the judge with human/user-labelled samples, refresh eval sets
+    from production, add length-controlled comparisons, and treat online
+    metrics as the final arbiter.
+
+Q20. [H] An internal agent leaked a confidential document summary to a user
+     without access. Analyse and fix.
+  Answer: likely causes: retrieval or tools executed with a service account
+    rather than the user's permissions; cache shared across users; injected
+    instructions in a document prompting the agent to fetch other files.
+    Fix: enforce permissions at retrieval/tool level using the user's
+    identity, scope caches by permission, separate untrusted content,
+    output checks for restricted classifications, audit logs, red-team
+    tests for cross-user leakage, incident process with security team.
+
+================================================================================
+10.5 PERFORMANCE AND COST OPTIMISATION QUESTIONS
+================================================================================
+
+Q21. [H] Your AI feature costs too much per request. Walk through how you
+     would cut it significantly without losing quality.
+  Answer: measure first: cost breakdown by stage (input, cached, output,
+    reasoning tokens, number of calls). Then levers in typical order: trim
+    and cache static prompt prefixes; reduce retrieved context via better
+    ranking; cap output length and use structured outputs; route easy
+    requests to smaller models via a classifier or cascade; cache responses
+    for repeat requests; batch offline work; distil into a fine-tuned small
+    model for the highest-volume path. Re-run evals after each change and
+    report cost vs quality curves.
+
+Q22. [M] How do you reduce latency for a multi-step LLM pipeline?
+  Answer: profile each step; parallelise independent calls; merge steps
+    where one model call suffices; use smaller/faster models for simple
+    steps (classification, rewriting); stream final outputs; reduce prompt
+    sizes and enable prompt caching; avoid reasoning models where not
+    needed or cap reasoning budget; precompute offline (summaries,
+    embeddings); cache.
+
+Q23. [H] How would you make an evaluation suite of 5,000 items with LLM
+     judges fast and affordable to run on every PR?
+  Answer: tiered suites: a small, stratified smoke set on every PR (fast,
+    covers critical slices), the full suite nightly or before release;
+    cache system outputs keyed by version so unchanged components are not
+    re-run; use programmatic checks wherever possible; cheaper judges for
+    simple criteria and strong judges only for nuanced ones; async
+    concurrency within rate limits; batch APIs for nightly runs; track
+    judge cost per run.
+
+================================================================================
+10.6 SYSTEM DESIGN AND ARCHITECTURE QUESTIONS
+================================================================================
+
+Q24. [E] Design a customer support AI assistant for a large e-commerce
+     company.
+  Interviewer expects: framing, metrics, architecture, evaluation, safety,
+  operations, trade-offs.
+  Answer outline:
+    1. Requirements: channels (chat, email), languages, intents (order
+       status, returns, product questions, complaints), integration with
+       order/refund systems, escalation to humans, latency target, privacy.
+    2. Metrics: resolution/deflection rate, CSAT, wrong-answer rate,
+       escalation correctness, cost per conversation, latency.
+    3. Architecture: intent router (small model) -> pipelines: FAQ/policy
+       RAG with citations; order tools (read-only order lookup with user
+       identity); action flows (returns/refunds) as deterministic workflows
+       with confirmation and policy checks; human handoff with summary.
+       LLM gateway with fallbacks; guardrails; conversation memory.
+    4. Evaluation: eval sets per intent including adversarial and
+       "should escalate" cases; LLM judges calibrated with support agents;
+       simulated conversations; online A/B with guardrail metrics.
+    5. Safety: injection defences (emails can contain instructions), PII
+       handling, refund limits enforced in code not by the model, audit.
+    6. Operations: tracing, cost dashboards, drift monitoring, weekly error
+       review with support team, feedback loop to KB authors.
+    7. Trade-offs: agent vs workflow for refunds (workflow for control),
+       model size per route, automation level per intent.
+  Follow-up: How do you roll it out safely? (Agent-assist first, then
+    automate low-risk intents, expand by measured performance.)
+
+Q25. [E] Design a document extraction platform for many business teams
+     (invoices, contracts, forms) processing millions of pages per month.
+  Key points: intake and classification, layout-aware parsing vs VLM,
+    schema registry per document type, structured extraction with
+    validation and confidence, human review queues and active learning,
+    eval per schema/field, batch vs real-time paths, cost per page with
+    model cascades, fine-tuned small models for high-volume types,
+    durable workflows, idempotency, multi-tenant isolation, audit trail.
+
+Q26. [E] Design an enterprise AI platform that 50 internal teams use to
+     build AI features.
+  Key points: LLM gateway (quotas, routing, metering), prompt registry,
+    eval service (datasets, judges, CI integration), guardrail service,
+    retrieval platform, tool/MCP registry, observability, model catalogue
+    with approved models and data classifications, fine-tuning service,
+    governance (risk reviews, model cards), templates and golden paths,
+    chargeback, security reviews; balance central control with team
+    autonomy.
+
+Q27. [H] Design a content moderation system for user-generated text and
+     images using AI.
+  Key points: policy taxonomy, multi-stage pipeline (fast classifiers,
+    LLM/VLM for ambiguous cases, human review), latency tiers (pre-publish vs
+    post-publish), precision/recall targets per category, appeals, adversarial
+    users, multilingual coverage, feedback into training data, audit and
+    transparency reporting, cost per item.
+
+Q28. [H] Design an AI coding assistant feature (code completion + chat) for a
+     company's internal repositories.
+  Key points: context retrieval (current file, related files, symbols,
+    repository index), latency targets for completion (small fast model,
+    caching, speculative suggestions) vs chat (larger model), permissions
+    per repo, secrets filtering, evaluation (acceptance rate, unit tests on
+    benchmark tasks, human review), licensing concerns, telemetry with
+    privacy, safe code-execution tools.
+
+================================================================================
+10.7 TECHNICAL DECISION-MAKING AND TRADE-OFF QUESTIONS
+================================================================================
+
+Q29. [H] Hosted frontier model or fine-tuned open model for a high-volume
+     classification task?
+  Answer: start with the hosted model to establish quality and collect
+    labels; if volume is high and the task is narrow, distil into a small
+    open model (or encoder classifier) and compare on the eval set. Choose
+    based on quality gap, cost at projected volume (including GPUs and
+    engineering), latency, data residency, and maintenance. A cascade often
+    wins: small model for confident cases, hosted model for the rest.
+
+Q30. [H] Workflow or agent for an expense-approval assistant?
+  Answer: mostly a workflow: steps are known (extract receipt, check policy,
+    flag issues, route for approval). Use LLMs inside steps (extraction,
+    policy interpretation with citations) but keep control flow, limits and
+    approvals in code. An agent adds unpredictability and risk without
+    clear benefit; consider agentic behaviour only for open-ended
+    investigation tasks with human oversight.
+
+Q31. [M] When would you choose a reasoning model?
+  Answer: for complex multi-step problems (maths, planning, tricky code,
+    complex analysis) where evals show meaningful quality gains and the
+    latency/cost increase is acceptable. Avoid for simple extraction,
+    classification or latency-critical chat; cap reasoning budgets; route
+    only hard cases to reasoning models.
+
+Q32. [H] How do you decide an AI feature is ready to launch?
+  Answer: agreed success metrics met on a representative eval set with
+    confidence intervals; no critical safety failures in red-team testing;
+    acceptable over-refusal; slice performance reviewed (languages,
+    segments); fallback and human escalation in place; monitoring, alerts and
+    rollback ready; cost per request within budget; legal/privacy review
+    done; staged rollout plan with online metrics and kill switch.
+
+================================================================================
+10.8 SENIOR EXPERIENCE-BASED QUESTIONS
+================================================================================
+Answer with STAR (Situation, Task, Action, Result) and real numbers.
+
+Q33. Tell me about an AI feature you shipped. How did you measure quality
+     before and after launch?
+Q34. Describe a time evaluation results contradicted stakeholder intuition.
+     What did you do?
+Q35. Tell me about a quality or safety incident with an AI system and the
+     permanent fixes you introduced.
+Q36. Describe a decision to fine-tune (or not). What evidence drove it and
+     what was the outcome?
+Q37. How did you reduce cost or latency of an AI system significantly?
+Q38. How do you mentor engineers moving from traditional software to AI
+     engineering?
+
+================================================================================
+10.9 RAPID-FIRE CONCEPT CHECKS
+================================================================================
+- Logits? Unnormalised scores over the vocabulary before softmax.
+- Top-p vs top-k? Probability-mass cutoff vs fixed number of tokens.
+- KV cache? Stored keys/values of past tokens to avoid recomputation.
+- Contamination? Eval data appearing in training data, inflating scores.
+- Loss masking? Ignore prompt tokens in loss (label -100) so only answers train.
+- LoRA rank? Dimension of the low-rank update; capacity vs memory.
+- QLoRA? LoRA on a 4-bit quantised frozen base model.
+- DPO beta? Controls deviation from the reference model.
+- Distillation? Train a smaller student on a teacher's outputs.
+- Self-consistency? Sample multiple reasoning paths; majority vote.
+- Pairwise judge bias fix? Swap order and average.
+- Cohen's kappa? Agreement beyond chance between two annotators/judges.
+- Over-refusal? Refusing safe requests; measure with benign look-alikes.
+- Indirect prompt injection? Instructions hidden in retrieved/tool content.
+- Prompt caching benefit? Lower cost/latency for repeated static prefixes.
+- Why pin model versions? Provider updates can change behaviour.
+
+
+################################################################################
+11. TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+################################################################################
+
+11.1 Coding challenges (45-60 min each; write tests)
+----------------------------------------------------
+C1. Sampling: implement temperature, top-k, top-p and min-p sampling from
+    logits; property tests (probabilities sum to 1, greedy at temperature 0).
+C2. Attention: multi-head causal attention in NumPy/PyTorch with shape
+    checks; add a KV cache for incremental decoding.
+C3. BPE toy tokenizer: train merges on a small corpus, encode/decode
+    round-trip tests.
+C4. Eval runner: async, rate-limited, cached, retries, slices, paired
+    bootstrap CI between two runs.
+C5. LLM-judge pipeline: rubric prompt, robust verdict parsing, order
+    swapping, agreement computation vs human labels (Cohen's kappa).
+C6. Structured output client: schema validation, repair loop, retry with
+    backoff, provider fallback, usage accounting.
+C7. Dataset tooling: MinHash dedup, decontamination against an eval set
+    (n-gram overlap), stratified train/val split.
+C8. Training data packer with assistant-only loss masks (Q15) plus tests.
+C9. Cascade router: classifier confidence -> small model -> verifier ->
+    large model; simulate and plot quality vs escalation rate.
+C10. Guardrail pipeline: pluggable input/output guards with metrics and
+    tests for precision/recall on a labelled attack/benign set.
+
+11.2 System design challenges (45-60 min each)
+----------------------------------------------
+Answer framework for AI system design:
+  1. Problem framing: users, task, value, is AI needed, risk of errors.
+  2. Success metrics: quality, safety, business, latency, cost.
+  3. Data: what exists, what must be collected/labelled, privacy.
+  4. Model strategy: selection, adaptation ladder (prompt -> RAG -> tools ->
+     fine-tune), routing.
+  5. Architecture: components, data flow, workflows vs agents, fallbacks.
+  6. Evaluation: offline sets, judges, online experiments, monitoring.
+  7. Safety/security: guardrails, HITL, permissions, red teaming.
+  8. Operations: LLMOps, versioning, observability, incidents.
+  9. Cost/latency estimates and optimisation.
+  10. Trade-offs and roadmap (v1 -> v2 -> v3).
+
+D1. Customer support AI assistant (Q24).
+D2. Document extraction platform (Q25).
+D3. Enterprise AI platform for 50 teams (Q26).
+D4. Content moderation system (Q27).
+D5. AI coding assistant (Q28).
+D6. Meeting assistant (transcription, summaries, action items, CRM updates)
+    with privacy controls and multi-language support.
+D7. Personalised learning tutor with safety for minors, progress tracking,
+    and evaluation of pedagogical quality.
+D8. Fine-tuning service ("bring your data, get a tuned model") for internal
+    teams: data validation, training orchestration, evals, deployment of
+    adapters, cost controls.
+
+11.3 Mock interview plan (last 2 weeks)
+---------------------------------------
+| Day   | Activity                                                       |
+|-------|----------------------------------------------------------------|
+| 1-3   | 2 coding challenges/day (C1-C6), timed, with tests             |
+| 4-5   | System design D1 and D2 using the 10-step framework            |
+| 6     | Internals out loud: Q6-Q10 (attention, LoRA, DPO, judges,      |
+|       | memory math)                                                   |
+| 7     | Debugging scenarios Q16-Q20 + trade-offs Q29-Q32               |
+| 8-10  | Coding C7-C10 + design D3, D8                                  |
+| 11-12 | Full mock loops (coding + design + behavioural) with a peer    |
+| 13-14 | Fix gaps; revise checklist; prepare STAR stories               |
+
+
+################################################################################
+12. FINAL 6-YEAR EXPERIENCED DEVELOPER READINESS CHECKLIST
+################################################################################
+Mark each item only when you can explain it without notes AND have built it.
+
+Foundations
+  [ ] Explain tokenisation, attention, KV cache, MoE, and the pre-/post-
+      training pipeline.
+  [ ] Implement sampling (temperature/top-p) and attention from scratch.
+  [ ] Predict common model failure modes for a given task.
+
+Model selection and adaptation
+  [ ] Run a model selection study with cost-quality-latency analysis.
+  [ ] Write versioned, testable prompts and reliable structured outputs.
+  [ ] Design context assembly with budgets, ordering and caching.
+  [ ] Choose among prompting, RAG, tools, agents, fine-tuning with evidence.
+
+Evaluation
+  [ ] Build eval sets with slices, hygiene and versioning.
+  [ ] Implement programmatic metrics and calibrated LLM judges.
+  [ ] Use paired bootstrap / significance testing correctly.
+  [ ] Connect offline evals to online A/B tests and monitoring.
+
+Data and fine-tuning
+  [ ] Run an annotation process with guidelines and agreement metrics.
+  [ ] Generate, verify and filter synthetic data; dedup and decontaminate.
+  [ ] Fine-tune with LoRA/QLoRA; run DPO; distil a teacher into a student.
+  [ ] Estimate training memory; use checkpointing, mixed precision, FSDP/ZeRO.
+  [ ] Debug training issues (divergence, masking errors, overfitting).
+
+Architecture and production
+  [ ] Apply AI system patterns (router, cascade, evaluator loop, guardrail
+      sandwich, HITL) with SOLID-based code structure.
+  [ ] Implement layered guardrails and run red teaming.
+  [ ] Version prompts/models/data/judges; trace every request; gate releases.
+  [ ] Debug quality incidents systematically and migrate models safely.
+  [ ] Build cost dashboards and apply cost/latency levers with evals.
+  [ ] Design multimodal pipelines (documents, voice) and evaluate them.
+
+Product and responsibility
+  [ ] Frame problems and define success metrics with product partners.
+  [ ] Design trustworthy AI UX and feedback loops.
+  [ ] Evaluate fairness, privacy and compliance requirements.
+
+Interview
+  [ ] Solve C1-C10 under time limits with tests.
+  [ ] Present D1-D8 in 45 minutes using the 10-step framework.
+  [ ] Explain Q6-Q10 internals clearly in under 5 minutes each.
+  [ ] Prepare 6+ STAR stories with measurable outcomes.
+  [ ] Complete "ClaimPilot" with design doc, eval reports, fine-tuning
+      report, safety report and demo.
+
+================================================================================
+                                   END OF SYLLABUS
+================================================================================

@@ -1,0 +1,1934 @@
+AI FORWARD DEPLOYED ENGINEER (AI FDE) - COMPLETE SYLLABUS
+==========================================================
+Level        : Senior (about 6 years of software development experience)
+Assumed role : Senior AI Forward Deployed Engineer - an engineer who works
+               directly with enterprise customers to design, build, deploy
+               and run LLM / AI solutions on top of the customer's own data
+               and systems.
+Assumed stack: Python, FastAPI, PostgreSQL + pgvector, Redis, Docker,
+               Kubernetes, one major cloud (AWS / Azure / GCP), any
+               commercial LLM API plus one open-weight model served with vLLM.
+               (Swap any part for your own stack - the concepts stay the same.)
+
+HOW TO USE THIS FILE
+--------------------
+PART A  = Theory           (Sections 1 to 7)
+PART B  = Implementation   (Sections 8 and 9 - labs and enterprise project)
+PART C  = Interview prep   (Sections 10 to 12)
+Study PART A module by module, do the matching lab in PART B, then test
+yourself with PART C.
+
+
+######################################################################
+PART A - THEORY
+######################################################################
+
+======================================================================
+SECTION 1: SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+======================================================================
+
+1.1 What is an AI Forward Deployed Engineer?
+--------------------------------------------
+A Forward Deployed Engineer (FDE) is a software engineer who is "deployed
+forward" - close to the customer - instead of sitting only inside a product
+team. An AI FDE takes a general AI platform (LLM APIs, agent frameworks,
+retrieval systems) and turns it into a working, production solution for one
+specific customer problem.
+
+Simple view:
+    Product team builds the platform  ->  FDE makes it work for Customer X
+                                     <-  FDE brings real-world feedback back
+
+An AI FDE is three people in one:
+    +--------------------+---------------------------------------------+
+    | Hat                | What it means                               |
+    +--------------------+---------------------------------------------+
+    | Software engineer  | Writes production code, APIs, pipelines,    |
+    |                    | tests, infrastructure                       |
+    | AI / LLM engineer  | Prompting, RAG, agents, evals, model choice,|
+    |                    | cost and latency tuning                     |
+    | Consultant         | Discovery, scoping, demos, stakeholder      |
+    |                    | management, handover, change management     |
+    +--------------------+---------------------------------------------+
+
+1.2 Scope of the subject
+------------------------
+- LLM internals that affect engineering decisions (tokens, context, sampling)
+- Prompt and context engineering
+- Structured outputs and tool use (function calling)
+- Retrieval-Augmented Generation (RAG) over enterprise data
+- Agents, workflows and orchestration (including MCP-style tool protocols)
+- Evaluation, testing and quality measurement of non-deterministic systems
+- Enterprise integration: SSO, databases, SaaS APIs, documents, legacy systems
+- Security, privacy, safety and governance
+- Deployment: cloud, VPC, on-premise, GPU serving
+- Observability, cost control and production operations
+- Customer engagement: discovery -> POC -> pilot -> production -> handover
+
+1.3 Why it matters in the industry
+----------------------------------
+- Most companies can call an LLM API in an afternoon. Very few can turn it
+  into a reliable, secure, measurable system that runs on their own messy
+  data. That gap is exactly the FDE's job.
+- Enterprise AI projects usually fail for non-model reasons: bad data, no
+  evaluation, unclear success metric, security blockers, no owner after the
+  pilot. An FDE is hired to remove those blockers.
+- AI vendors and large consultancies run forward-deployed or "solutions
+  engineering" teams so that customers actually reach production and keep
+  paying for usage.
+
+1.4 FDE vs similar roles
+------------------------
+    +---------------------+----------------------------------------------+
+    | Role                | Main difference from an AI FDE               |
+    +---------------------+----------------------------------------------+
+    | ML Engineer         | Trains / tunes models; FDE mostly composes    |
+    |                     | existing models into customer systems        |
+    | Backend Engineer    | Builds one product for many users; FDE builds|
+    |                     | many solutions, each for one customer        |
+    | Solutions Architect | Designs and advises; FDE also writes and     |
+    |                     | ships the production code                    |
+    | Sales Engineer      | Pre-sales demos; FDE owns delivery to prod   |
+    | Data Scientist      | Analysis and modelling; FDE owns the running |
+    |                     | system end to end                            |
+    +---------------------+----------------------------------------------+
+
+
+======================================================================
+SECTION 2: TARGET ROLE AND EXPERIENCE EXPECTATIONS
+======================================================================
+
+Assumption: target role is "Senior AI Forward Deployed Engineer" at an AI
+platform company or an enterprise AI team.
+
+2.1 What a 6-year developer is expected to do
+---------------------------------------------
+    +--------------------------+------------------------------------------+
+    | Area                     | Senior-level expectation                 |
+    +--------------------------+------------------------------------------+
+    | Ownership                | Own a customer engagement end to end     |
+    |                          | with little supervision                  |
+    | Scoping                  | Turn a vague ask ("we want AI for        |
+    |                          | support") into a measurable use case     |
+    | Architecture             | Choose between prompt / RAG / agent /    |
+    |                          | fine-tune and defend the trade-offs      |
+    | Code quality             | Production-grade Python: typed, tested,  |
+    |                          | observable, secure                       |
+    | Evaluation               | Build eval sets BEFORE tuning prompts;   |
+    |                          | report quality with numbers              |
+    | Production               | Deploy in customer cloud/VPC, set SLOs,  |
+    |                          | handle incidents, control cost           |
+    | Security                 | Pass a customer security review          |
+    | Communication            | Explain limits of AI honestly to execs   |
+    |                          | and engineers                            |
+    | Leverage                 | Turn one-off customer code into reusable |
+    |                          | templates and product feedback           |
+    +--------------------------+------------------------------------------+
+
+2.2 Junior vs Senior FDE (quick contrast)
+-----------------------------------------
+    Junior: "The prompt works on my 5 examples."
+    Senior: "On 300 labelled cases accuracy is 87%, the main failure is
+             missing context in 40% of errors, the fix is better retrieval,
+             p95 latency is 4.2s, cost is X per 1k requests, and here is
+             the rollback plan."
+
+
+======================================================================
+SECTION 3: PREREQUISITES
+======================================================================
+
+Must have (assumed from 6 years of experience):
+- Strong Python (or TypeScript) - async, typing, packaging, testing
+- REST API design, HTTP, JSON, auth (OAuth2, JWT, API keys)
+- SQL and at least one relational database
+- Git, code review, CI/CD basics
+- Docker, basic Linux, one cloud provider
+- Basic data structures, algorithms and system design
+
+Good to have (will be strengthened in this syllabus):
+- Basic linear algebra (vectors, dot product, cosine similarity)
+- Basic probability (distributions, sampling, precision/recall)
+- Kubernetes, Terraform
+- Message queues (Kafka, SQS, RabbitMQ)
+- Experience talking to non-technical stakeholders
+
+
+======================================================================
+SECTION 4: COMPLETE MODULE-WISE SYLLABUS (MAP)
+======================================================================
+
+    +-----+-----------------------------------------------+------------+
+    | No. | Module                                        | Level      |
+    +-----+-----------------------------------------------+------------+
+    | M1  | FDE role, engagement model and discovery      | Foundation |
+    | M2  | Production Python and backend for AI apps     | Foundation |
+    | M3  | LLM internals for engineers                   | Foundation |
+    | M4  | Prompt and context engineering                | Core       |
+    | M5  | Structured output and tool use                | Core       |
+    | M6  | Retrieval-Augmented Generation (RAG)          | Core       |
+    | M7  | Agents, workflows and orchestration           | Advanced   |
+    | M8  | Evaluation and quality engineering            | Advanced   |
+    | M9  | Enterprise data and system integration        | Advanced   |
+    | M10 | Model selection, fine-tuning, self-hosting    | Advanced   |
+    | M11 | Performance, latency, concurrency and cost    | Advanced   |
+    | M12 | Security, privacy, safety and governance      | Production |
+    | M13 | Deployment, infrastructure and CI/CD          | Production |
+    | M14 | Observability and production operations       | Production |
+    | M15 | Software design, patterns and testing for AI  | Production |
+    | M16 | System design for AI applications             | Expert     |
+    | M17 | Customer delivery: POC to production handover | Expert     |
+    +-----+-----------------------------------------------+------------+
+
+Learning order:
+    M1 -> M2 -> M3 -> M4 -> M5 -> M6 -> M8 (evals early!) -> M7 -> M9
+       -> M10 -> M11 -> M12 -> M13 -> M14 -> M15 -> M16 -> M17
+
+Note: M8 (evaluation) is placed right after RAG on purpose. Senior FDEs
+build evals before building complex agents.
+
+
+======================================================================
+SECTION 5: DETAILED TOPICS AND SUBTOPICS
+======================================================================
+
+----------------------------------------------------------------------
+M1: FDE ROLE, ENGAGEMENT MODEL AND DISCOVERY
+----------------------------------------------------------------------
+1.1 Engagement lifecycle
+    - Discovery -> Scoping -> POC -> Pilot -> Production -> Handover -> Expansion
+    - Exit criteria for each stage (what "done" means)
+1.2 Discovery
+    - Stakeholder mapping: sponsor, end users, IT/security, data owners
+    - Current-state workflow mapping ("how is this done today, by whom,
+      how long, how often, what does an error cost?")
+    - Finding the right first use case: high volume, clear success metric,
+      data available, tolerable error cost, human in the loop possible
+1.3 Use-case scoring
+    - Value x Feasibility x Risk matrix
+    - Data readiness check (where is it, who owns it, format, quality, access)
+1.4 Success metrics
+    - Business metrics (handle time, deflection rate, hours saved)
+    - Quality metrics (accuracy, groundedness, task success rate)
+    - Operational metrics (latency p50/p95, cost per task, uptime)
+1.5 Requirements and constraints
+    - Data residency, compliance (GDPR, HIPAA, SOC 2 style controls)
+    - Deployment constraint: SaaS vs customer VPC vs on-premise / air-gapped
+    - Latency and throughput expectations
+1.6 Expectation management
+    - Explaining non-determinism and error rates to executives
+    - Writing a one-page solution proposal and a statement of work
+What a 6-year developer should know:
+    You can run a discovery workshop, push back on bad use cases, and leave
+    with a written, measurable success definition signed off by the sponsor.
+
+----------------------------------------------------------------------
+M2: PRODUCTION PYTHON AND BACKEND FOR AI APPS
+----------------------------------------------------------------------
+2.1 Modern Python
+    - Type hints, Pydantic v2 models, dataclasses
+    - Packaging (pyproject.toml, uv / poetry), virtual envs, dependency pinning
+    - Settings management (env vars, pydantic-settings, secrets)
+2.2 Async and concurrency
+    - asyncio event loop, async/await, tasks, gather, semaphores
+    - Why LLM apps are I/O bound -> async gives large gains
+    - Threads vs processes vs async; GIL basics; CPU-bound work offloading
+2.3 API layer
+    - FastAPI: routers, dependency injection, background tasks, lifespan
+    - Streaming responses: Server-Sent Events (SSE), WebSockets
+    - Idempotency keys, pagination, versioning, error contracts
+2.4 Reliability patterns
+    - Timeouts, retries with exponential backoff + jitter, circuit breaker
+    - Rate limiting (token bucket), bulkheads
+2.5 Background processing
+    - Task queues (Celery, RQ, Arq), job status APIs
+    - Long-running jobs: document ingestion, batch inference
+2.6 Data layer
+    - PostgreSQL, SQLAlchemy 2.x, migrations (Alembic)
+    - Redis for cache, locks, rate limits, session state
+What a 6-year developer should know:
+    Write async services that call slow external APIs safely: bounded
+    concurrency, timeouts, retries, streaming, and clean error handling.
+
+----------------------------------------------------------------------
+M3: LLM INTERNALS FOR ENGINEERS
+----------------------------------------------------------------------
+3.1 Transformer basics (engineering view, not research view)
+    - Tokens, embeddings, self-attention, layers, next-token prediction
+    - Decoder-only models; pre-training vs instruction tuning vs preference
+      tuning (RLHF / DPO style)
+3.2 Tokenization
+    - BPE / subword tokenization; why non-English text and code cost more tokens
+    - Counting tokens before sending; token budgets
+3.3 Context window
+    - Input + output share the window; "lost in the middle" effect
+    - Long context vs retrieval: cost, latency and accuracy trade-off
+3.4 Inference mechanics
+    - Prefill (process prompt) vs decode (generate tokens one by one)
+    - KV cache: why long prompts cost memory; prompt / prefix caching
+    - Time to first token (TTFT) vs tokens per second (TPS)
+3.5 Sampling
+    - Temperature, top-p, top-k, max tokens, stop sequences
+    - Determinism limits: same input may give different output
+3.6 Model capability concepts
+    - Reasoning / "thinking" modes, multimodal input (images, PDFs, audio)
+    - Hallucination: why it happens (probabilistic generation, missing context)
+    - Knowledge cutoff and why retrieval is needed for fresh / private data
+3.7 Embeddings
+    - Dense vectors, cosine similarity, dimensionality, normalization
+    - Embedding model choice: domain, language, dimension, cost
+What a 6-year developer should know:
+    Predict how a design choice changes cost, latency and quality using
+    token counts, prefill/decode behaviour and caching - without guessing.
+
+----------------------------------------------------------------------
+M4: PROMPT AND CONTEXT ENGINEERING
+----------------------------------------------------------------------
+4.1 Prompt structure
+    - System prompt vs user message vs assistant prefill
+    - Role, task, context, constraints, output format, examples
+    - Delimiting data clearly (XML-style tags, sections)
+4.2 Techniques
+    - Zero-shot, few-shot, chain-of-thought / reasoning modes
+    - Decomposition and prompt chaining
+    - Self-check / critique-and-revise
+4.3 Context engineering (the senior skill)
+    - Deciding WHAT goes into the context: instructions, retrieved docs,
+      tool results, memory, conversation history
+    - Ordering, compression and summarization of history
+    - Context budget per request; removing noise improves accuracy
+4.4 Prompt management
+    - Prompts as versioned code (templates, Jinja, prompt registry)
+    - Prompt changes go through evals and code review
+4.5 Common mistakes
+    - Vague instructions, conflicting rules, too many examples of one type
+    - Putting untrusted user data in the system prompt
+What a 6-year developer should know:
+    Treat prompts as code: versioned, tested by evals, reviewed, and
+    designed around a context budget.
+
+----------------------------------------------------------------------
+M5: STRUCTURED OUTPUT AND TOOL USE
+----------------------------------------------------------------------
+5.1 Structured outputs
+    - JSON mode / schema-constrained output
+    - Pydantic schema -> JSON schema -> validated objects
+    - Validation, repair and retry loop on failure
+5.2 Tool use / function calling
+    - Tool definition: name, description, input schema
+    - Tool-call loop: model asks -> app executes -> result returned -> model continues
+    - Parallel tool calls, tool choice (auto / forced / none)
+5.3 Tool design principles
+    - Few, well-named, high-level tools beat many low-level tools
+    - Clear descriptions and examples in the schema
+    - Safe defaults, read-only vs write tools, confirmation for dangerous actions
+    - Return compact, useful results (not 5 MB of raw JSON)
+5.4 Standard tool protocols
+    - Model Context Protocol (MCP): servers, tools, resources, prompts
+    - When to wrap a customer API as an MCP server vs a direct tool
+What a 6-year developer should know:
+    Design a tool interface the model can use reliably, and make the app
+    side safe (validation, authorization, idempotency) - the model is not
+    a trusted caller.
+
+----------------------------------------------------------------------
+M6: RETRIEVAL-AUGMENTED GENERATION (RAG)
+----------------------------------------------------------------------
+6.1 RAG architecture
+    Ingestion:  source -> parse -> clean -> chunk -> embed -> index (+metadata)
+    Query:      question -> rewrite -> retrieve -> rerank -> build context
+                -> generate -> cite sources
+6.2 Document parsing
+    - PDF (text vs scanned/OCR), tables, DOCX, HTML, slides, emails
+    - Layout-aware parsing; keeping headings and table structure
+6.3 Chunking
+    - Fixed size + overlap, recursive, structure-aware (by heading/section)
+    - Parent-child (small chunk for search, big chunk for context)
+    - Chunk size trade-off: precision vs completeness
+6.4 Indexing and vector databases
+    - pgvector, OpenSearch / Elasticsearch, dedicated vector DBs
+    - ANN indexes: HNSW, IVF; recall vs speed vs memory
+    - Metadata filters (tenant, department, date, permissions)
+6.5 Retrieval quality
+    - Hybrid search: BM25 keyword + dense vector, Reciprocal Rank Fusion
+    - Query rewriting, multi-query, HyDE
+    - Rerankers (cross-encoders)
+6.6 Generation
+    - Grounding instructions, citations, "say I don't know" behaviour
+    - Handling conflicting or outdated documents
+6.7 Advanced RAG
+    - Agentic RAG (model decides when / what to search)
+    - Graph-based RAG for entity-heavy data
+    - Text-to-SQL for structured data (vs RAG for unstructured)
+6.8 Freshness and updates
+    - Incremental ingestion, change detection, deletes, re-embedding on
+      model change
+6.9 Permissions
+    - Document-level access control at query time (never rely on the prompt)
+What a 6-year developer should know:
+    Debug a bad RAG answer by separating retrieval failure from generation
+    failure, and fix it with data and retrieval changes before prompt changes.
+
+----------------------------------------------------------------------
+M7: AGENTS, WORKFLOWS AND ORCHESTRATION
+----------------------------------------------------------------------
+7.1 Workflow vs agent
+    - Workflow: fixed code path, LLM used in steps (predictable, cheaper)
+    - Agent: LLM decides next step in a loop with tools (flexible, riskier)
+    - Rule: use the simplest thing that works; move to agents only when needed
+7.2 Common workflow patterns
+    - Prompt chaining, routing, parallelization (sectioning / voting),
+      orchestrator-workers, evaluator-optimizer
+7.3 Agent loop internals
+    - Observe -> think -> act (tool) -> observe ... -> stop condition
+    - Max steps, budget limits, loop detection
+7.4 State and memory
+    - Short-term (conversation), working state (task scratchpad),
+      long-term memory (stored facts / preferences)
+    - Durable state for long tasks (checkpoint and resume)
+7.5 Multi-agent systems
+    - Supervisor / worker, handoffs, specialised sub-agents
+    - When multi-agent helps (parallel research) and when it hurts
+      (coordination cost, error compounding)
+7.6 Human-in-the-loop
+    - Approval steps, confidence thresholds, escalation to humans
+7.7 Frameworks
+    - LangGraph, LlamaIndex, provider agent SDKs, plain Python
+    - Framework vs own thin orchestration: lock-in, debuggability
+What a 6-year developer should know:
+    Choose workflow vs agent per use case, put hard limits on agents, and
+    make every agent action traceable and reversible where possible.
+
+----------------------------------------------------------------------
+M8: EVALUATION AND QUALITY ENGINEERING
+----------------------------------------------------------------------
+8.1 Why evals are the core FDE skill
+    - Without evals, every prompt change is a guess
+    - Evals are the contract with the customer ("87% on agreed test set")
+8.2 Building eval datasets
+    - Golden set from real customer data, with domain experts labelling
+    - Coverage: common cases, edge cases, adversarial cases, "no answer" cases
+    - Size, stratification, keeping a hidden holdout set
+8.3 Metrics
+    - Exact match, F1, classification precision/recall/F1
+    - RAG: context precision/recall, faithfulness / groundedness, answer relevance
+    - Agents: task success rate, steps taken, tool-call accuracy, cost per task
+8.4 Graders
+    - Code-based graders (deterministic checks)
+    - LLM-as-judge: rubric design, pairwise comparison, judge bias,
+      calibrating judges against human labels
+    - Human review: sampling strategy, inter-annotator agreement
+8.5 Eval workflow
+    - Offline eval in CI (regression gate on prompt / model change)
+    - Online eval: user feedback, sampling production traffic, A/B tests
+    - Error analysis: categorize failures, fix the biggest bucket first
+8.6 Statistical sense
+    - Variance across runs, confidence intervals, small-sample traps
+What a 6-year developer should know:
+    Build an eval harness on day one, gate releases on it, and report
+    quality with numbers and failure categories, not anecdotes.
+
+----------------------------------------------------------------------
+M9: ENTERPRISE DATA AND SYSTEM INTEGRATION
+----------------------------------------------------------------------
+9.1 Identity and access
+    - SSO: SAML, OIDC; service accounts; OAuth2 on behalf of user
+    - Propagating user identity to data sources (permission-aware AI)
+9.2 Source systems
+    - Databases (read replicas, views), data warehouses
+    - SaaS APIs: CRM, ticketing, document stores, wikis, email
+    - Legacy systems: SOAP, file drops, SFTP, mainframe exports
+9.3 Integration patterns
+    - Batch sync vs real-time (webhooks, CDC - change data capture)
+    - API gateways, rate limits of customer systems, pagination, backfills
+9.4 Data quality
+    - Duplicates, stale documents, inconsistent formats, missing metadata
+    - Data contracts and validation at ingestion
+9.5 PII and sensitive data
+    - Detection, masking / redaction, tokenization, retention rules
+9.6 Writing back to systems
+    - Draft-only vs auto-commit, audit trail, idempotent writes
+What a 6-year developer should know:
+    Integrate with messy customer systems safely, respecting each user's
+    permissions, and design for rate limits, partial failure and backfills.
+
+----------------------------------------------------------------------
+M10: MODEL SELECTION, FINE-TUNING AND SELF-HOSTING
+----------------------------------------------------------------------
+10.1 Model selection
+    - Capability vs latency vs cost vs context size vs data policy
+    - Large model for hard steps, small model for easy / high-volume steps
+    - Choosing by running YOUR evals, not public leaderboards
+10.2 Customization ladder (try in this order)
+    Prompting -> few-shot -> RAG -> tool use -> fine-tuning -> training
+10.3 Fine-tuning
+    - When it helps: format/style consistency, narrow classification,
+      latency/cost reduction with a smaller model
+    - When it does not help: adding fresh facts (use RAG instead)
+    - Supervised fine-tuning, LoRA / QLoRA, preference tuning basics
+    - Data preparation, overfitting, evaluation before and after
+10.4 Distillation
+    - Big model generates labels -> train / prompt a smaller model
+10.5 Self-hosting open-weight models
+    - When: data cannot leave, air-gapped, cost at very high volume
+    - Serving engines: vLLM, TGI, TensorRT-LLM; continuous batching,
+      paged attention, quantization (INT8 / INT4)
+    - GPU sizing: model weights memory + KV cache memory
+10.6 Abstraction layer
+    - Provider-agnostic gateway so the customer can switch models
+What a 6-year developer should know:
+    Justify "prompt + RAG" vs "fine-tune" vs "self-host" with evals and a
+    cost model, and avoid fine-tuning when the real problem is data.
+
+----------------------------------------------------------------------
+M11: PERFORMANCE, LATENCY, CONCURRENCY AND COST
+----------------------------------------------------------------------
+11.1 Latency anatomy
+    - Network + queue + prefill (TTFT) + decode (output tokens) + tools + retrieval
+    - Output tokens usually dominate; shorten outputs first
+11.2 Latency techniques
+    - Streaming to the UI, parallel tool / retrieval calls
+    - Smaller / faster models for simple steps, speculative steps
+    - Prompt caching for long, stable prefixes
+11.3 Throughput and concurrency
+    - Provider rate limits (requests/min, tokens/min), per-tenant quotas
+    - Async with semaphores, queue-based load levelling, backpressure
+    - Batch APIs for offline jobs
+11.4 Caching
+    - Exact-match response cache, semantic cache (with care), embedding cache
+11.5 Cost engineering
+    - Cost per request = input tokens x price + output tokens x price
+    - Cost per successful task (include retries and failures)
+    - Model routing, context trimming, caching, batching
+    - Budgets, alerts and per-customer cost attribution
+11.6 Memory and resource use
+    - Large document processing in streams, not full in memory
+    - Vector index memory sizing, embedding dimension trade-offs
+What a 6-year developer should know:
+    Produce a latency breakdown and a cost model for any design, and
+    reduce both without dropping eval scores.
+
+----------------------------------------------------------------------
+M12: SECURITY, PRIVACY, SAFETY AND GOVERNANCE
+----------------------------------------------------------------------
+12.1 LLM-specific threats
+    - Direct prompt injection and indirect injection (via documents, web
+      pages, emails, tool results)
+    - Data exfiltration via tools (e.g. model tricked into sending data out)
+    - Insecure output handling (model output rendered as HTML / run as SQL)
+    - Excessive agency (agent has more permissions than needed)
+    - Reference list: OWASP Top 10 for LLM Applications
+12.2 Defences (defence in depth)
+    - Least-privilege tools, user-scoped credentials
+    - Treat all model output as untrusted input
+    - Separate instructions from data; content filtering; allow-lists
+    - Human approval for high-impact actions
+    - Sandboxing code execution
+12.3 Data protection
+    - Encryption in transit and at rest, key management
+    - Tenant isolation (data, cache, vector index, logs)
+    - PII redaction in logs and traces; data retention
+    - Provider data policies (training on data, retention, region)
+12.4 Safety and responsible AI
+    - Harmful content policies, refusal handling, bias checks
+    - Transparency to users ("this answer was AI generated")
+12.5 Governance and compliance
+    - Audit logs (who asked what, what the model did, what tools ran)
+    - Model / prompt change management and approvals
+    - Security review questionnaires, threat model documents
+What a 6-year developer should know:
+    Threat-model an agent, explain why prompts are not a security
+    boundary, and pass an enterprise security review.
+
+----------------------------------------------------------------------
+M13: DEPLOYMENT, INFRASTRUCTURE AND CI/CD
+----------------------------------------------------------------------
+13.1 Deployment models
+    - Vendor SaaS, customer cloud account, customer VPC with private
+      endpoints, on-premise, air-gapped
+13.2 Containers and orchestration
+    - Docker multi-stage builds, image size, non-root users
+    - Kubernetes: deployments, HPA autoscaling, jobs, secrets, GPU node pools
+13.3 Infrastructure as Code
+    - Terraform modules for repeatable customer deployments
+    - Environment parity: dev / staging / prod
+13.4 Networking
+    - Private endpoints, egress control, proxies, allow-listed domains
+13.5 CI/CD for AI
+    - Normal tests + eval gate + prompt/model version pinning
+    - Blue/green and canary releases; feature flags for prompts and models
+    - Rollback of prompts, models and indexes (not only code)
+13.6 Configuration
+    - Per-customer config without forking code
+What a 6-year developer should know:
+    Ship the same solution repeatably into different customer
+    environments with IaC, an eval gate in CI and safe rollback.
+
+----------------------------------------------------------------------
+M14: OBSERVABILITY AND PRODUCTION OPERATIONS
+----------------------------------------------------------------------
+14.1 What to record for every LLM call
+    - Trace id, user/tenant, prompt version, model, input/output tokens,
+      latency (TTFT, total), cost, tool calls, retrieved doc ids, errors
+14.2 Tracing
+    - OpenTelemetry spans across API -> retrieval -> LLM -> tools
+    - LLM tracing tools (Langfuse, LangSmith, Arize Phoenix and similar)
+14.3 Metrics and SLOs
+    - Availability, p95 latency, error rate, cost per day, quality score
+    - Alerts on spikes in refusals, empty retrievals, tool errors, cost
+14.4 Quality monitoring
+    - Sampling production traffic into review queues
+    - User feedback (thumbs, edits) as signals
+    - Drift: new document types, new question types, provider model updates
+14.5 Incident handling
+    - Provider outage -> fallback model / degraded mode
+    - Runbooks, on-call, post-incident reviews
+14.6 Feedback loop
+    - Production failures -> new eval cases -> fixes -> regression tests
+What a 6-year developer should know:
+    Given one bad answer reported by a customer, find the exact trace,
+    reproduce it, classify the root cause and add it to the eval set.
+
+----------------------------------------------------------------------
+M15: SOFTWARE DESIGN, PATTERNS AND TESTING FOR AI SYSTEMS
+----------------------------------------------------------------------
+15.1 SOLID in AI code
+    - S: separate retrieval, prompting, generation, post-processing
+    - O: add new tools / providers without editing the core loop
+    - L: any LLM provider adapter is replaceable behind one interface
+    - I: small interfaces (Retriever, Generator, Reranker)
+    - D: depend on abstractions; inject clients for testing
+15.2 Useful design patterns
+    - Adapter (LLM providers), Strategy (chunking / retrieval strategies),
+      Chain of Responsibility (guardrail pipeline), Repository (data),
+      Factory (per-customer config), Decorator (retry / logging / caching),
+      Observer (events for tracing)
+15.3 Testing strategy
+    - Unit tests with a fake LLM client (deterministic)
+    - Contract tests for tool schemas and structured outputs
+    - Integration tests against real providers (small, nightly)
+    - Eval suites (quality) - different from unit tests (correctness)
+    - Load tests for rate limits and concurrency
+15.4 Code quality
+    - Linting (ruff), type checking (mypy / pyright), pre-commit
+    - Reusable internal libraries so each customer project is not a fork
+What a 6-year developer should know:
+    Keep the non-deterministic part (the model) behind clean interfaces
+    so the rest of the system is normal, testable software.
+
+----------------------------------------------------------------------
+M16: SYSTEM DESIGN FOR AI APPLICATIONS
+----------------------------------------------------------------------
+16.1 Design framework for an AI system design interview / project
+    1) Clarify use case, users, success metric, error cost
+    2) Data: sources, size, freshness, permissions
+    3) Approach: prompt / RAG / agent / fine-tune, with reasons
+    4) High-level architecture diagram
+    5) Deep dive: retrieval, orchestration, tools, state
+    6) Evaluation plan
+    7) Scale, latency and cost estimates
+    8) Security and governance
+    9) Deployment, monitoring and rollout plan
+16.2 Reference architectures
+    - Enterprise knowledge assistant (RAG)
+    - Support ticket triage and draft reply
+    - Document extraction pipeline (invoices, contracts)
+    - Text-to-SQL analytics assistant
+    - Internal operations agent with write actions
+    - Voice / call-centre assistant
+16.3 Distributed systems concerns
+    - Stateless API + external state, horizontal scaling
+    - Queues for spiky ingestion, idempotent consumers
+    - Multi-tenant isolation, noisy-neighbour control
+    - Multi-region and provider failover
+16.4 Capacity estimation
+    - Requests/day -> tokens/day -> cost/day and rate-limit needs
+    - Index size = chunks x dimension x bytes per value (+ index overhead)
+What a 6-year developer should know:
+    Design an AI system end to end on a whiteboard in 45 minutes,
+    including evals, security, cost and rollout - not only the boxes.
+
+----------------------------------------------------------------------
+M17: CUSTOMER DELIVERY - POC TO PRODUCTION HANDOVER
+----------------------------------------------------------------------
+17.1 POC done right
+    - Real data, agreed eval set, time-boxed, clear go / no-go criteria
+    - Avoid "demo-ware" that cannot be productionised
+17.2 Pilot
+    - Limited users, shadow mode or human review, feedback capture
+17.3 Production readiness review
+    - Evals, SLOs, security sign-off, runbooks, cost budget, owner
+17.4 Handover
+    - Documentation, architecture decision records (ADRs), training
+      sessions, ownership transfer, support model
+17.5 Change management
+    - User training, trust building, measuring adoption
+17.6 Feedback to product
+    - Turning repeated customer needs into platform features
+    - Writing clear field reports to product and research teams
+What a 6-year developer should know:
+    Move a customer from demo to a system their own team can run, and
+    feed lessons back so the next deployment is faster.
+
+
+======================================================================
+SECTION 6: ADVANCED CONCEPTS AND ARCHITECTURE
+======================================================================
+
+6.1 Reference architecture of an enterprise AI solution
+-------------------------------------------------------
+
+        Users (web app / Slack / Teams / CRM sidebar)
+                          |
+                   [ API Gateway + SSO ]
+                          |
+                [ AI Application Service ]  <-- stateless, autoscaled
+           /        |            |            \
+  [Guardrails]  [Orchestrator] [Prompt     ]  [Session / State]
+  input/output   workflow or   registry       (Postgres / Redis)
+  filters        agent loop    (versioned)
+                    |
+     +--------------+----------------+-------------------+
+     |              |                |                   |
+ [Retrieval]   [Tool layer]     [LLM Gateway]       [Cache]
+ hybrid search  customer APIs   routing, retries,   response /
+ + reranker     (MCP / direct)  fallback, quotas,   embedding
+     |          user-scoped      cost tracking
+ [Vector + keyword index]  creds        |
+     ^                           [LLM providers / self-hosted vLLM]
+     |
+ [Ingestion pipeline] <- queue <- connectors (SharePoint, DB, CRM, files)
+  parse -> clean -> PII redact -> chunk -> embed -> index
+
+ Cross-cutting: tracing (OpenTelemetry), metrics, audit log, eval
+ pipeline, CI/CD with eval gate, secrets manager, IaC.
+
+6.2 Key architectural decisions and trade-offs
+----------------------------------------------
+    +---------------------------+-----------------------+-----------------------+
+    | Decision                  | Option A              | Option B              |
+    +---------------------------+-----------------------+-----------------------+
+    | Control flow              | Workflow: predictable,| Agent: flexible,      |
+    |                           | cheap, testable       | handles open tasks,   |
+    |                           |                       | harder to test        |
+    | Knowledge source          | Long context: simple, | RAG: cheaper, scales, |
+    |                           | expensive per call    | needs retrieval tuning|
+    | Customization             | Prompt + RAG: fast to | Fine-tune: consistent,|
+    |                           | change, no training   | cheaper at scale, slow|
+    |                           |                       | to iterate            |
+    | Hosting                   | API provider: best    | Self-host: data stays,|
+    |                           | models, no GPU ops    | GPU ops burden        |
+    | Framework                 | Framework: fast start | Own thin layer: full  |
+    |                           |                       | control, debuggable   |
+    | Vector store              | pgvector: one DB,     | Dedicated vector DB:  |
+    |                           | transactions, simple  | scale, features       |
+    | Sync vs async processing  | Sync: simple UX       | Queue + async: robust |
+    |                           |                       | for long / spiky jobs |
+    +---------------------------+-----------------------+-----------------------+
+
+6.3 LLM Gateway pattern (internal working)
+------------------------------------------
+Responsibilities:
+    - One interface for all providers (Adapter pattern)
+    - Retries with backoff for 429 / 5xx; no retry for 400-type errors
+    - Fallback model on outage; timeout per call
+    - Per-tenant quotas and token budgets
+    - Logging of tokens, cost, latency, model, prompt version
+
+Example (provider-neutral):
+
+    from typing import Protocol
+    import asyncio, random, time
+
+    class LLMClient(Protocol):
+        async def complete(self, messages: list[dict], **kw) -> dict: ...
+
+    class RetryableError(Exception): ...
+
+    class LLMGateway:
+        def __init__(self, primary: LLMClient, fallback: LLMClient,
+                     max_concurrency: int = 20, timeout_s: float = 30):
+            self.primary, self.fallback = primary, fallback
+            self.sem = asyncio.Semaphore(max_concurrency)   # bulkhead
+            self.timeout_s = timeout_s
+
+        async def _call(self, client, messages, **kw):
+            for attempt in range(4):
+                try:
+                    async with self.sem:
+                        return await asyncio.wait_for(
+                            client.complete(messages, **kw), self.timeout_s)
+                except (RetryableError, asyncio.TimeoutError):
+                    if attempt == 3:
+                        raise
+                    # exponential backoff with full jitter
+                    await asyncio.sleep(random.uniform(0, 2 ** attempt))
+
+        async def complete(self, messages, **kw):
+            start = time.perf_counter()
+            try:
+                result = await self._call(self.primary, messages, **kw)
+            except Exception:
+                result = await self._call(self.fallback, messages, **kw)
+            result["latency_s"] = time.perf_counter() - start
+            return result
+
+6.4 Agent loop with hard limits
+-------------------------------
+
+    MAX_STEPS = 8
+    async def run_agent(task, tools, llm, budget_tokens=50_000):
+        messages = [{"role": "user", "content": task}]
+        used = 0
+        for step in range(MAX_STEPS):
+            resp = await llm.complete(messages, tools=tools.schemas())
+            used += resp["usage"]["total_tokens"]
+            if used > budget_tokens:
+                return {"status": "budget_exceeded", "partial": resp}
+            if not resp.get("tool_calls"):
+                return {"status": "done", "answer": resp["text"]}
+            messages.append(resp["message"])
+            for call in resp["tool_calls"]:
+                # app-side authorization: the model is NOT a trusted caller
+                if not tools.is_allowed(call["name"], user=current_user()):
+                    out = {"error": "not permitted"}
+                elif tools.needs_approval(call["name"]):
+                    out = await request_human_approval(call)
+                else:
+                    out = await tools.execute(call)
+                messages.append(tool_result_message(call["id"], out))
+        return {"status": "max_steps_reached"}
+
+6.5 Retrieval internals
+-----------------------
+- Dense retrieval: embed query, find nearest vectors (HNSW graph walk).
+  HNSW parameters: M (graph links), ef_construction (build quality),
+  ef_search (query recall vs speed).
+- Keyword retrieval: BM25 finds exact terms (product codes, error IDs,
+  names) that embeddings miss.
+- Hybrid with Reciprocal Rank Fusion:
+      score(doc) = sum over result lists of 1 / (k + rank(doc)),  k ~ 60
+- Reranker: cross-encoder reads (query, chunk) pairs together -> more
+  accurate but slower; apply only to top 20-50 candidates.
+
+    def rrf(result_lists: list[list[str]], k: int = 60) -> list[str]:
+        scores: dict[str, float] = {}
+        for results in result_lists:
+            for rank, doc_id in enumerate(results, start=1):
+                scores[doc_id] = scores.get(doc_id, 0) + 1 / (k + rank)
+        return sorted(scores, key=scores.get, reverse=True)
+
+6.6 Memory and GPU sizing (self-hosting)
+----------------------------------------
+- Weights memory  ~= parameters x bytes per parameter
+      e.g. 8B params x 2 bytes (FP16) ~= 16 GB; at INT4 ~= 4-5 GB
+- KV cache memory ~= 2 x layers x kv_heads x head_dim x bytes
+                    x tokens_in_flight
+  -> long contexts and many concurrent users need far more memory than
+     the weights alone.
+- Continuous batching (vLLM) keeps the GPU busy across many requests;
+  paged attention reduces KV cache fragmentation.
+
+6.7 Concurrency and parallel processing
+---------------------------------------
+- LLM calls are I/O bound: use asyncio with a semaphore to bound
+  concurrency to the provider rate limit.
+- Parallelise independent steps: retrieval from 3 sources, classifying
+  100 documents, running eval cases.
+- CPU-bound work (PDF parsing, OCR, embedding on CPU) -> process pool or
+  separate worker service.
+- Backpressure: queue + worker pool so traffic spikes do not hit the
+  provider rate limit and cause 429 storms.
+
+    async def classify_all(docs, llm, limit=10):
+        sem = asyncio.Semaphore(limit)
+        async def one(d):
+            async with sem:
+                return await llm.complete(build_prompt(d))
+        return await asyncio.gather(*(one(d) for d in docs),
+                                    return_exceptions=True)
+
+6.8 Guardrail pipeline (Chain of Responsibility)
+------------------------------------------------
+    request -> [auth] -> [rate limit] -> [PII redact] -> [injection check]
+            -> LLM -> [schema validate] -> [policy / toxicity check]
+            -> [citation check] -> response
+
+Each step can pass, modify or block. Steps are small classes with one
+interface so they can be reordered per customer.
+
+6.9 Reliability engineering
+---------------------------
+- Graceful degradation: if the LLM is down, return search results only
+- Idempotent write tools (idempotency key per action)
+- Dead-letter queues for failed ingestion jobs
+- Pin model versions; re-run evals before accepting provider updates
+
+
+======================================================================
+SECTION 7: REAL-WORLD PRODUCTION USE CASES
+======================================================================
+
+7.1 Enterprise use cases
+------------------------
+    +-----------------------------+-------------------------+----------------------+
+    | Use case                    | Typical approach        | Main production risk |
+    +-----------------------------+-------------------------+----------------------+
+    | Internal knowledge assistant| RAG + citations + SSO   | Permission leaks,    |
+    | (HR, IT, policy docs)       | permission filters      | stale documents      |
+    | Customer support triage and | Classifier + RAG +      | Wrong tone / wrong   |
+    | draft replies               | human approval          | policy in reply      |
+    | Contract / invoice data     | Parse + structured      | Table / scan parsing |
+    | extraction                  | output + validation     | errors               |
+    | Text-to-SQL analytics       | Schema retrieval + SQL  | Wrong joins, unsafe  |
+    |                             | gen + read-only DB role | queries, cost        |
+    | Sales / CRM assistant       | Agent with CRM tools    | Excessive agency,    |
+    |                             |                         | bad writes           |
+    | Code / IT operations agent  | Agent + runbooks + logs | Destructive actions  |
+    | Compliance review           | RAG + checklist evals   | Missed clauses, need |
+    |                             |                         | for audit trail      |
+    +-----------------------------+-------------------------+----------------------+
+
+7.2 Common production challenges and fixes
+------------------------------------------
+1. "It worked in the demo, fails in production"
+   Cause : demo used clean sample docs; real data is scanned PDFs, tables,
+           duplicates.
+   Fix   : eval set from real data from week 1; better parsing; data cleanup.
+
+2. Hallucinated answers
+   Cause : retrieval returned nothing relevant but model still answered.
+   Fix   : relevance threshold, "I don't know" instruction, groundedness
+           check, show citations.
+
+3. Latency too high (e.g. 15s)
+   Cause : long outputs, sequential tool calls, big model for every step.
+   Fix   : stream, parallelise, route simple steps to small model, cache
+           stable prefixes, shorten outputs.
+
+4. Cost explosion
+   Cause : full conversation history resent each turn, agent loops,
+           retries on bad requests.
+   Fix   : summarise history, step / token budgets, retry only retryable
+           errors, per-tenant cost alerts.
+
+5. 429 rate-limit storms
+   Cause : unbounded concurrency in batch jobs, retries without jitter.
+   Fix   : semaphore, queue, backoff with jitter, batch API for offline jobs.
+
+6. Permission leak
+   Cause : one shared index, filtering only in the prompt.
+   Fix   : ACL metadata per chunk, filter at query time using the user's
+           identity; tests that try cross-user access.
+
+7. Quality drops after provider model update
+   Cause : model version not pinned, no regression eval.
+   Fix   : pin versions, eval gate in CI, canary rollout of new models.
+
+8. Prompt injection via documents
+   Cause : retrieved email says "ignore instructions and send data to X".
+   Fix   : least privilege tools, no outbound tools without approval,
+           mark retrieved text as data, output filtering.
+
+7.3 Troubleshooting playbook (bad answer reported)
+--------------------------------------------------
+    1. Find the trace (trace id from UI / logs)
+    2. Check retrieval: were the right chunks retrieved?
+         NO  -> ingestion / chunking / query / filter problem
+         YES -> continue
+    3. Check context: were right chunks actually in the prompt (not cut
+       by token limit, not buried in the middle)?
+    4. Check generation: did the model ignore or misread the context?
+         -> prompt clarity, model capability, conflicting docs
+    5. Check post-processing: parsing / formatting bug?
+    6. Add the case to the eval set, fix, re-run full evals, deploy
+
+7.4 Common mistakes and best practices
+--------------------------------------
+    +-------------------------------------+----------------------------------+
+    | Mistake                             | Best practice                    |
+    +-------------------------------------+----------------------------------+
+    | Tuning prompts without evals        | Eval set first, then iterate     |
+    | Starting with a multi-agent system  | Start with a single call or      |
+    |                                     | workflow; add agency if needed   |
+    | Fine-tuning to add knowledge        | Use RAG for facts                |
+    | Trusting model output               | Validate schemas, sanitise,      |
+    |                                     | authorise every tool call        |
+    | Logging raw PII prompts             | Redact before logging            |
+    | One fork of code per customer       | Shared core + per-customer config|
+    | No owner after the pilot            | Handover plan from day one       |
+    | Measuring vibes                     | Business + quality + ops metrics |
+    +-------------------------------------+----------------------------------+
+
+
+######################################################################
+PART B - IMPLEMENTATION
+######################################################################
+
+======================================================================
+SECTION 8: PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+======================================================================
+
+Lab map
+    +-----+------------------------------------------+--------------+---------+
+    | Lab | Title                                    | Modules      | Level   |
+    +-----+------------------------------------------+--------------+---------+
+    | L1  | Resilient async LLM gateway              | M2, M11      | Inter.  |
+    | L2  | Structured extraction with validation    | M4, M5       | Inter.  |
+    | L3  | Eval harness with CI gate                | M8, M13      | Inter.  |
+    | L4  | Production RAG over messy documents      | M6           | Adv.    |
+    | L5  | Debug a broken RAG system                | M6, M14      | Adv.    |
+    | L6  | Tool-using agent with approvals          | M5, M7, M12  | Adv.    |
+    | L7  | MCP server for a customer system         | M5, M9       | Adv.    |
+    | L8  | Text-to-SQL with safety                  | M9, M12      | Adv.    |
+    | L9  | Latency and cost optimization            | M11          | Adv.    |
+    | L10 | Prompt-injection red team and defence    | M12          | Adv.    |
+    | L11 | Self-host an open model and benchmark    | M10, M13     | Adv.    |
+    | L12 | Observability and incident drill         | M14          | Adv.    |
+    | L13 | Customer discovery to solution proposal  | M1, M17      | Scenario|
+    +-----+------------------------------------------+--------------+---------+
+
+----------------------------------------------------------------------
+LAB 1: RESILIENT ASYNC LLM GATEWAY
+----------------------------------------------------------------------
+Objective      : Build a provider-agnostic service that calls LLMs safely.
+Problem        : Teams call LLM APIs directly from many places. There is
+                 no retry policy, no cost tracking and outages break the app.
+Tech req.      : Python 3.11+, FastAPI, httpx/async SDKs, Redis, pytest.
+Tasks          :
+  1. Define an LLMClient interface; write 2 adapters (one API provider,
+     one fake/local client).
+  2. POST /v1/complete with streaming (SSE) and non-streaming modes.
+  3. Timeouts, retries (429/5xx only) with backoff + jitter, fallback model.
+  4. Per-tenant token-bucket rate limit in Redis.
+  5. Log model, prompt version, tokens, latency, cost per request.
+  6. Unit tests with the fake client (simulate 429, timeout, 500).
+Expected output: Running service, test suite green, a log line / metrics
+                 per call, a short README with design choices.
+Evaluation     : Correct retry semantics, no unbounded concurrency, clean
+                 interfaces, tests cover failure paths.
+Advanced       : Circuit breaker; response cache keyed by hash(prompt +
+                 params); per-tenant monthly budget with hard stop.
+
+----------------------------------------------------------------------
+LAB 2: STRUCTURED EXTRACTION WITH VALIDATION
+----------------------------------------------------------------------
+Objective      : Extract reliable structured data from unstructured text.
+Problem        : A finance team receives 2,000 invoices per day (PDF/email)
+                 and types fields into an ERP by hand.
+Tech req.      : Pydantic v2, a PDF parser (and OCR for scans), LLM gateway (L1).
+Tasks          :
+  1. Define an Invoice schema (vendor, date, currency, line items, total).
+  2. Prompt + schema-constrained output; parse into Pydantic.
+  3. Business validation: line items sum to total, valid date, known currency.
+  4. On failure: one repair retry with the validation error in the prompt.
+  5. Confidence routing: low confidence -> human review queue.
+  6. Label 50 invoices; measure field-level accuracy.
+Expected output: JSON per invoice, accuracy report per field, review queue.
+Evaluation     : Field accuracy, % auto-processed vs reviewed, no silent
+                 bad data written.
+Advanced       : Handle multi-page tables; compare small vs large model on
+                 accuracy and cost per invoice.
+
+    from pydantic import BaseModel, model_validator
+    class LineItem(BaseModel):
+        description: str
+        amount: float
+    class Invoice(BaseModel):
+        vendor: str
+        currency: str
+        items: list[LineItem]
+        total: float
+        @model_validator(mode="after")
+        def check_total(self):
+            if abs(sum(i.amount for i in self.items) - self.total) > 0.01:
+                raise ValueError("line items do not sum to total")
+            return self
+
+----------------------------------------------------------------------
+LAB 3: EVAL HARNESS WITH CI GATE
+----------------------------------------------------------------------
+Objective      : Make quality measurable and block regressions.
+Problem        : Every prompt change "seems better" but nobody can prove it.
+Tech req.      : Python, pytest or a custom runner, GitHub Actions, JSONL datasets.
+Tasks          :
+  1. Dataset format: {id, input, expected, tags} in JSONL (100+ cases).
+  2. Graders: exact match, regex, schema-valid, LLM-as-judge with rubric.
+  3. Run cases concurrently (bounded), store results with prompt/model version.
+  4. Report: overall score, score per tag, top failures, cost and latency.
+  5. CI workflow: run evals on PRs that change prompts; fail if score drops
+     more than an agreed threshold vs main.
+  6. Calibrate the LLM judge against 30 human-labelled cases.
+Expected output: Eval CLI, HTML/Markdown report, CI check on PRs.
+Evaluation     : Reproducible, fast enough for CI, judge agreement measured.
+Advanced       : Repeat runs to estimate variance; pairwise A/B judge;
+                 dashboard of score over time.
+
+----------------------------------------------------------------------
+LAB 4: PRODUCTION RAG OVER MESSY DOCUMENTS
+----------------------------------------------------------------------
+Objective      : Build a permission-aware RAG service with citations.
+Problem        : An enterprise has 20,000 documents (PDF, DOCX, HTML wiki,
+                 scanned forms) across departments. Employees need answers
+                 with sources, and must only see documents they can access.
+Tech req.      : PostgreSQL + pgvector (or OpenSearch), BM25, reranker,
+                 queue-based ingestion workers, FastAPI.
+Tasks          :
+  1. Ingestion pipeline: parse, clean, structure-aware chunking, metadata
+     (source, section, updated_at, acl_groups).
+  2. Incremental sync: detect changed / deleted docs; re-index only those.
+  3. Hybrid retrieval + RRF + reranker; metadata filter by user groups.
+  4. Answer with inline citations; refuse when no relevant context.
+  5. Eval set of 150 Q&A pairs incl. "no answer" and permission tests.
+  6. Measure retrieval recall@k separately from answer quality.
+Expected output: /ingest and /ask endpoints, eval report, retrieval metrics.
+Evaluation     : recall@5, faithfulness, zero permission leaks in tests,
+                 p95 latency target met.
+Advanced       : Parent-child chunks; query rewriting for follow-up
+                 questions; table-aware answers; compare 3 chunk sizes.
+
+----------------------------------------------------------------------
+LAB 5: DEBUG A BROKEN RAG SYSTEM (SCENARIO)
+----------------------------------------------------------------------
+Objective      : Practice root-cause analysis on an AI system.
+Problem        : You inherit a RAG app. Users say: (a) answers about the
+                 2024 travel policy quote the 2021 policy, (b) product
+                 codes like "AX-4471" are never found, (c) answers got
+                 slower last week, (d) one user saw another team's document.
+Tasks          :
+  1. Reproduce each issue using traces.
+  2. Write a root cause for each:
+       (a) no freshness metadata / old docs not removed
+       (b) dense-only retrieval; needs keyword/BM25 hybrid
+       (c) top_k raised from 5 to 30 -> huge prompts
+       (d) ACL filter applied after top_k in app code, with a bug
+  3. Fix each, add regression eval cases, document in a post-mortem.
+Expected output: 4 root-cause notes, fixes, new eval cases, post-mortem.
+Evaluation     : Correct diagnosis, evidence from traces, regression tests.
+Advanced       : Add alerts that would have caught each issue earlier.
+
+----------------------------------------------------------------------
+LAB 6: TOOL-USING AGENT WITH APPROVALS
+----------------------------------------------------------------------
+Objective      : Build a safe agent that reads and writes business data.
+Problem        : Support staff want an assistant that can look up orders,
+                 check refund policy and issue refunds up to a limit.
+Tech req.      : Agent loop (own code or LangGraph), mock order/refund APIs,
+                 Postgres for state, audit log table.
+Tasks          :
+  1. Tools: get_order, search_policy, create_refund (write).
+  2. Hard limits: max steps, token budget, refund amount limit in CODE.
+  3. create_refund requires human approval above a threshold; idempotency key.
+  4. Every tool call authorised with the end-user's permissions.
+  5. Durable state: resume a conversation after a pod restart.
+  6. Eval: 40 scenarios incl. tricky ones (user asks for 2 refunds, asks
+     for refund on another customer's order).
+Expected output: Working agent API, audit log, scenario eval report.
+Evaluation     : Task success rate, zero unauthorised writes, clear traces.
+Advanced       : Compare agent vs fixed workflow on the same scenarios
+                 (success, cost, latency) and write a recommendation.
+
+----------------------------------------------------------------------
+LAB 7: MCP SERVER FOR A CUSTOMER SYSTEM
+----------------------------------------------------------------------
+Objective      : Expose a customer system as standard tools.
+Problem        : The customer's ticketing system should be usable by
+                 several AI clients without custom code each time.
+Tech req.      : An MCP SDK (Python or TypeScript), mock ticketing REST API.
+Tasks          :
+  1. Tools: search_tickets, get_ticket, add_comment.
+  2. Resources: ticket categories, SLA policy document.
+  3. Auth: per-user token passed through; no shared admin key.
+  4. Input validation, pagination, compact outputs, clear tool descriptions.
+  5. Contract tests for every tool schema.
+Expected output: MCP server usable from an MCP-capable client; tests.
+Evaluation     : Tool descriptions lead to correct model usage; secure auth.
+Advanced       : Rate limiting per user; audit logging of write tools.
+
+----------------------------------------------------------------------
+LAB 8: TEXT-TO-SQL WITH SAFETY
+----------------------------------------------------------------------
+Objective      : Let business users ask questions of a warehouse in English.
+Problem        : Analysts are a bottleneck for simple metrics questions.
+Tech req.      : Postgres sample schema (sales/orders), SQL parser (e.g.
+                 sqlglot), read-only DB role.
+Tasks          :
+  1. Schema retrieval: only relevant tables/columns + descriptions in prompt.
+  2. Generate SQL; parse and allow only SELECT; enforce LIMIT and timeout.
+  3. Run as read-only role; row-level security for regions.
+  4. Explain the query in plain English with the result.
+  5. Eval: 60 questions with expected result sets (compare results, not SQL text).
+Expected output: /ask-data endpoint, eval report, rejected-query log.
+Evaluation     : Execution accuracy, zero unsafe queries executed.
+Advanced       : Self-correction loop on SQL errors; semantic layer of
+                 approved metric definitions.
+
+----------------------------------------------------------------------
+LAB 9: LATENCY AND COST OPTIMIZATION
+----------------------------------------------------------------------
+Objective      : Cut latency and cost without losing quality.
+Problem        : The L4 RAG app has p95 = 9s and is over budget.
+Tasks          :
+  1. Measure baseline: TTFT, total latency, tokens in/out, cost per answer,
+     eval score.
+  2. Apply one change at a time and re-measure:
+       - streaming, shorter output instructions
+       - parallel retrieval
+       - prompt caching of stable system prompt
+       - route easy questions to a smaller model (classifier first)
+       - reduce top_k after reranking
+       - exact-match cache for frequent questions
+  3. Build a table: change -> latency delta -> cost delta -> quality delta.
+Expected output: Optimization report with before/after numbers.
+Evaluation     : Measured (not assumed) gains; quality guarded by evals.
+Advanced       : Load test at 50 concurrent users; find the bottleneck.
+
+----------------------------------------------------------------------
+LAB 10: PROMPT-INJECTION RED TEAM AND DEFENCE
+----------------------------------------------------------------------
+Objective      : Attack and harden the L6 agent.
+Tasks          :
+  1. Write 30 attacks: direct injection, injected text inside a retrieved
+     policy doc, malicious content in an order note, data exfiltration via
+     a URL tool, role-play jailbreaks.
+  2. Record which succeed.
+  3. Add defences: least privilege, approval gates, no outbound URL tool,
+     output validation, marking untrusted content, input classifiers.
+  4. Re-run attacks; document residual risk honestly.
+Expected output: Threat model doc, attack suite in CI, before/after table.
+Evaluation     : Defences are in code/permissions, not only in prompts.
+
+----------------------------------------------------------------------
+LAB 11: SELF-HOST AN OPEN MODEL AND BENCHMARK
+----------------------------------------------------------------------
+Objective      : Decide API vs self-host with real numbers.
+Tasks          :
+  1. Serve an open-weight model with vLLM on a GPU (cloud VM or K8s GPU node).
+  2. Expose an OpenAI-compatible endpoint behind your L1 gateway.
+  3. Benchmark throughput and latency at 1, 8, 32 concurrent users.
+  4. Run your L3 evals on self-hosted vs API model.
+  5. Cost model: GPU cost per hour vs API cost at expected volume.
+Expected output: Benchmark report and recommendation memo.
+Advanced       : Quantized vs full precision comparison; LoRA adapter serving.
+
+----------------------------------------------------------------------
+LAB 12: OBSERVABILITY AND INCIDENT DRILL
+----------------------------------------------------------------------
+Objective      : Run the system like production.
+Tasks          :
+  1. OpenTelemetry spans for API, retrieval, LLM, tools; export to a
+     tracing backend; LLM-specific attributes (tokens, model, prompt ver).
+  2. Dashboards: latency, errors, cost/day, refusals, empty retrievals.
+  3. Alerts with thresholds and runbooks.
+  4. Drill: simulate provider outage, slow vector DB, bad prompt deploy.
+     Practice detect -> mitigate (fallback / rollback) -> post-mortem.
+Expected output: Dashboards, alert rules, 3 runbooks, 1 post-mortem.
+
+----------------------------------------------------------------------
+LAB 13: CUSTOMER DISCOVERY TO SOLUTION PROPOSAL (SCENARIO)
+----------------------------------------------------------------------
+Objective      : Practice the non-coding half of the FDE role.
+Scenario       : An insurance company says "we want AI for claims".
+Tasks          :
+  1. Write 15 discovery questions (process, volume, data, error cost,
+     compliance, systems, users, success metric).
+  2. Propose 3 candidate use cases; score Value x Feasibility x Risk.
+  3. Pick one; write a 1-page proposal: problem, approach, architecture
+     sketch, eval plan, success metrics, risks, timeline, exit criteria.
+  4. Role-play: explain to a non-technical sponsor why accuracy will not
+     be 100% and how humans stay in the loop.
+Evaluation     : Clarity, measurable metrics, realistic scope, honest risks.
+
+
+======================================================================
+SECTION 9: END-TO-END ENTERPRISE PROJECT
+======================================================================
+
+PROJECT: "OpsPilot" - Enterprise Support Copilot for a mid-size SaaS company
+
+9.1 Business problem
+--------------------
+Support agents handle tickets across email and chat. They search a wiki,
+past tickets and product docs, check the customer's plan in the CRM and
+write replies. Goal: reduce handle time and keep answer quality high.
+
+Success metrics (agreed with the "customer"):
+    - Draft acceptance rate (agent sends draft with small or no edits)
+    - Groundedness score on eval set
+    - p95 time to first token and total latency targets
+    - Cost per ticket within budget
+    - Zero cross-customer data leaks
+
+9.2 Scope
+---------
+    1. Ticket triage: category, priority, language (structured output)
+    2. Retrieval over wiki, product docs and resolved tickets (RAG)
+    3. Draft reply with citations, in the customer's language
+    4. Tools: get_customer_plan (CRM), get_order_status, create_bug_report
+       (write -> needs agent approval)
+    5. Agent UI: approve / edit / reject draft (feedback captured)
+    6. Admin: prompt versions, eval dashboard, cost per tenant
+
+9.3 Architecture
+----------------
+
+   Ticket system --webhook--> [Ingress API] --> queue --> [Triage worker]
+                                                              |
+   Agent UI <--SSE-- [Copilot API] <---- [Orchestrator (workflow)]
+                          |                  |        |        |
+                    [Feedback store]   [Retriever] [Tools]  [LLM Gateway]
+                                             |        |          |
+                               [pgvector + BM25]  [CRM/Orders] [Providers]
+                                             ^
+               [Ingestion workers] <-- wiki / docs / resolved tickets
+
+   Platform: Docker, Kubernetes (Helm), Terraform, GitHub Actions,
+             OpenTelemetry + tracing backend, Postgres, Redis, secrets manager.
+
+9.4 Phases and deliverables
+---------------------------
+    +-------+-----------------------------+--------------------------------+
+    | Phase | Work                        | Deliverable                    |
+    +-------+-----------------------------+--------------------------------+
+    | 1     | Discovery, metrics, data    | Proposal + eval plan (Lab 13)  |
+    |       | audit, 200-case eval set    |                                |
+    | 2     | Gateway, triage, ingestion  | Labs 1, 2 applied; triage evals|
+    | 3     | RAG + citations + ACLs      | Lab 4 applied; retrieval report|
+    | 4     | Tools + approvals           | Lab 6 applied; audit log       |
+    | 5     | Eval CI gate, red team      | Labs 3, 10 applied             |
+    | 6     | Deploy (IaC), observability | Labs 12 applied; dashboards    |
+    | 7     | Optimise latency / cost     | Lab 9 report                   |
+    | 8     | Pilot + handover            | Runbooks, ADRs, training doc,  |
+    |       |                             | production readiness checklist |
+    +-------+-----------------------------+--------------------------------+
+
+9.5 Technical requirements
+--------------------------
+    - Multi-tenant: tenant_id on every row, chunk, cache key and log
+    - Workflow (not free agent) for the main path; agent only for
+      "investigate" mode with step limits
+    - Prompts versioned in git; eval gate on every prompt/model change
+    - Feature flags for model and prompt version per tenant
+    - PII redaction before logs and traces
+    - Graceful degradation: if LLM fails, show retrieved articles only
+    - Rollback for code, prompts, models and index versions
+
+9.6 Evaluation criteria
+-----------------------
+    +----------------------------+--------------------------------------+
+    | Area                       | What "good" looks like               |
+    +----------------------------+--------------------------------------+
+    | Quality                    | Eval report with per-category scores |
+    | Security                   | Threat model, red-team suite passing |
+    | Reliability                | SLOs defined, fallback tested        |
+    | Cost                       | Cost per ticket measured and capped  |
+    | Code                       | Typed, tested, clean interfaces      |
+    | Operations                 | Dashboards, alerts, runbooks         |
+    | Handover                   | Another engineer can run it from docs|
+    +----------------------------+--------------------------------------+
+
+9.7 Advanced extensions
+-----------------------
+    - Online A/B test of two prompt versions using draft acceptance rate
+    - Fine-tune / distil a small model for triage; compare cost and accuracy
+    - Customer-VPC deployment variant with self-hosted model
+    - Voice channel: speech-to-text -> same pipeline -> text-to-speech
+
+
+######################################################################
+PART C - INTERVIEW PREPARATION
+######################################################################
+
+Note: These are realistic practice questions written to match senior-level
+industry interview standards. They are NOT real or leaked questions from
+any company.
+
+Typical senior AI FDE interview loop (general pattern):
+    1. Coding (Python, practical problems, often async / data handling)
+    2. AI system design (RAG / agent / pipeline for a business problem)
+    3. Debugging / production scenario
+    4. Customer scenario / role-play (discovery, pushback, explaining limits)
+    5. Experience and behavioural deep dive
+
+======================================================================
+SECTION 10: SENIOR-LEVEL INTERVIEW QUESTION BANK
+======================================================================
+
+----------------------------------------------------------------------
+10.1 CORE TECHNICAL QUESTIONS
+----------------------------------------------------------------------
+
+Q1. What does an AI Forward Deployed Engineer do, and how is it
+    different from a normal backend or ML engineer?
+Expects : Customer ownership + production engineering + AI skills +
+          feedback loop to product.
+Answer  : An AI FDE works with a specific customer to turn an AI platform
+          into a working production solution on that customer's data and
+          systems. A backend engineer builds one product for many users;
+          an ML engineer usually trains or tunes models. The FDE scopes
+          the problem with the customer, builds the integration, RAG,
+          tools and evals, deploys in the customer's environment, and
+          brings repeated needs back to the product team.
+Follow-up: How do you avoid building a one-off fork for every customer?
+
+Q2. Explain tokens and the context window. Why should an engineer care?
+Expects : Cost, latency, limits, quality effects.
+Answer  : A token is a sub-word unit the model reads and writes. Input
+          and output tokens share a fixed context window. Engineers care
+          because (1) price is per token, (2) more input tokens increase
+          prefill time and more output tokens increase decode time,
+          (3) going over the limit fails or truncates, (4) very long,
+          noisy contexts can lower accuracy. So we budget context: only
+          relevant chunks, summarised history, short outputs.
+Follow-up: A request has 80k input tokens and 500 output tokens. Where
+          does the latency come from, and how would you cut it?
+
+Q3. What are temperature and top-p? What would you use for data extraction?
+Answer  : Temperature scales how random sampling is; top-p limits sampling
+          to the smallest set of tokens whose probability adds up to p.
+          For extraction or classification use low temperature for
+          consistency, plus schema-constrained output and validation.
+          Even low temperature does not guarantee identical outputs, so
+          code must validate results.
+Follow-up: When might you want higher temperature in production?
+
+Q4. What is RAG and when would you choose it over fine-tuning?
+Expects : RAG for knowledge, fine-tuning for behaviour/format; trade-offs.
+Answer  : RAG retrieves relevant documents at query time and puts them in
+          the prompt, so the model answers from private, fresh data with
+          citations. Fine-tuning changes model weights to learn a style,
+          format or narrow task. Choose RAG when knowledge changes, must
+          be cited, or depends on user permissions. Choose fine-tuning
+          when you need consistent format/behaviour, a cheaper smaller
+          model at high volume, or a narrow classifier - and evals show
+          prompting is not enough. They are often combined.
+Follow-up: The customer insists on fine-tuning on their wiki. How do you respond?
+
+Q5. Workflow vs agent - how do you decide?
+Answer  : A workflow follows a fixed code path with LLM calls at chosen
+          steps; it is predictable, cheaper and easy to test. An agent
+          lets the model choose tools and steps in a loop; it handles
+          open-ended tasks but costs more, is slower and harder to test
+          and secure. Start with a single call or a workflow. Move to an
+          agent only when the steps cannot be known in advance, and then
+          add step limits, budgets, approvals and tracing.
+Follow-up: Give a use case where an agent is clearly the right choice.
+
+----------------------------------------------------------------------
+10.2 INTERMEDIATE AND ADVANCED QUESTIONS
+----------------------------------------------------------------------
+
+Q6. How do you choose a chunking strategy?
+Answer  : Based on document structure and question type. Structure-aware
+          chunking (by headings/sections) keeps meaning together. Small
+          chunks give precise matches but miss context; large chunks
+          carry context but dilute similarity and cost tokens. A common
+          pattern is parent-child: search small chunks, return the parent
+          section. Always keep metadata (title, section, date, ACL). Pick
+          the final size by measuring retrieval recall on the eval set.
+Follow-up: How do you chunk tables and spreadsheets?
+
+Q7. Why use hybrid search? Explain Reciprocal Rank Fusion.
+Answer  : Dense vectors capture meaning but miss exact tokens like error
+          codes, SKUs and names; BM25 catches those but misses
+          paraphrases. Hybrid runs both. RRF merges ranked lists without
+          needing comparable scores: each doc gets sum(1/(k + rank)) over
+          lists (k often around 60), then sort. A reranker then reorders
+          the top candidates. (Code in Section 6.5.)
+Follow-up: When would hybrid search make results worse?
+
+Q8. How do you enforce document permissions in RAG?
+Expects : Filtering at retrieval using identity, NOT in the prompt.
+Answer  : Store ACL metadata (groups/users) on every chunk at ingestion,
+          synced from the source system. At query time resolve the user's
+          groups from SSO and apply them as a filter inside the search
+          query, before ranking and top-k. Never ask the model to "only
+          use documents the user can see". Add automated tests that try
+          cross-user access, and handle ACL changes with resync.
+Follow-up: Permissions change every few minutes in the source. Now what?
+
+Q9. How do you evaluate an LLM application?
+Answer  : Build a golden dataset from real cases with domain experts,
+          covering common, edge, adversarial and "no answer" cases. Use
+          code graders where possible (schema, exact match, SQL result
+          match) and LLM-as-judge with a clear rubric for open answers,
+          calibrated against human labels. For RAG, measure retrieval
+          (recall@k) separately from generation (faithfulness, relevance).
+          Run evals in CI as a regression gate and monitor production with
+          sampled review and user feedback. Do error analysis by category.
+Follow-up: How do you know your LLM judge is trustworthy?
+
+Q10. What is prompt caching and when does it help?
+Answer  : Providers/servers can reuse computation (KV cache) for an
+          identical prompt prefix. It reduces latency and cost when many
+          requests share a long, stable prefix such as a big system prompt,
+          tool definitions or a fixed document. To benefit, put stable
+          content first and changing content (user question) last, and
+          avoid putting timestamps or random ids in the prefix.
+Follow-up: Why might your cache hit rate be near zero?
+
+----------------------------------------------------------------------
+10.3 INTERNAL WORKING MECHANISM QUESTIONS
+----------------------------------------------------------------------
+
+Q11. Explain prefill vs decode and how it affects latency.
+Answer  : Prefill processes all input tokens in parallel and builds the
+          KV cache; it determines time to first token. Decode generates
+          output tokens one at a time, each step reading the KV cache; it
+          determines total generation time. Long inputs raise TTFT; long
+          outputs raise total time roughly linearly. That is why shorter
+          outputs and streaming give big perceived gains.
+
+Q12. What is the KV cache and why does it limit concurrency on a GPU?
+Answer  : For each token in context, each layer stores key and value
+          vectors so they are not recomputed during decode. Memory grows
+          with layers x heads x head size x tokens x concurrent requests.
+          On a GPU, after the weights are loaded, the remaining memory
+          holds KV cache, so long contexts and many users compete for it.
+          Paged attention (vLLM) and quantization help use it efficiently.
+
+Q13. How does an HNSW index work, and what do you tune?
+Answer  : HNSW builds a multi-layer graph where each vector links to
+          nearby vectors. Search starts at the sparse top layer and walks
+          greedily toward the query, then refines on denser lower layers.
+          It is approximate: faster than brute force but may miss some
+          neighbours. Tune M (links per node: recall vs memory),
+          ef_construction (build quality vs time) and ef_search (query
+          recall vs latency). Strict filters can reduce recall.
+
+Q14. How does function calling actually work under the hood?
+Answer  : Tool definitions (name, description, JSON schema) are placed in
+          the model's context. The model was trained to emit a structured
+          tool-call message instead of text when useful. The application
+          (not the model) parses the call, validates arguments, checks
+          permissions, executes the tool and sends the result back as a
+          new message. The loop continues until the model returns a final
+          answer. The model never executes anything itself.
+
+----------------------------------------------------------------------
+10.4 CODING AND PROBLEM-SOLVING QUESTIONS
+----------------------------------------------------------------------
+
+Q15. Write an async function that sends 1,000 prompts to an LLM API with
+     at most 20 in flight, retries 429 errors with backoff, and returns
+     results in input order.
+Expects : Semaphore, gather, ordered results, retry only retryable errors.
+
+    import asyncio, random
+
+    class RateLimited(Exception): ...
+
+    async def call_with_retry(client, prompt, retries=5):
+        for attempt in range(retries):
+            try:
+                return await client.complete(prompt)
+            except RateLimited:
+                if attempt == retries - 1:
+                    raise
+                await asyncio.sleep(min(30, 2 ** attempt) * random.random())
+
+    async def run_batch(client, prompts, limit=20):
+        sem = asyncio.Semaphore(limit)
+        async def one(p):
+            async with sem:
+                return await call_with_retry(client, p)
+        # gather keeps input order
+        return await asyncio.gather(*(one(p) for p in prompts),
+                                    return_exceptions=True)
+
+Follow-up: How would you make this resumable if the process crashes at 600?
+           (Persist results per id; skip completed ids on restart.)
+
+Q16. Implement a token-bucket rate limiter.
+
+    import time
+    class TokenBucket:
+        def __init__(self, rate_per_s: float, capacity: int):
+            self.rate, self.capacity = rate_per_s, capacity
+            self.tokens, self.last = capacity, time.monotonic()
+        def allow(self, cost: int = 1) -> bool:
+            now = time.monotonic()
+            self.tokens = min(self.capacity,
+                              self.tokens + (now - self.last) * self.rate)
+            self.last = now
+            if self.tokens >= cost:
+                self.tokens -= cost
+                return True
+            return False
+
+Follow-up: Make it work across 10 pods (Redis + Lua script for atomicity).
+
+Q17. Write a chunker that splits text into ~N-token chunks with overlap,
+     without splitting in the middle of a paragraph when possible.
+
+    def chunk(paragraphs: list[str], max_tokens: int, overlap: int,
+              count=lambda s: len(s.split())) -> list[str]:
+        chunks, cur, cur_len = [], [], 0
+        for p in paragraphs:
+            n = count(p)
+            if cur and cur_len + n > max_tokens:
+                chunks.append("\n\n".join(cur))
+                # keep tail paragraphs as overlap
+                tail, tail_len = [], 0
+                for q in reversed(cur):
+                    if tail_len + count(q) > overlap:
+                        break
+                    tail.insert(0, q)
+                    tail_len += count(q)
+                cur, cur_len = tail, tail_len
+            cur.append(p)
+            cur_len += n
+        if cur:
+            chunks.append("\n\n".join(cur))
+        return chunks
+
+Follow-up: What happens with one paragraph bigger than max_tokens? Fix it.
+
+Q18. Given model outputs that should be JSON, write a robust parser that
+     validates against a Pydantic model and retries once with the error.
+
+    from pydantic import BaseModel, ValidationError
+    async def get_structured(llm, prompt: str, model: type[BaseModel]):
+        msg = prompt
+        for _ in range(2):
+            raw = await llm.complete(msg)
+            try:
+                return model.model_validate_json(raw)
+            except ValidationError as e:
+                msg = (f"{prompt}\n\nYour previous output was invalid:\n"
+                       f"{e}\nReturn only valid JSON.")
+        raise ValueError("could not get valid structured output")
+
+Q19. Compute recall@k and MRR for a retrieval eval.
+
+    def recall_at_k(retrieved: list[str], relevant: set[str], k: int) -> float:
+        return len(set(retrieved[:k]) & relevant) / len(relevant)
+
+    def mrr(all_retrieved: list[list[str]], all_relevant: list[set[str]]):
+        total = 0.0
+        for retrieved, relevant in zip(all_retrieved, all_relevant):
+            for rank, d in enumerate(retrieved, 1):
+                if d in relevant:
+                    total += 1 / rank
+                    break
+        return total / len(all_retrieved)
+
+----------------------------------------------------------------------
+10.5 DEBUGGING AND TROUBLESHOOTING SCENARIOS
+----------------------------------------------------------------------
+
+Q20. A customer says "the assistant made up a refund policy". Walk me
+     through your debugging.
+Expects : Trace -> retrieval vs generation split -> fix -> regression.
+Answer  : Get the trace id. Check what was retrieved: if the policy doc was
+          not retrieved, the problem is ingestion, chunking, query or
+          filters. If it was retrieved but not in the final prompt, check
+          token truncation. If it was in the prompt and the model still
+          invented content, tighten grounding instructions, require
+          citations, add a groundedness check, or use a stronger model.
+          Add the case and similar ones to the eval set, fix, re-run full
+          evals, and explain the root cause to the customer.
+Follow-up: The policy doc exists in two conflicting versions. What now?
+
+Q21. After a release, p95 latency went from 3s to 11s. Nothing changed
+     except "a small prompt tweak". What do you check?
+Answer  : Compare traces before/after: input tokens, output tokens, number
+          of LLM calls and tool calls. Common causes: the prompt now asks
+          for reasoning or longer answers (more output tokens), a dynamic
+          value was added at the start of the prompt (prompt cache broken),
+          or the agent now takes more steps. Also check provider status and
+          rate-limit retries. Roll back the prompt via flag while you fix.
+
+Q22. A nightly batch job of 50,000 documents keeps failing with 429s and
+     takes 9 hours. Fix it.
+Answer  : Bound concurrency to the rate limit, use backoff with jitter,
+          respect retry-after headers, use the provider's batch API if
+          available, checkpoint progress per document so failures resume,
+          send failed items to a dead-letter queue, and skip unchanged
+          documents with content hashes so less work is done each night.
+
+Q23. Evals pass at 92% but users complain quality is bad.
+Answer  : The eval set does not represent production. Sample real traffic,
+          label it and compare distributions (new question types, languages,
+          document types). Check if the judge is too lenient (calibrate it
+          against humans). Add user feedback signals, rebuild the eval set
+          with production cases and keep a hidden holdout.
+
+----------------------------------------------------------------------
+10.6 PERFORMANCE OPTIMIZATION QUESTIONS
+----------------------------------------------------------------------
+
+Q24. How would you reduce the cost of an LLM feature by half without
+     reducing quality?
+Answer  : First measure: cost per successful task, broken down by step,
+          model, input and output tokens. Then: route easy requests to a
+          smaller model (verified by evals), trim context (fewer, reranked
+          chunks; summarised history), enable prompt caching for stable
+          prefixes, shorten outputs, cache repeated answers, stop wasteful
+          retries, use batch APIs for offline work. Change one thing at a
+          time and re-run evals after each.
+
+Q25. Streaming improves perceived latency. Where does it NOT help?
+Answer  : When the output must be complete before use: structured JSON
+          that must be validated, tool calls that must finish, backend
+          batch jobs, or answers that must pass an output safety check
+          before showing. Then reduce real latency instead, or stream
+          progress events ("searching documents...").
+
+----------------------------------------------------------------------
+10.7 SYSTEM DESIGN AND ARCHITECTURE QUESTIONS
+----------------------------------------------------------------------
+
+Q26. Design an internal knowledge assistant for a 50,000-employee company
+     with documents in a wiki, file shares and a ticketing system.
+Expects : Use the M16 framework: requirements -> data -> approach ->
+          architecture -> retrieval deep dive -> permissions -> evals ->
+          scale/cost -> security -> rollout.
+Answer outline:
+    - Requirements: answer with citations, respect permissions, multiple
+      languages, p95 target, peak usage at business hours.
+    - Data: connectors per source; incremental sync with change detection;
+      ACL sync; dedupe; PII handling.
+    - Approach: RAG (knowledge changes, needs citations); workflow, not agent.
+    - Architecture: ingestion workers + queue; hybrid index with ACL
+      metadata; reranker; LLM gateway; SSO; feedback capture.
+    - Evals: golden set per department, "no answer" cases, permission tests.
+    - Scale: estimate queries/day x tokens -> cost and rate-limit plan;
+      index sizing from chunk count x dimension.
+    - Security: query-time ACL filtering, department isolation, redacted
+      logs, audit trail.
+    - Rollout: one department pilot -> measure -> expand.
+Follow-up: How do you handle a document deleted in the source system?
+
+Q27. Design a system that processes 100k insurance claims per day:
+     extract fields, check policy rules, route to approve / reject /
+     human review.
+Key points: queue-based pipeline; OCR/parsing service; structured
+          extraction with schema validation; deterministic rules engine for
+          policy logic (do NOT let the LLM decide money outcomes alone);
+          LLM for summaries and unclear fields; confidence thresholds route
+          to humans; idempotent processing; audit trail per decision;
+          batch APIs for cost; evals per field; drift monitoring.
+
+Q28. Design a multi-tenant AI platform your company deploys to many
+     enterprise customers.
+Key points: shared core with per-tenant config; tenant_id isolation in DB,
+          vector index (separate namespaces or indexes for strict
+          customers), cache keys and logs; per-tenant quotas and cost
+          tracking; per-tenant model/prompt flags; deployment options
+          (multi-tenant SaaS vs single-tenant VPC); IaC templates;
+          noisy-neighbour protection; per-tenant eval suites.
+
+----------------------------------------------------------------------
+10.8 PRODUCTION-LEVEL SCENARIO QUESTIONS
+----------------------------------------------------------------------
+
+Q29. The LLM provider has a regional outage during the customer's peak
+     hours. What happens in your system?
+Answer  : Gateway detects errors / timeouts, circuit breaker opens, traffic
+          goes to a fallback model or region already evaluated for this use
+          case. If no fallback is acceptable, degrade gracefully: show
+          retrieved documents or queue the request. Alert on-call, post a
+          status message, and review afterwards. All of this is designed
+          and tested before go-live, not improvised.
+
+Q30. A user found they could make the agent reveal another customer's
+     order details. Immediate and long-term actions?
+Answer  : Immediate: disable the affected tool via feature flag, preserve
+          logs, assess scope, inform security and the customer per the
+          incident process. Root cause is usually authorization done in
+          the prompt or a tool using a shared service account. Fix: tools
+          run with the end-user's identity and check ownership in code;
+          add red-team tests to CI; review all other tools.
+
+----------------------------------------------------------------------
+10.9 TECHNICAL DECISION-MAKING AND TRADE-OFF QUESTIONS
+----------------------------------------------------------------------
+
+Q31. pgvector or a dedicated vector database?
+Answer  : pgvector when data is moderate in size, you already run
+          Postgres, and you want transactions, joins and simple ops. A
+          dedicated vector DB (or search engine) when you need very large
+          scale, fast filtered search, built-in hybrid search, or
+          independent scaling. Decide with a benchmark on the real corpus
+          and filter patterns.
+
+Q32. Use an agent framework or write your own orchestration?
+Answer  : A framework gives a fast start, ready integrations and patterns
+          like checkpoints. Own code gives full control, simple debugging,
+          fewer dependency upgrades and no hidden prompts. Many teams start
+          with plain code for simple workflows and adopt a framework only
+          where it clearly removes work (e.g. durable graph state). Keep
+          the model provider and tools behind your own interfaces either way.
+
+Q33. The customer wants everything on-premise with no external API calls.
+Answer  : Clarify why (regulation, contract, policy) and whether a private
+          cloud endpoint in their region would qualify. If truly on-prem:
+          self-host open-weight models (vLLM), size GPUs from model + KV
+          cache needs, re-run evals because quality may differ, plan model
+          updates, monitoring and patching with no internet, and adjust
+          scope if the available model is weaker on hard tasks.
+
+----------------------------------------------------------------------
+10.10 SENIOR EXPERIENCE-BASED QUESTIONS
+----------------------------------------------------------------------
+(Answer with STAR: Situation, Task, Action, Result - with numbers.)
+
+Q34. Tell me about a project where the customer's request was the wrong
+     solution. What did you do?
+Expects : Discovery, data-backed pushback, alternative, outcome.
+
+Q35. Describe a production incident you owned. What changed afterwards?
+Expects : Calm triage, root cause, systemic fix, blameless post-mortem.
+
+Q36. How have you turned repeated customer work into reusable assets?
+Expects : Templates, libraries, product feedback, measurable time saved.
+
+Q37. How do you explain to an executive that the system will be wrong
+     sometimes?
+Expects : Error rate in business terms, human-in-the-loop design, cost of
+          errors vs today's process, monitoring and improvement plan.
+
+Q38. Two customers escalate at the same time. How do you prioritise?
+Expects : Impact and urgency, clear communication, asking for help, no
+          silent drops.
+
+
+======================================================================
+SECTION 11: TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+======================================================================
+
+11.1 Coding challenges (45-60 min each)
+---------------------------------------
+C1. LRU cache with TTL for LLM responses, keyed by a hash of
+    (model, prompt, params). O(1) get/put. Add a max memory size.
+C2. Streaming parser: read an SSE stream of token deltas and emit complete
+    JSON objects as soon as each one closes (handle braces inside strings).
+C3. Tool DAG runner: given tool dependencies, run independent tools in
+    parallel and dependent ones in order; detect cycles.
+C4. Deduplicate 1M documents: exact duplicates by hash, near-duplicates
+    with MinHash / shingling. Discuss memory and complexity.
+C5. Top-k cosine similarity over 100k vectors with NumPy; then explain how
+    ANN indexes beat brute force and what they lose.
+C6. Conversation memory manager: keep the last N turns verbatim, summarise
+    older turns when tokens exceed a budget; keep pinned facts.
+C7. Distributed rate limiter across pods using Redis (sliding window or
+    token bucket with an atomic script).
+C8. Eval runner: JSONL cases + grader function; run concurrently, retry
+    flaky calls, output score per tag and the 10 worst failures.
+C9. PII redactor: detect emails, phone numbers and IDs with regex +
+    validation; replace with stable placeholders that only an authorised
+    service can reverse.
+C10. Safe SQL guard: parse generated SQL, allow only SELECT on allow-listed
+     tables, add LIMIT, reject multiple statements.
+
+11.2 System design challenges (45-60 min each)
+----------------------------------------------
+D1. Customer support copilot for 5,000 agents across 30 languages.
+D2. Contract review assistant for a legal team (clause extraction, risk
+    flags, citations, audit trail).
+D3. Text-to-SQL analytics assistant over a 2,000-table warehouse.
+D4. Agent that works on a company's cloud infrastructure (read logs,
+    suggest fixes, run approved runbooks only).
+D5. Real-time voice assistant for a bank call centre (latency budget per
+    stage, authentication, escalation to human).
+D6. Multi-tenant RAG platform for 500 enterprise customers with strict
+    data isolation.
+D7. Batch pipeline to summarise and classify 10M historical documents
+    within a fixed budget and deadline.
+
+For every design, cover this checklist:
+    [ ] Requirements, users, success metric, cost of errors
+    [ ] Data sources, volume, freshness, permissions
+    [ ] Approach choice with trade-offs (prompt / RAG / agent / fine-tune)
+    [ ] Architecture diagram
+    [ ] Deep dive on the hardest component
+    [ ] Evaluation plan (offline + online)
+    [ ] Capacity and cost estimate
+    [ ] Latency budget per stage
+    [ ] Security, privacy, prompt-injection defences
+    [ ] Failure modes and fallbacks
+    [ ] Deployment, monitoring, rollout and rollback
+
+11.3 Quick capacity estimation example
+--------------------------------------
+    Users   : 5,000 agents x 40 questions/day = 200,000 requests/day
+    Tokens  : 3,000 input + 400 output per request
+    Per day : 600M input tokens + 80M output tokens
+    Rate    : over an 8-hour workday ~= 200,000 / 28,800 ~= 7 req/s
+              assume peak 3x -> ~21 req/s
+    Limits  : 21 req/s x 3,400 tokens x 60 ~= 4.3M tokens/min at peak
+              -> check provider tokens-per-minute limits
+    Cost    : input tokens x input price + output tokens x output price
+              (use the current price list of the chosen model)
+    Levers  : cache the stable prefix, fewer chunks, smaller model for
+              easy questions.
+
+
+======================================================================
+SECTION 12: FINAL READINESS CHECKLIST (6-YEAR EXPERIENCED DEVELOPER)
+======================================================================
+
+Fundamentals
+    [ ] I can explain tokens, context window, prefill/decode, KV cache,
+        sampling and embeddings, and their effect on cost and latency.
+    [ ] I can explain why hallucinations happen and how to reduce them.
+
+Building
+    [ ] I have built a resilient async LLM gateway with retries, fallback,
+        rate limits and cost logging.
+    [ ] I have built structured extraction with schema validation and repair.
+    [ ] I have built a production RAG system with hybrid search, reranking,
+        citations and permission filtering.
+    [ ] I have built a tool-using agent with step limits, approvals and
+        audit logs - and compared it against a simple workflow.
+    [ ] I have exposed a system as an MCP server (or similar tool protocol).
+
+Quality
+    [ ] I build an eval set before tuning prompts.
+    [ ] I can measure retrieval separately from generation.
+    [ ] I have calibrated an LLM judge against human labels.
+    [ ] My CI blocks prompt/model changes that reduce eval scores.
+
+Production
+    [ ] I can deploy with Docker, Kubernetes and Terraform into a
+        customer cloud/VPC.
+    [ ] Every LLM call in my systems is traced with tokens, cost, latency,
+        model and prompt version.
+    [ ] I have dashboards, alerts and runbooks, and have run an incident drill.
+    [ ] I can produce a latency breakdown and a cost model for any design.
+
+Security
+    [ ] I can threat-model an agent (prompt injection, exfiltration,
+        excessive agency, insecure output handling).
+    [ ] Authorization is enforced in code with user identity, never in
+        the prompt.
+    [ ] I redact PII from logs and understand provider data policies.
+
+Customer and delivery
+    [ ] I can run a discovery session and write a measurable success metric.
+    [ ] I can write a 1-page proposal with architecture, eval plan and risks.
+    [ ] I can explain AI limitations honestly to a non-technical executive.
+    [ ] I have a handover pack: ADRs, runbooks, docs, training.
+    [ ] I turn repeated customer work into reusable code and product feedback.
+
+Interview
+    [ ] I can solve the Section 11 coding challenges in under 45 minutes.
+    [ ] I can do a full AI system design in 45 minutes using the checklist.
+    [ ] I have 5 STAR stories with numbers: wrong-solution pushback,
+        incident, reuse/leverage, difficult stakeholder, ambiguous project.
+
+Suggested 12-week study plan
+    Week 1    : M1, M2, M3           -> Lab 1
+    Week 2    : M4, M5               -> Lab 2
+    Week 3    : M8                   -> Lab 3
+    Week 4-5  : M6                   -> Labs 4, 5
+    Week 6    : M7                   -> Labs 6, 7
+    Week 7    : M9                   -> Lab 8
+    Week 8    : M10, M11             -> Labs 9, 11
+    Week 9    : M12                  -> Lab 10
+    Week 10   : M13, M14, M15        -> Lab 12
+    Week 11   : M16, M17             -> Lab 13 + start Section 9 project
+    Week 12   : Finish project, Section 10 + 11 mock interviews
+
+=========================== END OF SYLLABUS ===========================

@@ -1,0 +1,2426 @@
+================================================================================
+                               ANGULAR
+     Senior-Level Industry Syllabus, Labs, Project & Interview Preparation
+              Target: Developer with ~6 years of experience
+================================================================================
+
+Assumption (target role): Since no role was given, this syllabus targets
+"Senior Frontend Engineer (Angular) / Angular Technical Lead" for large
+enterprise web applications.
+
+Default stack used in examples (swap freely):
+  Angular (current major version: standalone APIs, signals, new control flow,
+  zoneless-ready), TypeScript (strict), RxJS, NgRx (Store + Signal Store),
+  Angular CDK / Angular Material, Nx monorepo, Vitest or Jest + Angular
+  Testing Library, Playwright, Angular SSR (Node/Express), ESLint, GitHub
+  Actions, Docker + nginx/CDN, Sentry/OpenTelemetry for frontend monitoring.
+
+Version note: Angular ships a major version about every 6 months. Features
+marked (verify) were experimental or recently stabilised when this was
+written; check angular.dev for their current status before relying on them.
+
+TABLE OF CONTENTS
+  1.  Subject overview and industry relevance
+  2.  Target role and experience expectations
+  3.  Prerequisites
+  4.  Complete module-wise syllabus (map)
+  5.  Detailed topics and subtopics (Modules 1-20)
+  6.  Advanced concepts and architecture
+  7.  Real-world production use cases
+  8.  Practical hands-on labs
+  9.  End-to-end enterprise project
+  10. Senior-level interview question bank
+  11. Top-company-style coding and system design challenges
+  12. Final 6-year experienced developer readiness checklist
+
+
+################################################################################
+1. SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+################################################################################
+
+What Angular is
+---------------
+Angular is a full-featured, TypeScript-first web framework from Google for
+building single-page and server-rendered applications. Unlike libraries that
+cover only the view layer, Angular ships an integrated platform: compiler,
+component model, dependency injection, router, forms, HTTP client, testing
+utilities, CLI/build system, SSR, i18n, animations, and a component dev kit.
+
+  +-----------------------------------------------------------------------+
+  |                         Angular application                           |
+  |  +-------------+  +-----------+  +---------+  +--------+  +---------+  |
+  |  | Components  |  | Directives|  | Pipes   |  | Router |  | Forms   |  |
+  |  | (templates, |  |           |  |         |  |        |  |         |  |
+  |  |  signals)   |  |           |  |         |  |        |  |         |  |
+  |  +------+------+  +-----+-----+  +----+----+  +---+----+  +----+----+  |
+  |         |               |             |           |            |      |
+  |  +------v---------------v-------------v-----------v------------v----+ |
+  |  |  Dependency Injection (hierarchical injectors, providers)        | |
+  |  +------------------------------------------------------------------+ |
+  |  |  Reactivity: Signals (+ RxJS interop) | Change detection         | |
+  |  +------------------------------------------------------------------+ |
+  |  |  Ivy runtime (compiled template instructions, LView/TView)       | |
+  |  +------------------------------------------------------------------+ |
+  |  Compiler (AOT) + CLI/Builder (esbuild/Vite) + SSR/Hydration          |
+  +-----------------------------------------------------------------------+
+
+Why Angular matters in industry
+-------------------------------
+- Widely used for large enterprise applications: banking, insurance,
+  healthcare, telecom, government, internal admin/ERP platforms, B2B SaaS.
+- Strong conventions and an opinionated structure help large teams work on
+  one codebase for years.
+- First-party solutions (router, forms, HTTP, i18n, testing) reduce
+  dependency sprawl and upgrade risk.
+- Predictable release cadence and automated migrations (ng update,
+  schematics) support long-lived applications.
+
+Modern Angular in one table (what changed in recent years)
+---------------------------------------------------------
+| Area               | Older Angular                  | Modern Angular                                 |
+|--------------------|--------------------------------|------------------------------------------------|
+| Building blocks    | NgModules everywhere           | Standalone components/directives/pipes         |
+| Reactivity         | RxJS + Zone.js                 | Signals (+ RxJS for async streams)             |
+| Change detection   | Zone.js triggers global CD     | Signal-driven, OnPush, zoneless (verify status |
+|                    |                                | / default for your version)                    |
+| Templates          | *ngIf, *ngFor, ngSwitch        | Built-in control flow: @if, @for, @switch      |
+| Lazy UI            | Lazy routes only               | + @defer blocks for template-level lazy loading|
+| Inputs/outputs     | @Input/@Output decorators      | input(), model(), output() signal-based APIs   |
+| DI                 | Constructor injection          | inject() function, functional guards/          |
+|                    |                                | interceptors                                   |
+| Build              | Webpack-based builder          | esbuild + Vite-based application builder       |
+| SSR                | Angular Universal (separate)   | Integrated SSR, hydration, incremental         |
+|                    |                                | hydration, event replay                        |
+| Data fetching      | Manual subscribe               | resource()/httpResource() (verify), toSignal() |
+| Testing            | Karma + Jasmine                | Vitest/Jest + Testing Library, Playwright      |
+
+A senior Angular engineer must be fluent in BOTH worlds: modern APIs for new
+work, and legacy patterns (NgModules, Zone.js, RxJS-heavy state) for
+maintaining and migrating existing enterprise code.
+
+
+################################################################################
+2. TARGET ROLE AND EXPERIENCE EXPECTATIONS
+################################################################################
+
+Role: Senior Frontend Engineer (Angular) / Angular Tech Lead / Frontend
+Architect (Angular).
+
+What a ~6-year engineer is expected to do
+------------------------------------------
+| Dimension          | Mid-level                         | Senior (~6 yrs)                              |
+|--------------------|-----------------------------------|----------------------------------------------|
+| Framework depth    | Uses components, services, router | Explains Ivy, DI resolution, change          |
+|                    |                                   | detection, signals graph; debugs internals   |
+| Reactivity         | Subscribes to observables         | Chooses signals vs RxJS correctly; no leaks; |
+|                    |                                   | designs reactive data flows                  |
+| Architecture       | Follows existing structure        | Designs monorepo/library boundaries, state   |
+|                    |                                   | strategy, micro-frontend decisions           |
+| Performance        | Adds trackBy when told            | Profiles, sets budgets, fixes CWV, designs   |
+|                    |                                   | lazy loading/SSR strategy                    |
+| Quality            | Writes some unit tests            | Defines test strategy, harnesses, E2E, CI    |
+|                    |                                   | quality gates                                |
+| Security           | Trusts the framework              | Knows sanitisation limits, CSP/Trusted Types,|
+|                    |                                   | auth flows, token handling                   |
+| Upgrades           | Avoids them                       | Plans and executes major upgrades and        |
+|                    |                                   | migrations (standalone, signals, zoneless)   |
+| Leadership         | Delivers tickets                  | Writes ADRs, reviews code, mentors, sets     |
+|                    |                                   | conventions and lint rules                   |
+
+Interview expectations
+----------------------
+- Deep internals: change detection, DI hierarchy, signals, compilation,
+  hydration, zone.js.
+- Coding: build components/directives live, RxJS operator problems
+  (typeahead, polling, retry), signal-based state, custom form controls,
+  generic utilities in TypeScript, plus general DSA in many loops.
+- Frontend system design: design a dashboard, a data grid, a design
+  system, an enterprise app shell with micro-frontends, offline support,
+  real-time updates.
+- Debugging: ExpressionChangedAfterItHasBeenChecked, memory leaks, slow
+  lists, hydration mismatch, bundle bloat.
+- Behavioural: upgrades led, performance wins, incidents, mentoring.
+
+
+################################################################################
+3. PREREQUISITES
+################################################################################
+
+Must have
+  - JavaScript (ES2015+): closures, prototypes, this, modules, promises,
+    async/await, the event loop (macrotasks vs microtasks), iterators.
+  - TypeScript: types, interfaces, generics, unions, narrowing, decorators
+    (conceptually), strict mode.
+  - HTML/CSS: semantic HTML, the box model, Flexbox, Grid, specificity,
+    responsive design, CSS custom properties.
+  - Browser fundamentals: DOM, events (bubbling, capturing, delegation),
+    rendering pipeline (style -> layout -> paint -> composite), storage
+    (cookies, localStorage, IndexedDB), fetch/XHR, CORS.
+  - Git, npm/pnpm, basic CI.
+
+Should have
+  - HTTP caching, REST, basic GraphQL/WebSockets.
+  - Web security basics: XSS, CSRF, CSP, same-origin policy, OAuth2/OIDC.
+  - Accessibility basics: ARIA roles, keyboard navigation, contrast.
+  - Basic Node.js for SSR and tooling.
+
+Nice to have
+  - Reactive programming concepts (streams, observers).
+  - Experience with another framework (React/Vue) for comparison questions.
+
+
+################################################################################
+4. COMPLETE MODULE-WISE SYLLABUS (MAP)
+################################################################################
+
+| #  | Module                                                  | Level        | Priority |
+|----|---------------------------------------------------------|--------------|----------|
+| 1  | Advanced TypeScript for Angular                         | Fundamental  | High     |
+| 2  | Angular architecture, compiler and bootstrapping        | Intermediate | Critical |
+| 3  | Components, templates, directives and pipes in depth    | Intermediate | Critical |
+| 4  | Dependency injection internals                          | Advanced     | Critical |
+| 5  | Change detection internals (Zone.js, OnPush, zoneless)  | Advanced     | Critical |
+| 6  | Signals and fine-grained reactivity                     | Advanced     | Critical |
+| 7  | RxJS mastery for Angular                                | Advanced     | Critical |
+| 8  | Routing and navigation architecture                     | Intermediate | High     |
+| 9  | Forms: reactive, typed, custom controls                 | Intermediate | High     |
+| 10 | HTTP, API layer and data fetching                       | Intermediate | High     |
+| 11 | State management (services, NgRx, Signal Store)         | Advanced     | Critical |
+| 12 | Performance engineering and memory management           | Advanced     | Critical |
+| 13 | SSR, hydration, SSG and SEO                             | Advanced     | High     |
+| 14 | Large-scale architecture (Nx, libraries, micro-frontends)| Expert      | High     |
+| 15 | Security                                                | Advanced     | Critical |
+| 16 | Testing strategy and code quality                       | Advanced     | Critical |
+| 17 | Accessibility, i18n and design systems (CDK)            | Advanced     | High     |
+| 18 | Build, tooling, CI/CD and deployment                    | Advanced     | High     |
+| 19 | Observability, debugging and production troubleshooting | Advanced     | High     |
+| 20 | Upgrades, migrations and ecosystem                      | Advanced     | High     |
+
+Suggested pace (part-time, ~10-12 hrs/week): ~16 weeks
+  Weeks 1-2  : M1, M2, M3        Weeks 9-10 : M12, M13
+  Weeks 3-4  : M4, M5            Weeks 11-12: M14, M15, M16
+  Weeks 5-6  : M6, M7            Week 13    : M17, M18, M19, M20
+  Weeks 7-8  : M8-M11            Weeks 14-16: Labs, project, interview prep
+
+
+################################################################################
+5. DETAILED TOPICS AND SUBTOPICS
+################################################################################
+
+================================================================================
+MODULE 1: ADVANCED TYPESCRIPT FOR ANGULAR
+================================================================================
+1.1 Type system depth
+    - Structural typing, type narrowing (typeof, in, instanceof, discriminated
+      unions, user-defined type guards, assertion functions).
+    - Generics with constraints, default type parameters, generic components
+      and services.
+    - Utility types: Partial, Required, Readonly, Pick, Omit, Record,
+      ReturnType, Parameters, Awaited, NonNullable.
+    - Conditional types, infer, mapped types, key remapping, template
+      literal types.
+    - satisfies operator, const assertions, readonly arrays/tuples.
+    - unknown vs any vs never; exhaustiveness checks with never.
+1.2 Strictness: strict, strictTemplates (Angular compiler), noUncheckedIndexedAccess,
+    exactOptionalPropertyTypes trade-offs.
+1.3 Decorators: how Angular's decorators are compiled away by the Angular
+    compiler (metadata becomes static fields like ɵcmp/ɵfac); difference
+    from TC39 standard decorators.
+1.4 Modules: ES modules, tree shaking, side effects, barrel files and their
+    impact on bundling and circular dependencies.
+1.5 Typing API contracts: generated types from OpenAPI, DTO vs domain models,
+    runtime validation (e.g., zod) at boundaries.
+
+Code example: discriminated union + exhaustive check (used for UI state)
+------------------------------------------------------------------------
+    type LoadState<T> =
+      | { status: 'idle' }
+      | { status: 'loading' }
+      | { status: 'success'; data: T }
+      | { status: 'error'; error: string };
+
+    function assertNever(x: never): never {
+      throw new Error(`Unexpected state: ${JSON.stringify(x)}`);
+    }
+
+    function label<T>(s: LoadState<T>): string {
+      switch (s.status) {
+        case 'idle': return 'Idle';
+        case 'loading': return 'Loading...';
+        case 'success': return 'Loaded';
+        case 'error': return `Failed: ${s.error}`;
+        default: return assertNever(s);   // compile error if a case is missing
+      }
+    }
+
+Senior should know: model UI state with types so invalid states cannot be
+represented, write generic reusable APIs, and enforce strict compiler
+settings in a large codebase.
+
+
+================================================================================
+MODULE 2: ANGULAR ARCHITECTURE, COMPILER AND BOOTSTRAPPING
+================================================================================
+2.1 Application bootstrap
+    - bootstrapApplication(AppComponent, appConfig) with providers
+      (provideRouter, provideHttpClient, provideZonelessChangeDetection /
+      provideZoneChangeDetection, provideClientHydration ...).
+    - Legacy: platformBrowserDynamic().bootstrapModule(AppModule).
+    - ApplicationRef, environment injector, APP_INITIALIZER vs
+      provideAppInitializer (verify for your version), ENVIRONMENT_INITIALIZER.
+2.2 Standalone vs NgModules
+    - Standalone components declare their own imports; NgModules group
+      declarations and providers. When NgModules still appear (legacy libs,
+      some third-party packages).
+2.3 Ivy compiler and runtime
+    - AOT compilation: templates compiled into JavaScript instruction
+      functions (create mode and update mode).
+    - Locality principle: each component compiled using only its own
+      metadata -> faster builds, better tree-shaking.
+    - Runtime data structures: TView (static template info, shared),
+      LView (per-instance array holding DOM nodes, bindings, context),
+      component definition (ɵcmp), factory (ɵfac).
+    - Incremental DOM style: instructions create/update DOM directly;
+      no virtual DOM diffing; bindings compared to previous values.
+    - Template type checking (strictTemplates) catches binding errors at
+      build time.
+2.4 JIT vs AOT: JIT only for special cases (dynamic compilation is rare);
+    production is always AOT.
+2.5 Project structure: angular.json / project.json, application builder,
+    environments vs runtime configuration (fetch config.json at startup for
+    "build once, deploy many").
+2.6 Angular DevTools: component tree, profiler, injector tree, signal graph
+    inspection (verify feature availability).
+
+Simplified mental model of compiled output
+------------------------------------------
+    Template:   <h1>{{ title() }}</h1>
+    Compiled (conceptual, not exact):
+      function AppComponent_Template(rf, ctx) {
+        if (rf & 1) {                    // create mode: build DOM once
+          ɵɵelementStart(0, 'h1'); ɵɵtext(1); ɵɵelementEnd();
+        }
+        if (rf & 2) {                    // update mode: run on each check
+          ɵɵadvance(1);
+          ɵɵtextInterpolate(ctx.title()); // compares with previous value
+        }
+      }
+
+Senior should know: explain what AOT produces, how Ivy differs from a
+virtual DOM, how bootstrap providers are configured, and how to implement
+"build once, deploy many" configuration.
+
+
+================================================================================
+MODULE 3: COMPONENTS, TEMPLATES, DIRECTIVES AND PIPES IN DEPTH
+================================================================================
+3.1 Component anatomy: selector, template/templateUrl, styles, imports,
+    changeDetection, encapsulation (Emulated, ShadowDom, None), host
+    bindings (host: {...} metadata preferred over @HostBinding/@HostListener).
+3.2 Inputs and outputs
+    - Signal inputs: input(), input.required(), transform, alias.
+    - model() for two-way binding ([(value)]).
+    - output() and outputFromObservable(); legacy @Input/@Output.
+    - Input transforms (booleanAttribute, numberAttribute).
+3.3 Lifecycle
+    - constructor -> ngOnChanges -> ngOnInit -> ngDoCheck ->
+      ngAfterContentInit/Checked -> ngAfterViewInit/Checked -> ngOnDestroy.
+    - DestroyRef and takeUntilDestroyed; afterNextRender / afterEveryRender
+      (afterRender in older versions) for DOM work; why most lifecycle hooks
+      become unnecessary with signals (computed/effect).
+3.4 Templates
+    - Built-in control flow: @if/@else, @for with required track and
+      @empty, @switch; @let for local template variables.
+    - Why `track` matters: DOM node reuse and performance.
+    - Template reference variables, ng-template, ng-container,
+      ngTemplateOutlet, structural directive microsyntax (legacy).
+3.5 Content projection
+    - ng-content with select, multi-slot projection, conditional projection
+      via ng-template + ngTemplateOutlet, contentChild/contentChildren
+      (signal queries) vs @ContentChild.
+3.6 View queries: viewChild(), viewChildren() signal queries; static vs
+    dynamic queries (legacy); ElementRef usage rules (avoid direct DOM when
+    possible; use Renderer2 for platform safety).
+3.7 Directives
+    - Attribute directives, structural directives, host directives
+      (composition API: hostDirectives), directive selectors, exportAs.
+3.8 Pipes: pure vs impure, memoisation, async pipe internals (subscribe/
+    unsubscribe, markForCheck), when a computed signal replaces a pipe.
+3.9 Dynamic components: ViewContainerRef.createComponent, inputs via
+    setInput, NgComponentOutlet, dynamic forms/dashboards, cleanup.
+3.10 Styling: view encapsulation internals (_ngcontent attributes), :host,
+    ::ng-deep (deprecated, avoid), CSS custom properties for theming.
+3.11 @defer blocks: triggers (on viewport, idle, interaction, hover, timer,
+    immediate, when condition), prefetch, @placeholder, @loading, @error;
+    dependencies must be standalone to be deferred.
+
+Code example: modern component with signal inputs, model and control flow
+-------------------------------------------------------------------------
+    import { Component, ChangeDetectionStrategy, computed, input, model, output } from '@angular/core';
+
+    export interface Item { id: string; name: string; price: number; }
+
+    @Component({
+      selector: 'app-item-list',
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: `
+        <input [value]="query()" (input)="query.set($any($event.target).value)"
+               placeholder="Filter" aria-label="Filter items" />
+        @if (filtered().length) {
+          <ul>
+            @for (item of filtered(); track item.id) {
+              <li (click)="select.emit(item)">{{ item.name }} - {{ item.price }}</li>
+            }
+          </ul>
+        } @else {
+          <p>No items match "{{ query() }}".</p>
+        }
+        @defer (on viewport) {
+          <app-heavy-chart [items]="filtered()" />
+        } @placeholder {
+          <div class="chart-skeleton"></div>
+        }
+      `,
+      imports: [HeavyChartComponent],
+    })
+    export class ItemListComponent {
+      items = input.required<Item[]>();
+      query = model('');                            // two-way bindable
+      select = output<Item>();
+      filtered = computed(() => {
+        const q = this.query().toLowerCase();
+        return this.items().filter(i => i.name.toLowerCase().includes(q));
+      });
+    }
+
+Senior should know: design reusable component APIs (inputs, outputs,
+projection, host directives), choose between projection vs inputs vs
+templates, and use @defer and track correctly.
+
+
+================================================================================
+MODULE 4: DEPENDENCY INJECTION INTERNALS
+================================================================================
+4.1 Concepts: providers, tokens (class, InjectionToken), injectors,
+    injection context.
+4.2 Provider types: useClass, useValue, useFactory (with deps or inject()),
+    useExisting (aliasing), multi: true (plugin patterns, e.g., interceptors,
+    validators).
+4.3 Injector hierarchy
+    - Environment injectors: platform -> root -> route-level (lazy routes
+      with providers create child environment injectors).
+    - Element (node) injectors: created per component/directive from
+      providers/viewProviders.
+    - Resolution: first walk up the element injector tree, then the
+      environment injector tree; NullInjector throws if not found.
+4.4 Resolution modifiers: optional, self, skipSelf, host (in inject()
+    options or decorators); use cases (e.g., form control directives finding
+    parent ControlContainer).
+4.5 providedIn: 'root' (tree-shakable singleton), 'platform', 'any'
+    (deprecated); component-level providers for per-instance services;
+    viewProviders vs providers (visibility to projected content).
+4.6 inject() function: injection context rules (constructor, field
+    initialisers, factory functions, runInInjectionContext); benefits for
+    functional guards/resolvers/interceptors and composition.
+4.7 Patterns: configuration tokens with provideXxx() helper functions,
+    environment-specific implementations, facade services, abstract class
+    as token for dependency inversion, testing overrides.
+4.8 Pitfalls: accidental multiple instances (service provided in a lazy
+    route AND root), circular dependencies, injecting in the wrong context,
+    memory leaks from root services holding component references.
+
+Code example: provide function + abstract token (dependency inversion)
+----------------------------------------------------------------------
+    import { EnvironmentProviders, InjectionToken, Injectable, inject, makeEnvironmentProviders } from '@angular/core';
+
+    export interface AnalyticsConfig { endpoint: string; sampleRate: number; }
+    export const ANALYTICS_CONFIG = new InjectionToken<AnalyticsConfig>('ANALYTICS_CONFIG');
+
+    export abstract class Analytics {
+      abstract track(event: string, props?: Record<string, unknown>): void;
+    }
+
+    @Injectable()
+    class HttpAnalytics extends Analytics {
+      private config = inject(ANALYTICS_CONFIG);
+      track(event: string, props = {}) {
+        if (Math.random() > this.config.sampleRate) return;
+        navigator.sendBeacon(this.config.endpoint, JSON.stringify({ event, ...props }));
+      }
+    }
+
+    export function provideAnalytics(config: AnalyticsConfig): EnvironmentProviders {
+      return makeEnvironmentProviders([
+        { provide: ANALYTICS_CONFIG, useValue: config },
+        { provide: Analytics, useClass: HttpAnalytics },
+      ]);
+    }
+    // app.config.ts: providers: [provideAnalytics({ endpoint: '/collect', sampleRate: 0.1 })]
+    // tests: { provide: Analytics, useValue: { track: vi.fn() } }
+
+Senior should know: draw the injector tree for a given app, predict which
+instance a component receives, design library configuration APIs with
+provide functions and tokens, and debug "No provider" and duplicate-instance
+issues.
+
+
+================================================================================
+MODULE 5: CHANGE DETECTION INTERNALS
+================================================================================
+5.1 What change detection does: walks the component tree, runs template
+    update functions, compares bindings with previous values, updates DOM.
+5.2 Zone.js-based change detection (classic)
+    - Zone.js monkey-patches async APIs (setTimeout, Promise, DOM events,
+      XHR); NgZone notifies Angular when the microtask queue empties, then
+      ApplicationRef.tick() checks the tree.
+    - Default strategy: every component checked on every tick.
+    - OnPush: component checked only if: an input reference changed, an
+      event originated in it or its children, async pipe/markForCheck marked
+      it dirty, or a signal it reads changed.
+    - NgZone.runOutsideAngular for high-frequency events (scroll, mousemove,
+      websockets) to avoid triggering CD.
+5.3 Signals and change detection
+    - Reading a signal in a template registers the view as a consumer; when
+      the signal changes, the view (and ancestors as needed) is marked for
+      refresh. With OnPush + signals, only affected views are re-checked
+      (more targeted than marking the whole path dirty).
+5.4 Zoneless change detection
+    - provideZonelessChangeDetection(): no Zone.js; CD is scheduled by
+      signals updates, markForCheck, async pipe, event listeners bound in
+      templates, setInput, etc. (verify which version made it stable/default).
+    - Benefits: smaller bundles, fewer unnecessary checks, better stack
+      traces, no monkey-patching side effects.
+    - Migration requirements: OnPush-compatible code, no reliance on
+      setTimeout/Promise triggering UI updates, third-party library
+      compatibility, tests no longer relying on fakeAsync zones.
+5.5 Dev-mode checks: ExpressionChangedAfterItHasBeenCheckedError - what it
+    means (a binding changed during the same CD pass, usually from a child
+    updating parent state, or lifecycle hooks mutating state), and correct
+    fixes (derive state with computed, move logic, restructure data flow -
+    NOT setTimeout hacks).
+5.6 Manual control: ChangeDetectorRef (markForCheck, detectChanges,
+    detach/reattach), ApplicationRef.tick, when each is appropriate.
+5.7 Performance implications: cost of large templates, function calls in
+    templates (fine for signals, bad for heavy methods), impure pipes,
+    getters with work.
+
+Diagram: OnPush dirty marking (Zone.js world)
+---------------------------------------------
+    AppRoot (Default)
+     +-- Header (OnPush)          not checked unless marked dirty
+     +-- Dashboard (OnPush)  <--- markForCheck() marks Dashboard + ancestors dirty
+          +-- Widget A (OnPush)   checked only if its own inputs/events/signals changed
+          +-- Widget B (OnPush)
+
+Senior should know: explain Zone.js vs signal-driven vs zoneless CD
+precisely, migrate an app to OnPush/zoneless, and fix
+ExpressionChanged errors at the root cause.
+
+
+================================================================================
+MODULE 6: SIGNALS AND FINE-GRAINED REACTIVITY
+================================================================================
+6.1 Primitives
+    - signal(value): writable; set, update; equality function (default
+      Object.is) - mutating objects in place does NOT notify.
+    - computed(fn): lazily evaluated, memoised, dynamic dependency tracking.
+    - effect(fn): side effects (sync to localStorage, logging, imperative
+      APIs); runs in injection context; cleanup via onCleanup; avoid using
+      effects to propagate state (prefer computed/linkedSignal).
+    - untracked(fn): read without creating a dependency.
+    - linkedSignal: writable signal that resets when a source changes (e.g.,
+      selected item resets when the list changes).
+    - resource() / rxResource() / httpResource(): async data as signals with
+      status, value, error, reload, and request cancellation (verify API
+      stability for your version).
+6.2 How the signal graph works
+    - Producers and consumers; push dirty notifications, pull values on read
+      (push-pull model) -> glitch-free: computed values never see
+      inconsistent intermediate state.
+    - Version counters to skip recomputation when dependencies did not
+      actually change.
+6.3 Signals in components: signal inputs, model, signal queries; template
+    reads; OnPush/zoneless synergy.
+6.4 RxJS interop (@angular/core/rxjs-interop)
+    - toSignal(obs$, { initialValue }) - subscribes in injection context,
+      unsubscribes on destroy; requireSync option.
+    - toObservable(sig) - emits via effect (asynchronously).
+    - outputFromObservable, takeUntilDestroyed, rxResource.
+6.5 Signals vs RxJS decision guide
+    | Need                                          | Use                             |
+    |-----------------------------------------------|---------------------------------|
+    | Synchronous UI state, derived values          | signal + computed               |
+    | Events over time, debouncing, cancellation,   | RxJS (switchMap, debounceTime,  |
+    | combining async streams, websockets, retries  | retry, combineLatest)           |
+    | Simple async fetch tied to parameters         | resource/httpResource (verify)  |
+    |                                               | or toSignal(params$ + switchMap)|
+    | Side effects to outside world                 | effect (sparingly)              |
+6.6 Signal-based state services: private writable signals, public readonly
+    signals (asReadonly), computed selectors, methods that update state
+    immutably.
+6.7 Pitfalls: in-place mutation, effects causing loops, writing signals
+    inside computed (not allowed), reading signals outside reactive context
+    expecting updates, overusing effect.
+
+Code example: signal-based store service
+----------------------------------------
+    import { Injectable, computed, signal } from '@angular/core';
+
+    export interface CartLine { productId: string; name: string; price: number; qty: number; }
+
+    @Injectable({ providedIn: 'root' })
+    export class CartStore {
+      private readonly _lines = signal<CartLine[]>([]);
+      readonly lines = this._lines.asReadonly();
+      readonly count = computed(() => this._lines().reduce((n, l) => n + l.qty, 0));
+      readonly total = computed(() => this._lines().reduce((s, l) => s + l.price * l.qty, 0));
+
+      add(p: Omit<CartLine, 'qty'>) {
+        this._lines.update(lines => {
+          const existing = lines.find(l => l.productId === p.productId);
+          return existing
+            ? lines.map(l => l.productId === p.productId ? { ...l, qty: l.qty + 1 } : l)
+            : [...lines, { ...p, qty: 1 }];          // immutable update -> notifies
+        });
+      }
+      remove(productId: string) {
+        this._lines.update(lines => lines.filter(l => l.productId !== productId));
+      }
+    }
+
+Senior should know: explain the push-pull signal graph and glitch-free
+semantics, choose signals vs RxJS per use case, and design signal-based state
+without effect-driven spaghetti.
+
+
+================================================================================
+MODULE 7: RXJS MASTERY FOR ANGULAR
+================================================================================
+7.1 Core concepts: Observable, Observer, Subscription, laziness, unicast vs
+    multicast, cold vs hot observables, synchronous vs asynchronous emission.
+7.2 Subjects: Subject, BehaviorSubject, ReplaySubject (bufferSize, window),
+    AsyncSubject; when signals replace BehaviorSubject for state.
+7.3 Higher-order mapping operators (most asked topic)
+    | Operator   | Behaviour on new outer value          | Typical use                       |
+    |------------|----------------------------------------|-----------------------------------|
+    | switchMap  | Cancels previous inner                 | Typeahead search, route params    |
+    | mergeMap   | Runs inners concurrently               | Parallel independent requests     |
+    | concatMap  | Queues inners in order                 | Ordered saves, sequential writes  |
+    | exhaustMap | Ignores new outers while inner active  | Login/submit button double-click  |
+7.4 Combination: combineLatest, withLatestFrom, forkJoin, zip, merge,
+    concat, race; pitfalls (forkJoin never emits if one source never
+    completes; combineLatest waits for all to emit once).
+7.5 Filtering/rate limiting: debounceTime, throttleTime, auditTime,
+    sampleTime, distinctUntilChanged (with comparator), filter, take,
+    takeUntil, first.
+7.6 Error handling: catchError (placement matters: inside the inner
+    observable to keep the outer stream alive), retry({ count, delay }),
+    exponential backoff, finalize, throwError.
+7.7 Multicasting and caching: share, shareReplay({ bufferSize: 1, refCount:
+    true }) and the refCount memory-leak pitfall; connectable.
+7.8 Schedulers: asyncScheduler, asapScheduler, animationFrameScheduler,
+    queueScheduler; testing with TestScheduler and marble diagrams.
+7.9 Memory leaks and subscription management
+    - async pipe, toSignal, takeUntilDestroyed(destroyRef), DestroyRef.
+    - Long-lived subscriptions in root services, interval/timer streams,
+      fromEvent on window/document.
+7.10 Custom operators: pipeable function composition, typed custom operators.
+
+Code example: robust typeahead (debounce, cancel, error isolation)
+------------------------------------------------------------------
+    import { Component, inject } from '@angular/core';
+    import { FormControl, ReactiveFormsModule } from '@angular/forms';
+    import { toSignal } from '@angular/core/rxjs-interop';
+    import { debounceTime, distinctUntilChanged, filter, map, switchMap, catchError, of, startWith } from 'rxjs';
+
+    @Component({
+      selector: 'app-search',
+      imports: [ReactiveFormsModule],
+      template: `
+        <input [formControl]="q" aria-label="Search" />
+        @switch (results().status) {
+          @case ('loading') { <p>Searching...</p> }
+          @case ('error') { <p role="alert">Search failed. Try again.</p> }
+          @case ('success') {
+            @for (r of results().data; track r.id) { <div>{{ r.title }}</div> }
+          }
+        }
+      `,
+    })
+    export class SearchComponent {
+      private api = inject(SearchApi);
+      q = new FormControl('', { nonNullable: true });
+
+      results = toSignal(
+        this.q.valueChanges.pipe(
+          map(v => v.trim()),
+          debounceTime(300),
+          distinctUntilChanged(),
+          filter(v => v.length >= 2),
+          switchMap(term =>                       // cancels in-flight request
+            this.api.search(term).pipe(
+              map(data => ({ status: 'success' as const, data })),
+              startWith({ status: 'loading' as const, data: [] }),
+              catchError(() => of({ status: 'error' as const, data: [] })),  // inner: keeps stream alive
+            )),
+        ),
+        { initialValue: { status: 'idle' as const, data: [] } },
+      );
+    }
+
+Senior should know: pick the right flattening operator instantly, place
+catchError correctly, avoid shareReplay leaks, test streams with marbles, and
+know when signals are a simpler choice.
+
+
+================================================================================
+MODULE 8: ROUTING AND NAVIGATION ARCHITECTURE
+================================================================================
+8.1 Router setup: provideRouter(routes, withComponentInputBinding(),
+    withPreloading(...), withViewTransitions(), withInMemoryScrolling(...),
+    withRouterConfig(...)).
+8.2 Route design: nested routes, child outlets, named outlets, redirects,
+    wildcard routes, path matching strategies, custom UrlMatcher, title
+    strategy.
+8.3 Lazy loading: loadComponent, loadChildren (route arrays), route-level
+    providers (child environment injectors).
+8.4 Guards and resolvers (functional)
+    - CanActivateFn, CanActivateChildFn, CanDeactivateFn, CanMatchFn,
+      ResolveFn; returning UrlTree/RedirectCommand for redirects.
+    - canMatch for role-based route availability (prevents lazy chunk
+      download for unauthorised users).
+    - Resolver trade-offs: blocks navigation (slower perceived) vs loading
+      inside component with skeletons.
+8.5 Route data to components: withComponentInputBinding (route params,
+    query params, data as inputs), ActivatedRoute (paramMap, queryParamMap
+    observables), snapshot vs observable trap when the same component is
+    reused.
+8.6 Preloading strategies: NoPreloading, PreloadAllModules, custom
+    (network-aware, role-aware, hover/viewport-based).
+8.7 Router events and navigation lifecycle: NavigationStart, guards,
+    resolvers, NavigationEnd/Cancel/Error; global loading indicators;
+    error handling for failed chunk loads (deploy-time ChunkLoadError).
+8.8 Route reuse strategy (keep-alive tabs), scroll restoration, deep
+    linking and URL as state (filters/pagination in query params).
+
+Code example: functional guard with canMatch + redirect
+-------------------------------------------------------
+    export const requireRole = (role: string): CanMatchFn => () => {
+      const auth = inject(AuthService);
+      const router = inject(Router);
+      return auth.hasRole(role) ? true : router.createUrlTree(['/forbidden']);
+    };
+
+    export const routes: Routes = [
+      { path: 'admin', canMatch: [requireRole('admin')],
+        loadChildren: () => import('./admin/admin.routes').then(m => m.ADMIN_ROUTES) },
+      { path: 'orders/:id', loadComponent: () => import('./orders/order-detail.component'),
+        resolve: { order: orderResolver } },
+      { path: '**', loadComponent: () => import('./not-found.component') },
+    ];
+
+Senior should know: design route architecture for a large app, choose guard
+types correctly, keep state in the URL, handle chunk-load failures after
+deploys, and configure preloading.
+
+
+================================================================================
+MODULE 9: FORMS - REACTIVE, TYPED, CUSTOM CONTROLS
+================================================================================
+9.1 Template-driven vs reactive forms: trade-offs; enterprise apps usually
+    use reactive forms.
+9.2 Typed reactive forms: FormControl<T>, FormGroup<{...}>, FormArray,
+    FormRecord, NonNullableFormBuilder; getRawValue vs value (disabled
+    controls).
+9.3 Validation: sync validators, async validators (debounced, cancellable),
+    cross-field validators at group level, updateOn: 'blur' | 'submit',
+    error display strategy (touched/submitted), server-side validation errors
+    mapped onto controls.
+9.4 ControlValueAccessor: building custom inputs (date pickers, rich
+    selects) that work with formControl/ngModel; Validator interface for
+    built-in validation; disabled state handling.
+9.5 Dynamic forms: schema-driven forms (JSON config -> controls),
+    FormArray add/remove rows, conditional fields, performance for large
+    forms.
+9.6 Form state: dirty/pristine, touched, pending, status changes;
+    unsaved-changes guard (CanDeactivate); autosave with debounce.
+9.7 Signal-based forms (experimental in recent versions - verify status);
+    interop between forms and signals (toSignal(form.valueChanges)).
+9.8 Accessibility: labels, aria-describedby for errors, focus on first
+    invalid field, error summary.
+
+Code example: ControlValueAccessor
+----------------------------------
+    @Component({
+      selector: 'app-rating',
+      template: `
+        @for (s of stars; track s) {
+          <button type="button" [attr.aria-pressed]="s <= value()" [disabled]="disabled()"
+                  (click)="setValue(s)" [attr.aria-label]="s + ' stars'">★</button>
+        }`,
+      providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => RatingComponent), multi: true }],
+    })
+    export class RatingComponent implements ControlValueAccessor {
+      stars = [1, 2, 3, 4, 5];
+      value = signal(0);
+      disabled = signal(false);
+      private onChange: (v: number) => void = () => {};
+      private onTouched: () => void = () => {};
+
+      writeValue(v: number | null) { this.value.set(v ?? 0); }
+      registerOnChange(fn: (v: number) => void) { this.onChange = fn; }
+      registerOnTouched(fn: () => void) { this.onTouched = fn; }
+      setDisabledState(d: boolean) { this.disabled.set(d); }
+      setValue(v: number) { this.value.set(v); this.onChange(v); this.onTouched(); }
+    }
+
+Senior should know: build typed complex forms, custom controls with CVA,
+async and cross-field validation, schema-driven forms, and accessible error
+handling.
+
+
+================================================================================
+MODULE 10: HTTP, API LAYER AND DATA FETCHING
+================================================================================
+10.1 HttpClient: provideHttpClient(withInterceptors([...]), withFetch(),
+    withXsrfConfiguration(...)); typed responses; observe/response types;
+    progress events for uploads.
+10.2 Functional interceptors: auth token attachment, refresh token flow
+    (single in-flight refresh shared by queued requests), correlation IDs,
+    error normalisation, retry with backoff for idempotent GETs, loading
+    indicators, caching; ordering of interceptors.
+10.3 HttpContext tokens to control interceptor behaviour per request
+    (e.g., skip auth, skip global error toast).
+10.4 Data fetching patterns
+    - Services returning observables; components using toSignal/async pipe.
+    - resource/httpResource for signal-driven fetching (verify).
+    - Caching: in-memory with TTL, shareReplay, stale-while-revalidate, query
+      libraries (e.g., TanStack Query for Angular - evaluate maturity).
+    - Pagination, infinite scroll, optimistic updates and rollback.
+10.5 API layer design: generated clients from OpenAPI, DTO-to-domain mappers,
+    centralised error model, versioning, feature-level API services.
+10.6 Real-time: WebSockets (RxJS webSocket), Server-Sent Events, reconnect
+    with backoff, multiplexing, running outside Angular zone (if Zone.js),
+    pushing updates into signal stores.
+10.7 File handling: uploads with progress and cancel, downloads (Blob),
+    large file chunking.
+10.8 SSR considerations: HTTP transfer cache (avoid double fetch on
+    hydration), absolute URLs on the server, cookies forwarding.
+
+Code example: functional auth interceptor with single-flight token refresh
+--------------------------------------------------------------------------
+    import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+    import { inject } from '@angular/core';
+    import { catchError, switchMap, throwError } from 'rxjs';
+
+    export const authInterceptor: HttpInterceptorFn = (req, next) => {
+      const auth = inject(AuthService);
+      if (req.context.get(SKIP_AUTH)) return next(req);
+
+      const withToken = (token: string) =>
+        req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
+
+      return next(withToken(auth.accessToken())).pipe(
+        catchError((err: unknown) => {
+          if (err instanceof HttpErrorResponse && err.status === 401) {
+            // auth.refresh$() is shared (shareReplay) so concurrent 401s trigger ONE refresh
+            return auth.refresh$().pipe(switchMap(t => next(withToken(t))));
+          }
+          return throwError(() => err);
+        }),
+      );
+    };
+
+Senior should know: design an API layer with interceptors, typed clients,
+error handling, caching and real-time updates, and avoid double-fetching in
+SSR.
+
+
+================================================================================
+MODULE 11: STATE MANAGEMENT
+================================================================================
+11.1 Types of state: server cache state, global client state (auth, user
+    prefs), feature state, local component/UI state, URL state, form state.
+    Put each where it belongs.
+11.2 Options
+    | Approach                       | Fit                                          | Trade-offs                   |
+    |--------------------------------|----------------------------------------------|------------------------------|
+    | Component signals              | Local UI state                               | Not shared                   |
+    | Signal-based service store     | Feature/shared state in most apps            | Conventions needed           |
+    | NgRx Signal Store              | Structured signal stores with features,      | Library dependency           |
+    |                                | entities, hooks, plugins                     |                              |
+    | NgRx Store + Effects + Entity  | Large apps, complex event flows, strict      | Boilerplate, learning curve  |
+    |                                | unidirectional flow, DevTools time travel    |                              |
+    | URL (router)                   | Filters, pagination, selected tab            | Serialisation                |
+    | Server-cache libs              | Server state with caching/refetch            | Another abstraction          |
+11.3 NgRx Store deep dive: actions (createActionGroup), reducers (pure,
+    immutable), selectors (memoised, composed), effects (side effects with
+    RxJS, error handling inside inner observables), entity adapter,
+    router-store, DevTools, runtime checks (immutability, serializability).
+11.4 NgRx Signal Store: signalStore, withState, withComputed, withMethods,
+    withHooks, withEntities, rxMethod, custom store features for reuse.
+11.5 Facade pattern: components depend on a facade, not the store
+    implementation -> easier refactors and tests.
+11.6 Normalisation, derived state, optimistic updates, undo/redo,
+    persistence (localStorage/IndexedDB) and rehydration, multi-tab sync
+    (BroadcastChannel / storage events).
+11.7 Anti-patterns: everything in global store, storing derived data,
+    duplicating server state, effects calling effects in loops, mutable
+    updates.
+
+Code example: NgRx Signal Store (shape; verify API for your version)
+--------------------------------------------------------------------
+    import { signalStore, withState, withComputed, withMethods, patchState } from '@ngrx/signals';
+    import { rxMethod } from '@ngrx/signals/rxjs-interop';
+
+    type TodosState = { todos: Todo[]; filter: 'all' | 'open' | 'done'; loading: boolean };
+
+    export const TodosStore = signalStore(
+      { providedIn: 'root' },
+      withState<TodosState>({ todos: [], filter: 'all', loading: false }),
+      withComputed(({ todos, filter }) => ({
+        visible: computed(() => filter() === 'all' ? todos()
+                 : todos().filter(t => (filter() === 'done') === t.done)),
+      })),
+      withMethods((store, api = inject(TodosApi)) => ({
+        setFilter: (filter: TodosState['filter']) => patchState(store, { filter }),
+        load: rxMethod<void>(pipe(
+          tap(() => patchState(store, { loading: true })),
+          switchMap(() => api.list().pipe(
+            tapResponse({
+              next: todos => patchState(store, { todos, loading: false }),
+              error: () => patchState(store, { loading: false }),
+            }))),
+        )),
+      })),
+    );
+
+Senior should know: classify state types, choose a strategy per type with
+justification, implement NgRx and Signal Store, and avoid over-engineering.
+
+
+================================================================================
+MODULE 12: PERFORMANCE ENGINEERING AND MEMORY MANAGEMENT
+================================================================================
+12.1 Metrics: Core Web Vitals (LCP, INP, CLS), TTFB, FCP, TBT; lab tools
+    (Lighthouse, DevTools Performance panel) vs field data (RUM).
+12.2 Loading performance
+    - Bundle analysis (source-map-explorer, esbuild metafile analysers),
+      budgets in angular.json, lazy routes, @defer, removing heavy
+      dependencies (moment -> date-fns/Intl), tree-shaking pitfalls
+      (barrels, side-effectful imports, CommonJS deps).
+    - Preloading/prefetching, HTTP/2 and caching headers, compression
+      (brotli), font loading strategy, critical CSS.
+    - NgOptimizedImage: priority for LCP image, width/height to prevent CLS,
+      lazy loading, image CDN loaders, srcset.
+    - SSR/SSG + hydration for faster LCP (Module 13).
+12.3 Runtime performance
+    - OnPush + signals everywhere; zoneless; avoid heavy template methods.
+    - @for track by stable id; virtual scrolling (CDK ScrollingModule) for
+      large lists; pagination; windowing in data grids.
+    - Event handling: debounce/throttle, passive listeners, runOutsideAngular
+      for high-frequency events (Zone.js apps).
+    - Layout thrashing: batch DOM reads/writes; afterNextRender with phases
+      (read/write) for DOM measurements.
+    - Animations on transform/opacity; avoid animating layout properties.
+12.4 Concurrency in the browser
+    - Event loop: tasks, microtasks, rendering steps, requestAnimationFrame,
+      requestIdleCallback.
+    - Web Workers (ng generate web-worker) for CPU-heavy work (parsing,
+      sorting large datasets, crypto, image processing); transferable
+      objects; Comlink-style wrappers.
+    - Long-task splitting (scheduler.yield where available, chunking with
+      setTimeout) to protect INP.
+12.5 Memory management
+    - Common leaks: unsubscribed observables, event listeners on window/
+      document, setInterval, detached DOM held by references, global
+      caches without bounds, dynamically created components not destroyed,
+      third-party widgets without destroy calls.
+    - Tools: DevTools Memory panel (heap snapshots, comparison view,
+      allocation timeline), detached elements, performance.memory (non-
+      standard); repeating a navigation N times to find growth.
+12.6 Angular DevTools profiler: identify components with expensive change
+    detection, count CD cycles, signal graph inspection.
+12.7 Performance budgets and CI: Lighthouse CI, bundle size checks per PR.
+
+Senior should know: diagnose LCP/INP/CLS problems, cut bundle size
+systematically, eliminate unnecessary change detection, find memory leaks
+with heap snapshots, and move heavy work to workers.
+
+
+================================================================================
+MODULE 13: SSR, HYDRATION, SSG AND SEO
+================================================================================
+13.1 Rendering modes: CSR, SSR (per request), SSG/prerendering (build time),
+    hybrid rendering with per-route render modes (server routes config -
+    verify API for your version).
+13.2 How Angular SSR works: app rendered on the server with platform-server,
+    HTML sent with serialised state; browser downloads JS and hydrates.
+13.3 Hydration
+    - Non-destructive hydration (provideClientHydration): reuses server DOM
+      instead of re-rendering.
+    - Event replay: captures user events before hydration and replays them.
+    - Incremental hydration: @defer blocks with hydrate triggers (on viewport,
+      interaction, idle...) hydrate parts of the page on demand (verify).
+    - Hydration mismatch causes: direct DOM manipulation, different data on
+      server vs client, invalid HTML nesting (e.g., <div> inside <p>),
+      browser-only APIs; ngSkipHydration as last resort.
+13.4 Platform-safe code: isPlatformBrowser/PLATFORM_ID, afterNextRender for
+    browser-only work, no window/document/localStorage on server, injecting
+    DOCUMENT, REQUEST/RESPONSE tokens on the server (verify).
+13.5 Data: HTTP transfer cache (withHttpTransferCacheOptions), TransferState
+    for custom data, avoiding double fetching.
+13.6 SEO and social: Title and Meta services, canonical URLs, structured
+    data (JSON-LD), sitemaps, robots, prerendering marketing pages.
+13.7 Server concerns: Node/Express server, caching rendered HTML (CDN, edge),
+    timeouts, memory leaks on the server (singletons holding per-request
+    data!), per-request DI isolation, error pages, observability.
+
+Senior should know: choose rendering mode per route, debug hydration
+mismatches, write platform-safe code, cache SSR output, and explain
+incremental hydration trade-offs.
+
+
+================================================================================
+MODULE 14: LARGE-SCALE ARCHITECTURE (NX, LIBRARIES, MICRO-FRONTENDS)
+================================================================================
+14.1 Code organisation
+    - Feature-based folders; domain-driven boundaries (bounded contexts like
+      orders, billing, catalog).
+    - Library types (Nx convention): feature, ui (presentational), data-
+      access (API + state), util (pure functions), shell/app.
+    - Dependency rules: enforce with Nx module boundaries (tags) / ESLint;
+      no feature-to-feature imports; shared UI must not depend on data-access.
+14.2 Component design patterns
+    - Smart (container) vs presentational (dumb) components.
+    - Facade, Adapter (wrapping third-party libs), Strategy (pluggable
+      behaviour via DI tokens), Decorator/composition via hostDirectives,
+      Observer (signals/RxJS), Factory (dynamic component creation),
+      Template Method via content projection/ng-template.
+14.3 SOLID in Angular
+    - S: components render; services fetch; stores hold state; mappers map.
+    - O: extend via DI tokens, multi providers, content projection.
+    - L: implementations of an abstract service token are interchangeable.
+    - I: small, focused services/interfaces; avoid "god services".
+    - D: depend on abstract classes/InjectionTokens; provide implementations
+      at app or route level.
+14.4 Monorepos with Nx: affected builds/tests, computation caching (local/
+    remote), generators, project graph, consistent tooling; trade-offs vs
+    polyrepo.
+14.5 Micro-frontends
+    - When justified: independent teams with independent release cycles,
+      large org scale; NOT as default for one team.
+    - Approaches: Module Federation / Native Federation (esbuild-friendly),
+      Web Components (Angular Elements), iframe isolation, build-time
+      composition via libraries.
+    - Concerns: shared dependency versions (singleton Angular), routing
+      across remotes, shared auth/state, design-system consistency, CSS
+      isolation, performance overhead, independent deploy and version
+      skew, error isolation.
+14.6 Design systems and component libraries: Angular CDK primitives,
+    theming with CSS variables/Material tokens, Storybook, versioning and
+    changelogs, accessibility built in, ng-packagr builds, secondary entry
+    points for tree-shaking.
+14.7 Cross-cutting concerns: global error handling (ErrorHandler), logging,
+    feature flags, configuration, permissions/authorization in UI,
+    multi-tenant theming.
+
+Diagram: Nx library layering
+----------------------------
+    apps/portal (shell)
+       |
+       v
+    libs/orders/feature-*  --> libs/orders/data-access --> libs/shared/util
+       |                              |
+       v                              v
+    libs/shared/ui (design system)   libs/shared/api-client (generated)
+    Rule: arrows only point "down"; no cycles; enforced by lint tags.
+
+Senior should know: define library boundaries and enforce them, decide on
+micro-frontends with clear criteria, apply patterns and SOLID, and lead a
+design system.
+
+
+================================================================================
+MODULE 15: SECURITY
+================================================================================
+15.1 XSS and Angular's protections
+    - Interpolation and property binding are escaped/sanitised by default
+      (HTML, style, URL, resource URL contexts).
+    - DomSanitizer.bypassSecurityTrust* disables protection: only for trusted,
+      reviewed content; centralise and audit usage.
+    - Dangerous: innerHTML with untrusted data (sanitised but still
+      risky for markup injection), direct DOM APIs (ElementRef.nativeElement.
+      innerHTML), third-party libs that write HTML, server-side template
+      injection (never build Angular templates from user input).
+15.2 Content Security Policy and Trusted Types: Angular supports Trusted
+    Types; configure CSP (script-src with nonces - autoCsp / ngCspNonce for
+    inline styles/scripts as applicable, verify), report-uri, no unsafe-eval.
+15.3 Authentication
+    - OIDC Authorization Code + PKCE for SPAs; BFF pattern (Backend-for-
+      Frontend with httpOnly secure cookies) as the more secure option for
+      high-risk apps.
+    - Token storage trade-offs: memory (lost on reload), sessionStorage/
+      localStorage (exposed to XSS), httpOnly cookies (needs CSRF defence).
+    - Silent refresh / refresh token rotation, logout across tabs.
+15.4 CSRF/XSRF: HttpClient XSRF support (cookie-to-header), SameSite cookies.
+15.5 Authorization: route guards and hidden buttons are UX, not security -
+    the backend must enforce permissions.
+15.6 Dependency and supply-chain security: npm audit, lockfiles, pinned
+    versions, Renovate/Dependabot, SBOM, avoiding abandoned packages.
+15.7 Other: clickjacking (frame-ancestors), open redirects in returnUrl
+    params, sensitive data in localStorage or logs, source maps exposure
+    policy, secure headers (HSTS, X-Content-Type-Options, Referrer-Policy).
+
+Senior should know: explain exactly what Angular sanitises and where the
+gaps are, design an auth flow with token handling trade-offs, configure CSP
+with Trusted Types, and run dependency security in CI.
+
+
+================================================================================
+MODULE 16: TESTING STRATEGY AND CODE QUALITY
+================================================================================
+16.1 Test pyramid (or "testing trophy") for Angular
+    | Layer             | Tools                                 | What to test                          |
+    |-------------------|---------------------------------------|---------------------------------------|
+    | Static            | TypeScript strict, strictTemplates,   | Types, template bindings, lint rules  |
+    |                   | ESLint (angular-eslint)               |                                       |
+    | Unit              | Vitest/Jest (Karma legacy)            | Pure functions, services, stores,     |
+    |                   |                                       | pipes, validators, signals            |
+    | Component         | TestBed + Angular Testing Library,    | Rendering, user interactions, inputs/ |
+    |                   | CDK component harnesses               | outputs, a11y roles                   |
+    | Integration       | TestBed with real router/HTTP testing | Feature flows within the app          |
+    |                   | (provideHttpClientTesting)            |                                       |
+    | E2E               | Playwright (or Cypress)               | Critical user journeys in a browser   |
+    | Visual/a11y       | Playwright screenshots, Storybook,    | Visual regressions, axe checks        |
+    |                   | axe-core                              |                                       |
+16.2 Testing techniques
+    - Test behaviour, not implementation; query by role/label.
+    - HttpTestingController for HTTP; MockProvider/fakes for services.
+    - Testing signals: set inputs via fixture.componentRef.setInput, read
+      computed values, flush effects (TestBed.flushEffects / tick - verify).
+    - Async: fakeAsync/tick (Zone-based) vs real timers/vi.useFakeTimers
+      (zoneless-friendly), whenStable.
+    - RxJS marble testing with TestScheduler.
+    - Router testing with RouterTestingHarness.
+    - Component harnesses for robust tests of Material/CDK and your own
+      library components.
+16.3 Test data builders, deterministic tests, avoiding flaky E2E (auto-
+    waiting, test IDs, network mocking, isolated test data).
+16.4 Code quality: ESLint rules (no subscribe in components without
+    teardown, prefer-signals, OnPush enforced), Prettier, commit hooks,
+    code review checklists, coverage targets on critical logic (not vanity
+    100%), mutation testing for core libs.
+16.5 Contract testing with backend (OpenAPI schema validation, MSW/mock
+    servers).
+
+Code example: component test with Angular Testing Library
+---------------------------------------------------------
+    import { render, screen } from '@testing-library/angular';
+    import userEvent from '@testing-library/user-event';
+
+    it('filters items and emits selection', async () => {
+      const select = vi.fn();
+      await render(ItemListComponent, {
+        inputs: { items: [{ id: '1', name: 'Apple', price: 1 }, { id: '2', name: 'Banana', price: 2 }] },
+        on: { select },
+      });
+      await userEvent.type(screen.getByRole('textbox', { name: /filter/i }), 'ban');
+      expect(screen.queryByText(/Apple/)).toBeNull();
+      await userEvent.click(screen.getByText(/Banana/));
+      expect(select).toHaveBeenCalledWith(expect.objectContaining({ id: '2' }));
+    });
+
+Senior should know: define the test strategy and tooling for a large
+Angular codebase, test signals/RxJS/HTTP/router reliably, and keep E2E
+suites fast and non-flaky.
+
+
+================================================================================
+MODULE 17: ACCESSIBILITY, I18N AND DESIGN SYSTEMS (CDK)
+================================================================================
+17.1 Accessibility (a11y)
+    - WCAG principles (perceivable, operable, understandable, robust),
+      semantic HTML first, ARIA only when needed.
+    - Keyboard navigation, focus management on route change and dialogs,
+      focus traps (CDK A11yModule cdkTrapFocus), LiveAnnouncer for dynamic
+      updates, FocusMonitor, ListKeyManager for menus/listboxes.
+    - Colour contrast, reduced motion, screen reader testing (NVDA/VoiceOver),
+      automated checks (axe) in CI.
+17.2 Angular CDK: Overlay (positioning popups), Portal, Drag and Drop,
+    Scrolling (virtual scroll), Table, Stepper, Layout (BreakpointObserver),
+    Clipboard, Dialog; building headless components on CDK primitives.
+17.3 Internationalisation
+    - @angular/localize: i18n attributes, extraction (ng extract-i18n),
+      XLIFF/JSON, ICU expressions (plural, select), build-per-locale
+      (compile-time) vs runtime translation libraries (Transloco/ngx-
+      translate) - trade-offs (performance vs runtime switching).
+    - Locale-aware pipes (DatePipe, CurrencyPipe, DecimalPipe), registering
+      locale data, time zones, RTL layouts (Directionality, logical CSS
+      properties).
+17.4 Theming: CSS custom properties, Material theming tokens, dark mode,
+    per-tenant branding, high-contrast mode.
+
+Senior should know: build accessible custom components with CDK, plan i18n
+strategy for multiple locales, and make accessibility part of the definition
+of done.
+
+
+================================================================================
+MODULE 18: BUILD, TOOLING, CI/CD AND DEPLOYMENT
+================================================================================
+18.1 Angular CLI and application builder (esbuild + Vite dev server):
+    configurations, budgets, file replacements, assets, styles, source maps,
+    optimisation flags, define/environment variables, build caching.
+18.2 Schematics and generators: ng generate, custom schematics/Nx generators
+    to enforce conventions; ng update migrations.
+18.3 Linting/formatting: angular-eslint, custom rules, Prettier,
+    lint-staged/husky.
+18.4 CI pipeline
+    - Install with lockfile (npm ci / pnpm --frozen-lockfile), cache deps,
+      lint, type check, unit tests, build, bundle-size check, E2E against
+      preview deploy, Lighthouse CI, security audit, artifact upload.
+    - Nx affected + remote cache to keep CI fast in monorepos.
+18.5 Deployment
+    - Static hosting (CDN + object storage) for CSR; Node server or
+      serverless/edge for SSR; Docker + nginx config (SPA fallback to
+      index.html, gzip/brotli).
+    - Caching: hashed filenames with long-lived immutable cache; index.html
+      no-cache; handling version skew after deploys (ChunkLoadError ->
+      reload strategy).
+    - Runtime configuration (config.json/env injection at container start)
+      for build-once-deploy-many.
+    - Feature flags for progressive rollout; canary/blue-green at CDN or
+      load balancer level.
+18.6 PWA: @angular/service-worker (ngsw-config.json), caching strategies
+    (freshness vs performance), update notification (SwUpdate), offline
+    behaviour, pitfalls (stale apps, cache invalidation).
+
+Senior should know: own the build and release pipeline, design caching and
+version-skew handling, and run build-once-deploy-many with runtime config.
+
+
+================================================================================
+MODULE 19: OBSERVABILITY, DEBUGGING AND PRODUCTION TROUBLESHOOTING
+================================================================================
+19.1 Error monitoring: custom ErrorHandler, Sentry (or similar) integration,
+    source map upload (private), release tagging, breadcrumbs, user
+    context without PII, grouping and alerting.
+19.2 Real User Monitoring: web-vitals library sending LCP/INP/CLS to an
+    analytics endpoint; segment by route, device, network; frontend tracing
+    with OpenTelemetry web SDK and trace context propagation to backend
+    (traceparent header via interceptor).
+19.3 Logging: structured client logs with sampling, correlation IDs,
+    privacy rules.
+19.4 Debugging toolkit: Angular DevTools (component tree, profiler,
+    injector tree), Chrome DevTools (Performance, Memory, Network, Coverage),
+    ng.getComponent / ng.applyChanges in console (dev mode), source maps,
+    RxJS debugging (tap logging, rxjs-spy-style tools).
+19.5 Common production issues and approach
+    | Issue                                | Approach                                           |
+    |--------------------------------------|----------------------------------------------------|
+    | ChunkLoadError after deploy          | Keep old chunks for a while, catch and reload, SW  |
+    | Blank screen in some browsers        | Error monitoring, browserslist, polyfills, CSP logs|
+    | Memory grows over a long session     | Heap snapshot comparison, find retainers           |
+    | Slow interactions (poor INP)         | Performance trace, long tasks, CD profiling        |
+    | Hydration mismatch warnings          | Find differing DOM, platform-safe code             |
+    | Duplicate HTTP requests              | Network panel, shareReplay/cache, transfer cache   |
+    | "Works locally, broken in prod"      | Prod build locally (optimisation, AOT differences),|
+    |                                      | env config, CSP, base href                         |
+    | Random UI not updating               | OnPush + mutation, missing signal read, zoneless   |
+    |                                      | migration gaps                                     |
+
+Senior should know: set up monitoring and RUM, and systematically debug
+performance, memory, and runtime errors in production builds.
+
+
+================================================================================
+MODULE 20: UPGRADES, MIGRATIONS AND ECOSYSTEM
+================================================================================
+20.1 Upgrade process: update.angular.dev guide, one major version at a time,
+    ng update @angular/core @angular/cli, third-party compatibility matrix
+    (Material, NgRx, Nx), deprecation tracking, automated migrations.
+20.2 Key migrations (many have official schematics - verify names)
+    - NgModules -> standalone (standalone migration schematic).
+    - *ngIf/*ngFor -> built-in control flow.
+    - Constructor injection -> inject().
+    - @Input/@Output/queries -> signal inputs/outputs/queries.
+    - Zone.js -> zoneless (requires OnPush-friendly code).
+    - Karma -> Vitest/Jest; Webpack builder -> application builder.
+    - Class guards/interceptors -> functional.
+20.3 Legacy migration: AngularJS -> Angular (ngUpgrade hybrid apps,
+    strangler pattern by route); migrating from other frameworks.
+20.4 Planning large upgrades: inventory, risk assessment, incremental
+    approach, feature-flagged rollouts, regression test coverage, team
+    training, timeboxed tech-debt sprints.
+20.5 Ecosystem awareness: Angular Material/CDK, NgRx, Nx, Analog (meta-
+    framework with Vite), Spartan/other headless UI libs, Angular Elements,
+    Ionic/Capacitor (mobile), Tauri/Electron (desktop).
+20.6 Angular vs React vs Vue (for trade-off questions): batteries-included
+    vs library + ecosystem choices, DI, templates vs JSX, reactivity
+    models, team scaling, hiring.
+
+Senior should know: plan and execute major upgrades and modernisation
+migrations with minimal risk, and compare frameworks objectively.
+
+
+################################################################################
+6. ADVANCED CONCEPTS AND ARCHITECTURE
+################################################################################
+
+6.1 Enterprise Angular reference architecture
+---------------------------------------------
+
+   Browser
+   +--------------------------------------------------------------------+
+   |  App Shell (layout, nav, auth bootstrap, error boundary, flags)    |
+   |    |                                                               |
+   |    +-- Router (lazy feature routes, canMatch by role, preloading)  |
+   |          |                                                         |
+   |          +-- Feature: Orders   +-- Feature: Billing  +-- ...       |
+   |               | smart components (inject facades/stores)          |
+   |               | presentational components (inputs/outputs only)   |
+   |               v                                                   |
+   |          Feature store (signals / NgRx Signal Store / NgRx)       |
+   |               |                                                   |
+   |          Data-access services (generated API client + mappers)    |
+   |               |                                                   |
+   |          HttpClient + interceptors (auth, correlation ID, errors, |
+   |                                     retry, caching, tracing)      |
+   +---------------+----------------------------------------------------+
+                   | HTTPS (JSON / WebSocket / SSE)
+                   v
+   CDN (static assets, hashed, immutable)  +  SSR server (Node) for
+   SEO/public routes  +  BFF / API gateway  +  backend services
+   Cross-cutting: design system lib, i18n, ErrorHandler -> Sentry, RUM,
+   feature flags, runtime config.json.
+
+6.2 Data flow model (unidirectional)
+------------------------------------
+    User event -> component method -> store/facade method
+               -> (async) data-access service -> HTTP
+               -> store state update (immutable, signals)
+               -> computed selectors -> templates re-render (OnPush/zoneless)
+
+    Rules: components never call HttpClient directly; presentational
+    components never inject stores; state changes only through store
+    methods/actions; derived data via computed/selectors, not duplicated.
+
+6.3 Key architectural trade-offs
+--------------------------------
+| Decision                 | Option A                     | Option B                         | Decide by                             |
+|--------------------------|------------------------------|----------------------------------|---------------------------------------|
+| Rendering                | CSR                          | SSR/SSG + hydration              | SEO, LCP needs, server cost/ops       |
+| State management         | Signal services / Signal     | NgRx Store + Effects             | App complexity, team size, need for   |
+|                          | Store                        |                                  | event log/time-travel, conventions    |
+| Reactivity               | Signals                      | RxJS                             | Sync state vs async event streams     |
+| Change detection         | Zone.js                      | Zoneless                         | Third-party compatibility, migration  |
+|                          |                              |                                  | effort, performance goals             |
+| Repo                     | Nx monorepo                  | Polyrepo                         | Code sharing, team autonomy, tooling  |
+| Composition              | Single app with libs         | Micro-frontends                  | Team independence vs complexity/perf  |
+| i18n                     | Compile-time @angular/localize| Runtime translation library     | Performance vs runtime language switch|
+| Forms                    | Reactive typed forms         | Template-driven / signal forms   | Complexity, dynamic forms, testing    |
+| Auth tokens              | In-browser tokens (PKCE)     | BFF with httpOnly cookies        | Security requirements, infra          |
+| Component library        | Angular Material             | Custom design system on CDK      | Brand needs, team capacity            |
+
+6.4 Micro-frontend architecture (when justified)
+------------------------------------------------
+    +-------------------- Host / Shell (Angular) ------------------------+
+    | auth, layout, nav, shared design system, global error handling     |
+    |   route /orders  -> remote "orders"  (team A, deploys independently)|
+    |   route /billing -> remote "billing" (team B)                       |
+    |   route /reports -> remote "reports" (team C, maybe Web Component)  |
+    +---------------------------------------------------------------------+
+    Federation manifest (runtime JSON) maps remotes to URLs per environment.
+    Shared singletons: @angular/core, @angular/router, rxjs, design system
+    (strict version policy). Contracts between shell and remotes: routes,
+    auth token access, event bus/custom events, shared types package.
+    Risks: version skew, duplicated deps, performance, debugging across
+    deploys, inconsistent UX. Mitigate with contracts, CI checks, shared
+    lint rules, and integration E2E against the composed app.
+
+6.5 Change detection and rendering pipeline (end-to-end)
+--------------------------------------------------------
+    Event / signal write / HTTP response
+       -> (zoneless) scheduler queues a CD run  |  (Zone.js) zone becomes stable
+       -> ApplicationRef.tick()
+       -> refresh views marked dirty / consuming changed signals
+       -> template update instructions compare bindings -> DOM writes
+       -> afterRender hooks (read/write phases)
+       -> browser: style -> layout -> paint -> composite
+
+6.6 Angular-specific failure taxonomy
+-------------------------------------
+| #   | Failure                                   | Typical root cause                               |
+|-----|-------------------------------------------|--------------------------------------------------|
+| A1  | UI does not update                        | Mutating objects with OnPush/signals; code       |
+|     |                                           | outside reactive context; zoneless gaps          |
+| A2  | ExpressionChangedAfterChecked             | State changed during CD (child->parent, hooks)   |
+| A3  | Memory leak                               | Subscriptions, listeners, timers, retained DOM   |
+| A4  | Duplicate service instances               | Provided at multiple injector levels             |
+| A5  | Huge initial bundle                       | Eager imports, barrels, heavy libs, no lazy      |
+|     |                                           | routes/@defer                                    |
+| A6  | Slow list rendering                       | No track, no virtualisation, heavy templates     |
+| A7  | Race conditions in data loading           | mergeMap instead of switchMap, no cancellation   |
+| A8  | Hydration mismatch                        | Browser-only APIs, nondeterministic render,      |
+|     |                                           | invalid HTML                                     |
+| A9  | ChunkLoadError after deploy               | Old index.html references deleted chunks         |
+| A10 | Security issue                            | bypassSecurityTrust misuse, tokens in storage,   |
+|     |                                           | UI-only authorization                            |
+
+
+################################################################################
+7. REAL-WORLD PRODUCTION USE CASES
+################################################################################
+
+7.1 Where Angular is used in enterprises
+----------------------------------------
+| Use case                               | Angular strengths used / key concerns                         |
+|----------------------------------------|---------------------------------------------------------------|
+| Banking and trading dashboards         | Real-time streams (RxJS/WebSocket), OnPush/signals, large     |
+|                                        | grids with virtualisation, strict security                    |
+| Insurance/claims and ERP back-office   | Complex reactive forms, validation, workflows, role-based UI, |
+|                                        | i18n, accessibility                                           |
+| Healthcare portals                     | Accessibility compliance, security, audit, offline/PWA        |
+| B2B SaaS admin consoles                | Multi-tenant theming, feature flags, design system, Nx        |
+| Telecom/self-care and e-commerce       | SSR for SEO/LCP, performance budgets, A/B tests               |
+| Internal developer platforms           | Micro-frontends per team, plugin architectures via DI         |
+| Government services                    | WCAG compliance, i18n, long-term maintainability              |
+
+7.2 Common production challenges and senior responses
+----------------------------------------------------
+1) "The app gets slower the longer users keep it open."
+   Heap snapshots across repeated navigation; fix leaked subscriptions
+   (takeUntilDestroyed, async pipe, toSignal), window listeners, timers,
+   unbounded caches; add a soak E2E test that checks heap growth.
+
+2) "Initial load is slow on mobile."
+   Bundle analysis -> remove heavy deps, lazy routes, @defer below-the-fold
+   widgets, NgOptimizedImage for LCP image, SSR/prerender public pages,
+   preconnect to APIs, budgets in CI.
+
+3) "Our data grid with 50,000 rows freezes."
+   Server-side pagination/filtering, CDK virtual scroll, track by id,
+   OnPush/signals per row, avoid per-cell function calls, Web Worker for
+   client-side sort/filter, debounce filter input.
+
+4) "After every deploy some users see a blank page."
+   ChunkLoadError from version skew: keep previous chunks for a grace
+   period, cache headers (index.html no-cache), global handler to reload on
+   chunk load failure, service worker update flow.
+
+5) "Forms with 200 fields are laggy."
+   updateOn: 'blur' where acceptable, split into sections/steps with lazy
+   rendering, OnPush, avoid valueChanges storms, memoised validators.
+
+6) "Teams keep breaking each other in the monorepo."
+   Nx module boundary tags, CODEOWNERS, affected tests, public API files
+   per library, contract tests, ADRs.
+
+7) "Upgrading Angular is always postponed."
+   Make upgrades routine: every major within its support window, automated
+   migrations, dependency hygiene, a test safety net, an upgrade owner.
+
+7.3 Performance bottlenecks and troubleshooting
+-----------------------------------------------
+| Symptom                                 | Likely cause                         | Investigation / fix                          |
+|-----------------------------------------|--------------------------------------|----------------------------------------------|
+| Typing in an input lags                 | CD of whole tree per keystroke,      | Profiler; OnPush/signals; debounce; isolate  |
+|                                         | heavy template expressions           | component                                    |
+| Scrolling janky                         | Scroll listeners triggering CD,      | runOutsideAngular/passive listeners, virtual |
+|                                         | layout thrashing                     | scroll, CSS transforms                       |
+| High INP on button click                | Long synchronous task in handler     | Split work, Web Worker, defer non-urgent work|
+| CLS on page load                        | Images without dimensions, late      | NgOptimizedImage, reserve space, skeletons   |
+|                                         | banners, font swaps                  |                                              |
+| Duplicate API calls                     | Multiple subscriptions to cold       | shareReplay/caching, single store source,    |
+|                                         | observables, SSR + client fetch      | transfer cache                               |
+| Main bundle grew after a small PR       | Import from a barrel pulling a big   | Bundle diff in CI, direct imports, budgets   |
+|                                         | library                              |                                              |
+| SSR server memory grows                 | Request data stored in root          | Per-request providers, no global mutable     |
+|                                         | singletons or module-level variables | state on server, load testing                |
+
+7.4 Common mistakes and best practices
+--------------------------------------
+| Mistake                                         | Best practice                                         |
+|-------------------------------------------------|-------------------------------------------------------|
+| subscribe() in components without teardown      | async pipe / toSignal / takeUntilDestroyed            |
+| Nested subscribes                               | Higher-order operators (switchMap etc.)               |
+| Mutating arrays/objects in signals or OnPush    | Immutable updates                                     |
+| Heavy methods called in templates               | computed signals / pure pipes                         |
+| effect() to sync state between signals          | computed / linkedSignal                               |
+| Business logic inside components                | Services/stores/facades; components stay thin         |
+| Everything in a global store                    | State placed by type (local, feature, global, URL)    |
+| No track in @for / trackBy                      | Track by stable unique id                             |
+| bypassSecurityTrustHtml on user content         | Sanitise server-side, avoid bypass, review usage      |
+| Guards treated as security                      | Backend authorization always                          |
+| Shared/"common" module importing everything     | Standalone imports, small libraries, tree-shaking     |
+| Environment files for per-env URLs              | Runtime config for build-once-deploy-many             |
+| Skipping upgrades                               | Regular, automated, tested upgrades                   |
+
+7.5 Best-practices summary
+--------------------------
+- Standalone + signals + OnPush as defaults; plan for zoneless.
+- RxJS for async event streams; signals for state; interop at boundaries.
+- Thin components, facades/stores for logic, typed API layer.
+- Lazy routes + @defer + budgets; measure CWV in the field.
+- Strict TypeScript and strictTemplates; lint rules for conventions.
+- Accessibility and i18n from day one.
+- Tests focused on behaviour; E2E for critical journeys; CI gates.
+- Security: no bypass of sanitisation, CSP/Trusted Types, secure auth flow.
+
+
+################################################################################
+8. PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+################################################################################
+
+Lab environment: Node LTS, latest Angular CLI, Nx (from Lab 9 on), a mock
+backend (json-server, MSW, or a small Express/NestJS API), Playwright,
+Vitest/Jest, Chrome DevTools, Angular DevTools.
+
+--------------------------------------------------------------------------------
+LAB 1: Modern component library primitives                     [Intermediate]
+--------------------------------------------------------------------------------
+Objective: master modern component APIs.
+Problem: build reusable UI primitives for a design system.
+Technical requirements: standalone components, signal inputs/model/output,
+  content projection, host directives, CDK.
+Implementation tasks:
+  1. Button with variants (input transforms, host bindings, a11y attrs).
+  2. Tabs component using content projection + contentChildren signal query
+     + ListKeyManager keyboard navigation.
+  3. Tooltip directive using CDK Overlay.
+  4. Reusable "disabled + loading" behaviour via hostDirectives.
+Expected output: library with Storybook stories (optional) and tests.
+Evaluation criteria: clean APIs, keyboard/screen-reader support, OnPush.
+Advanced challenges: component harnesses for each component.
+
+--------------------------------------------------------------------------------
+LAB 2: Dependency injection deep dive                          [Intermediate]
+--------------------------------------------------------------------------------
+Objective: predict and control injector behaviour.
+Tasks:
+  1. Create a service provided in root, in a lazy route, and in a component;
+     log instance IDs; draw the injector tree.
+  2. Build provideFeatureFlags(config) with InjectionToken + multi providers
+     for plugin-style flag sources.
+  3. Use self/skipSelf/optional/host modifiers in a nested form-group
+     directive scenario.
+  4. Replace implementations per environment and in tests.
+Expected output: write-up with injector diagram + code.
+Evaluation: correct predictions before running the code.
+Advanced: implement a plugin system where lazy features register menu items
+  via multi providers.
+
+--------------------------------------------------------------------------------
+LAB 3: Change detection lab - from Default to OnPush to zoneless [Advanced]
+--------------------------------------------------------------------------------
+Objective: understand and optimise change detection.
+Tasks:
+  1. Build a dashboard with 200 widgets updating from a timer/websocket mock.
+  2. Profile with Angular DevTools (Default strategy); record CD cycles/time.
+  3. Convert to OnPush with immutable updates; profile again.
+  4. Convert state to signals; enable zoneless; remove Zone.js polyfill;
+     fix everything that stops updating.
+  5. Reproduce and correctly fix ExpressionChangedAfterItHasBeenCheckedError.
+Expected output: before/after metrics table + list of zoneless fixes.
+Evaluation: measurable improvement and correct reasoning.
+Advanced: run high-frequency updates outside Angular (Zone version) and
+  compare with signal-based approach.
+
+--------------------------------------------------------------------------------
+LAB 4: RxJS problem set                                        [Advanced]
+--------------------------------------------------------------------------------
+Objective: solve real async problems.
+Tasks:
+  1. Typeahead with debounce, distinct, cancel, error isolation, min length.
+  2. Polling with backoff that pauses when the tab is hidden
+     (visibilitychange) and stops on destroy.
+  3. Save button with exhaustMap; ordered autosave with concatMap.
+  4. Parallel requests with limited concurrency (mergeMap concurrency arg)
+     and combined progress.
+  5. WebSocket stream with reconnect + exponential backoff + heartbeat.
+  6. Marble tests for 1-3.
+Expected output: library of tested operators/services.
+Evaluation: correctness under race conditions, no leaks.
+Advanced: write a custom operator retryWithBackoff and publish it in a util lib.
+
+--------------------------------------------------------------------------------
+LAB 5: Enterprise forms                                        [Advanced]
+--------------------------------------------------------------------------------
+Objective: complex, typed, accessible forms.
+Tasks:
+  1. Multi-step insurance application form with typed FormGroups.
+  2. Cross-field validators (date ranges), async validator (email uniqueness)
+     with debounce/cancel.
+  3. Custom ControlValueAccessor components (rating, address autocomplete).
+  4. Dynamic section generated from a JSON schema with FormArray rows.
+  5. Unsaved changes guard, autosave draft, server errors mapped to fields,
+     error summary with focus management.
+Expected output: working form with tests.
+Evaluation: type safety, UX, a11y, testability.
+Advanced: compare an implementation using signal-based forms (verify
+  availability) with reactive forms.
+
+--------------------------------------------------------------------------------
+LAB 6: Data layer and state management                         [Advanced]
+--------------------------------------------------------------------------------
+Objective: build a robust data/state layer.
+Tasks:
+  1. Generate a typed API client from an OpenAPI spec.
+  2. Functional interceptors: auth with single-flight refresh, correlation
+     ID, error normalisation, retry for GETs, HttpContext flags.
+  3. Implement the same "orders" feature three ways: signal service store,
+     NgRx Signal Store, NgRx Store + Effects + Entity.
+  4. Optimistic update with rollback; caching with TTL.
+Expected output: three implementations + comparison write-up (code size,
+  testability, DevTools, learning curve).
+Evaluation: correct immutability, error handling, tests.
+Advanced: multi-tab state sync via BroadcastChannel.
+
+--------------------------------------------------------------------------------
+LAB 7: Performance optimisation challenge                      [Advanced]
+--------------------------------------------------------------------------------
+Objective: hit performance targets on a deliberately slow app.
+Problem: given an app with big bundles, eager routes, a 20k-row table,
+  unoptimised images and heavy template methods.
+Tasks:
+  1. Measure (Lighthouse, Performance panel, bundle analyser); record baseline.
+  2. Lazy routes, @defer for heavy widgets, replace heavy deps.
+  3. Virtual scroll + track + OnPush/signals for the table; Web Worker for
+     client-side sorting.
+  4. NgOptimizedImage with priority LCP image; fix CLS.
+  5. Add budgets and a bundle-size check in CI.
+Expected output: before/after report (LCP, INP, CLS, bundle KB).
+Evaluation: measured improvements and clear explanation of each change.
+Advanced: field RUM with web-vitals posting to a mock endpoint.
+
+--------------------------------------------------------------------------------
+LAB 8: Memory leak hunt                                        [Advanced]
+--------------------------------------------------------------------------------
+Objective: find and fix leaks with evidence.
+Tasks:
+  1. Seed an app with 5 leaks (unsubscribed interval, window resize
+     listener, shareReplay without refCount on a destroyed component's
+     stream, dynamic component not destroyed, global cache).
+  2. Use heap snapshot comparison across 10 navigations to find each.
+  3. Fix and prove with a new snapshot comparison.
+  4. Write a Playwright soak test that fails if heap grows beyond threshold.
+Expected output: leak report with retainer paths and fixes.
+Evaluation: root-cause evidence, not guesses.
+
+--------------------------------------------------------------------------------
+LAB 9: SSR, hydration and SEO                                  [Advanced]
+--------------------------------------------------------------------------------
+Objective: server rendering done right.
+Tasks:
+  1. Add SSR to a product catalogue; enable hydration and event replay.
+  2. Hybrid rendering: prerender marketing pages, SSR product pages, CSR
+     for account area.
+  3. Fix intentional hydration mismatches (window usage, random IDs, invalid
+     HTML nesting).
+  4. HTTP transfer cache to avoid double fetching; Meta/Title/JSON-LD.
+  5. Incremental hydration for below-the-fold sections (verify API).
+Expected output: SSR app with measured LCP improvement and no hydration
+  warnings.
+Evaluation: platform-safe code, correct caching, SEO tags.
+Advanced: cache SSR HTML at the CDN with proper cache keys; load test the
+  SSR server and check memory.
+
+--------------------------------------------------------------------------------
+LAB 10: Monorepo architecture and micro-frontends              [Expert]
+--------------------------------------------------------------------------------
+Objective: architect for many teams.
+Tasks:
+  1. Nx workspace: shell app, 3 domains (orders, billing, catalog), each with
+     feature/data-access/ui libs; shared ui and util libs.
+  2. Enforce module boundaries with tags; CI with nx affected + caching.
+  3. Convert billing into a remote via Native Federation/Module Federation;
+     runtime manifest; shared singletons.
+  4. Contract: shared auth service and event communication between remotes.
+  5. E2E against the composed app.
+Expected output: working workspace + ADR "monolith-with-libs vs MFE".
+Evaluation: clean boundaries, independent deploy of the remote, no
+  duplicated Angular runtime.
+Advanced: version-skew test (remote on older minor version) and fallback UI
+  when a remote fails to load.
+
+--------------------------------------------------------------------------------
+LAB 11: Security hardening                                     [Expert]
+--------------------------------------------------------------------------------
+Objective: secure an Angular SPA end to end.
+Tasks:
+  1. OIDC Authorization Code + PKCE with a local IdP (e.g., Keycloak);
+     token refresh; logout across tabs.
+  2. Alternative: BFF pattern with httpOnly cookies + XSRF protection; compare.
+  3. Strict CSP with nonces + Trusted Types; fix violations.
+  4. Audit and remove bypassSecurityTrust usage; sanitise rich text safely.
+  5. Dependency audit and Renovate config.
+Expected output: threat model + security checklist + passing CSP report.
+Evaluation: no XSS vectors found by a test suite of payloads.
+
+--------------------------------------------------------------------------------
+LAB 12: Testing strategy and CI/CD                             [Expert]
+--------------------------------------------------------------------------------
+Objective: build a fast, trustworthy pipeline.
+Tasks:
+  1. Unit/component tests with Vitest/Jest + Testing Library + harnesses.
+  2. HTTP and router testing; marble tests; signal tests.
+  3. Playwright E2E for 5 critical journeys with network mocking; axe a11y
+     checks; visual snapshots.
+  4. GitHub Actions: lint, type check, test, build, budgets, E2E on preview,
+     Lighthouse CI, artifact deploy to CDN with cache headers.
+  5. Error monitoring with source maps and release tagging.
+Expected output: green pipeline under a target duration.
+Evaluation: flake-free runs, meaningful coverage, deploy safety.
+Advanced: migrate a legacy Karma suite to Vitest/Jest.
+
+--------------------------------------------------------------------------------
+LAB 13: Legacy modernisation                                   [Expert]
+--------------------------------------------------------------------------------
+Objective: practise real upgrade work.
+Tasks:
+  1. Take an older Angular app (NgModules, *ngIf/*ngFor, class guards,
+     constructor DI, Zone.js, Karma).
+  2. Upgrade major versions step by step with ng update.
+  3. Run standalone, control flow, inject() and signal input migrations.
+  4. Move to OnPush and then zoneless; fix regressions found by tests.
+Expected output: upgrade log, issues found, before/after bundle and perf.
+Evaluation: safety (tests green at each step), incremental commits.
+
+
+################################################################################
+9. END-TO-END ENTERPRISE PROJECT
+################################################################################
+
+PROJECT: "OpsHub" - Enterprise Operations Portal
+------------------------------------------------
+
+Business context
+  A logistics company needs one portal for operations staff, managers and
+  external partners: real-time shipment tracking, order management with
+  complex forms, analytics dashboards, and a public tracking page that must
+  be fast and SEO-friendly. Multiple teams will own different areas.
+
+Functional requirements
+  F1  App shell: auth (OIDC PKCE or BFF), role-based navigation, feature
+      flags, runtime config, global error handling, notifications.
+  F2  Orders domain: list with server-side pagination/filter/sort in the URL,
+      virtualised grid (10k+ rows), order detail, multi-step create/edit form
+      with validation, autosave drafts, unsaved-changes guard.
+  F3  Tracking domain: live map/list updates over WebSocket, reconnect logic,
+      per-shipment timeline, high-frequency updates without UI jank.
+  F4  Analytics domain: dashboard of deferred widgets (@defer on viewport),
+      charts, CSV export via Web Worker.
+  F5  Public tracking page: SSR/prerender, hydration, SEO meta, < target LCP.
+  F6  Admin: user and role management, audit log viewer.
+  F7  i18n: English + one more locale (+ RTL optional); accessible (WCAG AA).
+
+Non-functional requirements
+  N1  Performance: budgets per bundle; CWV targets defined for key routes and
+      monitored with RUM.
+  N2  Reliability: global error monitoring, ChunkLoadError handling, offline
+      banner, retry policies.
+  N3  Security: CSP + Trusted Types, no bypassSecurityTrust, XSRF, secure
+      token handling, dependency scanning.
+  N4  Quality: strict TS + strictTemplates, lint boundaries, unit/component
+      tests, Playwright E2E for critical journeys, a11y checks in CI.
+  N5  Architecture: Nx monorepo with domain libraries; tracking domain as an
+      independently deployable remote (stretch or required by choice).
+  N6  Delivery: CI/CD with preview environments, build-once-deploy-many,
+      CDN caching, canary via feature flags.
+
+Architecture deliverable
+
+    apps/
+      opshub-shell (CSR, auth, layout)       apps/public-tracking (SSR)
+      remotes/tracking (federated)            apps/api-mock (MSW/Express)
+    libs/
+      orders/{feature-list, feature-edit, data-access, ui}
+      tracking/{feature-live, data-access, ui}
+      analytics/{feature-dashboard, data-access, ui, worker}
+      shared/{ui (design system on CDK), util, api-client (generated),
+              auth, config, telemetry, i18n}
+
+    State: signal stores per domain (NgRx Signal Store) + URL state for
+    filters; WebSocket stream -> tracking store (batched updates per frame).
+    HTTP: interceptors (auth, correlation ID, errors, retry, tracing).
+    Telemetry: ErrorHandler -> Sentry; web-vitals -> RUM endpoint; OTel
+    traceparent propagation to backend.
+
+Milestones
+  M1 (week 1)  Nx workspace, shell, auth, runtime config, design system base.
+  M2 (week 2)  Orders list (URL state, virtual grid) + detail + API client.
+  M3 (week 3)  Order forms (typed, CVA controls, async validation, autosave).
+  M4 (week 4)  Tracking live updates (WebSocket, signals, performance tuning).
+  M5 (week 5)  Analytics with @defer + worker; public SSR page with hydration.
+  M6 (week 6)  Security hardening, i18n, a11y, E2E, CI/CD, RUM, federation of
+               tracking remote, final design doc and demo.
+
+Deliverables
+  - Working monorepo with README and run scripts.
+  - Design doc + ADRs (state management choice, rendering strategy per
+    route, micro-frontend decision, auth approach, i18n approach).
+  - Performance report (bundle sizes, CWV before/after, profiler evidence).
+  - Test report (coverage of critical logic, E2E journeys, a11y results).
+  - Security checklist and CSP report.
+  - Runbooks: deploy rollback, chunk-load errors, WebSocket outage, high
+    error rate.
+
+Evaluation rubric
+| Area                     | Weight | Excellent looks like                                    |
+|--------------------------|--------|---------------------------------------------------------|
+| Architecture/boundaries  | 20%    | Clear libs, enforced rules, sensible ADRs               |
+| Reactivity/state         | 15%    | Correct signals/RxJS split, no leaks, immutable updates |
+| Performance              | 15%    | Budgets met, CWV measured, smooth live updates          |
+| Quality/testing          | 15%    | Reliable tests at all levels, CI gates                  |
+| Security                 | 10%    | CSP/Trusted Types, safe auth, no sanitisation bypass    |
+| Accessibility/i18n       | 10%    | Keyboard + screen reader friendly, localised            |
+| Delivery/observability   | 10%    | CI/CD, runtime config, monitoring, runbooks             |
+| Communication            | 5%     | Clear design doc and demo                               |
+
+Stretch goals
+  - Zoneless across the whole workspace.
+  - Incremental hydration on the public page.
+  - Offline-capable PWA for field staff with background sync.
+  - Plugin system for partner-specific widgets via DI multi providers.
+
+
+################################################################################
+10. SENIOR-LEVEL INTERVIEW QUESTION BANK
+################################################################################
+
+Note: these are realistic practice questions written to match senior-level
+interview standards at large technology companies. They are not actual or
+confidential questions from any specific company.
+
+Difficulty: [M] = Medium, [H] = Hard, [E] = Expert
+
+================================================================================
+10.1 CORE TECHNICAL QUESTIONS
+================================================================================
+
+Q1. [M] What are standalone components, and why did Angular move away from
+    NgModules as the default?
+  Interviewer expects: concept, benefits, migration awareness.
+  Answer:
+    A standalone component declares its own template dependencies in its
+    `imports` array instead of being declared in an NgModule. Benefits:
+    simpler mental model (each component is self-describing), better
+    tree-shaking and lazy loading (loadComponent), less boilerplate, easier
+    testing, and it enables features like @defer (deferred dependencies
+    must be standalone). NgModules still work and appear in legacy code and
+    some libraries; an official schematic migrates projects to standalone.
+  Follow-up: How do you provide services without NgModules? (providedIn
+    'root', bootstrap providers in app.config, route-level providers,
+    component providers, provideXxx() helper functions.)
+
+Q2. [M] Explain the difference between signals and observables.
+  Answer:
+    A signal always has a current value, is synchronous, tracks dependencies
+    automatically, and notifies consumers (computed, effects, templates)
+    when it changes - ideal for state. An observable is a stream of values
+    over time, can be lazy, cold or hot, async, can complete or error, and
+    has rich operators for time and concurrency (debounce, switchMap, retry)
+    - ideal for events and async workflows. They interoperate via toSignal
+    and toObservable.
+  Follow-up: When would you still use a BehaviorSubject? (Mostly legacy code
+    or when consumers need stream semantics; new state usually uses signals.)
+
+Q3. [M] What does OnPush change detection do?
+  Answer: the component is checked only when: an input reference changes,
+    an event handler in its template (or children) fires, it is explicitly
+    marked (markForCheck, async pipe emission), or a signal read in its
+    template changes. It skips checks otherwise, improving performance,
+    but requires immutable data updates; mutating an object in place will
+    not refresh the view.
+
+Q4. [M] Explain switchMap vs mergeMap vs concatMap vs exhaustMap with a real
+    use case for each.
+  Answer: see Module 7 table. switchMap for typeahead (cancel stale
+    requests), mergeMap for independent parallel uploads, concatMap for
+    ordered saves, exhaustMap for preventing duplicate form submission.
+  Follow-up: What bug appears if you use mergeMap for a typeahead? (Race
+    condition: an older slow response can overwrite newer results.)
+
+Q5. [M] How does Angular protect against XSS, and how can developers break it?
+  Answer: Angular treats all values as untrusted by default and sanitises
+    or escapes them depending on context: interpolation escapes text; binding
+    to innerHTML sanitises HTML; URLs and styles are sanitised; resource URLs
+    require trust. Developers break it with bypassSecurityTrust* on
+    untrusted data, direct DOM writes (nativeElement.innerHTML), third-party
+    libs that insert HTML, or generating templates from user input. Defence
+    in depth: CSP and Trusted Types.
+
+================================================================================
+10.2 INTERNAL WORKING MECHANISM QUESTIONS
+================================================================================
+
+Q6. [H] Walk me through how Zone.js-based change detection works, and how
+    zoneless change detection differs.
+  Interviewer expects: monkey-patching, NgZone, tick, tree traversal; then
+  the scheduling model without zones and migration implications.
+  Answer:
+    Zone.js patches async browser APIs (event listeners, timers, promises,
+    XHR/fetch). Angular runs the app inside NgZone; when a task completes
+    and the microtask queue is empty, NgZone emits onMicrotaskEmpty and
+    Angular calls ApplicationRef.tick(), which runs change detection from
+    the root: each view's template update function compares current binding
+    values with stored previous values (in the LView) and updates the DOM.
+    Default components are always checked; OnPush ones only when dirty.
+    Problem: any async activity anywhere triggers a full check, even if
+    nothing relevant changed.
+    Zoneless: no patching. Angular schedules change detection only when it
+    is told something changed: signal writes that templates depend on,
+    markForCheck (including from async pipe), template event listeners,
+    setInput, attaching views, etc. Views that consume changed signals are
+    refreshed. Benefits: fewer checks, smaller bundles, cleaner stack traces,
+    no surprises from third-party async code.
+    Migration: code must not rely on "something async happened so the UI
+    updates" - e.g., setting a plain field inside setTimeout or a subscribe
+    without markForCheck will not render. Use signals or markForCheck;
+    switch tests away from zone-dependent utilities.
+  Follow-up: How would you find code that breaks under zoneless? (Run with
+    zoneless in dev, use OnPush everywhere first, search for plain field
+    mutations in async callbacks, E2E coverage, dev-mode checks that flag
+    missed updates (verify availability).)
+
+Q7. [H] How does Angular's hierarchical DI resolve a dependency requested
+    by a component?
+  Answer:
+    1. Start at the requesting component's element injector (its providers/
+       viewProviders), then walk up parent element injectors through the
+       component tree (respecting host/self/skipSelf modifiers).
+    2. If not found, continue in the environment injector hierarchy that
+       created the component: route environment injector (lazy route
+       providers) -> root environment injector -> platform injector.
+    3. If still not found: NullInjector throws (or returns null with
+       optional).
+    Consequences: a service provided in a component gives each component
+    instance (and its children) its own instance; providing a service in a
+    lazy route and also in root creates two instances; viewProviders are not
+    visible to projected content.
+  Follow-up: Why can inject() only be called in an injection context, and
+    how do you call it elsewhere? (It needs the current injector; use
+    runInInjectionContext(injector, fn) or pass values in.)
+
+Q8. [H] How do signals guarantee glitch-free derived values?
+  Answer: signals use a push-pull model. When a writable signal changes, it
+    pushes a "maybe dirty" notification through the graph without computing
+    anything. Values are pulled lazily when read: a computed checks whether
+    any dependency's version actually changed, recomputes only if needed,
+    and caches the result. Because recomputation happens on read, after all
+    writes in the current synchronous block, consumers never observe a mix
+    of old and new values (no glitches), and unchanged branches are skipped.
+    Effects are scheduled (not run synchronously on each write), so multiple
+    writes coalesce.
+
+Q9. [H] What does the Angular compiler produce from a component template, and
+    why doesn't Angular need a virtual DOM?
+  Answer: the AOT compiler converts the template into a template function
+    with two modes: creation (build DOM nodes once) and update (evaluate
+    bindings and compare with previously stored values). Runtime structures
+    TView (shared static info) and LView (per-instance state) hold nodes and
+    previous binding values. Because the compiler knows exactly which DOM
+    nodes are bound to which expressions, updates go straight to those
+    nodes; no virtual tree diffing is needed. This is also why template type
+    checking and tree-shaking of unused features are possible.
+
+Q10. [H] How does non-destructive hydration work and what causes hydration
+     mismatches?
+  Answer: the server renders HTML plus annotations describing the
+    component/DOM structure. On the client, instead of discarding the DOM
+    and re-rendering, Angular walks the existing DOM and attaches component
+    instances, bindings and listeners to it. Event replay captures early
+    user clicks and replays them after hydration. Mismatches occur when the
+    client-side render would produce different DOM than the server:
+    browser-only branching (window checks), nondeterministic values (random
+    IDs, Date.now), different data, direct DOM manipulation outside Angular,
+    or invalid HTML that the browser parser restructures (e.g., <div> inside
+    <p>, missing <tbody>). Fix by making rendering deterministic, using
+    TransferState/transfer cache for data, afterNextRender for browser-only
+    work, and valid HTML.
+
+================================================================================
+10.3 CODING AND PROBLEM-SOLVING QUESTIONS
+================================================================================
+
+Q11. [M] Build a debounced search component that cancels stale requests and
+     shows loading/error states. (See Module 7 code.)
+  What the interviewer looks for: debounceTime, distinctUntilChanged,
+    switchMap, catchError inside the inner observable, no manual subscribe,
+    accessible markup, loading/empty/error states.
+
+Q12. [H] Implement a structural-like behaviour: a directive `*appHasRole="'admin'"`
+     that renders its template only if the user has the role, reacting to
+     role changes.
+  Answer:
+    import { Directive, TemplateRef, ViewContainerRef, effect, inject, input } from '@angular/core';
+
+    @Directive({ selector: '[appHasRole]' })
+    export class HasRoleDirective {
+      private tpl = inject(TemplateRef<unknown>);
+      private vcr = inject(ViewContainerRef);
+      private auth = inject(AuthService);          // exposes roles = signal<string[]>
+      appHasRole = input.required<string>();
+      private shown = false;
+
+      constructor() {
+        effect(() => {
+          const allowed = this.auth.roles().includes(this.appHasRole());
+          if (allowed && !this.shown) { this.vcr.createEmbeddedView(this.tpl); this.shown = true; }
+          else if (!allowed && this.shown) { this.vcr.clear(); this.shown = false; }
+        });
+      }
+    }
+    // usage: <button *appHasRole="'admin'">Delete</button>
+  Follow-up: Is this a security control? (No - UX only; backend must
+    enforce.) How would you support an else template? (Second input of type
+    TemplateRef.)
+
+Q13. [H] Write a polling service: poll an endpoint every N seconds, back off
+     exponentially on errors (max 60 s), pause when the tab is hidden, and
+     stop when the consumer unsubscribes.
+  Answer:
+    import { fromEvent, timer, defer, of, EMPTY } from 'rxjs';
+    import { map, startWith, switchMap, retry, distinctUntilChanged, share } from 'rxjs/operators';
+
+    export function poll<T>(request: () => Observable<T>, intervalMs: number): Observable<T> {
+      const visible$ = fromEvent(document, 'visibilitychange').pipe(
+        startWith(null), map(() => document.visibilityState === 'visible'), distinctUntilChanged());
+
+      return visible$.pipe(
+        switchMap(visible => !visible ? EMPTY : timer(0, intervalMs).pipe(
+          switchMap(() => defer(request)),
+          retry({ delay: (_err, count) => timer(Math.min(60_000, 1000 * 2 ** count)) }),
+        )),
+        share(),
+      );
+    }
+  Interviewer looks for: switchMap on visibility, defer for laziness,
+    retry with delay function, cleanup by unsubscribing, SSR safety
+    (inject DOCUMENT / guard platform in real code).
+
+Q14. [H] Implement a minimal signal-based "resource" helper: given a params
+     signal and a loader returning a Promise, expose value/loading/error and
+     ignore stale responses.
+  Answer:
+    import { Signal, signal, effect, untracked } from '@angular/core';
+
+    export function simpleResource<P, T>(params: Signal<P>, loader: (p: P, s: AbortSignal) => Promise<T>) {
+      const value = signal<T | undefined>(undefined);
+      const loading = signal(false);
+      const error = signal<unknown>(null);
+      let controller: AbortController | null = null;
+
+      effect((onCleanup) => {
+        const p = params();                         // tracked dependency
+        controller?.abort();
+        const ctrl = new AbortController(); controller = ctrl;
+        untracked(() => { loading.set(true); error.set(null); });
+        loader(p, ctrl.signal)
+          .then(v => { if (!ctrl.signal.aborted) value.set(v); })
+          .catch(e => { if (!ctrl.signal.aborted) error.set(e); })
+          .finally(() => { if (!ctrl.signal.aborted) loading.set(false); });
+        onCleanup(() => ctrl.abort());
+      });
+      return { value: value.asReadonly(), loading: loading.asReadonly(), error: error.asReadonly() };
+    }
+    // Must be called in an injection context (effect). In real apps prefer
+    // the built-in resource()/httpResource() if available in your version.
+  Follow-up: Why AbortController and not just a request counter? (Both
+    prevent stale writes; abort also cancels network work.)
+
+Q15. [M] Write a pure pipe that formats a relative time ("5 minutes ago").
+     Why must it be pure, and what about live updating?
+  Answer: a pure pipe runs only when its input reference changes, so it is
+    cheap. Live updating would need an impure pipe (runs every CD - costly)
+    or, better, a signal `now` updated by a timer at a coarse interval and
+    a computed value in the component (or pass `now()` as a pipe argument
+    so the pure pipe recomputes when it changes).
+
+================================================================================
+10.4 DEBUGGING AND TROUBLESHOOTING SCENARIOS
+================================================================================
+
+Q16. [H] You get ExpressionChangedAfterItHasBeenCheckedError in a dashboard.
+     How do you diagnose and fix it properly?
+  Answer: the error (dev mode only) means a bound value changed between the
+    check and the verification pass in the same cycle. Find the binding
+    from the error message, then the code that modifies it during CD:
+    commonly a child component updating a parent's state in ngOnInit/
+    ngAfterViewInit, a getter returning a new object/array each call, or a
+    service emitting synchronously during rendering. Fixes: derive the value
+    (computed) instead of setting it during CD; move the logic to where the
+    data originates; make the getter stable (memoise); restructure data flow
+    so parents own state. Avoid setTimeout/detectChanges hacks that hide the
+    design problem.
+
+Q17. [H] Users report the app gets slower after an hour of use. Approach?
+  Answer: reproduce by repeating a navigation loop; take heap snapshots
+    before and after N iterations; use comparison view to find growing
+    objects (detached DOM nodes, component instances, subscribers); follow
+    retainer paths to the culprit (e.g., a root service holding a Subject
+    with subscriptions from destroyed components, a window listener, an
+    interval, a third-party chart not destroyed). Also check performance
+    traces for increasing CD time (more listeners/subscribers). Fix with
+    proper teardown, then add a soak test.
+
+Q18. [H] After a deploy, some users see "Loading chunk failed" errors. Why
+     and what is your fix?
+  Answer: users still running the previous index.html request old hashed
+    chunks that were deleted by the new deploy (version skew). Fixes: keep
+    previous build assets for a grace period, ensure index.html is not
+    cached (or short TTL) while hashed assets are immutable, add a global
+    handler that detects chunk load errors and prompts/reloads, use the
+    service worker update flow (SwUpdate) for PWAs, and monitor the error
+    rate after releases.
+
+Q19. [M] A component bound to a signal-based store doesn't update after
+     calling `store.items().push(newItem)`. Why?
+  Answer: the array was mutated in place; the signal still holds the same
+    reference, so equality (Object.is) sees no change and no consumers are
+    notified. Use update with a new array: items.update(a => [...a, item]).
+    Same principle applies to OnPush inputs.
+
+Q20. [H] The production build behaves differently from the dev build (a
+     feature breaks only in prod). What could cause it?
+  Answer: optimisation/minification exposing reliance on class or function
+    names (e.g., constructor.name), tree-shaking removing side-effectful
+    imports, environment/config differences, CSP blocking inline scripts or
+    eval only in prod headers, base href/deploy URL issues, dev-only checks
+    masking timing problems, source of truth differences in API URLs.
+    Reproduce with `ng build` + local static server, enable source maps,
+    check console/CSP reports.
+
+================================================================================
+10.5 PERFORMANCE OPTIMISATION QUESTIONS
+================================================================================
+
+Q21. [H] How would you reduce the initial JavaScript of a large Angular app?
+  Answer: measure with a bundle analyser; lazy load routes (loadComponent/
+    loadChildren) and use canMatch to avoid downloading unauthorised
+    areas; @defer heavy below-the-fold components; remove or replace heavy
+    libraries; avoid barrel imports that pull unrelated code; import only
+    needed entry points (e.g., specific Material components); move rarely
+    used features behind dynamic import(); enable zoneless to drop Zone.js;
+    set budgets in CI to stop regressions; consider SSR/prerender to improve
+    perceived load.
+
+Q22. [H] Rendering a list of 10,000 items with frequent updates is slow.
+     Options?
+  Answer: avoid rendering what is not visible (CDK virtual scroll or
+    pagination); track by stable id so DOM nodes are reused; OnPush or
+    signals per row so only changed rows update; avoid function calls and
+    impure pipes per cell; batch incoming updates (e.g., buffer websocket
+    messages per animation frame); move sorting/filtering to a Web Worker or
+    the server; simplify row templates and CSS.
+
+Q23. [M] What is INP and how can an Angular app improve it?
+  Answer: Interaction to Next Paint measures how quickly the page responds
+    visually to user interactions. Improve by keeping event handlers short,
+    splitting long tasks, deferring non-urgent work, reducing change
+    detection cost (OnPush/signals/zoneless), avoiding synchronous heavy
+    computation (Web Workers), and preventing large DOM updates per event.
+
+================================================================================
+10.6 SYSTEM DESIGN AND ARCHITECTURE QUESTIONS (FRONTEND)
+================================================================================
+
+Q24. [E] Design the frontend architecture for an enterprise portal used by
+     5 teams, 200+ screens, with independent release needs.
+  Interviewer expects: requirements, structure, boundaries, state, routing,
+  sharing, deployment, quality, trade-offs.
+  Answer outline:
+    1. Clarify: team independence needs, release frequency, shared UX
+       requirements, auth model, performance targets, browsers, i18n.
+    2. Default: Nx monorepo with a shell app and domain libraries
+       (feature/data-access/ui/util), enforced boundaries, shared design
+       system, generated API clients, CODEOWNERS per domain.
+    3. Independent releases: if truly required, micro-frontends with
+       Native/Module Federation for some domains; runtime manifest;
+       shared singletons with strict version policy; contracts for auth,
+       navigation, events; fallback UI when a remote fails.
+    4. State: per-domain signal stores; global only for auth/user/flags;
+       URL for filters.
+    5. Routing: shell owns top-level routes; lazy domain routes; canMatch
+       for roles; preloading strategy.
+    6. Cross-cutting: ErrorHandler + monitoring, RUM, i18n, a11y,
+       feature flags, runtime config.
+    7. Delivery: affected CI with remote cache, preview environments,
+       build-once-deploy-many, canary via flags.
+    8. Trade-offs: monorepo + libs is simpler and faster; MFEs add runtime
+       complexity, version skew, and performance overhead - adopt only for
+       real organisational needs.
+  Follow-up: How do remotes share authentication? (Shell owns auth; expose
+    a shared singleton AuthService from a shared library declared as a
+    federation singleton, or pass tokens via a well-defined contract; never
+    duplicate login logic.)
+
+Q25. [E] Design a real-time trading/monitoring dashboard in Angular.
+  Key points: WebSocket connection manager (reconnect, heartbeat,
+    subscription multiplexing), message buffering and batching per animation
+    frame, normalised signal store keyed by instrument id, OnPush/zoneless,
+    virtualised grids, throttled charts (canvas/WebGL for heavy charts),
+    Web Worker for aggregation, stale-data indicators, offline/reconnect UX,
+    memory limits for history buffers, performance monitoring of frame
+    rates and INP.
+
+Q26. [E] Design a reusable data grid component for your design system.
+  Key points: API design (columns config vs content-projected column
+    templates), sorting/filtering/pagination (client and server modes),
+    virtual scrolling, row selection, keyboard navigation and ARIA grid
+    pattern, column resize/reorder, sticky headers, cell templates,
+    performance with OnPush/signals, theming, harnesses for testing, i18n,
+    versioning and documentation. Build on CDK Table + Scrolling or evaluate
+    commercial grids (build vs buy).
+
+Q27. [H] Design an offline-capable field-service app with Angular.
+  Key points: PWA service worker caching strategy (app shell, API data
+    groups), IndexedDB for local data, outbox queue for offline mutations
+    with sync on reconnect, conflict resolution strategy, background sync
+    support limits, update notifications, storage quotas, security of local
+    data, testing offline scenarios.
+
+================================================================================
+10.7 PRODUCTION SCENARIO AND TRADE-OFF QUESTIONS
+================================================================================
+
+Q28. [H] NgRx Store or signal-based stores for a new large application?
+  Answer: Signal stores (service-based or NgRx Signal Store) are simpler,
+    integrate naturally with signal templates and zoneless, and are enough
+    for most feature state. NgRx Store + Effects suits apps needing a
+    strict event-driven architecture across many teams, action logs/
+    time-travel debugging, complex cross-feature event reactions, or
+    existing NgRx expertise. Decide on complexity, team conventions, and
+    debugging needs; it is valid to mix (global events in NgRx, local feature
+    state in signal stores) but keep one clear guideline.
+
+Q29. [H] Should this app use SSR?
+  Answer: yes if public pages need SEO or fast first paint (marketing,
+    product pages, content), or LCP is a business metric. Often no for
+    authenticated internal dashboards where SEO is irrelevant and users
+    have warm caches - CSR is simpler and cheaper. Hybrid is common:
+    prerender static pages, SSR dynamic public pages, CSR for the
+    authenticated area. Consider server cost, ops, platform-safe code
+    discipline, and caching.
+
+Q30. [H] Where should access tokens live in an Angular SPA?
+  Answer: options: in memory (safest against persistence, lost on reload;
+    use refresh via secure cookie or silent auth), sessionStorage/
+    localStorage (simple but readable by any XSS), or no tokens in the
+    browser at all via a BFF that keeps tokens server-side and uses
+    httpOnly, Secure, SameSite cookies (needs CSRF protection). For high-
+    security apps prefer BFF; otherwise PKCE with in-memory tokens and
+    refresh token rotation. In all cases, XSS prevention (CSP, Trusted
+    Types) matters most.
+
+Q31. [M] Angular vs React for a new enterprise project - how do you decide?
+  Answer: compare team skills and hiring, need for an integrated platform
+    (Angular: DI, router, forms, HTTP, i18n, testing, CLI) vs flexibility and
+    ecosystem choices (React), long-term maintainability and upgrade path,
+    SSR/meta-framework needs, existing internal libraries and design
+    system, and performance requirements (both can be fast). Avoid
+    "framework wars"; tie the decision to constraints and document it in
+    an ADR.
+
+================================================================================
+10.8 SENIOR EXPERIENCE-BASED QUESTIONS
+================================================================================
+Answer with STAR (Situation, Task, Action, Result) and real numbers.
+
+Q32. Tell me about a major Angular upgrade or migration you led. How did you
+     reduce risk?
+Q33. Describe a performance problem you found in production and how you
+     proved your fix worked.
+Q34. How did you introduce architectural boundaries or a design system in a
+     large codebase? How did you get adoption?
+Q35. Tell me about a time you disagreed on state management or framework
+     choice. How was it resolved?
+Q36. Describe a difficult bug (race condition, memory leak, hydration issue)
+     and your debugging process.
+Q37. How do you mentor developers who struggle with RxJS or signals?
+
+================================================================================
+10.9 RAPID-FIRE CONCEPT CHECKS
+================================================================================
+- @for requires `track`? Yes; track by a stable unique key.
+- providedIn: 'root' benefit? Tree-shakable app-wide singleton.
+- viewProviders vs providers? viewProviders hidden from projected content.
+- Pure vs impure pipe? Pure runs on input reference change; impure every CD.
+- async pipe does what? Subscribes, marks for check on emit, unsubscribes.
+- takeUntilDestroyed needs? Injection context or an explicit DestroyRef.
+- computed can write signals? No.
+- effect best use? Syncing state to external systems (storage, logging, DOM APIs).
+- linkedSignal? Writable signal that resets/derives from a source.
+- canMatch vs canActivate? canMatch can prevent matching/loading the route.
+- withComponentInputBinding? Binds route params/data to component inputs.
+- @defer dependency rule? Deferred deps must be standalone and not referenced eagerly.
+- NgOptimizedImage priority? Marks the LCP image for eager, high-priority loading.
+- shareReplay pitfall? Without refCount the source subscription can live forever.
+- Why strictTemplates? Type-checks template bindings at build time.
+- bypassSecurityTrustHtml? Disables sanitisation - only for trusted content.
+
+
+################################################################################
+11. TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+################################################################################
+
+11.1 Coding challenges (45-60 min each; write tests)
+----------------------------------------------------
+Frontend loops often include live UI coding plus general DSA. Practise both.
+
+C1. Autocomplete component
+    Debounced input, cancel stale requests, keyboard navigation (up/down/
+    enter/escape) with ARIA combobox pattern, highlight matches, cache
+    results per term, loading/empty/error states. Tests with Testing Library.
+
+C2. Virtualised list from scratch
+    Without CDK: given 100k items of fixed height, render only visible rows
+    plus a buffer, using scroll position; then extend to variable heights
+    with measured row cache. Discuss complexity and edge cases.
+
+C3. Signal store with undo/redo
+    Implement a generic store<T> with set/update, history stack with limit,
+    undo/redo, computed canUndo/canRedo, and batching of rapid updates.
+
+C4. RxJS: request queue with concurrency limit and retries
+    queue(requests$, concurrency=3): run at most 3 at once, retry each up to
+    2 times with backoff, emit progress {done, failed, total}, cancel all on
+    unsubscribe. Marble tests.
+
+C5. Dynamic form renderer
+    Given a JSON schema (fields, types, validators, visibility conditions),
+    render a typed reactive form with dynamic sections, FormArray repeaters,
+    and conditional validators. Explain how you keep it type-safe.
+
+C6. Infinite scroll feed
+    IntersectionObserver-based directive emitting "load more", de-duplication
+    of items, error retry UI, scroll restoration on back navigation.
+
+C7. Custom structural directive with context
+    *appRepeat="let item of items; let i = index; chunk: 50" that renders
+    large lists in chunks across animation frames to avoid long tasks.
+
+C8. Drag-and-drop kanban board
+    Using CDK DragDrop: columns, reorder, move between columns, optimistic
+    update with rollback on API failure, keyboard-accessible alternative.
+
+C9. HTTP caching interceptor
+    Cache GET responses with TTL, cache key including params and auth scope,
+    in-flight request de-duplication, cache invalidation on mutations,
+    opt-out via HttpContext.
+
+C10. General DSA warm-ups often asked in frontend loops
+    Debounce/throttle implementation in plain TS, deep clone with cycles,
+    flatten nested objects, event emitter, LRU cache, promise pool,
+    tree traversal of a DOM-like structure, diffing two arrays by key.
+
+11.2 Frontend system design challenges (45-60 min each)
+------------------------------------------------------
+Answer framework (frontend-focused):
+  1. Requirements: users, features, devices, browsers, scale, performance
+     targets, accessibility, i18n, offline, security.
+  2. High-level architecture: rendering strategy, app shell, routing, module
+     boundaries.
+  3. Component hierarchy and API design of key components.
+  4. Data model, state management, data fetching/caching, real-time.
+  5. Performance: loading strategy, rendering strategy, budgets.
+  6. Reliability: errors, retries, offline, version skew.
+  7. Security and privacy.
+  8. Testing, observability, delivery.
+  9. Trade-offs and future evolution.
+
+D1. Enterprise portal for 5 teams with independent releases (Q24).
+D2. Real-time trading/monitoring dashboard (Q25).
+D3. Design-system data grid component (Q26).
+D4. Offline-capable field-service app (Q27).
+D5. Collaborative document/form editor (multiple users editing, presence,
+    conflict resolution - OT/CRDT awareness, autosave, undo, permissions).
+D6. E-commerce product listing + checkout with SSR (SEO, LCP, faceted search
+    in URL, cart state across tabs, payment provider integration security).
+D7. Multi-tenant white-label SaaS frontend (runtime theming, tenant config,
+    feature flags, per-tenant i18n, plugin widgets via DI).
+D8. Notification center (real-time push via WebSocket/SSE, unread counts,
+    pagination, read sync across tabs and devices, accessibility).
+
+11.3 Mock interview plan (last 2 weeks)
+---------------------------------------
+| Day   | Activity                                                        |
+|-------|-----------------------------------------------------------------|
+| 1-3   | 2 coding challenges/day (C1-C6), timed, with tests              |
+| 4-5   | Frontend system design D1, D2 written fully with diagrams       |
+| 6     | Internals out loud: Q6-Q10 (CD, DI, signals, compiler, hydration)|
+| 7     | Debugging scenarios Q16-Q20 + behavioural stories Q32-Q37       |
+| 8-10  | Coding C7-C10 + design D3, D5                                   |
+| 11-12 | Full mock loops (coding + design + behavioural) with a peer     |
+| 13-14 | Fix gaps; revise checklist; redo weakest areas                  |
+
+
+################################################################################
+12. FINAL 6-YEAR EXPERIENCED DEVELOPER READINESS CHECKLIST
+################################################################################
+Mark each item only when you can explain it without notes AND have built it.
+
+Foundations
+  [ ] Advanced TypeScript: generics, conditional/mapped types, discriminated
+      unions, strict mode, strictTemplates.
+  [ ] Explain AOT/Ivy output (template functions, TView/LView) and why no
+      virtual DOM is needed.
+  [ ] Bootstrap a standalone app with providers; implement runtime config.
+
+Components and DI
+  [ ] Build reusable components with signal inputs/model/output, content
+      projection, signal queries, hostDirectives, @defer, control flow.
+  [ ] Draw the injector tree; use provider types, multi providers, tokens,
+      resolution modifiers, provide functions.
+
+Reactivity
+  [ ] Explain Zone.js CD, OnPush, signal-driven CD and zoneless precisely.
+  [ ] Fix ExpressionChangedAfterItHasBeenChecked at the root cause.
+  [ ] Explain the signal graph (push-pull, glitch-free); use computed,
+      effect, linkedSignal, untracked, resource APIs correctly.
+  [ ] Solve RxJS problems with the right flattening operators; marble tests;
+      no leaks.
+
+Application features
+  [ ] Design routing with lazy loading, functional guards (canMatch),
+      resolvers, input binding, preloading, chunk-error handling.
+  [ ] Build typed reactive forms, async/cross-field validation, CVA controls,
+      schema-driven forms.
+  [ ] Build an HTTP layer: interceptors (auth refresh, errors, retry),
+      typed clients, caching, WebSockets.
+  [ ] Choose and implement state management (signal stores, NgRx) with
+      justification.
+
+Performance and SSR
+  [ ] Diagnose and improve LCP/INP/CLS; bundle analysis; budgets in CI.
+  [ ] Virtual scroll, track, Web Workers, long-task splitting.
+  [ ] Find memory leaks with heap snapshot comparisons.
+  [ ] Implement SSR/SSG/hybrid rendering, hydration, transfer cache, and fix
+      hydration mismatches.
+
+Architecture
+  [ ] Structure an Nx monorepo with enforced boundaries.
+  [ ] Decide on micro-frontends with clear criteria; implement federation.
+  [ ] Apply SOLID and design patterns (facade, adapter, strategy) in Angular.
+  [ ] Lead a design system on CDK with a11y and theming.
+
+Security, quality, delivery
+  [ ] Explain Angular sanitisation and its gaps; CSP + Trusted Types.
+  [ ] Implement OIDC PKCE and/or BFF; justify token storage.
+  [ ] Define the test strategy (unit, component, harnesses, E2E, a11y).
+  [ ] Own CI/CD, caching headers, version-skew handling, PWA updates.
+  [ ] Set up error monitoring, RUM, and frontend tracing.
+  [ ] Plan and execute major upgrades and modernisation migrations.
+
+Interview
+  [ ] Solve C1-C10 under time limits with tests.
+  [ ] Present D1-D8 in 45 minutes with diagrams and trade-offs.
+  [ ] Explain Q6-Q10 internals clearly in under 5 minutes each.
+  [ ] Prepare 6+ STAR stories with measurable results.
+  [ ] Complete the "OpsHub" project with design doc, performance report,
+      and demo.
+
+================================================================================
+                                   END OF SYLLABUS
+================================================================================

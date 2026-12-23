@@ -1,0 +1,2565 @@
+================================================================================
+                     PYTHON BACKEND ENGINEERING
+     Senior-Level Industry Syllabus, Labs, Project & Interview Preparation
+              Target: Developer with ~6 years of experience
+================================================================================
+
+Assumption (target role): No role was given, so this syllabus targets
+"Senior Python Backend Engineer (APIs, distributed services, data-intensive
+back ends)". This is an engineer who designs, builds, scales and runs
+production Python services.
+
+Default stack used in examples (swap freely):
+  Python 3.12+ (notes on 3.13/3.14 changes), FastAPI + Pydantic v2, Django +
+  Django REST Framework, SQLAlchemy 2.0 + Alembic, PostgreSQL, Redis, Celery
+  (plus arq/Dramatiq as alternatives), Kafka, httpx, Uvicorn / Gunicorn,
+  pytest, uv or Poetry, Ruff, mypy/pyright, Docker, Kubernetes, GitHub
+  Actions, OpenTelemetry, Prometheus, Grafana, Sentry.
+
+Version note: CPython changes fast (free-threaded builds, experimental JIT,
+new typing features). Where this syllabus mentions version-specific
+features, check the "What's New" page for the Python version you run.
+
+TABLE OF CONTENTS
+  1.  Subject overview and industry relevance
+  2.  Target role and experience expectations
+  3.  Prerequisites
+  4.  Complete module-wise syllabus (map)
+  5.  Detailed topics and subtopics (Modules 1-20)
+  6.  Advanced concepts and architecture
+  7.  Real-world production use cases
+  8.  Practical hands-on labs
+  9.  End-to-end enterprise project
+  10. Senior-level interview question bank
+  11. Top-company-style coding and system design challenges
+  12. Final 6-year experienced developer readiness checklist
+
+
+################################################################################
+1. SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+################################################################################
+
+What Python backend engineering is
+----------------------------------
+Python backend engineering is building the server side of products in
+Python: HTTP/gRPC APIs, background workers, data pipelines, integrations,
+and the infrastructure around them (databases, caches, queues,
+observability, deployment). Typical frameworks are FastAPI (async, typed,
+API-first), Django (batteries-included, admin, ORM) and Flask (minimal).
+
+High-level runtime view
+-----------------------
+  Client
+    |
+    v
+  Load balancer / API gateway / Ingress
+    |
+    v
+  +---------------- Python service (container / pod) ----------------------+
+  |  Process manager (Gunicorn / Uvicorn workers, N processes)             |
+  |     |                                                                  |
+  |     v                                                                  |
+  |  ASGI/WSGI server -> middleware (auth, CORS, tracing, request ID)      |
+  |     -> router -> endpoint/view -> dependency injection / validation    |
+  |     -> service layer (business logic) -> repositories / clients        |
+  +-----|------------------------|----------------------|------------------+
+        v                        v                      v
+   PostgreSQL (pool)        Redis (cache, locks,   Message broker (Kafka /
+                            rate limits)           RabbitMQ / SQS) -> workers
+                                                   (Celery / consumers)
+  Cross-cutting: logs, metrics, traces -> observability stack
+
+Why it matters
+--------------
+- Python is one of the most widely used languages for web back ends, data
+  platforms, and especially AI/ML-backed products, where the model code and
+  the API share one ecosystem.
+- Many large products run significant Python back ends (Django and FastAPI
+  are common choices in startups and large companies alike).
+- Senior interviews test more than framework usage: CPython internals (GIL,
+  memory), asyncio, database performance, distributed systems, and
+  production operations.
+
+Scope of Python backend engineering
+-----------------------------------
+| Area                      | What you must master                            |
+|---------------------------|-------------------------------------------------|
+| Language internals        | Data model, CPython, bytecode, memory, GIL      |
+| Concurrency               | Threads, processes, asyncio, free-threading     |
+| Web stack                 | WSGI/ASGI, servers, FastAPI, Django/DRF         |
+| API design                | REST, gRPC, GraphQL, versioning, idempotency    |
+| Data                      | SQL, SQLAlchemy, Django ORM, migrations, pooling|
+| Async work                | Celery and alternatives, Kafka, outbox          |
+| Security                  | AuthN/AuthZ, OAuth2/JWT, OWASP, secrets         |
+| Quality                   | Typing, testing, linting, code review           |
+| Reliability               | Timeouts, retries, circuit breakers, limits     |
+| Architecture              | Layered, hexagonal, DDD, modular monolith       |
+| Operations                | Docker, Kubernetes, CI/CD, observability        |
+| Performance               | Profiling, caching, C/Rust extensions           |
+
+Key insight for seniors: most Python back-end performance problems are not
+"Python is slow". They are I/O problems: N+1 queries, missing indexes,
+blocking calls in async code, no connection pooling, chatty network calls.
+A senior engineer measures first, and knows when CPU-bound work truly
+needs processes, native extensions or a different service.
+
+
+################################################################################
+2. TARGET ROLE AND EXPERIENCE EXPECTATIONS
+################################################################################
+
+Role: Senior Python Backend Engineer (also matches: Senior Software
+Engineer - Backend, Python Platform Engineer, API Engineer, Backend Tech
+Lead, AI Backend Engineer).
+
+What a ~6-year engineer is expected to do
+------------------------------------------
+| Dimension        | Mid-level (2-4 yrs)           | Senior (~6 yrs)                    |
+|------------------|-------------------------------|------------------------------------|
+| Python depth     | Writes idiomatic code         | Explains GIL, memory model, async  |
+|                  |                               | event loop, descriptors, metaclass |
+| Frameworks       | Builds endpoints              | Knows request lifecycle, DI, middle-|
+|                  |                               | ware, picks framework by trade-offs|
+| Data             | Uses the ORM                  | Fixes N+1, tunes pools, transactions|
+|                  |                               | and isolation, zero-downtime migr. |
+| Concurrency      | Uses async/await              | Chooses threads/processes/asyncio, |
+|                  |                               | avoids event-loop blocking         |
+| Reliability      | Adds try/except               | Timeouts, retries, idempotency,    |
+|                  |                               | backpressure, graceful shutdown    |
+| Security         | Uses a JWT library            | Threat-models APIs, designs authZ, |
+|                  |                               | handles secrets and dependencies   |
+| Testing          | Unit tests                    | Test strategy, fixtures, contract  |
+|                  |                               | and integration tests with real DBs|
+| Operations       | Deploys with help             | Owns SLOs, dashboards, on-call,    |
+|                  |                               | incident handling                  |
+| Leadership       | Delivers tasks                | Design docs, reviews, mentoring,   |
+|                  |                               | tech-debt and migration plans      |
+
+Interview expectations
+----------------------
+- Python internals: GIL, reference counting and GC, mutable default
+  arguments, descriptors, decorators, generators, asyncio event loop.
+- Coding: data-structure problems in Python, plus practical tasks (rate
+  limiter, LRU cache, async crawler with concurrency limits, retry
+  decorator, log parser, worker pool).
+- Framework deep dives: FastAPI dependencies and async behaviour, Django ORM
+  query optimisation, middleware, transactions.
+- System design: URL shortener, notification service, payment API, job
+  scheduler, feed, file-processing pipeline, rate limiter, chat service.
+- Debugging: memory leaks, high latency, worker crashes, deadlocks, DB pool
+  exhaustion.
+- Behavioral: incidents, migrations (Python 2 -> 3, Django upgrades, sync ->
+  async), trade-off decisions, mentoring.
+
+
+################################################################################
+3. PREREQUISITES
+################################################################################
+
+| Area                  | Must know before starting                          |
+|-----------------------|----------------------------------------------------|
+| Python basics         | Data types, functions, classes, exceptions,        |
+|                       | comprehensions, modules, virtual environments      |
+| Data structures       | list, dict, set, tuple, deque, heapq; Big-O        |
+| HTTP and web          | Methods, status codes, headers, cookies, JSON, TLS |
+| SQL                   | Joins, indexes, transactions, constraints          |
+| OS and networking     | Processes, threads, sockets, DNS, file descriptors |
+| Git and Linux         | Branching, shell, logs, environment variables      |
+| Containers            | Docker basics                                      |
+| Design basics         | OOP, SOLID, common design patterns                 |
+
+Self-check: you can build a small CRUD API in Flask, FastAPI or Django with a
+database, write pytest tests for it, and explain what a database index does.
+
+
+################################################################################
+4. COMPLETE MODULE-WISE SYLLABUS (MAP)
+################################################################################
+
+| #  | Module                                                | Level        | Priority |
+|----|-------------------------------------------------------|--------------|----------|
+| 1  | Python language internals for backend engineers       | Fundamental  | Critical |
+| 2  | Memory management, profiling and performance          | Advanced     | High     |
+| 3  | Typing, packaging, tooling and code quality           | Fundamental  | High     |
+| 4  | Concurrency: GIL, threads, processes, asyncio         | Advanced     | Critical |
+| 5  | Web foundations: HTTP, WSGI vs ASGI, app servers      | Fundamental  | Critical |
+| 6  | FastAPI deep dive                                     | Intermediate | Critical |
+| 7  | Django and Django REST Framework deep dive            | Intermediate | High     |
+| 8  | API design: REST, gRPC, GraphQL, WebSockets           | Intermediate | Critical |
+| 9  | Databases: SQL, SQLAlchemy 2.0, Django ORM, migrations| Advanced     | Critical |
+| 10 | Caching and Redis                                     | Intermediate | High     |
+| 11 | Background jobs, messaging and event-driven design    | Advanced     | High     |
+| 12 | Authentication, authorisation and security            | Advanced     | Critical |
+| 13 | Testing strategy                                      | Intermediate | Critical |
+| 14 | Observability: logging, metrics, tracing, errors      | Intermediate | High     |
+| 15 | Reliability and resilience patterns                   | Advanced     | High     |
+| 16 | Architecture, SOLID and design patterns in Python     | Advanced     | High     |
+| 17 | Distributed systems, microservices and scalability    | Advanced     | High     |
+| 18 | Containers, Kubernetes, CI/CD and deployment          | Intermediate | High     |
+| 19 | Production debugging and troubleshooting              | Advanced     | Critical |
+| 20 | Data-intensive and AI-enabled back ends; emerging     | Advanced     | Medium   |
+|    | Python (free-threading, JIT, Rust tooling)            |              |          |
+
+Suggested learning sequence (part-time, ~10-12 hrs/week)
+--------------------------------------------------------
+  Phase A (weeks 1-3)  : Modules 1, 2, 3, 4         -> master the language/runtime
+  Phase B (weeks 4-6)  : Modules 5, 6, 7, 8         -> web frameworks and APIs
+  Phase C (weeks 7-9)  : Modules 9, 10, 11          -> data, cache, async work
+  Phase D (weeks 10-12): Modules 12, 13, 14, 15     -> security, tests, ops
+  Phase E (weeks 13-14): Modules 16, 17, 18, 19, 20 -> architecture and production
+  Phase F (weeks 15-20): Labs, enterprise project, mock interviews
+
+Dependency view
+---------------
+  [1 Internals] -> [2 Memory/Perf] -> [4 Concurrency] -> [5 WSGI/ASGI]
+        |                                                   |
+        v                                                   v
+  [3 Typing/Tooling]                          [6 FastAPI]  [7 Django/DRF]
+                                                   \        /
+                                                    v      v
+                                                 [8 API design]
+                                                       |
+                            +--------------------------+------------------+
+                            v                          v                  v
+                      [9 Databases]               [10 Redis]      [11 Jobs/Events]
+                            \                          |                  /
+                             v                         v                 v
+                    [12 Security] [13 Testing] [14 Observability] [15 Resilience]
+                                               |
+                                               v
+                  [16 Architecture] [17 Distributed] [18 CI/CD/K8s] [19 Debugging]
+                                               |
+                                               v
+                                   [20 Data/AI back ends, emerging]
+
+
+################################################################################
+5. DETAILED TOPICS AND SUBTOPICS (MODULES 1-20)
+################################################################################
+
+Each module lists topics -> subtopics, then "What a 6-year engineer should
+know".
+
+================================================================================
+MODULE 1: PYTHON LANGUAGE INTERNALS FOR BACKEND ENGINEERS
+================================================================================
+1.1 How CPython runs code
+    - Source -> tokens -> AST -> bytecode (.pyc in __pycache__) -> evaluation
+      loop (ceval) on a stack-based virtual machine.
+    - dis module to inspect bytecode; specialising adaptive interpreter
+      (3.11+) speeds up hot code; experimental JIT in 3.13+ builds.
+    - Implementations: CPython (default), PyPy (JIT), others.
+1.2 Object model
+    - Everything is an object: id, type, value; mutable vs immutable.
+    - Names are references (variables are labels); assignment never copies.
+    - Shallow vs deep copy; identity (is) vs equality (==); small int and
+      string interning (implementation detail - never rely on `is` for values).
+    - Hashability: __hash__ / __eq__ contract; why mutable objects are not
+      dict keys.
+1.3 The data model (dunder methods)
+    - __init__ vs __new__, __repr__/__str__, __eq__/__lt__ (functools
+      .total_ordering), __len__/__iter__/__getitem__/__contains__,
+      __enter__/__exit__, __call__, __getattr__ vs __getattribute__.
+1.4 Attribute lookup and descriptors
+    - Lookup order: data descriptors on type -> instance __dict__ -> non-data
+      descriptors / class attributes -> __getattr__.
+    - Descriptors (__get__/__set__/__set_name__) power property,
+      classmethod, staticmethod, methods, ORMs fields (Django, SQLAlchemy).
+    - __slots__: no per-instance __dict__, less memory, faster attribute
+      access, no dynamic attributes.
+1.5 Classes and metaprogramming
+    - MRO and C3 linearisation, super() in multiple inheritance, mixins.
+    - Metaclasses (type), __init_subclass__ (simpler alternative), class
+      decorators; where frameworks use them (Django models, Pydantic models,
+      SQLAlchemy declarative).
+    - dataclasses (frozen, slots=True, kw_only), attrs, Pydantic models -
+      when to use each.
+    - Abstract base classes vs typing.Protocol (structural typing).
+1.6 Functions
+    - First-class functions, closures and cell variables, late binding in
+      loops, mutable default argument trap, *args/**kwargs, keyword-only and
+      positional-only parameters.
+    - Decorators (with arguments, functools.wraps, preserving signatures,
+      decorating async functions correctly).
+1.7 Iteration and generators
+    - Iterator protocol, generators (lazy, memory-efficient streaming of large
+      files/query results), yield from, generator-based pipelines,
+      itertools, send/throw/close (coroutines history).
+1.8 Context managers and resource safety
+    - with statement, contextlib.contextmanager, ExitStack,
+      asynccontextmanager; always release DB connections, locks, files.
+1.9 Exceptions
+    - Exception hierarchy, custom domain exceptions, chaining (raise ... from),
+      exception groups and except* (3.11+, used by asyncio.TaskGroup),
+      add_note(), EAFP vs LBYL.
+1.10 Modules and imports
+    - Import system (sys.modules cache, finders/loaders), circular imports and
+      how to fix them, lazy imports for startup time, __all__, packages vs
+      namespace packages.
+1.11 Useful modern syntax
+    - Structural pattern matching (match/case), walrus operator, f-string
+      improvements, typing syntax (PEP 695 generics in 3.12).
+
+What a 6-year engineer should know:
+  Explain how CPython executes code, how attribute lookup and descriptors
+  work, why frameworks use metaclasses/descriptors, and avoid classic traps
+  (mutable defaults, late binding, `is` for value comparison).
+
+================================================================================
+MODULE 2: MEMORY MANAGEMENT, PROFILING AND PERFORMANCE
+================================================================================
+2.1 Memory management in CPython
+    - Reference counting (immediate freeing when count hits zero) +
+      generational cyclic garbage collector for reference cycles (gc module,
+      thresholds, gc.freeze for pre-fork servers to reduce copy-on-write).
+    - pymalloc allocator for small objects (arenas, pools, blocks); memory
+      not always returned to the OS (fragmentation) -> RSS stays high.
+    - weakref for caches and observers without keeping objects alive.
+    - Object sizes: sys.getsizeof (shallow), containers overhead; __slots__,
+      tuples/NamedTuple, array module, NumPy for large numeric data.
+2.2 Common memory leaks in services
+    - Unbounded module-level caches/dicts, lru_cache on methods (holds self),
+      growing lists of callbacks/listeners, reference cycles with __del__,
+      large objects captured in closures, C extension leaks, request-scoped
+      data stored globally.
+2.3 Profiling tools
+    | Tool             | Measures                         | Use in production?        |
+    |------------------|----------------------------------|---------------------------|
+    | cProfile/pstats  | Deterministic CPU profile        | Dev only (overhead)       |
+    | py-spy           | Sampling CPU profiler, dump stack| Yes (attach to running    |
+    |                  | of a running process             | process, low overhead)    |
+    | Scalene          | CPU + memory + GPU, line-level   | Dev / staging             |
+    | tracemalloc      | Allocation tracking (stdlib)     | Carefully (overhead)      |
+    | memray           | Memory allocations, flame graphs | Dev / staging             |
+    | line_profiler    | Per-line timing                  | Dev only                  |
+    | pyinstrument     | Sampling call tree               | Dev, or per-request opt-in|
+2.4 Performance optimisation techniques (in order of usual impact)
+    1. Fix I/O: queries, network round trips, batching, caching.
+    2. Choose the right algorithm and data structure (set membership, dict
+       lookups, deque for queues, heapq for top-k, bisect).
+    3. Avoid repeated work: memoisation (functools.cache/lru_cache), move
+       invariant work out of loops, precompile regexes.
+    4. Use built-ins and C-backed libraries (sum, sorted, str.join, NumPy,
+       orjson for JSON, Pydantic v2 core written in Rust).
+    5. Concurrency/parallelism for the right workload (Module 4).
+    6. Native code: Cython, C extensions, Rust via PyO3/maturin, or PyPy.
+2.5 Benchmarking correctly
+    - timeit, pyperf; warm-up; realistic data; compare p50/p95/p99 rather than
+      averages; load testing with Locust or k6.
+
+What a 6-year engineer should know:
+  Explain refcounting + cyclic GC, find a memory leak with tracemalloc or
+  memray, profile a live service with py-spy, and optimise in the right
+  order (I/O first, native code last).
+
+================================================================================
+MODULE 3: TYPING, PACKAGING, TOOLING AND CODE QUALITY
+================================================================================
+3.1 Type hints
+    - Generics (TypeVar, PEP 695 syntax), Protocol, TypedDict, Literal, Final,
+      Annotated (used by FastAPI/Pydantic), ParamSpec for decorators,
+      Self, overloads, NewType for IDs.
+    - Static checkers: mypy, pyright; strictness levels; gradual adoption in
+      legacy code; runtime validation (Pydantic) vs static checking.
+3.2 Project structure and packaging
+    - pyproject.toml (PEP 621 metadata), src layout, build backends
+      (hatchling, setuptools), wheels vs sdists.
+    - Dependency managers: uv (fast resolver/installer, lock files),
+      Poetry, pip-tools; lock files for reproducible builds; separating
+      runtime and dev dependencies.
+    - Virtual environments; Python version management.
+3.3 Linting and formatting
+    - Ruff (linting + formatting, replaces flake8/isort/black in many teams),
+      pre-commit hooks, Bandit (security lints), complexity limits.
+3.4 Code quality practices
+    - PEP 8 and team style, docstrings, clear module boundaries, dependency
+      direction rules (import-linter), dead-code detection, code review
+      checklists, ADRs (architecture decision records).
+3.5 Configuration management
+    - 12-factor config via environment variables, pydantic-settings for
+      typed, validated settings; per-environment overrides; never commit
+      secrets.
+
+    from pydantic_settings import BaseSettings, SettingsConfigDict
+    from pydantic import PostgresDsn, Field
+
+    class Settings(BaseSettings):
+        model_config = SettingsConfigDict(env_prefix="APP_", env_file=".env")
+        database_url: PostgresDsn
+        redis_url: str = "redis://localhost:6379/0"
+        request_timeout_s: float = Field(default=5.0, gt=0)
+        debug: bool = False
+
+    settings = Settings()   # fails fast at startup if config is invalid
+
+What a 6-year engineer should know:
+  Use typing to make large codebases safe to change, set up a modern
+  toolchain (uv/Poetry, Ruff, mypy, pre-commit), and manage typed config.
+
+================================================================================
+MODULE 4: CONCURRENCY - GIL, THREADS, PROCESSES, ASYNCIO
+================================================================================
+4.1 The GIL (Global Interpreter Lock)
+    - Only one thread executes Python bytecode at a time in standard CPython;
+      it protects interpreter internals (refcounts).
+    - Released during blocking I/O and by many C extensions (NumPy, hashing,
+      compression) -> threads still help for I/O-bound work.
+    - Thread switching interval (sys.getswitchinterval, default 5 ms).
+    - The GIL does NOT make your code thread-safe: `x += 1` is several
+      bytecodes; check-then-act races still happen.
+    - Free-threaded CPython (PEP 703): optional build without the GIL,
+      experimental in 3.13 and officially supported (still optional) from
+      3.14; extension compatibility and single-thread overhead are the main
+      trade-offs. Check status for your version.
+4.2 Choosing a concurrency model
+    | Workload                        | Best tool                                 |
+    |---------------------------------|-------------------------------------------|
+    | Many concurrent network calls   | asyncio (or threads for blocking libs)    |
+    | Blocking libraries, moderate I/O| ThreadPoolExecutor                        |
+    | CPU-bound Python code           | ProcessPoolExecutor / multiprocessing,    |
+    |                                 | native extensions, or a separate service  |
+    | CPU-bound in NumPy/C code       | Threads can work (GIL released)           |
+    | Long-running background work    | Task queue workers (Celery etc.)          |
+4.3 Threading
+    - threading.Thread, Lock, RLock, Condition, Event, Semaphore, Queue
+      (thread-safe), thread-local storage, daemon threads, deadlocks and
+      lock ordering, concurrent.futures.
+4.4 Multiprocessing
+    - Start methods (fork, spawn, forkserver; defaults differ by OS and
+      version - fork is unsafe with threads), pickling costs, shared memory
+      (multiprocessing.shared_memory), Manager overhead, process pools,
+      pre-fork servers and copy-on-write.
+4.5 asyncio internals
+    - Event loop: a single thread running callbacks; uses OS readiness APIs
+      (epoll/kqueue/IOCP) via selectors.
+    - Coroutines (async def) are paused at await points; Tasks schedule
+      coroutines on the loop; Futures represent results.
+    - Cooperative scheduling: any blocking call (time.sleep, requests,
+      sync DB driver, heavy CPU) freezes ALL requests on that loop.
+    - Structured concurrency: asyncio.TaskGroup (3.11+), asyncio.timeout,
+      gather vs TaskGroup error semantics, cancellation (CancelledError must
+      propagate; shield for critical sections).
+    - Limiting concurrency: asyncio.Semaphore, bounded queues
+      (asyncio.Queue(maxsize)) for backpressure.
+    - Running blocking code: asyncio.to_thread / run_in_executor.
+    - contextvars for request-scoped data (request ID, user) across awaits.
+    - uvloop (faster event loop), anyio (backend-agnostic, used by Starlette).
+    - Debugging: asyncio debug mode (slow callback warnings), "Task was
+      destroyed but it is pending", un-awaited coroutine warnings.
+
+    import asyncio, httpx
+
+    async def fetch_all(urls: list[str], limit: int = 20) -> list[int]:
+        sem = asyncio.Semaphore(limit)
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            async def one(url: str) -> int:
+                async with sem:
+                    r = await client.get(url)
+                    return r.status_code
+            async with asyncio.TaskGroup() as tg:
+                tasks = [tg.create_task(one(u)) for u in urls]
+        return [t.result() for t in tasks]
+
+4.6 Sync vs async frameworks
+    - Async helps when requests spend most time waiting on I/O and you have
+      async drivers end to end; it adds complexity and does not speed up
+      CPU-bound code.
+
+What a 6-year engineer should know:
+  Explain what the GIL does and does not protect, pick threads vs processes
+  vs asyncio correctly, explain the event loop, use TaskGroup, timeouts,
+  cancellation and semaphores, and find event-loop blocking.
+
+================================================================================
+MODULE 5: WEB FOUNDATIONS - HTTP, WSGI vs ASGI, APPLICATION SERVERS
+================================================================================
+5.1 HTTP essentials for backend engineers
+    - HTTP/1.1 keep-alive, HTTP/2 multiplexing, HTTP/3 (QUIC) awareness,
+      TLS termination at the load balancer, headers (caching, CORS,
+      security), compression, chunked transfer and streaming.
+5.2 WSGI
+    - PEP 3333: app(environ, start_response) -> iterable; synchronous, one
+      request per worker thread/process at a time. Used by Django (classic),
+      Flask.
+5.3 ASGI
+    - async app(scope, receive, send); supports HTTP, WebSockets, lifespan
+      events, long-lived connections. Used by FastAPI/Starlette, Django
+      (async views, Channels).
+5.4 Application servers and process models
+    | Server     | Interface | Notes                                          |
+    |------------|-----------|------------------------------------------------|
+    | Gunicorn   | WSGI      | Pre-fork process manager; sync, gthread, or    |
+    |            |           | uvicorn workers for ASGI                       |
+    | Uvicorn    | ASGI      | Fast ASGI server (uvloop, httptools); --workers|
+    | Hypercorn  | ASGI      | HTTP/2 and HTTP/3 support                      |
+    | Granian    | Both      | Rust-based server                              |
+    | uWSGI      | WSGI      | Older, many features; in maintenance mode      |
+    - Worker count: a common starting point for sync workers is
+      (2 x CPU cores) + 1; in containers often 1 process per pod and scale
+      pods instead. Tune by load tests.
+    - Timeouts (worker timeout, keep-alive), max-requests (+ jitter) to
+      recycle workers that leak memory, graceful shutdown on SIGTERM,
+      preload_app trade-offs (faster fork, shared memory; careful with
+      connections opened before fork).
+5.5 Reverse proxy
+    - Nginx/Envoy/cloud LB in front: buffering slow clients, TLS, static
+      files, request size limits, timeouts.
+
+What a 6-year engineer should know:
+  Explain WSGI vs ASGI, choose a server and process model, size workers, and
+  configure timeouts and graceful shutdown.
+
+================================================================================
+MODULE 6: FASTAPI DEEP DIVE
+================================================================================
+6.1 Architecture
+    - FastAPI = Starlette (ASGI routing, middleware, requests) + Pydantic
+      (validation, serialisation) + automatic OpenAPI generation.
+6.2 Request lifecycle
+    - ASGI server -> middleware stack -> router -> dependency resolution ->
+      request parsing and Pydantic validation -> endpoint -> response model
+      validation/serialisation -> middleware -> client.
+6.3 Path operations: sync vs async
+    - `async def` endpoints run on the event loop: never call blocking code.
+    - Plain `def` endpoints run in a thread pool (AnyIO; limited thread
+      count, 40 by default) -> safe for blocking libraries but limited
+      concurrency.
+    - Mixing: async endpoint + sync DB driver = blocked event loop (common bug).
+6.4 Dependency injection
+    - Depends(), sub-dependencies, caching per request, yield dependencies
+      (setup/teardown for DB sessions), class-based dependencies,
+      dependency_overrides for testing, Annotated aliases.
+
+    from typing import Annotated
+    from fastapi import Depends, FastAPI, HTTPException
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    async def get_session() -> AsyncIterator[AsyncSession]:
+        async with SessionLocal() as session:
+            yield session
+
+    SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+    @app.get("/orders/{order_id}", response_model=OrderOut)
+    async def get_order(order_id: int, session: SessionDep, user: CurrentUser):
+        order = await OrderRepo(session).get_for_user(order_id, user.id)
+        if order is None:
+            raise HTTPException(status_code=404, detail="Order not found")
+        return order
+
+6.5 Pydantic v2
+    - BaseModel, Field constraints, validators (field_validator,
+      model_validator), computed fields, model_config (from_attributes for
+      ORM objects, extra="forbid"), serialisation (model_dump, aliases),
+      strict mode, performance (Rust core), TypeAdapter.
+    - Separate schemas: Create / Update / Out models; never expose ORM models
+      directly.
+6.6 Application structure
+    - APIRouter per feature, lifespan handler (startup/shutdown resources:
+      DB engine, HTTP clients, caches), settings injection, exception
+      handlers, middleware (CORS, GZip, trusted hosts, custom request-ID).
+6.7 Advanced features
+    - BackgroundTasks (only for small, non-critical work - lost on crash;
+      use a task queue for important jobs), StreamingResponse, Server-Sent
+      Events, WebSockets, file uploads (UploadFile, spooled temp files),
+      response caching headers, OpenAPI customisation, API versioning with
+      routers.
+6.8 Performance
+    - orjson responses, avoiding duplicate validation, connection pooling for
+      httpx and DB, async drivers (asyncpg, psycopg 3 async), running
+      multiple workers, profiling event-loop lag.
+
+What a 6-year engineer should know:
+  Explain FastAPI's request lifecycle, the sync-vs-async endpoint execution
+  model, dependency injection with cleanup, and structure a large FastAPI
+  application.
+
+================================================================================
+MODULE 7: DJANGO AND DJANGO REST FRAMEWORK DEEP DIVE
+================================================================================
+7.1 Django architecture
+    - MTV pattern, settings, apps, URL resolver, middleware chain (request ->
+      middleware -> view -> middleware -> response), signals, admin.
+7.2 Django ORM internals
+    - QuerySets are lazy and cached once evaluated; chaining builds SQL.
+    - select_related (SQL JOIN for FK/one-to-one) vs prefetch_related (separate
+      query + Python join for many-to-many/reverse FK), Prefetch objects.
+    - only()/defer(), values()/values_list(), annotate/aggregate,
+      F expressions (atomic updates), Q objects, Subquery/Exists, bulk_create
+      / bulk_update, iterator() for large result sets, update() vs save().
+    - Transactions: atomic() blocks, ATOMIC_REQUESTS trade-off, on_commit()
+      hooks for side effects (send tasks after commit), select_for_update.
+    - Connection handling: CONN_MAX_AGE persistent connections, connection
+      health checks, PgBouncer compatibility (transaction pooling and server-
+      side cursors / prepared statements).
+7.3 Migrations
+    - makemigrations/migrate, data migrations (RunPython), squashing,
+      zero-downtime migration patterns, large-table operations (add column
+      nullable first, create index concurrently via a separate migration).
+7.4 Async Django
+    - Async views, async ORM methods (aget, afirst, async iteration), what is
+      still sync (some parts run via sync_to_async), ASGI deployment.
+7.5 Django REST Framework
+    - Request/response, serializers (validation, nested writes, performance
+      cost of ModelSerializer on large lists), viewsets and routers,
+      permissions, authentication classes, throttling, pagination (page
+      number, limit-offset, cursor), filtering (django-filter), versioning.
+    - Fixing slow serializers: query optimisation in get_queryset, avoid
+      SerializerMethodField queries in loops.
+7.6 Django security features
+    - CSRF, XSS auto-escaping, SQL injection protection via ORM, clickjacking
+      headers, SECURE_* settings, password hashing (PBKDF2 default, Argon2
+      option), check --deploy.
+7.7 When to choose Django vs FastAPI vs Flask
+    | Need                                   | Good fit                       |
+    |----------------------------------------|--------------------------------|
+    | Admin UI, auth, ORM, forms out of box  | Django                         |
+    | High-concurrency async APIs, typed     | FastAPI                        |
+    | contracts, OpenAPI-first               |                                |
+    | Minimal service, full control          | Flask (or Starlette/Litestar)  |
+    | Large team, conventions matter         | Django (strong conventions)    |
+
+What a 6-year engineer should know:
+  Optimise Django ORM queries, use transactions and on_commit correctly, run
+  safe migrations on large tables, and make an honest Django vs FastAPI
+  choice.
+
+================================================================================
+MODULE 8: API DESIGN - REST, gRPC, GRAPHQL, WEBSOCKETS
+================================================================================
+8.1 REST design
+    - Resources and nouns, HTTP method semantics (safe, idempotent), status
+      codes (200/201/202/204/400/401/403/404/409/412/422/429/500/503).
+    - Consistent error format (RFC 9457 problem details or a team standard
+      with code, message, details, trace_id).
+    - Pagination: offset (simple, slow for deep pages, inconsistent with
+      inserts) vs cursor/keyset (stable, fast).
+    - Filtering, sorting with allow-lists; partial responses; bulk endpoints.
+    - Idempotency keys for POST; ETag + If-Match for optimistic concurrency.
+    - Versioning (URL, header) and backward-compatible evolution (add fields,
+      never change meaning; deprecation policy).
+    - Long-running operations: 202 + status endpoint or webhooks.
+    - Webhooks: signing (HMAC), retries, idempotent receivers, replay.
+8.2 OpenAPI and contracts
+    - Code-first (FastAPI generates) vs spec-first (generate code/clients);
+      client generation; contract testing (schemathesis for property-based
+      API tests).
+8.3 gRPC
+    - Protobuf schemas, HTTP/2, streaming (unary, server, client, bidi),
+      grpcio / grpclib, deadlines, status codes, when it beats REST
+      (internal, low latency, strong contracts).
+8.4 GraphQL
+    - Strawberry / Graphene; resolvers, the N+1 problem and DataLoader
+      batching, query complexity limits, caching challenges.
+8.5 Real-time
+    - WebSockets (FastAPI/Starlette, Django Channels), SSE for one-way
+      streams (LLM tokens, notifications), scaling with Redis pub/sub,
+      sticky sessions vs stateless fan-out, heartbeats and reconnects.
+
+What a 6-year engineer should know:
+  Design consistent, evolvable APIs with correct semantics, choose REST vs
+  gRPC vs GraphQL deliberately, and scale real-time connections.
+
+================================================================================
+MODULE 9: DATABASES - SQL, SQLALCHEMY 2.0, DJANGO ORM, MIGRATIONS
+================================================================================
+9.1 PostgreSQL essentials for backend engineers
+    - Indexes (B-tree, composite order, partial, covering/INCLUDE, GIN for
+      JSONB and full-text, BRIN for time series), EXPLAIN (ANALYZE, BUFFERS),
+      MVCC and VACUUM, transaction isolation (READ COMMITTED default,
+      REPEATABLE READ, SERIALIZABLE), row locks (FOR UPDATE, SKIP LOCKED),
+      advisory locks, constraints as correctness tools (UNIQUE, CHECK,
+      FK, EXCLUDE), JSONB trade-offs, partitioning.
+9.2 Drivers
+    - psycopg 3 (sync + async), asyncpg (fast async), connection parameters,
+      server-side cursors for large results, COPY for bulk loads.
+9.3 SQLAlchemy 2.0
+    - Core (SQL expression language) vs ORM; 2.0-style select() API.
+    - Engine and connection pool (QueuePool: pool_size, max_overflow,
+      pool_timeout, pool_recycle, pool_pre_ping); one engine per process
+      (re-create after fork).
+    - Session = unit of work + identity map; lifecycle per request; flush vs
+      commit; expire_on_commit (set False for async to avoid lazy-load
+      surprises); autoflush.
+    - Loading strategies: lazy (default, N+1 risk), selectinload (good
+      default for collections), joinedload (many-to-one), raiseload (forbid
+      lazy loading in async/API code).
+    - AsyncSession with asyncpg; no implicit lazy IO in async (use eager
+      loading or AsyncAttrs).
+    - Bulk operations (insert().values, executemany, upserts with
+      on_conflict_do_update).
+
+    from sqlalchemy import select
+    from sqlalchemy.orm import selectinload
+
+    async def list_orders(session: AsyncSession, user_id: int, after_id: int | None, limit: int = 50):
+        stmt = (select(Order)
+                .where(Order.user_id == user_id)
+                .options(selectinload(Order.items))
+                .order_by(Order.id)
+                .limit(limit))
+        if after_id is not None:
+            stmt = stmt.where(Order.id > after_id)      # keyset pagination
+        return (await session.scalars(stmt)).all()
+
+9.4 Transactions and concurrency control
+    - Transaction boundaries in the service layer (unit of work), short
+      transactions, no network calls inside a transaction.
+    - Lost updates: optimistic locking (version column; SQLAlchemy
+      version_id_col) vs pessimistic (with_for_update), atomic UPDATE ...
+      SET x = x - 1 WHERE x > 0, retry on serialization failures.
+    - Deadlocks: consistent lock ordering, short transactions, retries.
+9.5 Migrations
+    - Alembic (autogenerate + review), Django migrations; expand -> migrate
+      -> contract for zero downtime; CREATE INDEX CONCURRENTLY; lock timeouts
+      (SET lock_timeout) to avoid blocking production; backfills in batches.
+9.6 Connection pooling at scale
+    - Total connections = pods x workers x pool size -> can exceed
+      max_connections; PgBouncer (transaction pooling) and its constraints
+      (session state, prepared statements); read replicas and replication lag.
+9.7 Other stores (awareness)
+    - MongoDB (document model), DynamoDB/Cassandra (wide-column, access-
+      pattern design), Elasticsearch/OpenSearch (search), ClickHouse/BigQuery
+      (analytics), S3 (blobs). Pick by access pattern and consistency needs.
+
+What a 6-year engineer should know:
+  Read query plans, design indexes, explain the SQLAlchemy session and
+  loading strategies, size pools across processes, prevent lost updates and
+  deadlocks, and run zero-downtime migrations.
+
+================================================================================
+MODULE 10: CACHING AND REDIS
+================================================================================
+10.1 Caching layers
+    - In-process (functools.lru_cache, cachetools with TTL) vs distributed
+      (Redis, Memcached) vs HTTP caching (Cache-Control, ETag, CDN).
+    - Per-process caches multiply memory by worker count and are not shared.
+10.2 Patterns
+    - Cache-aside (most common), read-through, write-through, write-behind.
+    - Key design (namespacing, versioning, tenant), TTL + jitter,
+      invalidation on write, negative caching.
+    - Cache stampede: locking (SET NX), request coalescing, probabilistic
+      early refresh, stale-while-revalidate.
+    - Hot keys, large values, serialisation choices (JSON/orjson vs pickle -
+      never unpickle untrusted data).
+10.3 Redis beyond caching
+    - Data structures (strings, hashes, lists, sets, sorted sets, streams,
+      HyperLogLog), atomic ops, Lua scripts, pipelines, transactions
+      (MULTI/EXEC), pub/sub, Redis Streams with consumer groups.
+    - Rate limiting (fixed window, sliding window, token bucket), distributed
+      locks (SET key val NX PX; Redlock debate; use fencing tokens or DB
+      constraints for correctness), leaderboards, sessions, idempotency
+      keys.
+    - redis-py (sync/async), connection pools, timeouts, Redis Cluster
+      (hash slots, multi-key limits), persistence (RDB/AOF), eviction
+      policies (allkeys-lru etc.), memory limits.
+
+What a 6-year engineer should know:
+  Choose cache layers, design keys/TTLs/invalidation, prevent stampedes, use
+  Redis structures for rate limits and queues, and know the limits of
+  Redis locks.
+
+================================================================================
+MODULE 11: BACKGROUND JOBS, MESSAGING AND EVENT-DRIVEN DESIGN
+================================================================================
+11.1 Why background processing
+    - Keep requests fast (send email, generate reports, call slow APIs),
+      smooth spikes, retry failures, schedule periodic work.
+11.2 Celery deep dive
+    - Architecture: producer -> broker (RabbitMQ/Redis/SQS) -> workers ->
+      result backend (optional); beat for schedules.
+    - Reliability settings: acks_late=True + task_reject_on_worker_lost
+      (re-deliver if a worker dies), prefetch multiplier 1 for long tasks,
+      visibility timeout (Redis/SQS) longer than max task time, time limits
+      (soft/hard), max_tasks_per_child for leaky tasks.
+    - Retries with exponential backoff and jitter (autoretry_for,
+      retry_backoff), idempotent tasks (tasks can run more than once).
+    - Queues and routing (separate queues for priority/slow tasks), worker
+      pools (prefork, threads, gevent/eventlet), canvas (chain, group,
+      chord) and their failure semantics.
+    - Pass IDs, not ORM objects; enqueue after DB commit (on_commit /
+      outbox) to avoid tasks reading uncommitted data.
+    - Monitoring: Flower, queue length metrics, task duration/failure rates.
+11.3 Alternatives
+    | Tool        | Notes                                                    |
+    |-------------|----------------------------------------------------------|
+    | RQ          | Simple Redis queue                                       |
+    | Dramatiq    | Simpler reliable defaults                                |
+    | arq         | asyncio-native, Redis                                    |
+    | Temporal    | Durable workflows with state, retries and timers         |
+    | Cloud queues| SQS, Pub/Sub, Cloud Tasks with managed scaling           |
+11.4 Kafka with Python
+    - confluent-kafka (librdkafka) or aiokafka; producers (acks=all,
+      idempotence), consumers (groups, partitions, offset commits after
+      processing), rebalances, ordering by key, consumer lag, schemas (Avro/
+      Protobuf + registry), DLQ topics.
+11.5 Event-driven patterns
+    - Transactional outbox (write event row in same DB transaction; relay
+      publishes), inbox / idempotent consumer, event versioning, CQRS,
+      sagas (choreography vs orchestration), at-least-once delivery as the
+      default assumption.
+11.6 Scheduling
+    - Celery beat, APScheduler, Kubernetes CronJobs; ensuring single execution
+      across replicas (locks, leader election, DB unique run records).
+
+What a 6-year engineer should know:
+  Configure Celery for at-least-once reliability, write idempotent tasks,
+  solve dual writes with outbox, build Kafka consumers that survive
+  rebalances, and pick the right job system.
+
+================================================================================
+MODULE 12: AUTHENTICATION, AUTHORISATION AND SECURITY
+================================================================================
+12.1 Authentication
+    - Sessions + cookies (HttpOnly, Secure, SameSite) vs tokens.
+    - Passwords: Argon2id / bcrypt (passlib or argon2-cffi), never plain
+      hashes; rate limit login; MFA.
+    - OAuth2 / OIDC with an identity provider: authorization code + PKCE for
+      web/mobile, client credentials for service-to-service.
+    - JWT: verify signature with JWKS, check exp/nbf/iss/aud, algorithm
+      allow-list (never accept "none" or switch to HS256 with a public key),
+      short-lived access tokens + refresh tokens, revocation strategy (deny
+      list, short TTL), key rotation. Libraries: PyJWT, Authlib.
+    - API keys for partners (hashed at rest, scoped, rotatable).
+12.2 Authorisation
+    - RBAC vs ABAC vs ReBAC (relationship-based, e.g. Zanzibar-style
+      systems like OpenFGA/SpiceDB), object-level checks to prevent IDOR,
+      multi-tenant isolation (tenant_id filters, PostgreSQL row-level
+      security), policy engines (OPA/Cedar) for complex rules.
+12.3 OWASP Top 10 in Python back ends
+    | Risk                       | Python-specific notes                         |
+    |----------------------------|-----------------------------------------------|
+    | Injection                  | Parameterised queries; never f-string SQL;    |
+    |                            | subprocess without shell=True                 |
+    | Broken access control      | Object-level permission checks everywhere     |
+    | Insecure deserialisation   | Never pickle/yaml.load untrusted data         |
+    |                            | (use yaml.safe_load, JSON)                    |
+    | SSRF                       | Validate/allow-list outbound URLs; block      |
+    |                            | metadata IPs                                  |
+    | Security misconfiguration  | DEBUG off, secure headers, CORS allow-list    |
+    | Vulnerable dependencies    | pip-audit, Dependabot, lock files, SBOM       |
+    | Sensitive data exposure    | No secrets/PII in logs; encryption at rest    |
+    | Path traversal             | Sanitise file paths in uploads/downloads      |
+    | XML attacks                | defusedxml                                    |
+    | ReDoS                      | Avoid catastrophic regexes on user input      |
+12.4 Secrets and supply chain
+    - Secret managers (Vault, AWS Secrets Manager, GCP Secret Manager),
+      Kubernetes secrets with external-secrets, rotation, pinned and hashed
+      dependencies, private package indexes, typosquatting awareness,
+      signed images.
+12.5 Transport and platform
+    - TLS everywhere, mTLS between services (often via service mesh), CORS
+      configured narrowly, security headers, request size limits, rate
+      limiting and bot protection.
+
+What a 6-year engineer should know:
+  Implement OAuth2/JWT verification correctly, design object-level
+  authorisation, recognise Python-specific vulnerabilities, and manage
+  secrets and dependencies safely.
+
+================================================================================
+MODULE 13: TESTING STRATEGY
+================================================================================
+13.1 Test pyramid for Python services
+    | Level            | Tools                                       | Scope            |
+    |------------------|---------------------------------------------|------------------|
+    | Unit             | pytest, unittest.mock, hypothesis           | Pure logic       |
+    | Integration      | pytest + Testcontainers (Postgres, Redis,   | Real DB/broker   |
+    |                  | Kafka), transactional fixtures              |                  |
+    | API              | FastAPI TestClient / httpx.AsyncClient with | HTTP contract    |
+    |                  | ASGITransport, Django test client, DRF      |                  |
+    |                  | APIClient                                   |                  |
+    | Contract         | Pact, schemathesis (OpenAPI)                | Service contracts|
+    | End-to-end       | Few critical flows in staging               | Full system      |
+    | Performance      | Locust, k6                                  | Load, soak       |
+13.2 pytest mastery
+    - Fixtures (scopes, yield teardown, factories), parametrize, markers,
+      conftest.py layering, monkeypatch, tmp_path, pytest-asyncio /
+      anyio plugin for async tests, pytest-xdist for parallel runs, coverage
+      (pytest-cov), factory_boy / model factories.
+13.3 Mocking well
+    - Mock at boundaries (HTTP: respx/responses; time: freezegun or inject a
+      clock), patch where the name is looked up, autospec=True, avoid
+      over-mocking internal code; prefer fakes for repositories.
+13.4 Database testing
+    - Real PostgreSQL (not SQLite) for behaviour parity; transaction-per-test
+      rollback; migrations tested in CI; query-count assertions to catch N+1.
+13.5 Property-based and mutation testing
+    - Hypothesis for parsers, validators, money math; mutmut for test quality.
+13.6 Testing async and concurrency
+    - Deterministic tests for race conditions (barriers, controlled
+      scheduling), timeouts in tests, testing cancellation paths.
+
+    import pytest, httpx
+    from app.main import app
+
+    @pytest.mark.anyio
+    async def test_create_order_is_idempotent(db_session):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+            headers = {"Idempotency-Key": "abc-123", "Authorization": "Bearer test"}
+            r1 = await c.post("/orders", json={"sku": "X1", "qty": 1}, headers=headers)
+            r2 = await c.post("/orders", json={"sku": "X1", "qty": 1}, headers=headers)
+        assert r1.status_code == 201
+        assert r2.status_code == 201 and r2.json()["id"] == r1.json()["id"]
+
+What a 6-year engineer should know:
+  Design a fast, reliable test suite with real dependencies via containers,
+  mock only at boundaries, and test async, idempotency and failure paths.
+
+================================================================================
+MODULE 14: OBSERVABILITY - LOGGING, METRICS, TRACING, ERRORS
+================================================================================
+14.1 Logging
+    - logging module architecture (loggers, handlers, formatters, filters,
+      propagation), dictConfig, structured JSON logs (structlog or
+      python-json-logger), request/trace IDs via contextvars, log levels,
+      no PII/secrets, avoiding expensive string formatting (lazy %s args).
+14.2 Metrics
+    - prometheus-client (Counter, Gauge, Histogram, Summary), multiprocess
+      mode for Gunicorn workers, RED metrics per endpoint, queue depth,
+      DB pool usage, event-loop lag, cardinality control (no user IDs in
+      labels).
+14.3 Tracing
+    - OpenTelemetry SDK + auto-instrumentation (FastAPI, Django, SQLAlchemy,
+      httpx, redis, Celery, Kafka), W3C trace context propagation through
+      HTTP and message headers, sampling, OTLP exporters (Jaeger, Tempo,
+      vendors).
+14.4 Error tracking
+    - Sentry (or similar): grouping, release tracking, breadcrumbs, PII
+      scrubbing, performance monitoring.
+14.5 Health checks and SLOs
+    - Liveness (process alive, no dependency checks) vs readiness (can serve:
+      DB reachable, warm-up done); SLIs, SLOs, error budgets, burn-rate
+      alerts, dashboards, runbooks.
+
+What a 6-year engineer should know:
+  Instrument a service with correlated logs, metrics and traces, handle
+  Gunicorn multiprocess metrics, and design health checks and alerts that
+  help on-call engineers.
+
+================================================================================
+MODULE 15: RELIABILITY AND RESILIENCE PATTERNS
+================================================================================
+15.1 Timeouts everywhere
+    - HTTP clients (httpx default 5 s, requests has NO default timeout),
+      DB statement_timeout, Redis socket timeouts, overall request deadline
+      budgets passed down the call chain.
+15.2 Retries
+    - Only for transient errors and idempotent operations; exponential
+      backoff + jitter; max attempts; retry budgets to prevent retry storms;
+      library: tenacity (or stamina).
+
+    from tenacity import retry, stop_after_attempt, wait_random_exponential, retry_if_exception_type
+
+    @retry(stop=stop_after_attempt(4),
+           wait=wait_random_exponential(multiplier=0.2, max=5),
+           retry=retry_if_exception_type((httpx.ConnectError, httpx.ReadTimeout)),
+           reraise=True)
+    async def fetch_price(client: httpx.AsyncClient, sku: str) -> Price:
+        r = await client.get(f"/prices/{sku}")
+        r.raise_for_status()
+        return Price.model_validate(r.json())
+
+15.3 Circuit breakers and bulkheads
+    - Circuit breaker states (closed, open, half-open) with pybreaker/
+      aiobreaker or custom; bulkheads via separate pools/semaphores per
+      dependency so one slow dependency cannot consume all workers.
+15.4 Rate limiting and load shedding
+    - Protect your service (429 + Retry-After), protect dependencies (client-
+      side limits), shed load early when queues are full (fast 503 beats
+      slow timeout), admission control by priority.
+15.5 Idempotency and exactly-once effects
+    - Idempotency keys, unique constraints, dedup tables, upserts; exactly-
+      once delivery is not realistic, exactly-once EFFECT is.
+15.6 Graceful shutdown and startup
+    - Handle SIGTERM: stop accepting, finish in-flight requests, close pools,
+      Celery warm shutdown; readiness off before shutdown; Kubernetes
+      preStop and terminationGracePeriodSeconds.
+15.7 Degradation and fallbacks
+    - Serve stale cache, default values, feature flags to switch off heavy
+      features, read-only mode during DB failover.
+
+What a 6-year engineer should know:
+  Put timeouts, safe retries and breakers on every dependency, design for
+  idempotency, and shut down without dropping work.
+
+================================================================================
+MODULE 16: ARCHITECTURE, SOLID AND DESIGN PATTERNS IN PYTHON
+================================================================================
+16.1 Architecture styles
+    | Style                  | Idea                                   | Trade-off                 |
+    |------------------------|----------------------------------------|---------------------------|
+    | Layered (routes ->     | Clear separation of HTTP, logic, data  | Can turn into anemic       |
+    | services -> repos)     |                                        | "service" god classes      |
+    | Hexagonal / ports and  | Domain core independent of frameworks; | More code; great for       |
+    | adapters / clean arch. | adapters for DB, HTTP, queues          | testability and longevity  |
+    | Modular monolith       | One deployable with strict module      | Most benefits of services  |
+    |                        | boundaries (import-linter rules)       | without network cost       |
+    | Microservices          | Independently deployable services      | Operational complexity     |
+    | Serverless functions   | Event-driven functions (Lambda, Cloud  | Cold starts, limits,       |
+    |                        | Run jobs)                              | vendor coupling            |
+16.2 Domain-Driven Design in Python
+    - Entities, value objects (frozen dataclasses), aggregates enforcing
+      invariants, domain events, repositories, unit of work, bounded
+      contexts, anti-corruption layers for legacy/external APIs.
+16.3 SOLID applied pragmatically
+    - S: thin route handlers, focused services and modules.
+    - O: register new strategies (dict of handlers / entry points) instead of
+      growing if/elif chains.
+    - L: subclasses and Protocol implementations honour the same contract.
+    - I: small Protocols per use case (e.g. OrderReader vs OrderWriter).
+    - D: business logic depends on Protocols; wire implementations at the
+      composition root (FastAPI Depends, a small container, or plain
+      constructors).
+16.4 Design patterns the Pythonic way
+    | Pattern            | Python idiom / where used                            |
+    |--------------------|------------------------------------------------------|
+    | Strategy           | Functions or Protocol objects in a dict registry     |
+    | Factory            | Classmethods (from_dict), factory functions          |
+    | Adapter            | Wrapping third-party SDKs behind your Protocol       |
+    | Decorator          | Function decorators (retry, cache, auth, timing)     |
+    | Repository + UoW   | SQLAlchemy session wrapper with commit/rollback      |
+    | Observer / events  | Domain events, signals (Django), message bus         |
+    | Command            | Command dataclasses + handlers (CQRS)                |
+    | Singleton          | Module-level instance (usually enough); avoid global |
+    |                    | mutable state                                        |
+    | Template method    | Base class with hooks, or higher-order functions     |
+    | Chain of resp.     | Middleware stacks (ASGI/Django)                      |
+
+    from typing import Protocol
+
+    class PaymentGateway(Protocol):
+        async def charge(self, amount_cents: int, token: str, idem_key: str) -> str: ...
+
+    class UnitOfWork(Protocol):
+        orders: "OrderRepository"
+        async def __aenter__(self) -> "UnitOfWork": ...
+        async def __aexit__(self, *exc) -> None: ...
+        async def commit(self) -> None: ...
+
+    class PlaceOrder:
+        def __init__(self, uow: UnitOfWork, gateway: PaymentGateway):
+            self.uow, self.gateway = uow, gateway
+
+        async def __call__(self, cmd: PlaceOrderCmd) -> int:
+            async with self.uow as uow:
+                order = Order.create(cmd.user_id, cmd.items)    # invariants inside
+                uow.orders.add(order)
+                order.add_event(OrderPlaced(order.id))          # published via outbox
+                await uow.commit()
+            return order.id
+
+16.5 Dependency injection in Python
+    - Constructor injection + composition root; FastAPI's Depends; libraries
+      (dependency-injector, punq, svcs) - often unnecessary; avoid hidden
+      global state and import-time side effects.
+
+What a 6-year engineer should know:
+  Structure a codebase so business logic is testable without frameworks,
+  apply DDD and SOLID where they pay off, and use Pythonic versions of
+  classic patterns.
+
+================================================================================
+MODULE 17: DISTRIBUTED SYSTEMS, MICROSERVICES AND SCALABILITY
+================================================================================
+17.1 Scaling Python services
+    - Stateless processes scaled horizontally; per-pod worker processes;
+      sticky state moved to Redis/DB; autoscaling on CPU, latency or queue
+      depth (KEDA for queue-based scaling of workers).
+    - Vertical limits: one process uses about one core for Python code (with
+      the GIL) -> multiple workers per pod or more pods.
+17.2 Distributed systems fundamentals
+    - CAP/PACELC, consistency models, replication lag (read-your-writes
+      routing), partitioning/sharding keys, consensus awareness (etcd/
+      ZooKeeper used by platforms), clocks (never trust wall-clock order),
+      idempotency and retries, exactly-once myths.
+17.3 Microservices concerns
+    - Service boundaries by business capability, database per service, API
+      gateway, service discovery (Kubernetes DNS), contract versioning,
+      distributed tracing, sagas, eventual consistency, shared libraries
+      (keep thin), platform templates (cookiecutter / copier).
+17.4 Data at scale
+    - Read replicas, caching, CQRS read models, search indexes, partitioned
+      tables, archiving cold data, async writes via queues, batching.
+17.5 Back-of-envelope estimation
+    - QPS = DAU x requests per user / 86,400 (peak 2-5x); storage per day;
+      bandwidth; workers needed = peak QPS x avg latency (Little's law) /
+      concurrency per worker.
+
+What a 6-year engineer should know:
+  Scale Python services horizontally with correct worker models, reason about
+  consistency and replication, and estimate capacity with numbers.
+
+================================================================================
+MODULE 18: CONTAINERS, KUBERNETES, CI/CD AND DEPLOYMENT
+================================================================================
+18.1 Docker for Python
+    - Multi-stage builds (build wheels, copy into slim runtime), slim/distroless
+      base images, non-root user, PYTHONDONTWRITEBYTECODE /
+      PYTHONUNBUFFERED, dependency layer caching (copy lock file first),
+      .dockerignore, image scanning (Trivy/Grype), SBOM.
+
+    FROM python:3.12-slim AS build
+    WORKDIR /app
+    COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+    COPY pyproject.toml uv.lock ./
+    RUN uv sync --frozen --no-dev --no-install-project
+    COPY src ./src
+    RUN uv sync --frozen --no-dev
+
+    FROM python:3.12-slim
+    WORKDIR /app
+    RUN useradd --create-home --uid 10001 app
+    COPY --from=build /app /app
+    ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+    USER app
+    EXPOSE 8000
+    CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+18.2 Kubernetes deployment
+    - Deployments, Services, Ingress/Gateway API, ConfigMaps/Secrets, probes
+      (liveness/readiness/startup), resource requests/limits (memory limits
+      vs Python RSS growth), HPA/KEDA, PodDisruptionBudgets, separate
+      deployments for API vs workers vs schedulers, migrations as a Job or
+      init step (not in every pod start).
+18.3 CI/CD pipeline
+    - Lint (Ruff) -> type check (mypy) -> unit tests -> integration tests
+      (Testcontainers / service containers) -> security scans (pip-audit,
+      Bandit, image scan) -> build image -> deploy to staging -> smoke +
+      contract tests -> progressive production rollout (canary/blue-green)
+      -> automated rollback on SLO breach. GitOps (Argo CD / Flux).
+18.4 Release safety
+    - Feature flags, backward-compatible DB and API changes, dark launches,
+      database migration ordering relative to code deploys.
+18.5 Serverless and PaaS options
+    - AWS Lambda (Mangum for ASGI), Cloud Run, App Runner; cold starts and
+      connection pooling issues (use RDS Proxy / PgBouncer).
+
+What a 6-year engineer should know:
+  Build small secure images, deploy API and worker workloads correctly on
+  Kubernetes, and run a CI/CD pipeline with safe, reversible releases.
+
+================================================================================
+MODULE 19: PRODUCTION DEBUGGING AND TROUBLESHOOTING
+================================================================================
+19.1 Troubleshooting playbook
+    | Symptom                          | Investigate                                   |
+    |----------------------------------|-----------------------------------------------|
+    | High latency on async service    | Event-loop lag metric, py-spy dump for       |
+    |                                  | blocking calls, slow queries, pool waits     |
+    | Workers timing out (Gunicorn     | Slow downstream without timeout, CPU-bound   |
+    | WORKER TIMEOUT)                  | request, deadlock; py-spy dump the worker    |
+    | Memory growing / OOMKilled       | tracemalloc snapshots diff, memray, unbounded|
+    |                                  | caches, large querysets loaded into memory,  |
+    |                                  | max-requests recycling as a stop-gap         |
+    | "QueuePool limit ... reached"    | Sessions not closed, long transactions,      |
+    | (SQLAlchemy) / too many DB conns | pool sizing x workers x pods, PgBouncer      |
+    | High CPU                         | py-spy top / flame graph: JSON encoding,     |
+    |                                  | regex, serializer overhead, tight loops      |
+    | Celery tasks stuck / duplicated  | visibility timeout vs task duration, acks,   |
+    |                                  | prefetch, worker crashes, missing idempotency|
+    | Intermittent 502/504             | Worker restarts, keep-alive mismatch with LB |
+    |                                  | (server keep-alive < LB idle timeout causes  |
+    |                                  | resets), graceful shutdown, timeouts         |
+    | Deadlock in DB                   | Postgres logs, lock ordering, long txns      |
+    | Works locally, fails in prod     | Config/env differences, fork vs spawn, time  |
+    |                                  | zones, file system permissions, DNS          |
+19.2 Tools
+    - py-spy (dump, top, record) on live processes; faulthandler (dump
+      tracebacks on signals/timeouts); pdb/debugpy (remote debugging in
+      staging); gdb with python extensions for hard crashes; strace/ltrace;
+      PostgreSQL pg_stat_activity, pg_stat_statements, pg_locks; Redis
+      SLOWLOG and INFO; Kubernetes events and previous container logs.
+19.3 Incident handling
+    - Detect -> mitigate (roll back, scale, disable feature) -> diagnose ->
+      fix -> blameless postmortem with action items.
+
+What a 6-year engineer should know:
+  Diagnose live production problems with evidence (py-spy, DB stats, traces),
+  mitigate first, then fix root causes and prevent recurrence.
+
+================================================================================
+MODULE 20: DATA-INTENSIVE AND AI-ENABLED BACK ENDS; EMERGING PYTHON
+================================================================================
+20.1 Data-intensive APIs
+    - Streaming large responses (generators, StreamingResponse, NDJSON/CSV),
+      file uploads to object storage with pre-signed URLs (avoid proxying
+      large files through the app), chunked processing, pandas/Polars in
+      batch jobs (not in hot request paths), DuckDB for local analytics.
+20.2 AI/LLM-enabled back ends
+    - Calling LLM APIs with httpx/SDKs: timeouts, retries, streaming tokens
+      via SSE, cost and token metering, caching, structured outputs
+      validated with Pydantic, prompt-injection awareness, background jobs
+      for long generations, vector search (pgvector) integration.
+    - Serving ML models: separate inference services (GPU), batching, model
+      loading at startup (lifespan), not blocking the event loop with
+      inference (use process pools or dedicated servers).
+20.3 Emerging Python runtime and tooling (verify per version)
+    - Free-threaded CPython builds (no GIL, optional), experimental JIT,
+      subinterpreters, improved error messages and REPL.
+    - Rust-based tooling: uv (packaging), Ruff (lint/format), Pydantic v2
+      core, Polars, Granian; type checkers getting faster.
+    - Modern frameworks: Litestar, Django's continued async support,
+      FastAPI ecosystem growth.
+
+What a 6-year engineer should know:
+  Stream and batch large data safely, integrate LLMs and ML models without
+  hurting latency, and follow runtime changes (free-threading) with a
+  testing plan before adopting them.
+
+
+################################################################################
+6. ADVANCED CONCEPTS AND ARCHITECTURE
+################################################################################
+
+6.1 Reference architecture: Python services platform
+----------------------------------------------------
+  Clients
+    |
+  CDN / WAF
+    |
+  API Gateway / Ingress (TLS, auth offload, rate limit)
+    |
+    +--> orders-api (FastAPI, Uvicorn, async SQLAlchemy) --+--> PostgreSQL (primary + replica)
+    |        | outbox table                                |--> Redis (cache, idempotency, limits)
+    |        v                                             |
+    |    outbox relay --> Kafka ---> payments-worker (consumer, idempotent)
+    |                          \---> notifications-worker (Celery/consumer)
+    |                           \--> search-indexer -> OpenSearch
+    +--> admin (Django + admin, sync, internal only)
+    +--> reports-worker (Celery + S3 for exports, Kubernetes CronJobs)
+  Observability: OpenTelemetry -> traces; Prometheus -> metrics; JSON logs ->
+  Loki/ELK; Sentry for errors. Deploy: Docker, Kubernetes, Argo CD.
+
+6.2 Request path performance budget (example, p95 target 200 ms)
+------------------------------------------------------------------
+| Step                               | Budget  |
+|------------------------------------|---------|
+| Load balancer + TLS + routing      | 10 ms   |
+| Auth (JWT verify, cached JWKS)     | 2 ms    |
+| Validation (Pydantic)              | 2 ms    |
+| Cache lookup (Redis)               | 2-5 ms  |
+| DB queries (1-3 indexed queries)   | 20-60 ms|
+| Downstream call (with timeout)     | 50-80 ms|
+| Serialisation (orjson)             | 2-5 ms  |
+| Headroom                           | rest    |
+
+6.3 Worker model decision table
+-------------------------------
+| Service type                       | Recommended model                           |
+|------------------------------------|---------------------------------------------|
+| I/O-heavy async API                | Uvicorn workers (1-N per pod), async drivers|
+| Django sync app                    | Gunicorn sync/gthread workers, more pods    |
+| CPU-heavy endpoint (image/PDF)     | Offload to workers or a process pool        |
+| Long-running tasks                 | Celery/Dramatiq/Temporal workers            |
+| Streaming/WebSocket                | ASGI + Redis pub/sub fan-out                |
+| ML inference                       | Dedicated model server, batching            |
+
+6.4 Concurrency hazards and fixes summary
+-----------------------------------------
+| Hazard                                  | Fix                                      |
+|-----------------------------------------|------------------------------------------|
+| Blocking call inside async endpoint     | Async driver or asyncio.to_thread        |
+| Shared mutable global state across      | Request-scoped objects, contextvars,     |
+| threads/tasks                           | locks, or immutable data                 |
+| DB engine/connections created before    | Create engine per worker after fork      |
+| fork                                    | (post_fork hooks / lifespan)             |
+| Unbounded gather of thousands of tasks  | Semaphore / bounded queue                |
+| Lost updates on concurrent writes       | Atomic SQL, version column, FOR UPDATE   |
+| Duplicate job execution                 | Idempotency keys, unique constraints     |
+| Cancellation swallowed                  | Re-raise CancelledError; use TaskGroup   |
+
+6.5 Memory and performance optimisation summary
+-----------------------------------------------
+| Bottleneck              | Technique                                         |
+|-------------------------|---------------------------------------------------|
+| N+1 queries             | select_related/prefetch_related, selectinload     |
+| Large result sets       | Pagination, server-side cursors, iterator(),      |
+|                         | streaming responses                               |
+| JSON encoding           | orjson / Pydantic v2 serialisation                |
+| Repeated computation    | Caching with TTL and bounded size                 |
+| CPU-bound hot path      | NumPy, Cython, Rust (PyO3), process pool          |
+| Memory per worker       | __slots__, generators, fewer workers, gc.freeze   |
+|                         | with preload, recycle workers                     |
+| Startup time            | Lazy imports, smaller dependency tree             |
+
+
+################################################################################
+7. REAL-WORLD PRODUCTION USE CASES
+################################################################################
+
+| Use case                          | Typical Python stack                 | Hard problems                    |
+|-----------------------------------|--------------------------------------|----------------------------------|
+| E-commerce APIs (catalog, orders) | FastAPI/Django, Postgres, Redis,     | Inventory consistency, flash-sale|
+|                                   | Celery, Kafka                        | load, idempotency                |
+| Fintech / payments                | Django/FastAPI, Postgres, outbox,    | Correctness, audit, webhooks,    |
+|                                   | Temporal                             | reconciliation                   |
+| SaaS multi-tenant platforms       | Django + DRF, Postgres RLS, Celery   | Tenant isolation, per-tenant     |
+|                                   |                                      | limits, migrations at scale      |
+| Data/ML product back ends         | FastAPI + model servers, Kafka,      | Latency, batching, GPU cost      |
+|                                   | feature stores                       |                                  |
+| LLM-powered assistants            | FastAPI, SSE streaming, pgvector,    | Token cost, streaming, safety,   |
+|                                   | Redis, background jobs               | long-running tasks               |
+| Content platforms / CMS           | Django, CDN, search                  | Caching, search relevance        |
+| Internal tools and admin          | Django admin, Celery                 | Permissions, auditing            |
+| IoT / telemetry ingestion         | FastAPI/asyncio, Kafka, time-series  | Throughput, backpressure,        |
+|                                   | DB                                   | out-of-order events              |
+| Notification systems              | Celery/Kafka consumers, provider SDKs| Provider rate limits, retries,   |
+|                                   |                                      | dedup                            |
+| Report/export generation          | Celery, pandas/Polars, S3            | Memory, long tasks, retries      |
+
+Common production challenges and fixes
+--------------------------------------
+1. "Async FastAPI service has huge latency under load, CPU is low."
+   Cause: a sync library (requests, sync DB driver, boto3) called inside
+   async def endpoints, blocking the loop. Fix: async clients, or
+   asyncio.to_thread, or make the endpoint plain def; add event-loop lag
+   metric and asyncio debug in staging.
+2. "Too many connections" errors on PostgreSQL after scaling pods.
+   Cause: pods x workers x pool_size > max_connections. Fix: smaller pools,
+   PgBouncer, fewer workers per pod, connection limits per service.
+3. "Celery tasks run twice."
+   Cause: Redis/SQS visibility timeout shorter than task runtime, or
+   acks_late with worker crash. Fix: idempotent tasks, longer visibility
+   timeout, split long tasks, dedupe keys.
+4. "Memory keeps growing in Gunicorn workers."
+   Causes: unbounded caches, loading full querysets, leaks in C extensions.
+   Fix: profile with memray/tracemalloc, bounded caches, streaming queries;
+   max_requests + jitter as a temporary safety net.
+5. "Emails sent for orders that were rolled back."
+   Cause: task enqueued inside the transaction. Fix: transaction.on_commit or
+   outbox pattern.
+6. "Random 502s from the load balancer."
+   Cause: app keep-alive timeout shorter than the LB idle timeout, so the
+   server closes connections the LB reuses. Fix: set server keep-alive
+   longer than LB idle timeout; graceful shutdown.
+7. "Django admin page takes 30 s."
+   Cause: list_display fields doing per-row queries. Fix: list_select_related,
+   annotate counts, raw_id_fields/autocomplete for large FKs.
+
+Common mistakes and best practices
+----------------------------------
+| Mistake                                         | Best practice                         |
+|-------------------------------------------------|---------------------------------------|
+| requests calls without timeout                  | Always set timeouts (httpx defaults)  |
+| Blocking code inside async def                  | Async libs or to_thread               |
+| f-string SQL                                    | Parameterised queries / ORM           |
+| pickle for cache or queue payloads              | JSON/msgpack; IDs not objects         |
+| Business logic in views/routes                  | Service layer / use-case classes      |
+| SQLite in tests, Postgres in prod               | Testcontainers with Postgres          |
+| Migrations run by every pod at start            | One migration job per release         |
+| Global mutable singletons                       | Explicit dependencies, lifespan       |
+| Catch-all `except Exception: pass`              | Specific exceptions, log and re-raise |
+| No idempotency for retries and webhooks         | Idempotency keys and dedup tables     |
+
+
+################################################################################
+8. PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+################################################################################
+
+Lab overview
+| #  | Lab                                                    | Level        | Modules    |
+|----|--------------------------------------------------------|--------------|------------|
+| 1  | Python internals explorer (bytecode, descriptors, GC)  | Intermediate | 1, 2       |
+| 2  | Concurrency benchmark: threads vs processes vs asyncio | Intermediate | 4          |
+| 3  | Production-grade FastAPI service                       | Intermediate | 3, 6, 8    |
+| 4  | Django ORM and DRF performance clinic                  | Advanced     | 7, 9       |
+| 5  | SQLAlchemy 2.0: sessions, locking, migrations          | Advanced     | 9          |
+| 6  | Caching and rate limiting with Redis                   | Intermediate | 10         |
+| 7  | Reliable background jobs and outbox with Kafka/Celery  | Advanced     | 11         |
+| 8  | Security: OAuth2/JWT, object-level authZ, OWASP fixes  | Advanced     | 12         |
+| 9  | Testing strategy with Testcontainers and Hypothesis    | Intermediate | 13         |
+| 10 | Observability and resilience under fault injection     | Advanced     | 14, 15     |
+| 11 | Production troubleshooting lab                         | Advanced     | 2, 19      |
+| 12 | Containerise and deploy with CI/CD to Kubernetes       | Advanced     | 18         |
+
+--------------------------------------------------------------------------------
+LAB 1: Python internals explorer
+--------------------------------------------------------------------------------
+Objective: Build intuition for how CPython really works.
+Problem statement: Write small experiments that prove (or disprove) common
+  beliefs about Python behaviour.
+Technical requirements: Python 3.12+, dis, sys, gc, tracemalloc, timeit.
+Implementation tasks:
+  1. Disassemble `x += 1` and explain why it is not atomic across threads;
+     write a threaded counter that loses updates; fix with a Lock.
+  2. Implement a descriptor (a typed, validated field) and a tiny ORM-like
+     Model class using __set_name__ and __init_subclass__.
+  3. Compare memory of 1M objects: normal class vs __slots__ vs dataclass
+     (slots=True) vs NamedTuple, using tracemalloc.
+  4. Create a reference cycle, observe gc.collect() behaviour, and use
+     weakref to break it.
+  5. Demonstrate the mutable default argument and late-binding closure bugs,
+     with fixes.
+Expected output: A notebook/report with code, measurements and explanations.
+Evaluation criteria: Correct explanations tied to evidence.
+Advanced challenges: Write a metaclass that registers subclasses; compare
+  with __init_subclass__; try a free-threaded build (if available) on the
+  counter experiment.
+
+--------------------------------------------------------------------------------
+LAB 2: Concurrency benchmark - threads vs processes vs asyncio
+--------------------------------------------------------------------------------
+Objective: Choose concurrency models from evidence.
+Problem statement: Three workloads: (a) 1,000 HTTP calls to a slow mock
+  server, (b) CPU-heavy hashing of 10,000 items, (c) mixed.
+Technical requirements: concurrent.futures, asyncio, httpx, a local mock
+  server with latency (e.g. a small FastAPI app with asyncio.sleep).
+Implementation tasks:
+  1. Implement each workload sequentially, with ThreadPoolExecutor,
+     ProcessPoolExecutor and asyncio (with a Semaphore limit).
+  2. Measure wall time, CPU usage and memory.
+  3. Show event-loop blocking: add time.sleep in a coroutine and measure
+     the effect on other tasks; fix with asyncio.to_thread.
+  4. Implement graceful cancellation with TaskGroup and asyncio.timeout.
+Expected output: Results table and a decision guide.
+Evaluation criteria: Fair benchmarks, correct interpretation (GIL effects).
+Advanced challenges: Producer-consumer pipeline with bounded asyncio.Queue
+  and backpressure; compare uvloop vs default loop.
+
+--------------------------------------------------------------------------------
+LAB 3: Production-grade FastAPI service
+--------------------------------------------------------------------------------
+Objective: Build an API that meets senior-level standards.
+Problem statement: "Orders API" with users, products, orders.
+Technical requirements: FastAPI, Pydantic v2, async SQLAlchemy 2.0 +
+  asyncpg, Alembic, pydantic-settings, uv, Ruff, mypy, pytest.
+Implementation tasks:
+  1. Project layout: routers, schemas, services, repositories, settings,
+     lifespan for engine and httpx client.
+  2. Endpoints with separate Create/Update/Out schemas, keyset pagination,
+     filtering with allow-lists.
+  3. Consistent error format with trace_id; custom exception handlers.
+  4. Idempotency-Key for POST /orders (stored in Postgres or Redis).
+  5. Optimistic concurrency with ETag/If-Match on PATCH.
+  6. Request-ID middleware using contextvars and structured logging.
+  7. OpenAPI docs polished (examples, tags); /v1 router.
+  8. Strict mypy, Ruff, pre-commit; tests with httpx.AsyncClient.
+Expected output: Running service, OpenAPI UI, green CI.
+Evaluation criteria: Correct status codes, no blocking in async paths,
+  clean layering, tests for failure paths.
+Advanced challenges: SSE endpoint streaming order status updates; response
+  caching with ETag/304.
+
+--------------------------------------------------------------------------------
+LAB 4: Django ORM and DRF performance clinic
+--------------------------------------------------------------------------------
+Objective: Find and fix the classic Django performance problems.
+Problem statement: An "Invoices" DRF endpoint returning 100 invoices with
+  customer, line items and payments takes 4 seconds.
+Technical requirements: Django, DRF, PostgreSQL, django-debug-toolbar or
+  django-silk, pytest-django, 200k rows of seed data.
+Implementation tasks:
+  1. Measure query count and time; reproduce N+1 in serializers.
+  2. Fix with select_related, prefetch_related(Prefetch(...)), annotate for
+     totals instead of Python loops.
+  3. Add a test asserting the number of queries
+     (django_assert_num_queries).
+  4. Replace page-number pagination with cursor pagination for large lists.
+  5. Add indexes (composite, partial) and verify with EXPLAIN ANALYZE.
+  6. Fix a slow admin changelist (list_select_related, autocomplete).
+  7. Move PDF generation to a Celery task triggered via on_commit.
+Expected output: Before/after report (queries, latency).
+Evaluation criteria: Measured improvement, regression tests in place.
+Advanced challenges: Async views with async ORM for an I/O-heavy endpoint;
+  compare throughput under ASGI vs WSGI.
+
+--------------------------------------------------------------------------------
+LAB 5: SQLAlchemy 2.0 - sessions, locking and zero-downtime migrations
+--------------------------------------------------------------------------------
+Objective: Master correctness under concurrency.
+Implementation tasks:
+  1. Wallet transfer service: reproduce a lost update with two concurrent
+     transfers; fix with (a) atomic UPDATE with condition, (b) version
+     column, (c) SELECT ... FOR UPDATE with consistent ordering. Compare.
+  2. Trigger a deadlock deliberately and fix with lock ordering + retry.
+  3. Use raiseload("*") to forbid lazy loading in the API layer; fix
+     resulting errors with selectinload/joinedload.
+  4. Job queue table processed by N workers with FOR UPDATE SKIP LOCKED.
+  5. Zero-downtime rename of a column via expand/contract across three
+     Alembic revisions; create an index CONCURRENTLY; set lock_timeout.
+  6. Pool tuning: simulate 4 pods x 4 workers and observe max_connections;
+     introduce PgBouncer (transaction mode) and handle its constraints.
+Expected output: Test suite proving correctness; migration runbook.
+Evaluation criteria: No lost updates, no blocking migrations, correct pool
+  reasoning.
+Advanced challenges: SERIALIZABLE isolation with automatic retry decorator
+  for serialization failures.
+
+--------------------------------------------------------------------------------
+LAB 6: Caching and rate limiting with Redis
+--------------------------------------------------------------------------------
+Implementation tasks:
+  1. Cache-aside for product details with TTL + jitter and invalidation on
+     update; measure hit rate.
+  2. Stampede protection: simulate 1,000 concurrent misses; fix with a
+     Redis lock (SET NX PX) + short wait, or request coalescing.
+  3. Sliding-window or token-bucket rate limiter in a Lua script, exposed
+     as FastAPI middleware/dependency with 429 + Retry-After headers.
+  4. Idempotency store with SET NX and TTL.
+  5. Failure behaviour: Redis down -> fail open with a local limiter and
+     log/metric.
+Expected output: Middleware + tests + load test results.
+Evaluation criteria: Atomicity, correct headers, safe failure mode.
+Advanced challenges: Two-level cache (in-process TTL cache + Redis) with
+  pub/sub invalidation.
+
+--------------------------------------------------------------------------------
+LAB 7: Reliable background jobs and outbox
+--------------------------------------------------------------------------------
+Objective: Guarantee no lost and no double-applied side effects.
+Problem statement: When an order is placed, charge payment, reserve stock,
+  and send an email. Crashes at any point must be safe.
+Technical requirements: PostgreSQL, Kafka (confluent-kafka or aiokafka) or
+  Celery with RabbitMQ, Testcontainers.
+Implementation tasks:
+  1. Outbox table written in the order transaction.
+  2. Relay process publishing outbox rows (FOR UPDATE SKIP LOCKED batches),
+     marking them sent; metrics for outbox lag.
+  3. Idempotent consumers using a processed_events table with unique
+     event_id; commit offsets after DB commit.
+  4. Celery variant: acks_late, reject_on_worker_lost, retry with backoff,
+     time limits, separate queues; prove re-delivery after kill -9.
+  5. DLQ handling and a replay CLI.
+Expected output: Chaos test (kill workers/relay) proving exactly-once
+  effects.
+Evaluation criteria: Correctness under failure, observability of the flow.
+Advanced challenges: Orchestrated saga with compensation (refund, release
+  stock); compare with Temporal workflow implementation.
+
+--------------------------------------------------------------------------------
+LAB 8: Security - OAuth2/JWT, object-level authorisation, OWASP fixes
+--------------------------------------------------------------------------------
+Implementation tasks:
+  1. Integrate an IdP (Keycloak in Docker): verify JWTs with JWKS caching,
+     check iss/aud/exp, algorithm allow-list.
+  2. Role- and scope-based dependencies in FastAPI; object-level checks
+     (users only access their orders) - write IDOR tests.
+  3. Service-to-service client credentials flow with token caching.
+  4. Fix a deliberately vulnerable app: SQL injection via f-string, pickle
+     deserialisation, SSRF in an image-fetch endpoint, path traversal in a
+     download endpoint, missing rate limit on login.
+  5. Add pip-audit, Bandit and secret scanning to CI.
+Expected output: Secure service with security test suite and report.
+Evaluation criteria: All vulnerabilities fixed with tests proving it.
+Advanced challenges: Multi-tenant row-level security in PostgreSQL;
+  HMAC-signed webhooks with replay protection (timestamp + nonce).
+
+--------------------------------------------------------------------------------
+LAB 9: Testing strategy with Testcontainers and Hypothesis
+--------------------------------------------------------------------------------
+Implementation tasks:
+  1. Fixture architecture: session-scoped Postgres container, per-test
+     transaction rollback, factories.
+  2. Tests for API, services (with fakes), repositories (real DB).
+  3. Hypothesis tests for a money/discount calculation module and a parser.
+  4. schemathesis run against the OpenAPI spec to find 500s.
+  5. Parallelise with pytest-xdist; keep suite under a time budget.
+  6. Mutation testing on core domain module; improve weak tests.
+Expected output: Fast, reliable suite; coverage and mutation reports.
+Evaluation criteria: Meaningful assertions, no flaky tests, fast feedback.
+Advanced challenges: Contract tests between two services with Pact.
+
+--------------------------------------------------------------------------------
+LAB 10: Observability and resilience under fault injection
+--------------------------------------------------------------------------------
+Implementation tasks:
+  1. OpenTelemetry auto-instrumentation for FastAPI, SQLAlchemy, httpx,
+     Redis, Kafka; traces exported to Jaeger/Tempo.
+  2. Prometheus metrics (RED, DB pool, event-loop lag) with Gunicorn
+     multiprocess mode; Grafana dashboards.
+  3. Structured logs with trace IDs; Sentry integration with PII scrubbing.
+  4. Inject faults with Toxiproxy (latency, resets) into a downstream
+     dependency; add timeouts, tenacity retries, a circuit breaker and a
+     bulkhead semaphore; compare dashboards before/after.
+  5. Define SLOs and burn-rate alerts; write runbooks.
+Expected output: Dashboards, alert rules, resilience comparison report.
+Evaluation criteria: Service stays within SLO during dependency failure.
+Advanced challenges: Load shedding based on queue length; adaptive
+  concurrency limits.
+
+--------------------------------------------------------------------------------
+LAB 11: Production troubleshooting lab
+--------------------------------------------------------------------------------
+Scenarios (inject one at a time, diagnose without reading the code first):
+  a. Event-loop blocking from a sync HTTP call inside async endpoint.
+  b. Memory leak from an unbounded module-level cache.
+  c. SQLAlchemy QueuePool exhaustion from sessions not closed on errors.
+  d. Gunicorn WORKER TIMEOUT from a CPU-heavy regex on large input.
+  e. Celery duplicate execution from a short visibility timeout.
+  f. DB deadlock from inconsistent lock order.
+  g. Intermittent 502s from keep-alive mismatch with the load balancer.
+Tools: py-spy, tracemalloc/memray, pg_stat_activity, pg_locks, logs, traces.
+Expected output: For each: symptoms, evidence, root cause, fix, prevention.
+Evaluation criteria: Evidence-based diagnosis and a written postmortem.
+Advanced challenges: Build alerts that would have caught each issue.
+
+--------------------------------------------------------------------------------
+LAB 12: Containerise and deploy with CI/CD to Kubernetes
+--------------------------------------------------------------------------------
+Implementation tasks:
+  1. Multi-stage Dockerfile with uv; non-root; image under a size budget;
+     Trivy scan.
+  2. Helm chart / Kustomize: API deployment, worker deployment, migration
+     Job, ConfigMap/Secret, probes, resources, HPA (API) and KEDA (workers
+     on queue length), PDB.
+  3. Graceful shutdown: verify zero failed requests during rolling update
+     under load.
+  4. GitHub Actions pipeline: lint, type check, tests with service
+     containers, build, scan, push, deploy to staging, smoke test, manual
+     or automated promotion with canary.
+Expected output: Working pipeline, deployment manifests, rollout proof.
+Evaluation criteria: Reproducible builds, safe rollouts, secrets handled.
+Advanced challenges: Argo Rollouts canary with automated analysis on error
+  rate; preview environments per pull request.
+
+
+################################################################################
+9. END-TO-END ENTERPRISE PROJECT
+################################################################################
+
+Project: "LedgerFlow" - Multi-tenant Billing and Payments Platform
+-------------------------------------------------------------------
+Business context
+  A B2B SaaS company needs a billing platform: customers (tenants) manage
+  subscriptions, invoices are generated monthly, payments are collected via
+  external payment providers, and webhooks notify tenant systems. It must be
+  correct (money!), auditable, secure and scalable.
+
+Components
+  - billing-api (FastAPI, async SQLAlchemy): tenants, customers, plans,
+    subscriptions, invoices, payments; public REST API with API keys and
+    OAuth2.
+  - admin-portal (Django + admin): internal operations, refunds, audits.
+  - invoice-worker (Celery): monthly invoice generation (batch, partitioned
+    by tenant), PDF rendering, upload to S3.
+  - payment-service (FastAPI + Kafka consumer): provider adapters
+    (strategy pattern), idempotent charges, provider webhooks (signature
+    verification), reconciliation job.
+  - webhook-dispatcher (Kafka consumer): signed outbound webhooks with retries,
+    backoff, DLQ and per-tenant rate limits.
+  - Shared: PostgreSQL (with row-level security per tenant), Redis, Kafka,
+    S3-compatible storage, Keycloak.
+
+Functional requirements
+  F1. Tenants create plans and subscriptions via API.
+  F2. Monthly invoices generated exactly once per subscription period.
+  F3. Payments charged with idempotency; retries for soft declines; dunning
+      emails.
+  F4. Double-entry ledger records every money movement (immutable entries).
+  F5. Outbound webhooks for invoice/payment events, signed and retried.
+  F6. Admin refunds with approval and full audit trail.
+
+Non-functional requirements (assumptions; adjust)
+  - 2,000 tenants, 5M customers, 10M invoices/month peak batch window of 6
+    hours; API p95 < 200 ms at 500 RPS; 99.9% availability.
+  - Zero double charges; ledger always balances; complete audit logs.
+  - Tenant isolation proven by tests; PII encrypted at rest.
+
+Architecture (summary)
+  Clients -> Gateway -> billing-api --(outbox)--> Kafka --> payment-service
+                                                    |----> webhook-dispatcher
+                                                    |----> notification worker
+  Scheduler (Celery beat / CronJob) -> invoice-worker (partitioned batches,
+  unique (subscription_id, period) constraint to guarantee exactly-once
+  invoice creation).
+
+Milestones and deliverables
+  M1 (week 1)   : Design doc: domain model (aggregates: Subscription, Invoice,
+                  Payment, LedgerEntry), API contracts, data model, threat
+                  model, SLOs, capacity estimation.
+  M2 (week 2-3) : billing-api with layered/hexagonal structure, RLS multi-
+                  tenancy, API keys + OAuth2, keyset pagination, tests.
+  M3 (week 4)   : Ledger with double-entry invariants enforced in code and DB
+                  constraints; Hypothesis tests for money math (Decimal).
+  M4 (week 5-6) : Outbox + Kafka; payment-service with idempotent provider
+                  adapters, webhooks in/out with HMAC signatures.
+  M5 (week 7)   : invoice-worker batch generation: partitioned, restartable,
+                  idempotent; performance test for 10M invoices (scaled down).
+  M6 (week 8)   : Django admin portal with permissions and audit log.
+  M7 (week 9)   : Resilience: timeouts, retries, breakers, DLQs, rate limits.
+  M8 (week 10)  : Observability: traces across Kafka, dashboards, alerts,
+                  Sentry; SLO burn-rate alerts.
+  M9 (week 11)  : Kubernetes deployment, CI/CD, zero-downtime migrations,
+                  chaos tests (kill workers, broker restart, provider outage).
+  M10 (week 12) : Final review: trade-offs, postmortem of one chaos test,
+                  plan for 10x scale.
+
+Evaluation criteria
+| Area           | Pass bar                                                    |
+|----------------|-------------------------------------------------------------|
+| Correctness    | No double charges/invoices under concurrency and crash tests|
+| Money handling | Decimal only, rounding rules documented, ledger balances    |
+| Security       | Tenant isolation tests, signed webhooks, secrets externalised|
+| Performance    | API SLO met at target load; batch window met (scaled)       |
+| Reliability    | Survives worker/broker/provider failures; DLQs monitored    |
+| Operability    | Dashboards, alerts, runbooks, graceful shutdown proven      |
+| Code quality   | Strict typing, layered boundaries enforced (import-linter)  |
+| Testing        | Unit, integration (Testcontainers), contract, property tests|
+| Documentation  | Design doc with alternatives considered and rejected        |
+
+Advanced extensions
+  - Usage-based billing with high-volume event ingestion (Kafka -> aggregation).
+  - Temporal workflows for dunning and subscription lifecycle.
+  - Read-optimised reporting with a columnar store.
+  - Free-threaded Python experiment for CPU-heavy PDF rendering workers.
+
+
+################################################################################
+10. SENIOR-LEVEL INTERVIEW QUESTION BANK
+################################################################################
+
+Note: These are realistic practice questions written to match senior-level
+industry interview standards. They are NOT actual or confidential questions
+from any specific company.
+
+Format for important questions:
+  Q  = question
+  EX = what the interviewer expects
+  A  = detailed answer
+  E  = practical example / code
+  F  = follow-up question
+
+================================================================================
+10.1 CORE TECHNICAL QUESTIONS
+================================================================================
+
+Q1. What is the GIL, and how does it affect a Python web service?
+EX: Precise definition, what it protects, I/O vs CPU, practical impact.
+A:  The Global Interpreter Lock is a mutex in standard CPython that allows
+    only one thread to execute Python bytecode at a time. It simplifies
+    memory management (reference counts) and C extension safety. Threads
+    release it during blocking I/O and many C extensions release it during
+    heavy computation, so threads still give concurrency for I/O-bound work
+    (most web requests). Pure-Python CPU-bound work does not run in
+    parallel across threads, so web servers use multiple processes (Gunicorn/
+    Uvicorn workers) and scale pods horizontally; CPU-heavy tasks go to
+    process pools, workers, or native code. The GIL does not make code
+    thread-safe: compound operations can still race. Free-threaded CPython
+    builds (PEP 703) remove the GIL optionally, with ecosystem and
+    single-thread-performance trade-offs.
+F:  Why can a NumPy-heavy thread pool still scale across cores?
+
+Q2. Explain mutable default arguments and how to avoid the bug.
+A:  Default values are evaluated once when the function is defined. A
+    mutable default (list, dict) is shared across calls, so data leaks
+    between calls (and between requests in a server).
+E:  def add_tag(tag, tags=None):
+        tags = [] if tags is None else tags
+        tags.append(tag)
+        return tags
+
+Q3. How do Python's reference counting and garbage collector work together?
+A:  Every object has a reference count; when it reaches zero the object is
+    freed immediately (deterministic cleanup of most objects). Reference
+    cycles (a <-> b) never reach zero, so a generational cyclic GC
+    periodically scans container objects to find unreachable cycles and
+    frees them. Generations reflect that most objects die young. Practical
+    points: gc pauses are usually small but can matter in latency-sensitive
+    code; gc.freeze() after app preload reduces copy-on-write in forked
+    workers; memory freed may not return to the OS because of allocator
+    arenas, so RSS can stay high.
+
+Q4. Explain *args, **kwargs, keyword-only and positional-only parameters.
+A:  def f(a, b, /, c, *, d, **kw): a and b are positional-only (good for
+    stable APIs and performance), c can be either, d must be keyword (clear
+    call sites, safe evolution), *args captures extra positional, **kwargs
+    extra keyword arguments. Use keyword-only parameters for boolean flags
+    and options in public functions.
+
+Q5. What is the difference between a list, tuple, set and dict in terms of
+    complexity and use?
+A:  list: ordered, O(1) append/index, O(n) membership and insert at front.
+    tuple: immutable, hashable if elements are, lighter. set: O(1) average
+    membership, unordered. dict: O(1) average lookup, insertion-ordered
+    (language guarantee since 3.7). Use deque for queues (O(1) both ends),
+    heapq for priority queues, bisect for sorted lists.
+
+================================================================================
+10.2 INTERNAL WORKING MECHANISM QUESTIONS
+================================================================================
+
+Q6. How does the asyncio event loop work? What happens on `await`?
+EX: Single thread, cooperative scheduling, selectors, tasks, blocking danger.
+A:  The event loop runs in one thread and repeatedly: runs ready callbacks,
+    asks the OS (epoll/kqueue/IOCP via selectors) which sockets are ready,
+    and schedules callbacks for timers and ready I/O. A coroutine is a
+    pausable function; a Task wraps a coroutine and drives it by calling
+    send() until it finishes. On `await` of something not ready (e.g. a
+    socket read Future), the coroutine yields control back to the loop,
+    which runs other tasks; when the Future completes, the task is
+    rescheduled. Because scheduling is cooperative, any code that does not
+    await (CPU loop, time.sleep, sync DB driver) blocks every other task.
+F:  How would you detect event-loop blocking in production?
+    (Event-loop lag metric - schedule a periodic callback and measure delay;
+    asyncio debug mode slow_callback_duration; py-spy dump to see the
+    blocking stack.)
+
+Q7. What are descriptors, and how do property and ORM fields use them?
+A:  A descriptor is an object defining __get__ and optionally __set__/
+    __delete__, stored as a class attribute. Attribute access on instances
+    calls these methods. Data descriptors (with __set__) take priority over
+    the instance __dict__. property is a data descriptor that calls getter/
+    setter functions; functions are non-data descriptors that bind self to
+    create methods; Django model fields and SQLAlchemy mapped attributes use
+    descriptors to track changes, load lazily and convert types.
+E:  class Positive:
+        def __set_name__(self, owner, name): self.name = "_" + name
+        def __get__(self, obj, objtype=None):
+            return self if obj is None else getattr(obj, self.name)
+        def __set__(self, obj, value):
+            if value <= 0: raise ValueError(f"{self.name[1:]} must be > 0")
+            setattr(obj, self.name, value)
+
+    class Item:
+        price = Positive()
+        def __init__(self, price): self.price = price
+
+Q8. Explain how a decorator works and write one that works for both sync
+    and async functions.
+E:  import asyncio, functools, time, logging
+    log = logging.getLogger(__name__)
+
+    def timed(fn):
+        if asyncio.iscoroutinefunction(fn):
+            @functools.wraps(fn)
+            async def aw(*a, **kw):
+                t = time.perf_counter()
+                try:
+                    return await fn(*a, **kw)
+                finally:
+                    log.info("%s took %.1f ms", fn.__qualname__, (time.perf_counter() - t) * 1e3)
+            return aw
+        @functools.wraps(fn)
+        def w(*a, **kw):
+            t = time.perf_counter()
+            try:
+                return fn(*a, **kw)
+            finally:
+                log.info("%s took %.1f ms", fn.__qualname__, (time.perf_counter() - t) * 1e3)
+        return w
+A:  A decorator is a callable taking a function and returning a replacement.
+    functools.wraps keeps the name, docstring and signature metadata (which
+    FastAPI relies on for dependency/parameter inspection). A sync wrapper
+    around an async function would return an un-awaited coroutine and time
+    nothing, hence the branch.
+
+Q9. How do FastAPI sync (`def`) and async (`async def`) endpoints execute?
+A:  async endpoints run directly on the event loop - fast for awaited I/O,
+    but blocking calls freeze the worker. def endpoints are run in a thread
+    pool by Starlette/AnyIO (limited threads, 40 by default), so blocking
+    libraries are fine but concurrency is bounded by the pool. Dependencies
+    follow the same rule. Choose async only when the whole call path is
+    async; otherwise def is safer.
+
+Q10. How does the Django ORM decide when to hit the database? Explain
+     select_related vs prefetch_related.
+A:  QuerySets are lazy: building and chaining does not query; evaluation
+    (iteration, len(), list(), slicing with step, bool()) runs SQL and
+    caches results on that QuerySet. Accessing a ForeignKey on each object
+    without loading it causes one query per object (N+1). select_related
+    follows FK/one-to-one via SQL JOIN in the same query (good for single-
+    valued relations). prefetch_related runs a separate query per relation
+    and joins in Python (needed for many-to-many and reverse FK), and
+    Prefetch() lets you filter/order the related queryset.
+
+Q11. What is the SQLAlchemy Session, and what are common mistakes with it?
+A:  A Session is a unit of work and identity map: it tracks loaded objects,
+    collects changes, flushes SQL in order, and commits/rolls back a
+    transaction on a connection from the pool. Mistakes: sharing one session
+    across threads/tasks (not thread-safe), long-lived sessions holding
+    connections, forgetting rollback on exceptions (session becomes unusable),
+    lazy loading in async code (MissingGreenlet errors), expire_on_commit=True
+    causing extra queries after commit, creating engines per request (no
+    pooling), using an engine created before fork in child processes.
+
+Q12. What happens when Gunicorn forks workers with preload_app?
+A:  The master imports the app once, then forks workers which share memory
+    pages copy-on-write (faster startup, lower memory). Refcount updates
+    touch pages and cause copying over time (gc.freeze helps). Danger:
+    resources created before fork (DB pools, sockets, threads, gRPC
+    channels) are shared incorrectly - create them per worker (post_fork
+    hook or lazy creation / lifespan).
+
+================================================================================
+10.3 CODING AND PROBLEM-SOLVING QUESTIONS
+================================================================================
+
+Q13. Implement an LRU cache with TTL, thread-safe.
+E:
+    import threading, time
+    from collections import OrderedDict
+    from typing import Generic, TypeVar, Hashable
+
+    K = TypeVar("K", bound=Hashable); V = TypeVar("V")
+
+    class TTLLRU(Generic[K, V]):
+        def __init__(self, capacity: int, ttl: float):
+            self.cap, self.ttl = capacity, ttl
+            self._d: OrderedDict[K, tuple[float, V]] = OrderedDict()
+            self._lock = threading.Lock()
+
+        def get(self, key: K) -> V | None:
+            with self._lock:
+                item = self._d.get(key)
+                if item is None:
+                    return None
+                exp, val = item
+                if exp < time.monotonic():
+                    del self._d[key]
+                    return None
+                self._d.move_to_end(key)
+                return val
+
+        def put(self, key: K, val: V) -> None:
+            with self._lock:
+                self._d[key] = (time.monotonic() + self.ttl, val)
+                self._d.move_to_end(key)
+                while len(self._d) > self.cap:
+                    self._d.popitem(last=False)
+    Discussion: O(1) operations; monotonic clock (not wall clock); for async
+    code a lock is not needed if there is no await inside critical sections;
+    per-process cache in multi-worker servers.
+
+Q14. Write an async web crawler with a concurrency limit, per-request
+     timeout, deduplication and max depth.
+E:
+    import asyncio, httpx
+    from urllib.parse import urljoin, urldefrag
+
+    async def crawl(start: str, max_depth: int = 2, limit: int = 10) -> set[str]:
+        seen: set[str] = {start}
+        queue: asyncio.Queue[tuple[str, int]] = asyncio.Queue()
+        await queue.put((start, 0))
+        sem = asyncio.Semaphore(limit)
+
+        async with httpx.AsyncClient(timeout=5.0, follow_redirects=True) as client:
+            async def worker():
+                while True:
+                    url, depth = await queue.get()
+                    try:
+                        async with sem:
+                            r = await client.get(url)
+                        if depth < max_depth and "text/html" in r.headers.get("content-type", ""):
+                            for link in extract_links(r.text):        # parser omitted
+                                nxt = urldefrag(urljoin(url, link)).url
+                                if nxt.startswith(start) and nxt not in seen:
+                                    seen.add(nxt)
+                                    await queue.put((nxt, depth + 1))
+                    except httpx.HTTPError:
+                        pass                                           # log + metric in real code
+                    finally:
+                        queue.task_done()
+
+            workers = [asyncio.create_task(worker()) for _ in range(limit)]
+            await queue.join()
+            for w in workers:
+                w.cancel()
+            await asyncio.gather(*workers, return_exceptions=True)
+        return seen
+    Discussion: dedup set is safe without locks (single thread, no await
+    between check and add); robots.txt and politeness per host; bounded
+    queue for memory; retry policy.
+
+Q15. Implement a retry decorator with exponential backoff and jitter that
+     only retries given exceptions.
+E:
+    import random, time, functools
+
+    def retry(exceptions: tuple[type[BaseException], ...], tries=4, base=0.2, cap=5.0):
+        def deco(fn):
+            @functools.wraps(fn)
+            def wrapper(*args, **kwargs):
+                for attempt in range(tries):
+                    try:
+                        return fn(*args, **kwargs)
+                    except exceptions:
+                        if attempt == tries - 1:
+                            raise
+                        time.sleep(random.uniform(0, min(cap, base * 2 ** attempt)))
+            return wrapper
+        return deco
+    Follow-ups: async version (asyncio.sleep), honour Retry-After, total
+    deadline, idempotency, retry budgets.
+
+Q16. Implement a sliding-window rate limiter per user using Redis.
+E:
+    import time, uuid
+    import redis.asyncio as redis
+
+    SCRIPT = """
+    local key, now, window, limit, member = KEYS[1], tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3]), ARGV[4]
+    redis.call('ZREMRANGEBYSCORE', key, 0, now - window)
+    local count = redis.call('ZCARD', key)
+    if count >= limit then return 0 end
+    redis.call('ZADD', key, now, member)
+    redis.call('PEXPIRE', key, window)
+    return 1
+    """
+
+    class SlidingWindowLimiter:
+        def __init__(self, r: redis.Redis, limit: int, window_ms: int):
+            self.r, self.limit, self.window = r, limit, window_ms
+            self.script = r.register_script(SCRIPT)
+
+        async def allow(self, user_id: str) -> bool:
+            now = int(time.time() * 1000)
+            return bool(await self.script(keys=[f"rl:{user_id}"],
+                                          args=[now, self.window, self.limit, uuid.uuid4().hex]))
+    Discussion: Lua gives atomicity; sorted sets cost memory per request
+    (token bucket is cheaper at high limits); clock source; fail-open policy.
+
+Q17. Find the top K most frequent IP addresses in a 50 GB access log on a
+     machine with 2 GB RAM.
+A:  Stream the file line by line (generator), never load it fully. If the
+    number of distinct IPs fits in memory, use a Counter and heapq.nlargest
+    (O(n log k)). If not, hash-partition IPs into M temporary files
+    (hash(ip) % M) so each partition fits in memory, count each partition,
+    keep a global min-heap of size K. Alternatives: approximate counting
+    (Count-Min Sketch + heap) when exactness is not needed; parallelise
+    partitions with multiprocessing.
+
+Q18. Design and implement a bounded worker pool with asyncio that processes
+     jobs from a queue with graceful shutdown.
+E:
+    import asyncio, signal
+
+    async def worker(name: str, q: asyncio.Queue, handler):
+        while True:
+            job = await q.get()
+            try:
+                await asyncio.wait_for(handler(job), timeout=30)
+            except Exception:
+                log.exception("job failed", extra={"job": job})
+            finally:
+                q.task_done()
+
+    async def main(handler, jobs_source):
+        q: asyncio.Queue = asyncio.Queue(maxsize=1000)         # backpressure
+        stop = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        loop.add_signal_handler(signal.SIGTERM, stop.set)       # Unix only
+        workers = [asyncio.create_task(worker(f"w{i}", q, handler)) for i in range(20)]
+
+        async for job in jobs_source():
+            if stop.is_set():
+                break
+            await q.put(job)                                   # blocks when full
+
+        await q.join()                                         # drain in-flight work
+        for w in workers:
+            w.cancel()
+        await asyncio.gather(*workers, return_exceptions=True)
+
+Q19. Write a FastAPI dependency that provides a DB session per request,
+     commits on success and rolls back on error.
+E:
+    async def get_uow() -> AsyncIterator[AsyncSession]:
+        async with SessionLocal() as session:
+            try:
+                yield session
+                await session.commit()
+            except Exception:
+                await session.rollback()
+                raise
+    Discussion: commit before the response is sent vs after (with yield
+    dependencies the code after yield runs around response handling - know
+    the behaviour of your FastAPI version); many teams prefer explicit
+    commits in the service layer (unit of work) for clarity.
+
+Q20. Given a list of intervals (meetings), return the minimum number of
+     rooms required. (Classic algorithm question in Python.)
+E:
+    import heapq
+    def min_rooms(intervals: list[tuple[int, int]]) -> int:
+        intervals.sort()
+        ends: list[int] = []
+        for start, end in intervals:
+            if ends and ends[0] <= start:
+                heapq.heapreplace(ends, end)
+            else:
+                heapq.heappush(ends, end)
+        return len(ends)
+    Complexity: O(n log n) time, O(n) space.
+
+================================================================================
+10.4 DEBUGGING AND TROUBLESHOOTING SCENARIOS
+================================================================================
+
+Q21. An async FastAPI service has p99 latency of 5 s under load, but CPU is
+     at 20%. How do you debug it?
+EX: Hypothesis of loop blocking or pool waits, tools, fixes.
+A:  Low CPU + high latency means requests are waiting. Check: (1) event-loop
+    lag metric or py-spy dump during the spike - look for sync calls
+    (requests, boto3, sync DB driver, time.sleep, heavy JSON/regex) inside
+    async functions; (2) DB pool wait time (pool_timeout errors, pool size
+    vs concurrency); (3) downstream latency in traces; (4) thread pool
+    saturation for `def` endpoints (AnyIO default limit); (5) too few
+    workers for the traffic. Fix: async clients or asyncio.to_thread,
+    bounded concurrency to the DB, proper pool size, timeouts, more workers/
+    pods; add an alert on loop lag.
+F:  How would you prevent this class of bug in code review / CI?
+    (Lint rules for blocking calls in async code, e.g. Ruff's ASYNC rules;
+    tests run with asyncio debug mode.)
+
+Q22. Memory of each Gunicorn worker grows from 200 MB to 2 GB over a day.
+A:  Confirm it is a leak and not normal allocator behaviour (memory that
+    rises then plateaus is fragmentation). Take tracemalloc snapshots at
+    intervals in staging (or memray) and compare top allocation sites;
+    check unbounded caches (lru_cache without maxsize, module-level dicts),
+    per-request data stored globally, large querysets loaded fully
+    (Django without iterator()), C extensions, or gRPC/HTTP clients created
+    per request. Stop-gap: max_requests with jitter to recycle workers. Fix
+    the root cause and add a memory-per-worker alert.
+
+Q23. Celery tasks are sometimes executed twice and sometimes lost.
+A:  Duplicates: with Redis/SQS brokers, a task not acknowledged within the
+    visibility timeout is re-delivered to another worker; long tasks and
+    prefetching make this worse. Lost tasks: early acks (default acks
+    before execution) mean a worker crash loses the task; tasks enqueued
+    before the DB commit may read missing data and fail silently. Fix:
+    acks_late + reject_on_worker_lost, worker_prefetch_multiplier=1 for long
+    tasks, visibility timeout longer than max runtime, idempotent tasks
+    with dedup keys, enqueue on commit (or outbox), monitoring of failures
+    and queue length.
+
+Q24. After a deploy, the database shows "remaining connection slots are
+     reserved" errors.
+A:  Count connections: pods x processes x (pool_size + max_overflow) plus
+    workers and cron jobs. A deploy that doubled pods during rollout, added
+    workers, or raised pool size can exceed max_connections. Also check
+    leaked sessions (not closed on exceptions) and idle-in-transaction
+    sessions in pg_stat_activity. Fix: reduce pool sizes, use PgBouncer,
+    set idle_in_transaction_session_timeout, close sessions via context
+    managers/dependencies, budget connections per service.
+
+Q25. A Django endpoint got 10x slower after a "small" serializer change.
+A:  Most likely a new nested serializer or SerializerMethodField causing a
+    query per row (N+1). Verify with django-debug-toolbar/silk or a query-
+    count test; fix with select_related/prefetch_related/annotate in
+    get_queryset; add django_assert_num_queries test to prevent regressions.
+
+Q26. A service intermittently returns 502 from the AWS/GCP load balancer.
+A:  Check whether 502s correlate with worker restarts (OOM, max_requests,
+    timeouts), deploys (no graceful shutdown/readiness), or idle connections
+    (server keep-alive timeout shorter than the LB idle timeout -> server
+    closes a connection the LB reuses). Fix: keep-alive longer than LB idle
+    timeout, graceful shutdown with preStop, enough workers, fix crashes.
+
+================================================================================
+10.5 PERFORMANCE OPTIMIZATION QUESTIONS
+================================================================================
+
+Q27. An endpoint takes 800 ms. Walk through how you optimise it.
+A:  Measure with tracing: break time into DB, downstream calls, CPU
+    (serialisation/validation), and waiting. Typical order: remove N+1 and
+    add indexes (EXPLAIN ANALYZE); select only needed columns; parallelise
+    independent downstream calls (asyncio.gather/TaskGroup with timeouts);
+    cache stable data (Redis/in-process TTL); reduce payload size and use
+    faster JSON (orjson); move non-critical work to background jobs;
+    paginate. Validate with a load test and keep a performance regression
+    test or SLO alert.
+
+Q28. You must process a 20 GB CSV upload and insert it into PostgreSQL.
+A:  Do not process in the request: accept upload directly to object storage
+    (pre-signed URL), enqueue a job. The worker streams the file (csv module
+    or Polars in chunks), validates rows, writes rejects to an error file,
+    and loads with COPY (psycopg copy) in batches into a staging table, then
+    merges into the target with SQL (idempotent upsert). Track progress,
+    allow resume by chunk offset, and report results asynchronously.
+
+Q29. When would you use multiprocessing, Cython/Rust, or a separate service
+     for CPU-heavy work?
+A:  Process pools: CPU-heavy pure-Python work that can be parallelised and
+    has small inputs/outputs (pickling cost). Native code (Cython, Rust via
+    PyO3, NumPy vectorisation): hot loops where the algorithm is fixed and
+    per-call overhead matters. Separate service (possibly another language
+    or GPU): heavy, independently scalable workloads (image/video
+    processing, ML inference) needing different hardware or scaling.
+    Always profile first to confirm the bottleneck is CPU in Python.
+
+Q30. How do you choose the number of Gunicorn/Uvicorn workers?
+A:  Start from cores and workload: sync workers for I/O-heavy WSGI apps often
+    use (2 x cores) + 1 as a starting point; async workers need fewer
+    processes (often 1 per core). In Kubernetes, many teams run 1-2
+    processes per pod with small CPU requests and scale pods horizontally,
+    which simplifies metrics and memory limits. Check memory per worker,
+    DB connection budget, and load-test to find the best throughput at
+    acceptable p99.
+
+================================================================================
+10.6 SYSTEM DESIGN AND ARCHITECTURE QUESTIONS
+================================================================================
+
+Q31. Design a URL shortener in Python handling 100M redirects/day.
+EX: Estimation, ID generation, read path caching, analytics async.
+A (outline):
+  Estimate: 100M/day ~ 1,160 RPS avg, ~5k peak; writes far fewer (e.g. 1M/
+    day). Storage: 1M/day x 365 x ~500 B ~ 180 GB/year.
+  API: POST /links (auth, rate limited, idempotent), GET /{code} -> 301/302.
+  IDs: base62 of a sequence from Postgres (or Snowflake-style IDs) -> 7 chars
+    covers 62^7 (~3.5 trillion); avoid guessable sequences if privacy matters
+    (shuffle/encrypt IDs).
+  Read path: FastAPI (async) -> Redis cache (code -> URL, high hit rate) ->
+    Postgres fallback; CDN/edge caching for hot links with 301 if analytics
+    are not needed per click.
+  Analytics: publish click events to Kafka (fire-and-forget with local
+    buffering), consumers aggregate into ClickHouse/BigQuery.
+  Reliability: cache warm-up, rate limiting, abuse/malware URL checks,
+    multi-AZ DB with replicas.
+F:  How would you support custom aliases without collisions under
+    concurrency? (Unique constraint + insert-or-fail; return 409.)
+
+Q32. Design a notification service sending email/SMS/push for 50M users.
+A (key points): Intake API + events from Kafka; preference service (opt-
+  outs, quiet hours, channels); template rendering with localisation;
+  per-channel queues and workers (Celery or Kafka consumers); provider
+  adapters with failover; per-provider rate limiting (Redis token bucket);
+  retries with backoff, DLQ; dedup by notification_id; priority lanes (OTP
+  vs marketing); delivery receipts via webhooks; metrics per provider and
+  channel; GDPR compliance.
+
+Q33. Design a distributed job scheduler (cron-like) for multi-tenant jobs.
+A (key points): Job definitions in Postgres (cron expression, tenant,
+  payload); scheduler instances compute next run times; leader election or
+  row claiming (UPDATE ... WHERE next_run <= now() ... FOR UPDATE SKIP
+  LOCKED) so each run is claimed once; enqueue to a queue; workers execute
+  with idempotency key (job_id + scheduled_time); retries and timeouts;
+  missed-run policy; per-tenant concurrency limits; observability; or use
+  Temporal schedules instead of building one.
+
+Q34. Design a real-time chat backend in Python.
+A (key points): ASGI WebSocket servers (FastAPI/Starlette) holding
+  connections; presence and routing via Redis pub/sub or a broker; message
+  persistence in Postgres/Cassandra with per-conversation ordering
+  (sequence numbers); delivery acknowledgements and offline delivery via
+  push; horizontal scaling with connection-count-based autoscaling;
+  heartbeats; rate limits and abuse filters; message fan-out for groups via
+  queue workers.
+
+Q35. Design an API for an LLM-powered document Q&A feature in a Python
+     back end.
+A (key points): Upload -> object storage -> background ingestion job
+  (parse, chunk, embed, store in pgvector); query endpoint streams tokens
+  via SSE; timeouts and retries for the LLM provider; per-tenant quotas and
+  token metering; cache frequent answers; Pydantic-validated structured
+  outputs; permission filters on retrieval; prompt-injection safeguards;
+  traces with token counts and cost; long tasks moved to workers.
+
+================================================================================
+10.7 PRODUCTION-LEVEL SCENARIO QUESTIONS
+================================================================================
+
+Q36. You need to migrate a large Django/Flask sync service to async FastAPI.
+     How do you plan it?
+A:  First confirm the benefit (I/O-bound, high concurrency, measured thread/
+    worker limits). Strategy: strangler pattern - route new or I/O-heavy
+    endpoints to the new service behind the gateway; share the database
+    carefully (or extract the domain first); pick async drivers; avoid
+    "async everywhere" with sync libraries; build a shared typed client;
+    run both in parallel with traffic mirroring/shadow tests; compare
+    latency and errors; migrate gradually; keep observability parity.
+
+Q37. Adding a NOT NULL column with a default to a 500M-row PostgreSQL table.
+A:  On modern PostgreSQL (11+), ADD COLUMN with a constant default is a
+    metadata-only change (fast). Risks remain: lock acquisition can queue
+    behind long transactions and block traffic -> set lock_timeout and
+    retry. For computed/backfilled values: add nullable column, backfill in
+    batches (by primary key ranges, small transactions, throttled), add a
+    NOT VALID check constraint, then VALIDATE CONSTRAINT, then set NOT
+    NULL. Deploy code that tolerates both states during the migration.
+
+Q38. A payment provider sends duplicate and out-of-order webhooks.
+A:  Verify the signature and timestamp; store the event ID with a unique
+    constraint (dedupe); process idempotently; handle out-of-order by
+    applying state transitions only if valid (state machine with versions or
+    event timestamps) or by fetching current state from the provider API;
+    respond 2xx quickly and process asynchronously; reconciliation job
+    compares provider records daily.
+
+================================================================================
+10.8 TECHNICAL DECISION-MAKING AND TRADE-OFF QUESTIONS
+================================================================================
+
+Q39. FastAPI vs Django for a new product?
+A:  Django: fastest for CRUD products needing admin, auth, ORM, migrations
+    and strong conventions; huge ecosystem; async support is improving but
+    the ORM is mostly sync-first. FastAPI: excellent for typed API-first
+    services, high concurrency I/O, OpenAPI contracts, ML/LLM serving; you
+    assemble ORM, auth, admin yourself. Many companies use both: Django for
+    the core app/admin, FastAPI for specific high-throughput services.
+
+Q40. Celery vs Kafka consumers vs Temporal for background processing?
+A:  | Option            | Best for                                 | Trade-off              |
+    |-------------------|------------------------------------------|------------------------|
+    | Celery            | Task queue, retries, schedules, simple   | Reliability needs      |
+    |                   | fan-out                                  | careful config         |
+    | Kafka consumers   | High-volume event streams, replay,       | Ops complexity, ordering|
+    |                   | multiple consumers per event             | and offset handling    |
+    | Temporal          | Long-running multi-step workflows with   | New platform to run,   |
+    |                   | state, timers, compensation              | learning curve         |
+
+Q41. SQLAlchemy ORM vs Core vs raw SQL?
+A:  ORM for aggregates and business entities (unit of work, relationships);
+    Core/raw SQL for reporting, bulk operations and performance-critical
+    queries. Mixed usage is normal; keep SQL in repositories, and test
+    queries against real Postgres.
+
+Q42. Monorepo with shared libraries vs separate repos for Python services?
+A:  Monorepo: atomic changes across services, shared tooling, easier
+    refactors; needs build tooling to test only affected parts. Separate
+    repos: independent versioning and ownership, but dependency drift and
+    slower cross-cutting changes. Keep shared libraries small and stable
+    either way.
+
+Q43. Should we adopt free-threaded Python for our CPU-heavy service?
+A:  Evaluate: are all C extensions compatible with the free-threaded build?
+    Is single-thread overhead acceptable? Does the code have data races
+    hidden by the GIL? Run benchmarks and the full test suite under the
+    free-threaded build, start with an isolated worker type, and keep the
+    standard build as fallback. Alternatives (processes, native code) may
+    give results sooner.
+
+================================================================================
+10.9 SENIOR DEVELOPER EXPERIENCE-BASED QUESTIONS (BEHAVIORAL + TECHNICAL)
+================================================================================
+Use STAR (Situation, Task, Action, Result) with numbers and reflection.
+
+Q44. Tell me about the hardest production incident you handled in a Python
+     service.
+Tip: Timeline, detection, how you found the root cause (py-spy, traces,
+     pg_stat_activity), mitigation, permanent fix, follow-up actions.
+
+Q45. Describe a performance improvement you delivered.
+Tip: Baseline metrics, profiling evidence, change, before/after numbers,
+     regression prevention.
+
+Q46. Tell me about a large migration (Python version, framework, sync ->
+     async, monolith -> services).
+Tip: Planning, risk management, incremental rollout, what went wrong, what
+     you learned.
+
+Q47. How do you raise code quality in a team with a messy legacy codebase?
+Tip: Add typing gradually, tests around changes, linters in CI, ADRs, module
+     boundaries, refactoring budget, mentoring and pairing.
+
+Q48. Describe a time you disagreed with a technical decision.
+Tip: Data-driven argument, alternatives, outcome, relationship maintained.
+
+================================================================================
+10.10 RAPID-FIRE REVISION QUESTIONS (answer in 1-3 lines each)
+================================================================================
+ 1. What does `is` compare vs `==`?
+ 2. Why are tuples hashable but lists not?
+ 3. What does __slots__ do?
+ 4. __new__ vs __init__?
+ 5. What is MRO and how does super() use it?
+ 6. Generator vs iterator vs iterable?
+ 7. What is a closure, and what is late binding?
+ 8. What does functools.wraps preserve?
+ 9. Thread vs process vs coroutine?
+10. What does asyncio.TaskGroup do differently from gather?
+11. Why must CancelledError not be swallowed?
+12. What are contextvars used for in web apps?
+13. WSGI vs ASGI?
+14. Why is `requests` without timeout dangerous?
+15. select_related vs prefetch_related?
+16. What is the SQLAlchemy identity map?
+17. What is expire_on_commit?
+18. Optimistic vs pessimistic locking?
+19. What does FOR UPDATE SKIP LOCKED enable?
+20. What is the transactional outbox?
+21. acks_late in Celery?
+22. Why never unpickle untrusted data?
+23. Liveness vs readiness probe?
+24. What is Little's law used for in capacity planning?
+25. What does py-spy do, and why is it safe in production?
+
+
+################################################################################
+11. TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+################################################################################
+
+These are practice challenges in the style of senior interviews at large
+technology companies. Time-box each one as indicated.
+
+11.1 Coding challenges (45 minutes each)
+----------------------------------------
+| #   | Challenge                                                    | Skills tested                 |
+|-----|--------------------------------------------------------------|-------------------------------|
+| C1  | LRU cache with TTL, thread-safe (then asyncio-safe)          | Data structures, locking      |
+| C2  | Async crawler with concurrency limit, depth, dedup           | asyncio, queues, semaphores   |
+| C3  | Token-bucket and sliding-window rate limiters (local + Redis)| Algorithms, atomicity         |
+| C4  | Retry decorator (sync + async) with backoff, jitter, deadline| Decorators, reliability       |
+| C5  | Bounded async worker pool with graceful shutdown             | asyncio, signals, backpressure|
+| C6  | Top-K frequent items from a huge stream (exact + approximate)| Heaps, streaming, hashing     |
+| C7  | Log parser: p50/p95/p99 latency per endpoint from a large file| Generators, statistics       |
+| C8  | Idempotent POST endpoint in FastAPI with concurrency safety  | API design, DB constraints    |
+| C9  | Implement a minimal dependency-injection container           | Introspection, typing         |
+| C10 | Event bus with sync/async handlers and error isolation       | Design patterns, asyncio      |
+| C11 | Merge K sorted streams lazily (heapq.merge-style generator)  | Generators, heaps             |
+| C12 | Schema-validated config loader with env overrides            | Pydantic, typing              |
+
+Sample solution sketch - C7 streaming percentile report
+    import re, math
+    from collections import defaultdict
+    from typing import Iterator
+
+    LINE = re.compile(r'"(?P<method>\w+) (?P<path>\S+) [^"]+" (?P<status>\d{3}) .* (?P<ms>\d+)ms$')
+
+    def parse(lines: Iterator[str]) -> Iterator[tuple[str, int]]:
+        for line in lines:
+            if m := LINE.search(line):
+                path = re.sub(r"/\d+", "/{id}", m["path"])       # normalise IDs
+                yield f'{m["method"]} {path}', int(m["ms"])
+
+    def percentile(sorted_vals: list[int], p: float) -> int:
+        k = max(0, math.ceil(p / 100 * len(sorted_vals)) - 1)  # nearest-rank
+        return sorted_vals[k]
+
+    def report(path: str) -> dict[str, dict[str, int]]:
+        by_ep: dict[str, list[int]] = defaultdict(list)
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for ep, ms in parse(f):
+                by_ep[ep].append(ms)
+        out = {}
+        for ep, vals in by_ep.items():
+            vals.sort()
+            out[ep] = {"count": len(vals), "p50": percentile(vals, 50),
+                       "p95": percentile(vals, 95), "p99": percentile(vals, 99)}
+        return out
+    Discussion: memory grows with request count -> for huge logs use a
+    streaming sketch (t-digest / HDR histogram) per endpoint; parallelise
+    by file chunks with multiprocessing and merge histograms.
+
+11.2 System design challenges (45-60 minutes each)
+--------------------------------------------------
+| #   | Design problem                                     | Key deep dives                          |
+|-----|----------------------------------------------------|-----------------------------------------|
+| D1  | URL shortener with analytics                       | ID generation, caching, async analytics |
+| D2  | Notification service (email/SMS/push)              | Queues, provider limits, retries, dedup |
+| D3  | Payment API with webhooks                          | Idempotency, state machine, reconcile   |
+| D4  | Distributed job scheduler                          | Claiming, exactly-once effects, retries |
+| D5  | Real-time chat service                             | WebSockets, fan-out, ordering, presence |
+| D6  | File upload and processing pipeline (videos/PDFs)  | Pre-signed URLs, workers, progress, S3  |
+| D7  | Rate limiter / API gateway for public APIs         | Redis algorithms, fail-open, multi-region|
+| D8  | E-commerce checkout and inventory                  | Oversell prevention, sagas, outbox      |
+| D9  | News feed / activity timeline                      | Fan-out on write vs read, caching       |
+| D10 | Multi-tenant SaaS back end                         | Isolation, RLS, per-tenant limits       |
+| D11 | Metrics/telemetry ingestion API (100k events/s)    | Batching, Kafka, backpressure, storage  |
+| D12 | LLM-powered assistant back end                     | Streaming, cost, quotas, retrieval, safety|
+
+How you will be judged (self-scoring rubric, 1-4 each)
+| Dimension             | 4 = strong signal                                          |
+|-----------------------|------------------------------------------------------------|
+| Requirements          | Clarified scale, latency, consistency, constraints         |
+| Estimation            | Numbers guide decisions (QPS, storage, workers, conns)     |
+| API and data model    | Clean contracts, correct semantics, sensible schema/indexes|
+| Python specifics      | Correct worker/concurrency model, async vs sync choices    |
+| Consistency           | Transactions, locking, idempotency, outbox where needed    |
+| Scalability           | Stateless services, caching, partitioning, queues          |
+| Reliability           | Timeouts, retries, breakers, graceful degradation          |
+| Security              | AuthN/AuthZ, tenant isolation, input validation, secrets   |
+| Operations            | Metrics, traces, logs, alerts, deployment strategy         |
+| Communication         | Structured, time-managed, diagrams, discusses trade-offs   |
+
+Worked mini-example - D9 feed design (core points)
+  - Fan-out on write: when a user posts, push post IDs into followers'
+    timelines (Redis sorted sets, capped length) via workers - fast reads,
+    expensive for celebrities.
+  - Fan-out on read: build timeline at read time from followed users' recent
+    posts - cheap writes, slower reads.
+  - Hybrid: fan-out on write for normal users, on read for high-follower
+    accounts; merge at read time.
+  - Pagination by cursor (score + ID); cache hydrated posts separately;
+    rank with a lightweight model if needed.
+
+11.3 Mock interview plan (last 4 weeks)
+---------------------------------------
+  Week 1: Q1-Q12 aloud, C1, C2, C4, D1.
+  Week 2: Q13-Q26, C3, C5, C8, D2, D3.
+  Week 3: Q27-Q43, C6, C7, C10, D4, D8, D9.
+  Week 4: Two full mock loops (coding, Python deep-dive, system design,
+          behavioral) with a peer; review against the rubric; rehearse 5
+          STAR stories.
+
+
+################################################################################
+12. FINAL 6-YEAR EXPERIENCED DEVELOPER READINESS CHECKLIST
+################################################################################
+
+Mark each item only when you can explain it aloud AND have built or debugged
+it at least once.
+
+Python internals and performance
+[ ] Explain bytecode execution, the object model and attribute lookup
+[ ] Write descriptors, decorators (sync + async), context managers,
+    generators; explain metaclasses vs __init_subclass__
+[ ] Explain refcounting + cyclic GC; find a leak with tracemalloc/memray
+[ ] Profile a live process with py-spy; optimise in the right order
+
+Concurrency
+[ ] Explain what the GIL protects and does not protect
+[ ] Choose threads vs processes vs asyncio with evidence
+[ ] Explain the event loop; use TaskGroup, timeouts, cancellation,
+    semaphores, bounded queues; detect loop blocking
+[ ] Know the status and trade-offs of free-threaded Python
+
+Web frameworks and APIs
+[ ] Explain WSGI vs ASGI; configure Gunicorn/Uvicorn workers, timeouts,
+    graceful shutdown
+[ ] FastAPI: lifecycle, sync vs async endpoints, dependencies with cleanup,
+    Pydantic v2 schemas
+[ ] Django/DRF: middleware, ORM laziness, select/prefetch_related, on_commit,
+    serializer performance
+[ ] API design: status codes, errors, cursor pagination, idempotency, ETags,
+    versioning, webhooks
+
+Data
+[ ] Read EXPLAIN ANALYZE; design indexes
+[ ] SQLAlchemy sessions, loading strategies, pools across processes
+[ ] Prevent lost updates and deadlocks; SKIP LOCKED job queues
+[ ] Zero-downtime migrations (expand/contract, CONCURRENTLY, lock_timeout)
+[ ] Redis caching patterns, stampede protection, rate limiting
+
+Async work and distributed systems
+[ ] Reliable Celery configuration and idempotent tasks
+[ ] Kafka consumers with correct offset handling; outbox pattern
+[ ] Sagas, eventual consistency, exactly-once effects
+[ ] Capacity estimation with Little's law and connection budgets
+
+Security
+[ ] OAuth2/OIDC flows and correct JWT verification
+[ ] Object-level authorisation and tenant isolation tests
+[ ] Python-specific vulnerabilities (pickle, yaml, subprocess, SSRF, ReDoS)
+[ ] Secrets management and dependency scanning in CI
+
+Quality and operations
+[ ] Strict typing with mypy/pyright; Ruff; pre-commit
+[ ] Test suite with Testcontainers, fixtures, Hypothesis, contract tests
+[ ] Correlated logs, metrics (multiprocess) and traces; SLO alerts
+[ ] Timeouts, retries with jitter, breakers, bulkheads, load shedding
+[ ] Small secure images; Kubernetes API/worker/migration workloads; CI/CD
+    with canary and rollback
+[ ] Production troubleshooting playbook practised; postmortem written
+
+Architecture
+[ ] Layered vs hexagonal vs modular monolith decision with reasons
+[ ] DDD aggregates, repository + unit of work, SOLID with Protocols
+[ ] Django vs FastAPI, Celery vs Kafka vs Temporal trade-offs
+
+Portfolio and interview readiness
+[ ] Completed Labs 1-12 (at minimum 2, 3, 5, 7, 11) with notes
+[ ] Completed the "LedgerFlow" project with a design document
+[ ] 5 STAR stories: incident, performance win, migration, disagreement,
+    mentoring
+[ ] Solved C1-C12 within time; delivered D1-D12 at least once
+[ ] Scored >= 3 on every rubric dimension in two mock interviews
+
+If every box is ticked, you are ready for senior Python backend roles and
+their coding, deep-dive and system design interview rounds.
+
+================================================================================
+                              END OF SYLLABUS
+================================================================================

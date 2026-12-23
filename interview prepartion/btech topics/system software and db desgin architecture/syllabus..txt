@@ -1,0 +1,2527 @@
+================================================================================
+            SYSTEM SOFTWARE AND DATABASE DESIGN & ARCHITECTURE
+     Senior-Level Industry Syllabus, Labs, Project & Interview Preparation
+              Target: Developer with ~6 years of experience
+================================================================================
+
+Scope assumption: "System software and DB design architecture" is treated as
+one discipline: the systems-level foundations (OS, memory, concurrency,
+storage I/O) that databases are built on, plus database design (data
+modelling, schema, queries) and database architecture (storage engines,
+transactions, replication, partitioning, distributed databases).
+
+Assumption (target role): Since no role was given, this syllabus targets
+"Senior Backend / Data Systems Engineer" - an engineer who designs schemas
+and data architectures for production systems, understands database and OS
+internals deeply enough to tune and debug them, and can build systems-level
+components (caches, storage engines, replication) when needed.
+
+Default stack used in examples (swap freely):
+  Linux, C/C++ or Rust or Go for systems code, Python for scripts,
+  PostgreSQL and MySQL/InnoDB (relational), RocksDB (embedded LSM), Redis,
+  Kafka + Debezium (CDC), Cassandra/DynamoDB (wide-column/KV), MongoDB
+  (document), a distributed SQL database (CockroachDB/YugabyteDB/Spanner
+  concepts), Docker, Kubernetes, Prometheus/Grafana, perf/eBPF tools.
+
+Related syllabi in this folder tree (deeper coverage of neighbouring areas):
+  "operating systems", "dbms, sql and transactions", "distributed system",
+  "software architecture and system design". This syllabus focuses on where
+  systems software and databases meet, and avoids repeating general topics.
+
+TABLE OF CONTENTS
+  1.  Subject overview and industry relevance
+  2.  Target role and experience expectations
+  3.  Prerequisites
+  4.  Complete module-wise syllabus (map)
+  5.  Detailed topics and subtopics (Modules 1-20)
+  6.  Advanced concepts and architecture
+  7.  Real-world production use cases
+  8.  Practical hands-on labs
+  9.  End-to-end enterprise project
+  10. Senior-level interview question bank
+  11. Top-company-style coding and system design challenges
+  12. Final 6-year experienced developer readiness checklist
+
+
+################################################################################
+1. SUBJECT OVERVIEW AND INDUSTRY RELEVANCE
+################################################################################
+
+What this subject covers
+------------------------
+Every production application is, at its core, a data system. Its behaviour
+under load, failure and growth is decided by:
+
+  +--------------------------------------------------------------------+
+  | Application layer: data model, queries, transactions, caching      |
+  +--------------------------------------------------------------------+
+  | Database layer: query planner, executor, indexes, concurrency      |
+  | control (locks/MVCC), WAL/recovery, buffer pool, replication,      |
+  | partitioning                                                       |
+  +--------------------------------------------------------------------+
+  | Storage engine: page layout, B+tree / LSM-tree, compaction,        |
+  | checksums, compression                                             |
+  +--------------------------------------------------------------------+
+  | Operating system: processes/threads, scheduling, virtual memory,   |
+  | page cache, file systems, fsync, network stack, I/O interfaces     |
+  +--------------------------------------------------------------------+
+  | Hardware: CPU caches, NUMA, DRAM, SSD/NVMe (FTL), HDD, network     |
+  +--------------------------------------------------------------------+
+
+A senior engineer must reason across all these layers: e.g., "this query is
+slow" can be a bad schema, a missing index, stale statistics, lock
+contention, a full buffer pool, fsync latency, or a noisy SSD.
+
+Why it matters in industry
+--------------------------
+- Data design decisions are the hardest to change later (schemas, keys,
+  partitioning, consistency models).
+- Most production incidents in backend systems involve the data layer:
+  slow queries, lock contention, replication lag, connection exhaustion,
+  disk full, failed migrations, data corruption, or bad failovers.
+- Choosing the right database and architecture affects cost, reliability,
+  and team velocity for years.
+- Top technology companies test this area heavily in senior interviews:
+  database internals, schema design, transactions, and distributed data
+  system design.
+
+Scope of the discipline
+-----------------------
+| Area                        | Examples                                                 |
+|-----------------------------|----------------------------------------------------------|
+| Systems foundations         | Virtual memory, page cache, fsync, threads, atomics      |
+| Data modelling              | ER design, normalisation, NoSQL access-pattern modelling |
+| Query engineering           | Advanced SQL, plans, indexing strategy                   |
+| Storage engines             | Slotted pages, B+trees, LSM-trees, column stores         |
+| Transactions                | ACID, WAL, ARIES recovery, MVCC, isolation anomalies     |
+| Distributed data            | Replication, consensus, sharding, distributed txns       |
+| Data architecture           | CQRS, event sourcing, CDC, OLTP vs OLAP, caching         |
+| Operations                  | Backups/PITR, migrations, tuning, observability, DR      |
+| Security                    | Least privilege, RLS, encryption, auditing, injection    |
+
+
+################################################################################
+2. TARGET ROLE AND EXPERIENCE EXPECTATIONS
+################################################################################
+
+Role: Senior Backend / Data Systems Engineer (also matches: Database
+Engineer, Storage/Infrastructure Engineer, Staff-track Backend Engineer,
+Database Reliability Engineer).
+
+What a ~6-year engineer is expected to do
+------------------------------------------
+| Dimension         | Mid-level                           | Senior (~6 yrs)                               |
+|-------------------|-------------------------------------|-----------------------------------------------|
+| Schema design     | Creates tables for a feature        | Designs models for access patterns, growth,   |
+|                   |                                     | multi-tenancy, history; plans evolution       |
+| Queries/indexes   | Adds an index when slow             | Reads plans, understands cost model, designs  |
+|                   |                                     | index strategy, fixes regressions             |
+| Transactions      | Uses default isolation              | Knows anomalies per isolation level, chooses  |
+|                   |                                     | locking strategy, avoids deadlocks            |
+| Internals         | Treats DB as a black box            | Explains WAL, MVCC, buffer pool, B+tree/LSM,  |
+|                   |                                     | vacuum/compaction, and their failure modes    |
+| Systems           | Knows threads exist                 | Understands page cache, fsync, memory, lock   |
+|                   |                                     | contention, I/O patterns; profiles with perf  |
+| Distributed       | Uses a managed DB                   | Designs replication/sharding, explains        |
+|                   |                                     | consensus and consistency trade-offs          |
+| Operations        | Runs migrations                     | Zero-downtime migrations, PITR, DR drills,    |
+|                   |                                     | capacity planning, incident leadership        |
+| Leadership        | Implements                          | Writes design docs/ADRs on DB choice and data |
+|                   |                                     | architecture; reviews schemas; mentors        |
+
+Interview expectations
+----------------------
+- Internals: "What happens when you run UPDATE?", "Explain MVCC", "B+tree vs
+  LSM", "How does crash recovery work?", "What does fsync guarantee?"
+- Design: schema for a booking system, ledger, chat, multi-tenant SaaS;
+  NoSQL modelling for given access patterns.
+- Coding: LRU cache, B+tree/skip list, simple KV store with WAL, lock-free
+  queue concepts, rate limiter, SQL problems (window functions, gaps and
+  islands).
+- System design: distributed KV store, payment ledger, globally distributed
+  database, time-series store, URL shortener at scale with sharding.
+- Debugging: slow queries, deadlocks, replication lag, bloat, connection
+  storms, high p99 from disk.
+
+
+################################################################################
+3. PREREQUISITES
+################################################################################
+
+Must have
+  - One systems-capable language (C, C++, Rust, or Go) at a working level,
+    plus one high-level language (Python/Java/Go).
+  - SQL basics: SELECT/JOIN/GROUP BY, DDL, basic indexes, transactions.
+  - Data structures: arrays, hash tables, trees (BST, balanced trees),
+    heaps, linked lists, graphs; Big-O analysis.
+  - OS basics: processes vs threads, system calls, files, sockets.
+  - Linux command line, Git, Docker.
+
+Should have
+  - Computer architecture basics: CPU, caches, memory, disks.
+  - Networking: TCP, latency vs bandwidth.
+  - One production database used in a real project.
+
+Nice to have
+  - Reading papers/design docs (e.g., database and distributed systems
+    papers) and source code of open-source systems.
+
+
+################################################################################
+4. COMPLETE MODULE-WISE SYLLABUS (MAP)
+################################################################################
+
+| #  | Module                                                     | Level        | Priority |
+|----|------------------------------------------------------------|--------------|----------|
+| 1  | Hardware and OS foundations for data systems               | Fundamental  | High     |
+| 2  | Concurrency primitives and parallel processing             | Intermediate | Critical |
+| 3  | Storage devices, file systems and durable I/O              | Intermediate | Critical |
+| 4  | Memory management in systems software                      | Intermediate | High     |
+| 5  | Data modelling and relational schema design                | Intermediate | Critical |
+| 6  | Advanced SQL and query design                              | Intermediate | High     |
+| 7  | Storage engine internals (pages, B+trees, LSM, columnar)   | Advanced     | Critical |
+| 8  | Indexing in depth                                          | Advanced     | Critical |
+| 9  | Buffer management and caching inside the database          | Advanced     | High     |
+| 10 | Transactions, WAL and crash recovery                       | Advanced     | Critical |
+| 11 | Concurrency control: locking, MVCC, isolation levels       | Advanced     | Critical |
+| 12 | Query processing and optimisation                          | Advanced     | Critical |
+| 13 | Non-relational and specialised data stores                 | Advanced     | High     |
+| 14 | Replication, high availability and consensus               | Advanced     | Critical |
+| 15 | Partitioning, sharding and distributed database architecture | Expert     | Critical |
+| 16 | Data architecture patterns (CQRS, CDC, caching, OLAP)      | Advanced     | High     |
+| 17 | Performance engineering and tuning (DB + OS)               | Advanced     | High     |
+| 18 | Database security and compliance                           | Advanced     | High     |
+| 19 | Operations: backups, migrations, DR, observability         | Advanced     | Critical |
+| 20 | Software design, testing and CI/CD for data systems        | Advanced     | High     |
+
+Suggested pace (part-time, ~10-12 hrs/week): ~18 weeks
+  Weeks 1-3  : M1-M4 (systems)      Weeks 11-13: M13-M15 (distributed)
+  Weeks 4-5  : M5-M6 (design, SQL)  Weeks 14-15: M16-M20 (architecture, ops)
+  Weeks 6-10 : M7-M12 (internals)   Weeks 16-18: Labs, project, interview prep
+
+
+################################################################################
+5. DETAILED TOPICS AND SUBTOPICS
+################################################################################
+
+================================================================================
+MODULE 1: HARDWARE AND OS FOUNDATIONS FOR DATA SYSTEMS
+================================================================================
+Goal: understand the machine that databases run on, so performance and
+durability behaviour make sense.
+
+1.1 Memory hierarchy
+    - Registers, L1/L2/L3 caches, cache lines (commonly 64 bytes), DRAM,
+      SSD, HDD, network.
+    - Relative latency (orders of magnitude, approximate):
+      | Operation                        | Rough order of magnitude       |
+      |----------------------------------|--------------------------------|
+      | L1 cache hit                     | ~1 ns                          |
+      | Main memory access               | ~100 ns                        |
+      | NVMe SSD random read             | ~tens of microseconds          |
+      | Same-datacenter network round trip| ~hundreds of microseconds     |
+      | HDD seek                         | ~milliseconds                  |
+      | Cross-continent round trip       | ~tens to hundreds of ms        |
+      (Treat these as rough intuition; measure on your hardware.)
+    - Spatial and temporal locality; why sequential access beats random.
+    - False sharing; cache-friendly data layouts (struct of arrays vs array
+      of structs); why B+tree nodes are page-sized.
+1.2 CPU and NUMA: multi-core, hyper-threading, NUMA nodes and remote memory
+    access cost, CPU pinning, interrupt affinity for database servers.
+1.3 Processes and system calls
+    - User vs kernel mode, syscall cost, context switches, process vs thread
+      address spaces, fork/exec, copy-on-write (used for snapshots, e.g.,
+      Redis BGSAVE).
+    - Process-per-connection (PostgreSQL) vs thread-per-connection (MySQL)
+      vs event loop (Redis) architectures and their consequences.
+1.4 Virtual memory
+    - Pages, page tables, TLB, huge pages (and why some databases recommend
+      disabling Transparent Huge Pages), page faults (minor/major), swapping
+      and why databases hate swap, OOM killer, overcommit.
+    - mmap: memory-mapped files; why some databases avoid mmap for
+      buffer management (lack of control over eviction and write-back,
+      error handling, TLB shootdowns) while others use it.
+1.5 Page cache
+    - Linux page cache, dirty pages, write-back (dirty_ratio,
+      dirty_background_ratio), readahead.
+    - Double buffering: DB buffer pool + OS page cache; O_DIRECT trade-offs.
+1.6 Networking for databases: TCP, Nagle and delayed ACK interaction,
+    keep-alive, connection setup cost (TLS handshakes), why connection
+    pooling matters.
+1.7 Scheduling: CFS basics, priority, cgroups CPU limits in containers and
+    their impact on latency (throttling).
+
+Senior should know: explain latency hierarchy, page cache vs buffer pool,
+why swap and THP hurt databases, and connection architecture trade-offs.
+
+
+================================================================================
+MODULE 2: CONCURRENCY PRIMITIVES AND PARALLEL PROCESSING
+================================================================================
+2.1 Fundamentals: race conditions, critical sections, atomicity,
+    visibility, ordering; data races vs race conditions.
+2.2 Locks
+    - Mutex, read-write lock, spinlock (when spinning is better: short
+      critical sections in kernels/DB engines), futex-based locks,
+      lock granularity, lock striping/sharding.
+    - Database terminology: "latches" (short-term, protect in-memory
+      structures like pages) vs "locks" (logical, protect data for
+      transaction duration).
+2.3 Atomics and memory models
+    - Compare-and-swap (CAS), fetch-and-add; memory ordering (relaxed,
+      acquire, release, sequentially consistent); happens-before.
+    - ABA problem and solutions (tagged pointers, hazard pointers, epoch-
+      based reclamation).
+2.4 Lock-free and wait-free structures: lock-free queues and stacks,
+    concurrent skip lists (used in LSM memtables), RCU (read-copy-update).
+2.5 Coordination: condition variables, semaphores, barriers; producer-
+    consumer; thread pools; work stealing.
+2.6 Deadlocks: four conditions, prevention (lock ordering), detection
+    (wait-for graphs - also used in databases), timeouts.
+2.7 Asynchronous I/O: blocking vs non-blocking, select/poll/epoll/kqueue,
+    io_uring (submission/completion rings), thread-per-core architectures.
+2.8 Parallel processing in databases: intra-query parallelism (parallel
+    scans, parallel hash joins), inter-query parallelism, vectorised
+    execution and SIMD (overview).
+
+Code example (Go): lock striping for a concurrent map
+-----------------------------------------------------
+    package stripe
+
+    import (
+        "hash/fnv"
+        "sync"
+    )
+
+    const shards = 64
+
+    type shard struct {
+        mu sync.RWMutex
+        m  map[string][]byte
+    }
+
+    type Map struct{ s [shards]*shard }
+
+    func New() *Map {
+        var m Map
+        for i := range m.s {
+            m.s[i] = &shard{m: make(map[string][]byte)}
+        }
+        return &m
+    }
+
+    func (m *Map) shard(k string) *shard {
+        h := fnv.New32a()
+        h.Write([]byte(k))
+        return m.s[h.Sum32()%shards]
+    }
+
+    func (m *Map) Get(k string) ([]byte, bool) {
+        s := m.shard(k)
+        s.mu.RLock()
+        defer s.mu.RUnlock()
+        v, ok := s.m[k]
+        return v, ok
+    }
+
+    func (m *Map) Put(k string, v []byte) {
+        s := m.shard(k)
+        s.mu.Lock()
+        s.m[k] = v
+        s.mu.Unlock()
+    }
+    // Contention drops roughly with shard count for uniformly distributed keys;
+    // hot keys still contend on one shard.
+
+Senior should know: choose the right primitive, explain memory ordering at
+an intuitive level, distinguish latches from locks, and reason about
+contention, deadlocks and async I/O models.
+
+
+================================================================================
+MODULE 3: STORAGE DEVICES, FILE SYSTEMS AND DURABLE I/O
+================================================================================
+3.1 Devices
+    - HDD: seek + rotation, sequential throughput vs random IOPS.
+    - SSD/NVMe: flash pages and erase blocks, Flash Translation Layer (FTL),
+      garbage collection, write amplification, wear levelling, over-
+      provisioning, TRIM, queue depth and parallelism.
+    - Why LSM-trees and log-structured designs suit flash; why random small
+      writes are costly.
+    - Cloud block storage (network-attached volumes): IOPS/throughput
+      limits, burst credits, latency variance; local NVMe instance storage
+      (fast but ephemeral).
+3.2 File systems
+    - Inodes, directories, extents, journaling (metadata vs data journaling),
+      ext4 and XFS common choices for databases, mount options (noatime),
+      copy-on-write file systems (ZFS/btrfs) trade-offs.
+3.3 Durability semantics
+    - write() puts data in the page cache only; fsync()/fdatasync() force
+      it to stable storage; fsync on directory needed after creating/
+      renaming files.
+    - Device write caches, FUA, battery-backed caches; drives that lie
+      about flushes.
+    - fsync error handling: after a failed fsync, dirty pages may be dropped;
+      retrying fsync may falsely "succeed" -> databases should treat fsync
+      failure as fatal and recover from WAL (lessons from the PostgreSQL
+      "fsyncgate" discussion).
+    - Torn (partial) page writes: full-page writes in WAL (PostgreSQL),
+      doublewrite buffer (InnoDB), checksums.
+    - Atomic rename pattern for safe file replacement:
+      write temp -> fsync temp -> rename -> fsync directory.
+3.4 I/O patterns: buffered vs direct I/O, sequential log appends, group
+    commit to amortise fsync, read-ahead, I/O schedulers.
+3.5 Data integrity: checksums (CRC32C), silent data corruption, scrubbing,
+    end-to-end verification.
+3.6 Measuring: fio benchmarks, iostat (await, util), latency percentiles.
+
+Code example (C): durable file replacement
+------------------------------------------
+    #include <fcntl.h>
+    #include <stdio.h>
+    #include <unistd.h>
+
+    int durable_replace(const char *dir, const char *tmp, const char *dst,
+                        const void *buf, size_t len) {
+        int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (fd < 0) return -1;
+        size_t off = 0;
+        while (off < len) {                       /* handle short writes */
+            ssize_t n = write(fd, (const char *)buf + off, len - off);
+            if (n < 0) { close(fd); return -1; }
+            off += (size_t)n;
+        }
+        if (fsync(fd) != 0) { close(fd); return -1; }   /* data on disk */
+        close(fd);
+        if (rename(tmp, dst) != 0) return -1;            /* atomic replace */
+        int dfd = open(dir, O_RDONLY);
+        if (dfd < 0) return -1;
+        int rc = fsync(dfd);                             /* persist the rename */
+        close(dfd);
+        return rc;
+    }
+
+Senior should know: explain exactly what is durable after write/fsync/
+rename, how databases defend against torn writes and corruption, and how
+device characteristics shape storage engine design.
+
+
+================================================================================
+MODULE 4: MEMORY MANAGEMENT IN SYSTEMS SOFTWARE
+================================================================================
+4.1 Allocation: stack vs heap; malloc internals (size classes, free lists,
+    arenas, thread caches); jemalloc/tcmalloc/mimalloc and why databases
+    often use them; fragmentation (internal/external).
+4.2 Custom allocation strategies: arena/region allocators (per-query memory
+    contexts in PostgreSQL), slab allocators, object pools, memory budgets
+    per operator (work_mem, sort buffers).
+4.3 Garbage-collected runtimes: GC pauses and their effect on latency in
+    JVM/Go-based databases (Cassandra, Elasticsearch, CockroachDB), off-heap
+    memory, tuning heap sizes.
+4.4 Ownership and safety: manual memory errors (use-after-free, double free,
+    leaks, buffer overflows); RAII (C++), ownership/borrowing (Rust);
+    sanitizers (ASan, UBSan, TSan), Valgrind.
+4.5 Memory accounting in containers: cgroup memory limits, page cache
+    counted against containers, OOM kills, RSS vs working set.
+4.6 Data layout for performance: alignment, padding, cache-line awareness,
+    compression in memory, columnar layouts for analytics.
+
+Senior should know: diagnose memory growth (fragmentation vs leak), size
+database memory settings safely in containers, and pick allocation
+strategies for systems components.
+
+
+================================================================================
+MODULE 5: DATA MODELLING AND RELATIONAL SCHEMA DESIGN
+================================================================================
+5.1 Conceptual to physical design
+    - Requirements -> entities, relationships, cardinality (1:1, 1:N, M:N),
+      ER diagrams -> logical schema -> physical schema (types, indexes,
+      partitioning).
+    - Start from ACCESS PATTERNS and invariants, not just nouns.
+5.2 Keys
+    - Natural vs surrogate keys; UUID (v4 random vs v7 time-ordered) vs
+      bigint identity; index locality impact of random keys on B+trees;
+      composite keys; global uniqueness for sharded systems (Snowflake-
+      style IDs).
+5.3 Normalisation
+    - Functional dependencies; 1NF, 2NF, 3NF, BCNF; update/insert/delete
+      anomalies; 4NF/5NF awareness.
+    - Denormalisation for read performance: when, how to keep it
+      consistent (triggers, application logic, materialised views, CDC).
+5.4 Constraints as correctness tools: NOT NULL, CHECK, UNIQUE (including
+    partial unique indexes), FOREIGN KEY (ON DELETE behaviours, index on FK
+    columns), EXCLUDE constraints (e.g., no overlapping bookings),
+    deferrable constraints.
+5.5 Data types: numeric vs float for money (never float), timestamps with
+    time zone, text vs varchar, enums vs lookup tables, JSON/JSONB columns
+    (flexibility vs integrity), arrays, ranges.
+5.6 Common modelling patterns
+    | Pattern                    | Example / note                                      |
+    |----------------------------|-----------------------------------------------------|
+    | Many-to-many join table    | user_roles(user_id, role_id, granted_at)            |
+    | Polymorphic associations   | Prefer separate FKs or exclusive arcs over          |
+    |                            | (type, id) pairs without integrity                  |
+    | Hierarchies / trees        | Adjacency list + recursive CTE, materialised path,  |
+    |                            | nested sets, closure table - trade-offs             |
+    | Temporal / history         | Valid-time and system-time tables, SCD type 2,      |
+    |                            | audit tables, event logs                            |
+    | Soft delete                | deleted_at + partial indexes; or archive tables     |
+    | Ledger / double-entry      | Immutable entries, balanced transactions, no updates|
+    | Multi-tenancy              | tenant_id column (+RLS) vs schema-per-tenant vs     |
+    |                            | database-per-tenant                                 |
+    | EAV                        | Usually an anti-pattern; prefer JSONB or proper     |
+    |                            | columns                                             |
+    | State machines             | status column + CHECK + transition table/audit      |
+5.7 Designing for growth: row width, hot rows (counters), large tables
+    partitioning plans, archival, identifier exhaustion (int32 overflow).
+5.8 Schema evolution: additive changes, backward compatibility between
+    app versions, expand/contract migrations (Module 19).
+
+Code example (PostgreSQL): booking schema with integrity
+--------------------------------------------------------
+    CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+    CREATE TABLE rooms (
+      id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      hotel_id    bigint NOT NULL REFERENCES hotels(id),
+      room_number text   NOT NULL,
+      UNIQUE (hotel_id, room_number)
+    );
+
+    CREATE TABLE bookings (
+      id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      room_id     bigint NOT NULL REFERENCES rooms(id),
+      guest_id    bigint NOT NULL REFERENCES guests(id),
+      stay        daterange NOT NULL,
+      status      text NOT NULL CHECK (status IN ('held','confirmed','cancelled')),
+      amount      numeric(12,2) NOT NULL CHECK (amount >= 0),
+      created_at  timestamptz NOT NULL DEFAULT now(),
+      -- no two active bookings for the same room may overlap
+      EXCLUDE USING gist (room_id WITH =, stay WITH &&) WHERE (status <> 'cancelled')
+    );
+    CREATE INDEX ON bookings (guest_id, created_at DESC);
+
+Senior should know: design schemas that make invalid states impossible,
+choose keys with storage effects in mind, normalise by default and
+denormalise deliberately, and plan multi-tenancy and history.
+
+
+================================================================================
+MODULE 6: ADVANCED SQL AND QUERY DESIGN
+================================================================================
+6.1 Joins in depth: inner/outer, semi-join (EXISTS), anti-join (NOT EXISTS
+    vs NOT IN with NULL pitfall), lateral joins, self joins.
+6.2 Aggregation: GROUP BY, HAVING, FILTER clause, GROUPING SETS/ROLLUP/CUBE.
+6.3 Window functions: ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD, running
+    totals, moving averages, frame clauses (ROWS vs RANGE), top-N per
+    group.
+6.4 CTEs and recursion: readability, materialisation behaviour differences,
+    recursive CTEs for hierarchies and graph traversal.
+6.5 Classic problems: gaps and islands, deduplication keeping latest row,
+    sessionisation, median/percentiles, pivoting.
+6.6 Writes: UPSERT (INSERT ... ON CONFLICT / MERGE), RETURNING, bulk loads
+    (COPY), batch updates in chunks to limit lock time and WAL bursts.
+6.7 Pagination: OFFSET pitfalls (cost grows with offset, unstable results)
+    vs keyset/seek pagination using indexed sort keys.
+6.8 NULL semantics, three-valued logic, collations and case-insensitive
+    matching, time zones.
+6.9 SQL anti-patterns: SELECT *, functions on indexed columns preventing
+    index use, implicit casts, N+1 queries from ORMs, giant IN lists,
+    unbounded queries.
+6.10 ORMs: benefits, lazy-loading N+1, generated SQL review, when to drop to
+    raw SQL.
+
+Code examples
+-------------
+    -- Top 3 orders per customer by amount
+    SELECT * FROM (
+      SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC) AS rn
+      FROM orders o
+    ) t WHERE rn <= 3;
+
+    -- Gaps and islands: consecutive login days per user
+    SELECT user_id, MIN(day) AS start_day, MAX(day) AS end_day, COUNT(*) AS streak
+    FROM (
+      SELECT user_id, day,
+             day - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day))::int AS grp
+      FROM (SELECT DISTINCT user_id, login_at::date AS day FROM logins) d
+    ) g
+    GROUP BY user_id, grp;
+
+    -- Keyset pagination (stable, index-friendly): index on (created_at, id)
+    SELECT id, created_at, title FROM posts
+    WHERE (created_at, id) < ($1, $2)          -- last row of previous page
+    ORDER BY created_at DESC, id DESC
+    LIMIT 50;
+
+Senior should know: write correct, efficient SQL for analytical and
+transactional needs, avoid NULL and pagination traps, and review ORM output.
+
+
+================================================================================
+MODULE 7: STORAGE ENGINE INTERNALS
+================================================================================
+7.1 Storage engine responsibilities: on-disk layout, access methods,
+    buffer management interface, logging, concurrency hooks.
+7.2 Page and record layout
+    - Fixed-size pages (commonly 4-16 KB); page header, slotted page
+      layout (slot directory + records growing toward each other), free
+      space management, overflow pages / TOAST for large values, tuple
+      headers (visibility info in MVCC systems).
+    - Row-oriented (N-ary storage) vs column-oriented (decomposition)
+      vs PAX hybrids.
+7.3 Heap files vs clustered (index-organised) tables
+    - PostgreSQL: heap + secondary indexes pointing to tuple IDs (ctid).
+    - InnoDB: clustered B+tree on primary key; secondary indexes store PK
+      values (secondary lookup = two tree traversals; large PKs bloat every
+      secondary index).
+7.4 B+trees
+    - Structure: internal nodes with keys and child pointers, leaves with
+      records or pointers, linked leaves for range scans; high fan-out ->
+      shallow trees.
+    - Search, insert with node split, delete with merge/redistribute; page
+      splits and fill factor; prefix/suffix compression.
+    - Concurrency: latch coupling (crabbing), B-link trees.
+    - Write amplification of in-place updates; random I/O pattern.
+7.5 LSM-trees (Log-Structured Merge)
+    - Write path: WAL append -> memtable (skip list) -> flush immutable
+      memtable to SSTable (sorted, immutable files) at level 0.
+    - Read path: memtable -> immutable memtables -> SSTables from newest to
+      oldest; bloom filters per SSTable to skip files; block index; block
+      cache.
+    - Compaction: size-tiered vs leveled vs hybrid; tombstones for deletes;
+      trade-offs between write, read and space amplification (RUM
+      conjecture intuition).
+    - Used in RocksDB, LevelDB, Cassandra, ScyllaDB, many distributed SQL
+      engines' storage layers.
+7.6 B+tree vs LSM comparison
+    | Aspect               | B+tree                               | LSM-tree                                 |
+    |----------------------|--------------------------------------|------------------------------------------|
+    | Writes               | In-place, random I/O, page splits    | Sequential appends, batched; fast ingest |
+    | Reads                | Predictable, one tree traversal      | May check multiple levels; bloom filters |
+    | Space                | Fragmentation from splits            | Temporary duplicates until compaction    |
+    | Write amplification  | Page rewrites + WAL                  | Repeated compaction rewrites             |
+    | Latency variance     | Stable                               | Compaction can cause stalls/spikes       |
+    | Typical fit          | OLTP read-heavy, range queries       | Write-heavy, time-series, KV at scale    |
+7.7 Other structures: hash indexes (extendible, linear hashing), skip
+    lists, tries/radix trees (ART), bitmaps, inverted indexes (search),
+    learned indexes (research awareness).
+7.8 Column stores: column chunks, encoding (dictionary, RLE, bit-packing,
+    delta), compression, zone maps/min-max indexes, late materialisation,
+    vectorised execution; formats like Parquet/ORC; engines like ClickHouse,
+    DuckDB, and cloud warehouses.
+7.9 Compression and checksums at page/block level.
+
+Diagram: LSM write and read path
+--------------------------------
+    write(k,v) -> [WAL append + fsync (group commit)] -> [memtable (skiplist)]
+                                                             | full
+                                                             v
+                                                    [immutable memtable] -> flush
+                                                             v
+    L0: [sst][sst][sst]   (may overlap)
+    L1: [sst | sst | sst] (non-overlapping key ranges)    <- compaction merges
+    L2: [ sst | sst | sst | sst | ... ]                     downwards
+    read(k): memtable -> immutable -> L0 (each) -> L1 -> L2 ... (bloom filter
+             check before reading each SSTable block)
+
+Senior should know: describe page layout, B+tree and LSM operations in
+detail, choose an engine type for a workload, and explain amplification
+trade-offs and compaction issues.
+
+
+================================================================================
+MODULE 8: INDEXING IN DEPTH
+================================================================================
+8.1 Index types
+    | Index                  | Good for                                     |
+    |------------------------|----------------------------------------------|
+    | B-tree                 | Equality, range, sorting, prefix LIKE        |
+    | Hash                   | Equality only                                |
+    | GIN (inverted)         | JSONB containment, arrays, full-text search  |
+    | GiST / SP-GiST         | Ranges, geometry, nearest neighbour, trigrams|
+    | BRIN (block range)     | Huge, naturally ordered tables (time series) |
+    | Bitmap (some engines)  | Low-cardinality analytics                    |
+    | Vector (HNSW/IVF)      | Similarity search (embeddings)               |
+8.2 Composite index design
+    - Column order: equality columns first, then range/sort columns
+      (equality-sort-range rule of thumb); leftmost prefix rule.
+    - Covering indexes (INCLUDE columns), index-only scans and the
+      visibility map (PostgreSQL).
+    - Partial indexes (WHERE status = 'active'), expression indexes
+      (lower(email)).
+8.3 Selectivity and cardinality; when the planner ignores an index (low
+    selectivity, small tables, stale stats, type mismatch, functions on
+    columns, OR conditions).
+8.4 Cost of indexes: write amplification, storage, buffer pool pressure,
+    lock/latch contention on hot index pages (monotonic keys), HOT updates
+    blocked by indexed columns (PostgreSQL).
+8.5 Index maintenance: bloat, REINDEX CONCURRENTLY, fill factor, unused
+    index detection (pg_stat_user_indexes), duplicate indexes.
+8.6 Unique constraints and indexes for correctness (idempotency keys,
+    dedup).
+8.7 Indexing in NoSQL: secondary indexes (local vs global in DynamoDB/
+    Cassandra), their consistency and cost.
+
+Senior should know: design index sets for a query workload, explain why an
+index is or is not used, and balance read gains against write costs.
+
+
+================================================================================
+MODULE 9: BUFFER MANAGEMENT AND CACHING INSIDE THE DATABASE
+================================================================================
+9.1 Buffer pool: frames, page table (page id -> frame), pin counts, dirty
+    flags, latches per frame.
+9.2 Replacement policies: LRU, LRU-K, Clock / Clock-sweep (PostgreSQL),
+    2Q, ARC; scan resistance (large sequential scans should not flush hot
+    pages - midpoint insertion in InnoDB, ring buffers in PostgreSQL).
+9.3 Write-back: background writers, checkpoints, no-force/steal policies
+    (and why they require WAL undo/redo).
+9.4 Interaction with OS page cache: shared_buffers vs OS cache (PostgreSQL
+    relies on both), innodb_buffer_pool_size with O_DIRECT (InnoDB).
+9.5 Prefetching, read-ahead, bulk-read strategies.
+9.6 Sizing and monitoring: cache hit ratio (and its limits as a metric),
+    working-set estimation, eviction rates.
+9.7 Application-level caching vs database caching (Module 16).
+
+Code example (Python): Clock replacement (simplified)
+-----------------------------------------------------
+    class ClockBufferPool:
+        def __init__(self, capacity, read_page, write_page):
+            self.cap = capacity
+            self.frames = [None] * capacity      # (page_id, data, dirty, ref, pins)
+            self.table = {}                      # page_id -> frame index
+            self.hand = 0
+            self.read_page, self.write_page = read_page, write_page
+
+        def get(self, page_id):
+            if page_id in self.table:
+                i = self.table[page_id]
+                pid, data, dirty, _, pins = self.frames[i]
+                self.frames[i] = (pid, data, dirty, 1, pins + 1)   # set ref bit, pin
+                return i
+            i = self._evict()
+            self.frames[i] = (page_id, self.read_page(page_id), False, 1, 1)
+            self.table[page_id] = i
+            return i
+
+        def unpin(self, i, dirty=False):
+            pid, data, d, ref, pins = self.frames[i]
+            self.frames[i] = (pid, data, d or dirty, ref, pins - 1)
+
+        def _evict(self):
+            for _ in range(2 * self.cap + 1):
+                f = self.frames[self.hand]
+                if f is None:
+                    idx = self.hand; self.hand = (self.hand + 1) % self.cap; return idx
+                pid, data, dirty, ref, pins = f
+                if pins == 0 and ref == 0:
+                    if dirty:
+                        self.write_page(pid, data)    # WAL must already be flushed (WAL rule)
+                    del self.table[pid]
+                    idx = self.hand; self.hand = (self.hand + 1) % self.cap; return idx
+                if pins == 0:
+                    self.frames[self.hand] = (pid, data, dirty, 0, pins)   # second chance
+                self.hand = (self.hand + 1) % self.cap
+            raise RuntimeError("all frames pinned")
+
+Senior should know: explain buffer pool mechanics and replacement policies,
+the WAL-before-data rule on eviction, and how to size memory between the DB
+and the OS.
+
+
+================================================================================
+MODULE 10: TRANSACTIONS, WAL AND CRASH RECOVERY
+================================================================================
+10.1 ACID precisely
+    - Atomicity: all or nothing (undo).
+    - Consistency: invariants/constraints hold (application + DB).
+    - Isolation: concurrent transactions behave as specified by the level.
+    - Durability: committed data survives crashes (redo + fsync).
+10.2 Write-Ahead Logging
+    - Rule: log record describing a change must be durable before the
+      changed page is written; commit is durable when its commit record is
+      flushed.
+    - Log sequence numbers (LSN), page LSN, physical vs logical vs
+      physiological logging, full-page images after checkpoint.
+    - Group commit: batch many commits into one fsync for throughput;
+      synchronous_commit / innodb_flush_log_at_trx_commit trade-offs.
+10.3 Policies: steal/no-steal, force/no-force; why steal + no-force (best
+    performance) requires both undo and redo.
+10.4 ARIES recovery (conceptual)
+    - Analysis: find dirty pages and active transactions at crash.
+    - Redo: repeat history from the earliest needed LSN (idempotent using
+      page LSNs).
+    - Undo: roll back losers, writing compensation log records (CLRs).
+    - Fuzzy checkpoints to bound recovery time.
+10.5 Variants: PostgreSQL (redo-only WAL + MVCC old versions in heap, no
+    undo log), InnoDB (redo log + undo logs for rollback and MVCC),
+    shadow paging (LMDB-style copy-on-write B+trees).
+10.6 Savepoints, nested transactions, two-phase commit for local XA
+    (prepared transactions).
+10.7 Durability in practice: replication-based durability (commit after
+    replica ack), battery-backed caches, cloud storage guarantees, testing
+    with power-loss simulation.
+
+Code example (Go): minimal WAL with CRC, group commit and replay
+----------------------------------------------------------------
+    type WAL struct {
+        mu      sync.Mutex
+        f       *os.File
+        pending []chan error
+        buf     bytes.Buffer
+    }
+
+    // record: [len uint32][crc32c uint32][payload]
+    func (w *WAL) Append(payload []byte) error {
+        done := make(chan error, 1)
+        w.mu.Lock()
+        var hdr [8]byte
+        binary.LittleEndian.PutUint32(hdr[0:], uint32(len(payload)))
+        binary.LittleEndian.PutUint32(hdr[4:], crc32.Checksum(payload, crc32.MakeTable(crc32.Castagnoli)))
+        w.buf.Write(hdr[:]); w.buf.Write(payload)
+        w.pending = append(w.pending, done)
+        w.mu.Unlock()
+        return <-done                                  // wait for group flush
+    }
+
+    func (w *WAL) flushLoop(interval time.Duration) {  // run in a goroutine
+        for range time.Tick(interval) {
+            w.mu.Lock()
+            if len(w.pending) == 0 { w.mu.Unlock(); continue }
+            data := append([]byte(nil), w.buf.Bytes()...)
+            waiters := w.pending
+            w.buf.Reset(); w.pending = nil
+            w.mu.Unlock()
+            _, err := w.f.Write(data)
+            if err == nil { err = w.f.Sync() }          // one fsync for many commits
+            for _, c := range waiters { c <- err }
+            if err != nil { log.Fatal("fsync failed; must crash and recover:", err) }
+        }
+    }
+    // Replay: read records sequentially; stop at first bad CRC or short read
+    // (torn tail from a crash) and truncate the log there.
+
+Senior should know: explain WAL, group commit, ARIES phases, and how
+PostgreSQL and InnoDB differ; reason about durability settings and their
+risk.
+
+
+================================================================================
+MODULE 11: CONCURRENCY CONTROL - LOCKING, MVCC, ISOLATION LEVELS
+================================================================================
+11.1 Anomalies: dirty read, non-repeatable read, phantom, lost update,
+    read skew, write skew, serialisation anomaly.
+11.2 Isolation levels (ANSI and real behaviour)
+    | Level                | Prevents                              | Notes                                    |
+    |----------------------|---------------------------------------|------------------------------------------|
+    | Read uncommitted     | (little)                              | Often behaves as RC in MVCC databases    |
+    | Read committed       | Dirty reads                           | Default in PostgreSQL; new snapshot per  |
+    |                      |                                       | statement                                |
+    | Repeatable read      | + non-repeatable reads                | PostgreSQL: snapshot isolation (no       |
+    | (snapshot isolation) |                                       | phantoms, but write skew possible);      |
+    |                      |                                       | InnoDB default, uses next-key locks      |
+    | Serializable         | All anomalies                         | PostgreSQL: SSI (aborts on dangerous     |
+    |                      |                                       | patterns); others: strict 2PL            |
+    Always check your database's documentation: names match, semantics differ.
+11.3 Lock-based concurrency control
+    - Two-phase locking (2PL), strict 2PL; shared/exclusive locks; intention
+      locks and multi-granularity locking; lock escalation.
+    - Gap and next-key locks (InnoDB) to prevent phantoms.
+    - Deadlock detection (wait-for graph) vs timeout; victim selection.
+11.4 MVCC
+    - Each write creates a new version; readers see a snapshot and do not
+      block writers (and vice versa).
+    - PostgreSQL: xmin/xmax in tuple headers, snapshots (xmin, xmax,
+      in-progress list), commit log (CLOG), VACUUM to remove dead tuples,
+      transaction ID wraparound and freezing, HOT updates.
+    - InnoDB: undo logs hold old versions, read views, purge threads,
+      long-running transactions inflate history list length.
+    - Write-write conflicts: first-updater-wins / serialization errors.
+11.5 Optimistic concurrency control: version columns, compare-and-set
+    updates, retries; OCC validation phases.
+11.6 Application-level patterns
+    - SELECT ... FOR UPDATE / FOR SHARE / SKIP LOCKED (job queues),
+      NOWAIT.
+    - Atomic updates (UPDATE accounts SET balance = balance - 10 WHERE id=1
+      AND balance >= 10) instead of read-modify-write.
+    - Advisory locks; idempotency keys with unique constraints.
+    - Retry loops for serialization failures (SQLSTATE 40001) and deadlocks
+      (40P01).
+11.7 Long transactions: bloat, blocking DDL, replication conflicts; set
+    statement_timeout, idle_in_transaction_session_timeout, lock_timeout.
+
+Code example: preventing write skew (on-call doctors)
+-----------------------------------------------------
+    -- Rule: at least one doctor must stay on call per shift.
+    -- Under snapshot isolation two doctors can both go off call (write skew).
+    -- Fix A: SERIALIZABLE + retry on 40001
+    BEGIN ISOLATION LEVEL SERIALIZABLE;
+    SELECT count(*) FROM on_call WHERE shift_id = 7 AND on_call = true;  -- e.g. 2
+    UPDATE on_call SET on_call = false WHERE shift_id = 7 AND doctor_id = 42;
+    COMMIT;   -- one of two concurrent transactions fails -> application retries
+    -- Fix B: lock the rows that the decision depends on
+    BEGIN;
+    SELECT * FROM on_call WHERE shift_id = 7 AND on_call = true FOR UPDATE;
+    -- check count >= 2 in application, then update
+    COMMIT;
+
+Code example: job queue with SKIP LOCKED
+----------------------------------------
+    WITH next AS (
+      SELECT id FROM jobs
+      WHERE status = 'queued' AND run_at <= now()
+      ORDER BY run_at
+      FOR UPDATE SKIP LOCKED
+      LIMIT 10
+    )
+    UPDATE jobs j SET status = 'running', locked_at = now()
+    FROM next WHERE j.id = next.id
+    RETURNING j.*;
+
+Senior should know: explain every anomaly with an example, map isolation
+levels to real engine behaviour, implement correct concurrency patterns, and
+explain MVCC internals including vacuum/purge.
+
+
+================================================================================
+MODULE 12: QUERY PROCESSING AND OPTIMISATION
+================================================================================
+12.1 Query lifecycle: parse -> analyse/bind -> rewrite (views, rules) ->
+    plan/optimise -> execute; prepared statements and plan caching (generic
+    vs custom plans).
+12.2 Execution models: Volcano/iterator (open/next/close), vectorised
+    (batches of rows), compiled/JIT execution; pipelining vs materialisation
+    (pipeline breakers: sort, hash build).
+12.3 Access paths: sequential scan, index scan, index-only scan, bitmap
+    index/heap scan.
+12.4 Join algorithms
+    | Algorithm          | Best when                                        | Cost intuition          |
+    |--------------------|--------------------------------------------------|-------------------------|
+    | Nested loop        | Small outer, indexed inner                       | O(outer x lookup)       |
+    | Hash join          | Large unsorted inputs, equality joins            | Build + probe, memory   |
+    | Sort-merge join    | Inputs already sorted / need sorted output       | Sort cost if unsorted   |
+12.5 Cost-based optimisation
+    - Statistics: row counts, histograms, most-common values, n_distinct,
+      correlation, extended statistics (multi-column dependencies).
+    - Cardinality estimation errors: correlated predicates, skew, functions,
+      parameter-sensitive plans - the main source of bad plans.
+    - Join ordering (dynamic programming, genetic/heuristic for many joins),
+      predicate pushdown, subquery unnesting, constant folding.
+12.6 Reading EXPLAIN (ANALYZE, BUFFERS): estimated vs actual rows, loops,
+    time per node, buffers hit/read, spills to disk (sort/hash), parallel
+    workers.
+12.7 Fixing bad plans: indexes, rewriting queries, updating/extended
+    statistics, adjusting work_mem, partitioning, avoiding generic-plan
+    traps, plan hints/pinning (where supported) as last resort.
+12.8 Parallel query and partition pruning; materialised views; query
+    result caching trade-offs.
+
+Code example: reading a plan
+----------------------------
+    EXPLAIN (ANALYZE, BUFFERS)
+    SELECT o.id, o.amount
+    FROM orders o JOIN customers c ON c.id = o.customer_id
+    WHERE c.country = 'IN' AND o.created_at >= now() - interval '7 days';
+
+    -- What to look for:
+    --  * "rows=10 (estimated)" vs "actual rows=250000" -> stats/estimation problem
+    --  * Nested Loop with a huge outer side -> likely wrong join choice
+    --  * "Sort Method: external merge Disk" -> work_mem too small for this sort
+    --  * "Buffers: shared read=..." large -> data not cached / scanning too much
+    --  * Seq Scan on a big table with a selective filter -> missing/unused index
+
+Senior should know: read plans fluently, explain join algorithms and
+cardinality estimation, and fix regressions methodically.
+
+
+================================================================================
+MODULE 13: NON-RELATIONAL AND SPECIALISED DATA STORES
+================================================================================
+13.1 Taxonomy and fit
+    | Type             | Examples (illustrative)        | Fit                                  | Watch out for                     |
+    |------------------|--------------------------------|--------------------------------------|-----------------------------------|
+    | Key-value        | Redis, DynamoDB, RocksDB, etcd | Sessions, caches, config, counters,  | Limited queries; hot keys         |
+    |                  |                                | single-key lookups at scale          |                                   |
+    | Document         | MongoDB, Couchbase             | Aggregates read/written together,    | Unbounded arrays, cross-document  |
+    |                  |                                | flexible schemas                     | consistency                       |
+    | Wide-column      | Cassandra, ScyllaDB, Bigtable, | Huge write volume, time-ordered      | Query-first modelling, tombstones,|
+    |                  | HBase                          | partitions                           | no ad-hoc joins                   |
+    | Graph            | Neo4j, graph layers            | Deep relationship traversal          | Scale-out complexity              |
+    | Time-series      | TimescaleDB, InfluxDB,         | Metrics, IoT, append-heavy, rollups  | Cardinality explosion             |
+    |                  | Prometheus TSDB                |                                      |                                   |
+    | Search           | Elasticsearch, OpenSearch      | Full-text, faceting, relevance       | Not a primary source of truth     |
+    | Columnar/OLAP    | ClickHouse, DuckDB, warehouses | Analytics over large data            | Point updates, high concurrency   |
+    |                  |                                |                                      | OLTP                              |
+    | Vector           | pgvector, dedicated vector DBs | Similarity search                    | ANN recall vs latency, filtering  |
+    | NewSQL/distributed SQL | Spanner, CockroachDB,    | SQL + horizontal scale + strong      | Latency of distributed txns, cost |
+    |                  | YugabyteDB, TiDB               | consistency                          |                                   |
+13.2 Access-pattern-first modelling (NoSQL)
+    - List queries first, then design partition keys and sort keys.
+    - DynamoDB single-table design: PK/SK overloading, GSIs, item
+      collections, adjacency lists; trade-off: efficiency vs flexibility.
+    - Cassandra: partition key (distribution) + clustering columns (order
+      within partition); one table per query; partition size limits;
+      bucketing by time to bound partitions.
+    - Document modelling: embed vs reference; bounded vs unbounded
+      relationships; schema versioning in documents.
+13.3 Redis internals: single-threaded command execution (with I/O threads in
+    newer versions), data structures (strings, hashes, lists, sets, sorted
+    sets via skip lists, streams), persistence (RDB snapshots with fork/COW,
+    AOF with fsync policies), eviction policies, replication, Redis Cluster
+    hash slots, Lua scripts atomicity.
+13.4 Polyglot persistence: choosing multiple stores, keeping them in sync
+    (CDC, outbox), operational cost of each extra store.
+
+Example: Cassandra table for "messages in a chat room, newest first"
+---------------------------------------------------------------------
+    CREATE TABLE messages_by_room (
+      room_id    uuid,
+      bucket     text,          -- e.g. '2026-12' to bound partition size
+      sent_at    timeuuid,
+      sender_id  uuid,
+      body       text,
+      PRIMARY KEY ((room_id, bucket), sent_at)
+    ) WITH CLUSTERING ORDER BY (sent_at DESC);
+
+Senior should know: pick the right store for each workload with clear
+reasons, model NoSQL by access patterns, and explain Redis/Cassandra/
+DynamoDB internals at a working level.
+
+
+================================================================================
+MODULE 14: REPLICATION, HIGH AVAILABILITY AND CONSENSUS
+================================================================================
+14.1 Why replicate: availability, read scaling, durability, geo-locality.
+14.2 Replication models
+    - Single-leader (primary/replica), multi-leader, leaderless (Dynamo-
+      style quorums: N, R, W; read repair; hinted handoff; anti-entropy with
+      Merkle trees).
+    - Synchronous vs asynchronous vs semi-synchronous; quorum commit.
+    - Physical (WAL/block shipping, streaming replication) vs logical
+      (row changes; cross-version, selective, CDC-friendly).
+14.3 Replication lag and read consistency
+    - Read-your-writes, monotonic reads, consistent prefix; techniques:
+      read from primary after write, session LSN/token waiting, sticky
+      routing.
+14.4 Failover
+    - Detection (heartbeats, timeouts), leader election, fencing (STONITH,
+      fencing tokens), split-brain prevention, client redirection (VIPs,
+      DNS, proxies), data loss window with async replication (RPO).
+    - Tools/patterns: Patroni (PostgreSQL + etcd/Consul), orchestrator/
+      group replication (MySQL), managed cloud failover.
+14.5 Consensus
+    - Problem: agree on a value/log despite failures; requires a majority
+      quorum (2f+1 nodes tolerate f failures).
+    - Raft: leader election (terms, randomised timeouts), log replication
+      (append entries, commit index), safety (election restriction), log
+      compaction/snapshots, membership changes.
+    - Paxos family (awareness), ZAB (ZooKeeper).
+    - Uses: metadata stores (etcd, ZooKeeper), replicated state machines,
+      distributed SQL ranges (each range is a Raft group).
+14.6 Conflict resolution in multi-leader/leaderless systems: last-writer-
+    wins (and clock problems), version vectors, CRDTs (counters, sets,
+    registers), application merges.
+14.7 Time and ordering: physical clock skew, NTP, logical clocks (Lamport),
+    vector clocks, hybrid logical clocks (HLC), TrueTime-style bounded
+    uncertainty.
+
+Diagram: Raft log replication (happy path)
+------------------------------------------
+    Client -> Leader: append entry e (term 5, index 42)
+    Leader -> Followers: AppendEntries(prevIndex 41, prevTerm 5, [e])
+    Followers persist e (fsync) -> reply success
+    Leader: majority acked -> commitIndex = 42 -> apply to state machine
+            -> reply to client -> next heartbeat tells followers to apply 42
+
+Senior should know: choose replication modes with RPO/RTO in mind, design
+safe failover with fencing, explain Raft in detail, and handle read
+consistency with lagging replicas.
+
+
+================================================================================
+MODULE 15: PARTITIONING, SHARDING AND DISTRIBUTED DATABASE ARCHITECTURE
+================================================================================
+15.1 Partitioning inside one node: declarative table partitioning (range,
+    list, hash), partition pruning, partition maintenance (attach/detach,
+    dropping old partitions for retention), global vs local indexes.
+15.2 Sharding across nodes
+    - Strategies: range (good for scans, risk of hotspots), hash (even
+      spread, poor range scans), directory/lookup-based, geo-based,
+      tenant-based.
+    - Consistent hashing with virtual nodes; rendezvous hashing.
+    - Choosing the shard key: high cardinality, even distribution, query
+      locality (most queries hit one shard), stable over time.
+    - Hot keys/partitions: salting, splitting, caching, write sharding of
+      counters.
+    - Rebalancing: fixed number of partitions vs dynamic splitting
+      (range splits in distributed SQL), online data movement, throttling.
+    - Cross-shard queries: scatter-gather, secondary indexes (global vs
+      local), joins, aggregations.
+    - Routing: client-side, proxy (Vitess, Citus coordinator), or built-in
+      (distributed SQL).
+15.3 Distributed transactions
+    - Two-phase commit (prepare/commit), coordinator failure and blocking,
+      recovery; three-phase commit (awareness).
+    - Percolator-style transactions (timestamps + locks on rows), Spanner
+      (TrueTime + Paxos groups + commit wait), Calvin/deterministic
+      databases (awareness), sagas for cross-service workflows (Module 16).
+15.4 Consistency models
+    - Linearizability, sequential consistency, causal consistency,
+      eventual consistency; strict serializability (serializable +
+      linearizable).
+    - CAP (under partition choose consistency or availability) and PACELC
+      (else trade latency vs consistency).
+15.5 Distributed SQL architecture (CockroachDB/Yugabyte/TiDB/Spanner style)
+    - SQL layer -> transaction layer -> distribution layer (ranges/tablets)
+      -> replication layer (Raft/Paxos per range) -> storage layer (LSM).
+    - Leaseholders/leaders for reads, follower reads with bounded
+      staleness, geo-partitioning for data residency and latency.
+15.6 Multi-region design: latency budgets, region-local writes, global
+    tables vs regional tables, survivability goals (zone vs region failure).
+
+Diagram: distributed SQL layers
+-------------------------------
+    [SQL gateway on any node] -> parse/plan -> distributed execution
+          |
+    [Transaction coordinator] -> timestamps (HLC), intents/locks, commit
+          |
+    [Range router] key -> range -> leaseholder node
+          |
+    [Raft group per range] leader + followers (3 or 5 replicas)
+          |
+    [Storage engine (LSM, e.g., RocksDB/Pebble)] on each node
+
+Senior should know: pick shard keys and rebalancing strategies, explain 2PC
+and its failure modes, explain consistency models and CAP/PACELC precisely,
+and describe how distributed SQL databases are layered.
+
+
+================================================================================
+MODULE 16: DATA ARCHITECTURE PATTERNS
+================================================================================
+16.1 OLTP vs OLAP vs HTAP; data warehouses, data lakes, lakehouse table
+    formats (Iceberg, Delta, Hudi) - concepts and when backend engineers
+    interact with them.
+16.2 Change Data Capture (CDC): reading the WAL/binlog (Debezium), logical
+    decoding, ordering per key, snapshot + stream, schema changes, exactly-
+    once concerns downstream.
+16.3 Transactional outbox: write business row + outbox row in one
+    transaction; relay publishes to Kafka; consumers idempotent.
+16.4 Event sourcing: events as source of truth, projections/read models,
+    snapshots, schema evolution of events, replay costs, GDPR deletion
+    challenges.
+16.5 CQRS: separate write model from read models; eventual consistency
+    trade-offs; when it is overkill.
+16.6 Caching architectures
+    | Pattern         | How                                        | Risk                              |
+    |-----------------|--------------------------------------------|-----------------------------------|
+    | Cache-aside     | App reads cache, falls back to DB, fills   | Stale data, stampedes             |
+    | Read-through    | Cache library loads from DB on miss        | Coupling to cache layer           |
+    | Write-through   | Write cache and DB synchronously           | Write latency                     |
+    | Write-behind    | Write cache, flush to DB async             | Data loss on cache failure        |
+    | CDC invalidation| DB change events invalidate cache keys     | Pipeline lag                      |
+    - Stampede protection (request coalescing, early refresh, locks),
+      TTL jitter, negative caching, consistency with DB transactions
+      (invalidate after commit).
+16.7 Search and analytics sync: DB -> CDC -> Elasticsearch/warehouse;
+    reindexing strategies; dual writes as an anti-pattern.
+16.8 Microservices and data: database-per-service, shared database anti-
+    pattern, sagas (choreography vs orchestration) with compensations,
+    API composition vs replicated read models.
+16.9 Data lifecycle: retention, archival to cold storage, tiered storage,
+    legal hold, deletion propagation.
+
+Senior should know: design reliable data flows between stores (outbox,
+CDC), choose caching patterns with correct invalidation, and decide when
+CQRS/event sourcing is justified.
+
+
+================================================================================
+MODULE 17: PERFORMANCE ENGINEERING AND TUNING (DB + OS)
+================================================================================
+17.1 Methodology: define the goal (latency percentile, throughput), measure,
+    find the bottleneck (USE method: utilisation, saturation, errors; RED
+    for services), change one thing, re-measure.
+17.2 Workload analysis: pg_stat_statements / performance_schema / slow query
+    logs; top queries by total time, by calls, by p95; wait event analysis
+    (pg_stat_activity wait_event, InnoDB status).
+17.3 Common database tunables (concepts, verify per version)
+    - Memory: shared_buffers/innodb_buffer_pool_size, work_mem (per sort/
+      hash node, per query!), maintenance_work_mem, effective_cache_size.
+    - WAL/checkpoints: checkpoint intervals, max_wal_size, WAL compression;
+      checkpoint spikes.
+    - Autovacuum tuning for large/hot tables; fillfactor for update-heavy
+      tables.
+    - Connections: max_connections, pooling with PgBouncer/ProxySQL
+      (session vs transaction pooling trade-offs).
+17.4 OS tuning: disable swap or set swappiness low, THP settings per DB
+    guidance, file system and mount options, I/O scheduler, NUMA policy,
+    open file limits, TCP settings for many connections.
+17.5 Profiling tools: perf (CPU flame graphs), eBPF tools (bcc/bpftrace:
+    biolatency, offcputime, tcpretrans), iostat, vmstat, pidstat, sar.
+17.6 Benchmarking: pgbench, sysbench, YCSB; realistic data sizes and
+    distributions (Zipfian skew), warm vs cold cache, long enough runs to
+    hit compaction/checkpoints, coordinated omission in latency
+    measurement.
+17.7 Application-side performance: batching, prepared statements, avoiding
+    chatty access, connection reuse, pagination, async replicas for reads,
+    caching.
+17.8 Capacity planning: growth forecasting (rows/day, bytes/row, index
+    overhead), IOPS budgets, replication bandwidth, headroom policies.
+
+Senior should know: run a disciplined performance investigation from query
+to kernel, tune key settings safely, and benchmark correctly.
+
+
+================================================================================
+MODULE 18: DATABASE SECURITY AND COMPLIANCE
+================================================================================
+18.1 Access control: least-privilege roles, separate roles for app/
+    migrations/read-only/analytics, no superuser for applications, secrets
+    rotation, IAM-based auth for cloud databases.
+18.2 Row-level security (RLS) for multi-tenancy; column-level privileges;
+    views for restricted access; security-definer function pitfalls.
+18.3 SQL injection: parameterised queries always; dangers of dynamic SQL,
+    ORMs with raw fragments, identifiers (quote_ident / allow-lists), second-
+    order injection.
+18.4 Encryption: TLS in transit (verify certificates), encryption at rest
+    (disk/volume, TDE), application-level/field-level encryption for
+    sensitive columns, key management (KMS, envelope encryption, rotation),
+    encrypted backups.
+18.5 Auditing: audit logs (pgaudit-style), who-changed-what tables,
+    tamper-evident logs (hash chains), log retention.
+18.6 Data protection: PII classification, masking in non-production
+    environments, tokenisation, data minimisation, deletion (GDPR right to
+    erasure) including backups and replicas strategy.
+18.7 Network security: private subnets, security groups, no public DB
+    endpoints, bastion/SSM access, connection limits per role.
+18.8 Systems security for data services: memory safety (Module 4), input
+    validation in protocol parsers, fuzzing, dependency CVEs.
+
+Code example (PostgreSQL): tenant isolation with RLS
+----------------------------------------------------
+    ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE invoices FORCE ROW LEVEL SECURITY;
+    CREATE POLICY tenant_isolation ON invoices
+      USING (tenant_id = current_setting('app.tenant_id')::uuid)
+      WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);
+    -- per request/transaction (from the authenticated identity, server-side):
+    -- SET LOCAL app.tenant_id = '...';
+    -- Note: with transaction pooling, use SET LOCAL inside the transaction.
+
+Senior should know: design least-privilege access, implement RLS correctly
+with pooling, prevent injection everywhere, and design encryption and
+auditing for compliance.
+
+
+================================================================================
+MODULE 19: OPERATIONS - BACKUPS, MIGRATIONS, DR, OBSERVABILITY
+================================================================================
+19.1 Backups
+    - Logical (pg_dump/mysqldump) vs physical (base backups + WAL archiving),
+      incremental/differential, snapshots (consistent with WAL/fsfreeze),
+      tools (pgBackRest, WAL-G, Percona XtraBackup), managed backups.
+    - Point-in-time recovery (PITR) from base backup + WAL replay.
+    - A backup is only real once a restore has been tested: automated
+      restore drills, verification queries, timing restore (RTO).
+19.2 Disaster recovery: RPO/RTO targets, cross-region replicas, backup
+    copies in separate accounts (ransomware), runbooks, game days.
+19.3 Zero-downtime schema migrations
+    - Expand/contract: add nullable column -> backfill in batches -> dual
+      write/read -> switch reads -> enforce constraint -> drop old column.
+    - Lock-aware DDL: lock_timeout + retries; CREATE INDEX CONCURRENTLY;
+      adding NOT NULL via CHECK ... NOT VALID then VALIDATE; avoiding table
+      rewrites; online schema change tools (gh-ost, pt-online-schema-change)
+      for MySQL.
+    - Migration tooling: Flyway, Liquibase, Alembic, Atlas, sqitch; versioned
+      migrations in CI; backward-compatible app deploys.
+19.4 Upgrades: minor vs major versions, pg_upgrade, logical replication
+    based upgrades with minimal downtime, extension compatibility.
+19.5 Observability
+    - Metrics: QPS, latency by query fingerprint, connections (active/idle/
+      idle in transaction), locks and waits, replication lag (bytes and
+      time), checkpoint/WAL rates, cache hits, dead tuples/bloat, disk usage
+      and growth, transaction ID age (wraparound), deadlocks, temp file usage.
+    - Logs: slow queries, lock waits, autovacuum activity, errors.
+    - Tracing: DB spans with sanitised statements; correlation with app
+      traces.
+    - Alerts on symptoms (latency, errors) and on leading indicators (disk
+      growth rate, XID age, replication lag, connection saturation).
+19.6 Incident response for databases: safe first actions (kill runaway
+    queries, pause batch jobs, scale read traffic), avoid risky actions under
+    pressure (unplanned failovers, restarts during recovery), postmortems.
+19.7 Running databases on Kubernetes: operators (CloudNativePG, Percona,
+    Vitess), persistent volumes, anti-affinity, PodDisruptionBudgets,
+    trade-offs vs managed services.
+
+Code example: safe migration steps (PostgreSQL)
+-----------------------------------------------
+    -- 1. Expand (fast, metadata-only in modern PostgreSQL)
+    SET lock_timeout = '3s';
+    ALTER TABLE users ADD COLUMN email_normalized text;
+    -- 2. Backfill in batches (application job), e.g. 5,000 rows per batch
+    UPDATE users SET email_normalized = lower(email)
+    WHERE id IN (SELECT id FROM users WHERE email_normalized IS NULL LIMIT 5000);
+    -- 3. Index without blocking writes
+    CREATE UNIQUE INDEX CONCURRENTLY users_email_norm_uq ON users (email_normalized);
+    -- 4. Enforce NOT NULL without long lock
+    ALTER TABLE users ADD CONSTRAINT email_norm_nn CHECK (email_normalized IS NOT NULL) NOT VALID;
+    ALTER TABLE users VALIDATE CONSTRAINT email_norm_nn;
+    -- 5. After all app versions write the new column: contract (drop old paths)
+
+Senior should know: guarantee recoverability with tested PITR, ship schema
+changes without downtime, and instrument databases with the right metrics
+and alerts.
+
+
+================================================================================
+MODULE 20: SOFTWARE DESIGN, TESTING AND CI/CD FOR DATA SYSTEMS
+================================================================================
+20.1 Design patterns in database and systems code
+    | Pattern              | Where it appears                                      |
+    |----------------------|-------------------------------------------------------|
+    | Iterator (Volcano)   | Query executors: open/next/close operators            |
+    | Visitor              | AST traversal in parsers/planners                     |
+    | Strategy             | Join algorithms, compaction policies, replacement     |
+    |                      | policies                                              |
+    | Template method      | Storage engine interfaces (handler API in MySQL)      |
+    | Command / Log        | WAL records, replicated state machines                |
+    | Repository / DAO     | Application data access layers                        |
+    | Unit of Work         | ORMs tracking changes per transaction                 |
+    | Adapter              | Multiple DB backends behind one interface             |
+    | Circuit breaker /    | Application resilience to DB failures                 |
+    | Bulkhead             |                                                       |
+20.2 SOLID in systems code: small interfaces (Pager, BufferPool, Log,
+    Index), dependency inversion (engine depends on abstract storage),
+    open/closed via pluggable components (indexes, codecs, compaction).
+20.3 Clean data-access code: repositories hide SQL but do not hide
+    transactions; explicit transaction boundaries; avoiding leaky ORMs.
+20.4 Testing strategies
+    - Unit tests for data structures (B+tree invariants after every op).
+    - Property-based testing (random operations vs a reference model, e.g.,
+      compare your KV store with an in-memory map).
+    - Integration tests with real databases (Testcontainers), not mocks, for
+      SQL behaviour.
+    - Migration tests: apply all migrations to an empty DB and to a
+      production-like snapshot; test rollback/forward compatibility.
+    - Crash/fault injection: kill -9 during writes, simulated power loss
+      (dm-flakey, LazyFS-style tools), disk full, slow disk (dm-delay).
+    - Distributed systems testing: Jepsen-style linearizability checks,
+      network partitions (toxiproxy, tc netem), clock skew.
+    - Fuzzing parsers and protocol handlers; sanitizers in CI.
+    - Performance regression tests: benchmark suites in CI with thresholds.
+20.5 CI/CD: schema migrations as code reviewed like application code,
+    migration linting (e.g., squawk for PostgreSQL), automated checks for
+    locking DDL, staged rollout of migrations, database change approval for
+    high-risk changes, seeded test data, ephemeral databases per PR (branching
+    databases where available).
+20.6 Code quality for systems code: static analysis (clang-tidy, go vet,
+    clippy), formatting, reviews focused on error handling (every fsync/
+    write return checked), documentation of invariants.
+
+Code example (Python): property-based test of a KV store vs a model
+-------------------------------------------------------------------
+    from hypothesis import strategies as st
+    from hypothesis.stateful import RuleBasedStateMachine, rule, invariant
+
+    class KVMachine(RuleBasedStateMachine):
+        def __init__(self):
+            super().__init__()
+            self.db = MyKVStore.open_temp()     # system under test
+            self.model = {}
+
+        @rule(k=st.binary(max_size=8), v=st.binary(max_size=32))
+        def put(self, k, v):
+            self.db.put(k, v); self.model[k] = v
+
+        @rule(k=st.binary(max_size=8))
+        def delete(self, k):
+            self.db.delete(k); self.model.pop(k, None)
+
+        @rule()
+        def crash_and_recover(self):
+            self.db = self.db.simulate_crash_and_reopen()   # replay WAL
+
+        @invariant()
+        def matches_model(self):
+            for k, v in self.model.items():
+                assert self.db.get(k) == v
+
+    TestKV = KVMachine.TestCase
+
+Senior should know: apply design patterns where they fit systems code, test
+data systems with property-based, crash and fault-injection tests, and run
+schema changes through a safe CI/CD process.
+
+
+################################################################################
+6. ADVANCED CONCEPTS AND ARCHITECTURE
+################################################################################
+
+6.1 Life of a write in PostgreSQL (simplified end-to-end)
+---------------------------------------------------------
+  1. Client sends UPDATE over TCP to its backend process (via a pooler).
+  2. Parse, analyse, plan (or reuse prepared plan).
+  3. Executor finds the row via index; acquires row lock (tuple-level) and
+     needed relation locks.
+  4. Creates a new tuple version (MVCC): old tuple xmax = current xid, new
+     tuple xmin = current xid; HOT update if no indexed column changed and
+     the page has space, otherwise new index entries.
+  5. Changes happen in shared buffers (pages marked dirty); WAL records are
+     inserted into WAL buffers.
+  6. COMMIT: commit record appended; WAL flushed up to that LSN (fsync,
+     possibly group commit); if synchronous replication is on, wait for
+     standby acknowledgement; commit status recorded.
+  7. Client receives success. Dirty pages are written later by the
+     background writer/checkpointer (WAL already protects them).
+  8. Streaming replication ships WAL to standbys; logical decoding can emit
+     the change to CDC consumers.
+  9. Later, VACUUM removes the dead old version once no snapshot needs it.
+
+6.2 Life of a write in an LSM-based distributed database
+--------------------------------------------------------
+  Client -> gateway -> transaction coordinator assigns timestamp (HLC) ->
+  writes intents to the range leaseholder -> Raft replicates the log entry
+  to a majority (each fsyncs) -> apply to LSM (memtable + WAL) -> commit
+  record / transaction status flipped -> intents resolved asynchronously ->
+  later flush and compaction into SSTables.
+
+6.3 Architecture decision table: choosing a primary database
+------------------------------------------------------------
+| Requirement                                   | Lean towards                                   |
+|-----------------------------------------------|------------------------------------------------|
+| Rich relational queries, constraints, joins,  | PostgreSQL / MySQL (single primary + replicas) |
+| moderate scale                                |                                                |
+| Strong consistency + horizontal write scale + | Distributed SQL (Spanner-like, CockroachDB,    |
+| multi-region                                  | Yugabyte, TiDB)                                |
+| Massive write throughput, known access        | Cassandra/ScyllaDB/Bigtable, DynamoDB          |
+| patterns, availability over consistency       |                                                |
+| Flexible documents, aggregate-oriented        | MongoDB / document store (or JSONB in Postgres)|
+| Sub-millisecond KV, caching, counters         | Redis / in-memory KV                           |
+| Analytics over billions of rows               | Column store / warehouse (ClickHouse, etc.)    |
+| Full-text and relevance search                | Elasticsearch/OpenSearch (fed by CDC)          |
+| Embedded storage inside a service             | RocksDB / SQLite / LMDB                        |
+Default for most new products: a well-designed PostgreSQL schema with read
+replicas and caching, and evolve when measured needs demand it.
+
+6.4 Scaling path for a relational system (typical evolution)
+-----------------------------------------------------------
+  1. Single primary: good schema, indexes, connection pooling.
+  2. Vertical scaling + query/index optimisation + caching.
+  3. Read replicas for read-heavy traffic (handle lag semantics).
+  4. Partition large tables (time-based retention, pruning).
+  5. Move analytics off OLTP (CDC to warehouse); search to a search engine.
+  6. Functional split (separate databases per domain/service).
+  7. Horizontal sharding (application-level, Vitess/Citus) or migrate to
+     distributed SQL.
+  Each step adds operational complexity; take the next step only when
+  measurements show the current step is exhausted.
+
+6.5 Failure-mode catalogue for data systems
+-------------------------------------------
+| #   | Failure                               | Symptom                          | Mitigation                                    |
+|-----|---------------------------------------|----------------------------------|-----------------------------------------------|
+| D1  | Lock contention / hot rows            | Lock waits, rising latency       | Shorter txns, atomic updates, sharded counters|
+| D2  | Deadlocks                             | 40P01 errors                     | Consistent lock order, retries                |
+| D3  | Long-running transaction              | Bloat, blocked DDL, lag          | Timeouts, monitoring, kill policy             |
+| D4  | Connection exhaustion                 | "too many connections"           | Pooling, limits per service                   |
+| D5  | Replication lag                       | Stale reads, failover data loss  | Read routing, throttled batch jobs            |
+| D6  | Split brain                           | Two primaries accept writes      | Consensus-based failover, fencing             |
+| D7  | Disk full                             | Writes fail, DB may stop         | Growth alerts, WAL retention checks, slots    |
+| D8  | Table/index bloat                     | Slow scans, disk growth          | Autovacuum tuning, repack, fillfactor         |
+| D9  | XID wraparound risk (PostgreSQL)      | Forced anti-wraparound vacuum    | Monitor XID age, vacuum tuning                |
+| D10 | Bad query plan after stats change     | Sudden latency regression        | Stats targets, plan analysis, query rewrite   |
+| D11 | Migration locks table                 | Outage during deploy             | Lock timeouts, online DDL, expand/contract    |
+| D12 | Data corruption                       | Checksum errors, wrong results   | Checksums, backups, replicas, scrubbing       |
+| D13 | Compaction backlog (LSM)              | Write stalls, read amplification | Compaction tuning, IOPS headroom              |
+| D14 | Cache stampede                        | DB overload after cache flush    | Coalescing, jittered TTLs, warmup             |
+| D15 | Orphaned replication slot             | WAL accumulates, disk fills      | Slot monitoring, max_slot_wal_keep_size       |
+
+
+################################################################################
+7. REAL-WORLD PRODUCTION USE CASES
+################################################################################
+
+7.1 Enterprise scenarios
+------------------------
+| Scenario                          | Key data design / architecture concerns                       |
+|-----------------------------------|---------------------------------------------------------------|
+| Payments and ledgers              | Double-entry immutable ledger, idempotency keys, serializable |
+|                                   | or carefully locked transfers, auditability, reconciliation   |
+| E-commerce orders and inventory   | Inventory reservations with concurrency control, outbox to    |
+|                                   | fulfilment, read replicas for catalogue, search via CDC       |
+| Booking (hotels, tickets)         | Exclusion constraints / locking to prevent double booking,    |
+|                                   | holds with expiry, high contention at sale openings           |
+| Multi-tenant SaaS                 | Tenancy model, RLS, noisy neighbours, per-tenant backups/     |
+|                                   | export, sharding by tenant                                    |
+| Social feeds and messaging        | Wide-column/time-bucketed partitions, fan-out on write vs     |
+|                                   | read, counters, caching                                       |
+| IoT and metrics                   | Time-series storage, partitions by time, downsampling,        |
+|                                   | retention, high-cardinality labels                            |
+| Analytics and reporting           | CDC to warehouse, column stores, materialised views           |
+| Global user profiles              | Multi-region replication, data residency, conflict handling   |
+| Job queues and workflows          | SKIP LOCKED queues, outbox, idempotent workers                |
+
+7.2 Common production challenges and senior responses
+----------------------------------------------------
+1) "The database CPU is at 100%."
+   pg_stat_statements top queries by total time; find plan regressions or
+   missing indexes; check for N+1 patterns from a new release; add indexes
+   concurrently or roll back the release; consider caching.
+
+2) "Writes are timing out during the flash sale."
+   Hot rows (inventory counters) with lock contention: atomic conditional
+   updates, reservation tables, sharded counters, queue-based admission,
+   shorter transactions, SKIP LOCKED patterns.
+
+3) "Disk usage grew 40% in a week."
+   (Use your real numbers.) Check bloat (dead tuples, autovacuum blocked by
+   long transactions), WAL retention (stuck replication slot), temp files,
+   unexpected data growth; fix root cause and add growth alerts.
+
+4) "Replicas are minutes behind."
+   Large batch writes, long queries on replicas conflicting with replay,
+   insufficient replica I/O, network limits; throttle batches, tune
+   hot_standby_feedback/max_standby delays, scale replica hardware.
+
+5) "A migration took the site down."
+   Lock queueing behind an ALTER TABLE waiting on a long query; prevent with
+   lock_timeout, online DDL patterns, migration linting, and running
+   risky DDL at low traffic with monitoring.
+
+6) "We lost data after failover."
+   Async replication + failover before replica caught up; define RPO, use
+   synchronous/quorum commit for critical data, fencing, and failover
+   runbooks with lag checks.
+
+7) "We need to shard."
+   First prove need (vertical limits, write throughput, data size); pick
+   shard key from access patterns; plan cross-shard queries and global IDs;
+   consider distributed SQL vs application sharding; migrate with dual
+   writes + backfill + verification + cutover.
+
+7.3 Performance bottlenecks and troubleshooting
+-----------------------------------------------
+| Symptom                                   | Investigation                                  | Likely fix                                   |
+|-------------------------------------------|------------------------------------------------|----------------------------------------------|
+| p99 latency spikes every few minutes      | Correlate with checkpoints/compactions,        | Spread checkpoints, tune compaction, more    |
+|                                           | iostat await, GC pauses                        | IOPS, GC tuning                              |
+| Query fast in staging, slow in prod       | EXPLAIN ANALYZE on prod-like data; stats; data | Indexes, stats, query rewrite                |
+|                                           | skew; parameter-sensitive plans                |                                              |
+| Many "idle in transaction" sessions       | App holding transactions across network calls  | Short transactions, timeouts                 |
+| High lock waits on one table              | pg_locks/wait events; hot rows; FK checks;     | Redesign hot rows, index FKs, batch smaller  |
+|                                           | missing FK indexes                             |                                              |
+| CPU high, few queries                     | perf flame graph; spinlock contention; JSON    | Reduce contention, precompute, offload       |
+|                                           | processing; compression                        |                                              |
+| Throughput plateaus as clients increase   | Connection count >> cores, context switching,  | Pooling, fewer active connections            |
+|                                           | lock contention                                |                                              |
+| Write stalls in RocksDB/Cassandra         | Compaction pending bytes, L0 file count        | Compaction tuning, throttling, faster disks  |
+
+7.4 Common mistakes and best practices
+--------------------------------------
+| Mistake                                           | Best practice                                          |
+|---------------------------------------------------|--------------------------------------------------------|
+| Float for money                                   | numeric/decimal or integer minor units                 |
+| No constraints ("the app validates")              | Constraints + app validation                           |
+| Random UUIDv4 primary keys on huge B+tree tables  | Time-ordered IDs (UUIDv7/ULID/bigint) or accept cost   |
+| Read-modify-write without locking                 | Atomic UPDATE ... WHERE, SELECT FOR UPDATE, OCC        |
+| Long transactions around external calls           | Commit before network calls; outbox for side effects   |
+| OFFSET pagination on large tables                 | Keyset pagination                                      |
+| Dual writes to DB and Kafka/search                | Outbox or CDC                                          |
+| One huge connection pool per pod                  | Central pooler, sized to cores and workload            |
+| Untested backups                                  | Automated restore drills                               |
+| ALTER TABLE without lock_timeout                  | Lock timeouts + online DDL + expand/contract           |
+| Choosing NoSQL "for scale" by default             | Start relational unless access patterns demand else    |
+| Sharding too early                                | Exhaust simpler scaling steps first                    |
+| Ignoring isolation level semantics                | Know anomalies; test concurrency                       |
+| Ignoring fsync errors in systems code             | Treat as fatal; recover from log                       |
+
+7.5 Best-practices summary
+--------------------------
+- Model for invariants and access patterns; let the database enforce rules.
+- Keep transactions short; choose isolation consciously; retry safely.
+- Index deliberately; read plans; watch statistics.
+- Never trust a backup you have not restored.
+- Ship schema changes with expand/contract and lock timeouts.
+- Observe leading indicators: lag, bloat, XID age, disk growth, waits.
+- Scale step by step; measure before every architectural jump.
+- Understand the OS and storage layer when performance or durability matter.
+
+
+################################################################################
+8. PRACTICAL HANDS-ON LABS (INTERMEDIATE -> ADVANCED)
+################################################################################
+
+Lab environment: Linux VM or WSL2, Docker Compose (PostgreSQL primary +
+replicas, MySQL, Redis, Kafka + Debezium, Cassandra/ScyllaDB single node,
+Prometheus + Grafana + postgres_exporter), Go/Rust/C++ toolchain, Python,
+fio, perf, bpftrace, pgbench/sysbench, Testcontainers.
+
+--------------------------------------------------------------------------------
+LAB 1: Storage and durability experiments                      [Intermediate]
+--------------------------------------------------------------------------------
+Objective: see what the OS and disk actually guarantee.
+Problem: engineers often assume write() means durable.
+Technical requirements: C or Go, fio, iostat, a VM you can hard-reset.
+Implementation tasks:
+  1. Benchmark sequential vs random reads/writes with fio at different block
+     sizes and queue depths; record IOPS and latency percentiles.
+  2. Measure write() vs write()+fsync() latency; implement group commit and
+     measure throughput gain.
+  3. Implement the durable replace pattern (temp + fsync + rename + dir
+     fsync); hard-reset the VM during writes and verify integrity.
+  4. Add CRC32C checksums and detect deliberately corrupted bytes.
+Expected output: report with charts and explanation of each result.
+Evaluation criteria: correct interpretation, every syscall result checked.
+Advanced challenges: compare O_DIRECT vs buffered writes; try io_uring.
+
+--------------------------------------------------------------------------------
+LAB 2: Concurrency primitives                                  [Intermediate]
+--------------------------------------------------------------------------------
+Objective: understand contention and correctness.
+Tasks:
+  1. Implement a thread-safe LRU cache (mutex), then a sharded version;
+     benchmark with 1-64 threads and Zipfian keys.
+  2. Implement a bounded MPMC queue with mutex + condition variables; then a
+     lock-free SPSC ring buffer with atomics.
+  3. Run with ThreadSanitizer / Go race detector; introduce and catch a data
+     race.
+  4. Create a deadlock with two locks, detect it with a wait-for graph.
+Expected output: code + benchmark charts + analysis.
+Evaluation: correctness under race detectors, scalability explanation.
+Advanced: epoch-based reclamation for a lock-free stack.
+
+--------------------------------------------------------------------------------
+LAB 3: Schema design workshop                                  [Intermediate]
+--------------------------------------------------------------------------------
+Objective: design correct, evolvable schemas.
+Problem: design the schema for a multi-tenant hotel booking platform
+  (hotels, rooms, rates, bookings, payments, refunds, reviews, audit).
+Tasks:
+  1. ER diagram, then normalised schema (3NF/BCNF) with all constraints
+     (CHECK, UNIQUE, FK, EXCLUDE for no double booking).
+  2. Multi-tenancy with tenant_id + RLS; compare with schema-per-tenant.
+  3. History: price changes (SCD2), audit table via triggers.
+  4. Load 10M bookings with realistic skew; write the 10 most important
+     queries and index for them.
+Expected output: DDL, ER diagram, query set with EXPLAIN ANALYZE output.
+Evaluation: integrity enforced by the DB, efficient plans, clear reasoning.
+Advanced: design the same for DynamoDB single-table from access patterns.
+
+--------------------------------------------------------------------------------
+LAB 4: Query optimisation clinic                               [Advanced]
+--------------------------------------------------------------------------------
+Objective: diagnose and fix slow queries methodically.
+Tasks:
+  1. Enable pg_stat_statements; run a provided workload with 10 slow queries
+     (missing index, wrong column order, function on column, OFFSET
+     pagination, correlated predicates misestimated, NOT IN with NULLs,
+     N+1 pattern, sort spilling to disk, generic plan trap, OR conditions).
+  2. For each: capture EXPLAIN (ANALYZE, BUFFERS), explain the root cause,
+     fix it, record before/after.
+  3. Add extended statistics for correlated columns; observe plan change.
+Expected output: optimisation report (one page per query).
+Evaluation: correct root cause, minimal effective fix, no new regressions.
+Advanced: write a script that flags plan regressions between two runs.
+
+--------------------------------------------------------------------------------
+LAB 5: Build a B+tree                                          [Advanced]
+--------------------------------------------------------------------------------
+Objective: internalise index structure.
+Tasks:
+  1. Implement an on-disk B+tree with fixed-size pages (4 KB): search,
+     insert with splits, range scan via leaf links, delete (lazy or with
+     merge).
+  2. Simple pager + buffer pool (Clock) with pin/unpin.
+  3. Property-based tests vs an in-memory sorted map; invariant checks
+     (sorted keys, fill bounds, balanced depth).
+  4. Benchmark random vs sequential key insertion; observe split behaviour.
+Expected output: library + tests + benchmark.
+Evaluation: invariants hold under randomised tests; clear code structure.
+Advanced: latch crabbing for concurrent access; prefix compression.
+
+--------------------------------------------------------------------------------
+LAB 6: Build an LSM-based key-value store with WAL             [Advanced]
+--------------------------------------------------------------------------------
+Objective: understand write-optimised storage and recovery.
+Tasks:
+  1. WAL with CRC and group commit; memtable (skip list or sorted map).
+  2. Flush to SSTables (sorted blocks + index + bloom filter).
+  3. Reads across memtable and SSTables; tombstones for deletes.
+  4. Size-tiered or leveled compaction in a background thread.
+  5. Crash recovery: replay WAL; kill -9 during writes in a test loop and
+     verify no acknowledged write is lost.
+  6. Expose a small TCP or HTTP API.
+Expected output: working store + crash test harness + metrics (write amp,
+  read amp, space amp).
+Evaluation: durability under crash tests, compaction correctness.
+Advanced: snapshots/iterators with sequence numbers (MVCC reads).
+
+--------------------------------------------------------------------------------
+LAB 7: Transactions and isolation anomalies                    [Advanced]
+--------------------------------------------------------------------------------
+Objective: see anomalies happen and prevent them.
+Tasks:
+  1. Script two concurrent sessions in PostgreSQL to reproduce: lost update
+     (read committed), write skew (repeatable read), and show serializable
+     preventing it with a retry loop.
+  2. Reproduce gap-lock behaviour and a deadlock in MySQL/InnoDB.
+  3. Implement a money transfer API with: atomic updates, idempotency keys,
+     consistent lock ordering, retries on 40001/40P01.
+  4. Observe MVCC: dead tuples after updates, VACUUM effects, the effect of
+     a long-running transaction on bloat.
+Expected output: scripts + explanations + transfer service with tests
+  under concurrency (thousands of parallel transfers keep total balance
+  constant).
+Evaluation: invariants hold, anomalies explained correctly.
+Advanced: implement a small MVCC layer on top of your Lab 6 KV store.
+
+--------------------------------------------------------------------------------
+LAB 8: Replication, failover and consensus                     [Advanced]
+--------------------------------------------------------------------------------
+Objective: operate HA databases and understand consensus.
+Tasks:
+  1. PostgreSQL streaming replication (1 primary, 2 replicas); measure lag
+     under load; demonstrate read-your-writes problem and a fix.
+  2. Patroni + etcd for automated failover; kill the primary; measure
+     failover time and data loss with async vs sync replication.
+  3. Implement Raft leader election + log replication (e.g., following the
+     MIT 6.5840-style lab structure) in Go with tests for partitions.
+  4. Simulate network partitions with tc/toxiproxy; verify no split brain.
+Expected output: HA runbook + Raft implementation passing tests.
+Evaluation: RPO/RTO measured; Raft safety under randomised failures.
+Advanced: linearizability checking of your Raft-based KV with Porcupine.
+
+--------------------------------------------------------------------------------
+LAB 9: Sharding and distributed data                           [Expert]
+--------------------------------------------------------------------------------
+Objective: scale writes horizontally.
+Tasks:
+  1. Shard an orders table across 4 PostgreSQL instances by customer_id
+     using consistent hashing with virtual nodes; routing library.
+  2. Global ID generation (Snowflake-style) without coordination.
+  3. Cross-shard query via scatter-gather with pagination merge.
+  4. Online resharding from 4 to 6 shards: dual writes, backfill, verify,
+     cutover, with traffic running.
+  5. Compare with a distributed SQL database (CockroachDB/Yugabyte): same
+     workload, latency, and failure behaviour.
+Expected output: shard router + migration tooling + comparison report.
+Evaluation: no data loss or duplication during resharding; clear trade-offs.
+Advanced: implement 2PC across two shards with coordinator crash recovery.
+
+--------------------------------------------------------------------------------
+LAB 10: CDC, outbox and caching                                [Advanced]
+--------------------------------------------------------------------------------
+Objective: keep multiple stores consistent.
+Tasks:
+  1. Transactional outbox in PostgreSQL; relay to Kafka; idempotent consumer.
+  2. Debezium CDC from PostgreSQL to Kafka -> Elasticsearch index and Redis
+     cache invalidation.
+  3. Cache-aside with stampede protection and jittered TTLs; test a cache
+     flush under load.
+  4. Measure end-to-end propagation lag; handle schema change events.
+Expected output: working pipeline + lag dashboard.
+Evaluation: no lost or duplicated effects under consumer crashes.
+Advanced: rebuild the search index from scratch with zero downtime (alias swap).
+
+--------------------------------------------------------------------------------
+LAB 11: Performance from query to kernel                       [Expert]
+--------------------------------------------------------------------------------
+Objective: full-stack performance investigation.
+Tasks:
+  1. Run pgbench/sysbench with a skewed workload; collect DB stats, OS stats
+     (vmstat, iostat, pidstat), and perf flame graphs.
+  2. Identify bottleneck category (CPU, locks, I/O, memory, connections).
+  3. Tune: connection pooling (PgBouncer), shared_buffers/work_mem,
+     checkpoint settings, autovacuum, OS swappiness/THP; measure each change.
+  4. Use bpftrace biolatency and offcputime to explain latency outliers.
+Expected output: tuning report with evidence per change.
+Evaluation: methodology (one change at a time, repeatable runs, percentiles).
+Advanced: reproduce coordinated omission and fix your load generator.
+
+--------------------------------------------------------------------------------
+LAB 12: Operations - backup, PITR, migrations, observability   [Expert]
+--------------------------------------------------------------------------------
+Objective: production readiness.
+Tasks:
+  1. pgBackRest or WAL-G: base backups + WAL archive to object storage;
+     restore to a point in time before a simulated "DELETE without WHERE".
+  2. Automate a weekly restore drill with verification queries and timing.
+  3. Zero-downtime migration of a 50M-row table (rename column via expand/
+     contract, add NOT NULL, add unique index concurrently) under load.
+  4. Dashboards and alerts: latency, connections, locks, lag, bloat, XID age,
+     disk growth, replication slots.
+  5. Security: least-privilege roles, RLS, TLS, audit logging.
+Expected output: runbooks, dashboards, drill report.
+Evaluation: RPO/RTO met, no downtime during migration, alerts fire in tests.
+Advanced: major version upgrade using logical replication with minimal
+  downtime.
+
+
+################################################################################
+9. END-TO-END ENTERPRISE PROJECT
+################################################################################
+
+PROJECT: "CoreLedger" - A Multi-Tenant Payments Ledger Platform
+---------------------------------------------------------------
+(with a custom storage component and a production-grade data architecture)
+
+Business context
+  A fintech SaaS provides wallets and payments to many business customers
+  (tenants). It needs an auditable double-entry ledger, a high-throughput
+  transaction API, real-time balances, search over transactions, analytics,
+  strict isolation between tenants, and strong durability.
+
+Functional requirements
+  F1  Accounts and wallets per tenant; currencies; account states.
+  F2  Transfers: double-entry postings (debits = credits), idempotency keys,
+      holds/authorisations and captures, reversals (no in-place edits).
+  F3  Balance queries (current and as-of a timestamp).
+  F4  Transaction history with keyset pagination and filters.
+  F5  Search over transactions (CDC -> search index).
+  F6  Analytics: daily volumes per tenant (CDC -> column store/warehouse).
+  F7  Rate-limiting and idempotency service backed by your own KV store
+      (from Lab 6) or Redis, with a documented durability model.
+  F8  Admin: tenant onboarding, exports, audit log access.
+
+Non-functional requirements
+  N1  Correctness: ledger invariants enforced by DB constraints and tested
+      with property-based and concurrency tests (sum of postings per
+      transaction = 0; balances never negative unless allowed).
+  N2  Durability: no acknowledged transfer lost; synchronous/quorum
+      replication for the ledger; PITR with tested RPO/RTO targets.
+  N3  Performance: define target TPS and p99 latency; load test proves them.
+  N4  Availability: automated failover with fencing; graceful degradation
+      (read-only mode) when the primary is unavailable.
+  N5  Security: RLS by tenant, least-privilege roles, TLS, encryption of
+      sensitive fields, audit trail, no PII in logs.
+  N6  Operability: dashboards, alerts, runbooks, zero-downtime migrations.
+  N7  Scalability plan: documented path to shard by tenant (or move to
+      distributed SQL), with a prototype of tenant-based routing.
+
+Architecture deliverable
+
+  [API service (Go/Java/Python)] --(pooled conns)--> [PgBouncer]
+        |                                                   |
+        |  idempotency + rate limits                        v
+        +--> [KV store (yours) / Redis]           [PostgreSQL primary] --sync--> [standby A]
+                                                       |   \--async--> [standby B (other AZ)]
+                                                       |  WAL archive -> object storage (PITR)
+                                                       v
+                                               logical decoding (Debezium)
+                                                       |
+                                                    [Kafka]
+                                        +--------------+--------------+
+                                        v              v              v
+                                 [Search index]  [Warehouse /   [Balance cache
+                                                  column store]  invalidation]
+  Control: Patroni + etcd for HA; Prometheus + Grafana; migration tool in CI.
+
+Core schema sketch
+  tenants(id, ...)
+  accounts(id, tenant_id, currency, type, status, allow_negative bool, ...)
+  transactions(id, tenant_id, idempotency_key UNIQUE per tenant, type,
+               status, created_at, ...)
+  postings(id, transaction_id, account_id, amount numeric(20,4) /* signed */,
+           currency, created_at)   -- immutable; partitioned by month
+  account_balances(account_id PK, balance, version)   -- maintained in the
+               same transaction as postings, updated atomically
+  outbox(id, aggregate_id, event_type, payload jsonb, created_at)
+  Constraints: deferred constraint trigger checking SUM(amount)=0 per
+  transaction at commit; CHECK on balances; RLS on all tenant tables.
+
+Milestones
+  M1 (week 1)  Schema, constraints, RLS, migrations in CI, seed data.
+  M2 (week 2)  Transfer API: idempotency, atomic balance updates, lock
+               ordering, retries; concurrency and property tests.
+  M3 (week 3)  HA: streaming replication, Patroni failover, PITR drills.
+  M4 (week 4)  Outbox + CDC to Kafka -> search and analytics; cache.
+  M5 (week 5)  Custom KV store for idempotency/rate limits with crash tests;
+               load testing and tuning (DB + OS).
+  M6 (week 6)  Observability, security hardening, sharding prototype by
+               tenant, final design doc and demo (including a failover and a
+               point-in-time restore live).
+
+Deliverables
+  - Repository with services, migrations, infrastructure (Docker Compose
+    and optional Kubernetes operator setup).
+  - Design document with ADRs: database choice, isolation strategy,
+    replication mode, partitioning, CDC vs dual writes, KV store durability.
+  - Test suite: unit, property-based ledger invariants, concurrency tests,
+    crash tests for the KV store, migration tests.
+  - Load test report (TPS, p50/p95/p99, bottleneck analysis).
+  - DR report: measured RPO/RTO from drills.
+  - Runbooks: failover, restore, replication lag, disk growth, hot tenant.
+
+Evaluation rubric
+| Area                        | Weight | Excellent looks like                                       |
+|-----------------------------|--------|------------------------------------------------------------|
+| Data correctness            | 20%    | Invariants enforced in DB and proven by tests              |
+| Concurrency & transactions  | 15%    | No anomalies under heavy parallel load; safe retries       |
+| Durability & HA             | 15%    | Failover without acknowledged loss; tested PITR            |
+| Performance                 | 15%    | Targets met with evidence; bottlenecks explained           |
+| Architecture & data flow    | 15%    | Outbox/CDC correct, clean boundaries, scaling plan         |
+| Systems component (KV)      | 10%    | WAL + recovery correct under crash tests                   |
+| Security & operations       | 10%    | RLS, roles, audit, dashboards, runbooks                    |
+
+Stretch goals
+  - Move the ledger to a distributed SQL database and compare.
+  - Multi-region read replicas with data residency per tenant.
+  - Hash-chained audit log for tamper evidence.
+  - Jepsen-style test of your KV store under partitions (if replicated).
+
+
+################################################################################
+10. SENIOR-LEVEL INTERVIEW QUESTION BANK
+################################################################################
+
+Note: these are realistic practice questions written to match senior-level
+interview standards at large technology companies. They are not actual or
+confidential questions from any specific company.
+
+Difficulty: [M] = Medium, [H] = Hard, [E] = Expert
+
+================================================================================
+10.1 CORE TECHNICAL QUESTIONS
+================================================================================
+
+Q1. [M] Explain ACID. Which part is the application's responsibility?
+  Interviewer expects: precise definitions and the nuance of "C".
+  Answer:
+    Atomicity - a transaction's changes all apply or none do (undo on abort/
+    crash). Consistency - the database moves from one valid state to another
+    according to defined rules; the database enforces declared constraints,
+    but business invariants not expressed as constraints are the
+    application's responsibility. Isolation - concurrent transactions do not
+    interfere beyond what the isolation level allows. Durability - once
+    committed, changes survive crashes (WAL flushed to stable storage, and
+    possibly replicated).
+  Follow-up: Can a committed transaction be lost? (Yes, with async commit
+    settings, lying disk caches, or async replication + failover.)
+
+Q2. [M] When would you denormalise a schema, and how do you keep it correct?
+  Answer: when measured read performance requires avoiding joins or
+    aggregations on hot paths (e.g., order totals, counters, read models).
+    Keep it correct by updating denormalised data in the same transaction
+    (triggers or application code), using materialised views with refresh
+    strategy, or CDC-driven projections with known lag. Document the source
+    of truth and add reconciliation jobs.
+
+Q3. [M] Explain the difference between a clustered index and a heap table
+    with secondary indexes.
+  Answer: in a clustered (index-organised) table, e.g., InnoDB, rows are
+    stored in the primary key B+tree leaves; range scans by PK are efficient;
+    secondary indexes store the PK, so lookups traverse two trees, and a wide
+    PK enlarges every secondary index. In a heap table (PostgreSQL), rows live
+    in an unordered heap; all indexes point to tuple locations (ctid);
+    updates that move tuples require index updates unless HOT applies.
+  Follow-up: Why can random UUID PKs hurt InnoDB more? (Inserts scatter
+    across the clustered tree: page splits, poor cache locality, larger
+    secondary indexes.)
+
+Q4. [M] What does fsync guarantee, and what does it not?
+  Answer: fsync on a file descriptor asks the OS to flush that file's dirty
+    data (and metadata) to the storage device and wait for the device to
+    report it durable. It does not cover the directory entry for a newly
+    created or renamed file (fsync the directory), does not help if the
+    device's volatile cache ignores flush commands, and after an fsync error
+    you cannot assume the data will be retried - dirty pages may have been
+    dropped. write() alone only reaches the page cache.
+
+Q5. [M] OFFSET pagination vs keyset pagination?
+  Answer: OFFSET N makes the database produce and discard N rows (cost grows
+    with page depth) and pages shift when rows are inserted/deleted. Keyset
+    pagination uses the last seen sort key (e.g., (created_at, id)) with an
+    index to seek directly; cost is constant per page and results are stable.
+    Downside: no random "jump to page 500"; needs a unique tie-breaker.
+
+================================================================================
+10.2 INTERNAL WORKING MECHANISM QUESTIONS
+================================================================================
+
+Q6. [H] Walk through what happens inside PostgreSQL when you run an UPDATE
+    and COMMIT.
+  Interviewer expects: planning, locking, MVCC versioning, buffers, WAL,
+  fsync/commit, background writes, vacuum.
+  Answer: see Section 6.1 (life of a write). Key points to mention: new tuple
+    version with xmin/xmax rather than in-place overwrite; HOT updates; WAL
+    record before data page write; commit durable when WAL is flushed (group
+    commit); dirty pages written later by checkpointer/bgwriter; replicas
+    receive WAL; VACUUM reclaims dead tuples; row lock held until commit.
+  Follow-up: Why do frequent updates of a wide row in PostgreSQL cause
+    bloat, and how do you mitigate it? (Every update creates a new version;
+    mitigate with fillfactor < 100 for HOT updates, avoiding indexed columns
+    in frequent updates, autovacuum tuning, splitting hot columns into a
+    separate table.)
+
+Q7. [H] Explain MVCC and how a snapshot decides which row versions are
+    visible.
+  Answer: each transaction gets an ID; each tuple stores the creating
+    transaction (xmin) and the deleting/updating one (xmax). A snapshot
+    records the transactions that were in progress at snapshot time (and
+    the boundaries xmin/xmax). A version is visible if its creator committed
+    before the snapshot (not in the in-progress list and below the
+    boundary) and its deleter either does not exist, aborted, or was not
+    committed as of the snapshot. Readers never block writers; old versions
+    stay until no snapshot needs them, then VACUUM removes them. InnoDB
+    achieves the same with undo logs and read views (reconstructing old
+    versions by applying undo records).
+  Follow-up: What is transaction ID wraparound and how is it prevented?
+    (32-bit XIDs wrap; old tuples must be "frozen" by vacuum before their
+    XIDs become ambiguous; monitor age(datfrozenxid).)
+
+Q8. [H] B+tree vs LSM-tree: explain both and when you would choose each.
+  Answer: B+tree: sorted pages updated in place, high fan-out, predictable
+    reads (log_F N page reads, top levels cached), range scans via linked
+    leaves; writes cause random I/O and page splits. LSM: writes appended to
+    WAL and memtable, flushed as immutable sorted SSTables, merged by
+    compaction; very high write throughput and good compression; reads may
+    check several levels (bloom filters reduce cost); compaction consumes
+    I/O and can cause latency spikes; space amplification until compaction.
+    Choose B+tree for read-heavy OLTP with range queries and predictable
+    latency; LSM for write-heavy ingestion, time-series, large KV
+    workloads, and flash-friendly sequential writes. Mention write/read/
+    space amplification trade-offs and tunable compaction strategies.
+
+Q9. [H] Explain ARIES-style recovery at a high level.
+  Answer: the system uses WAL with LSNs; each page records the LSN of the
+    last change applied (pageLSN). After a crash:
+      1. Analysis: scan from the last checkpoint to rebuild the dirty page
+         table and active transaction table.
+      2. Redo: from the smallest recLSN of dirty pages, reapply logged
+         changes to pages whose pageLSN is older ("repeat history"),
+         including changes of transactions that will be undone.
+      3. Undo: roll back transactions that did not commit, in reverse LSN
+         order, writing compensation log records so undo is idempotent if
+         another crash happens.
+    Fuzzy checkpoints bound how much log must be scanned. Steal/no-force
+    buffer policies are why both redo and undo are needed.
+
+Q10. [H] How does Raft ensure that a committed entry is never lost?
+  Answer: an entry is committed once stored on a majority. Election
+    restriction: a candidate wins only if its log is at least as up-to-date
+    as a majority of voters (compare last term, then last index). Any two
+    majorities overlap, so any new leader must contain all committed
+    entries. Leaders only directly commit entries from their current term
+    (older-term entries are committed indirectly), which avoids a subtle
+    safety issue. Followers persist entries before acknowledging. Log
+    matching (prevIndex/prevTerm checks) keeps logs consistent.
+  Follow-up: How do you serve linearizable reads in Raft? (Read through the
+    log, or ReadIndex with a heartbeat round confirming leadership, or leader
+    leases with bounded clock assumptions.)
+
+================================================================================
+10.3 CODING AND PROBLEM-SOLVING QUESTIONS
+================================================================================
+
+Q11. [M] Implement an LRU cache with O(1) get and put. Then make it
+     thread-safe and discuss contention.
+  Answer:
+    class Node:
+        __slots__ = ("k", "v", "prev", "next")
+        def __init__(self, k=None, v=None):
+            self.k, self.v, self.prev, self.next = k, v, None, None
+
+    class LRU:
+        def __init__(self, cap):
+            self.cap, self.map = cap, {}
+            self.head, self.tail = Node(), Node()
+            self.head.next, self.tail.prev = self.tail, self.head
+
+        def _remove(self, n):
+            n.prev.next, n.next.prev = n.next, n.prev
+
+        def _push_front(self, n):
+            n.next, n.prev = self.head.next, self.head
+            self.head.next.prev = n
+            self.head.next = n
+
+        def get(self, k):
+            n = self.map.get(k)
+            if not n: return None
+            self._remove(n); self._push_front(n)
+            return n.v
+
+        def put(self, k, v):
+            if k in self.map:
+                n = self.map[k]; n.v = v
+                self._remove(n); self._push_front(n); return
+            if len(self.map) == self.cap:
+                lru = self.tail.prev; self._remove(lru); del self.map[lru.k]
+            n = Node(k, v); self.map[k] = n; self._push_front(n)
+    Thread safety: one mutex is simplest; every get mutates the list, so a
+    read-write lock does not help. Scale with sharding (N independent LRUs by
+    key hash), or approximate LRU (Clock, sampled eviction like Redis) to
+    avoid list updates on reads.
+
+Q12. [H] Implement a skip list (search/insert) and explain why LSM memtables
+     often use one.
+  Answer sketch:
+    import random
+    class SkipList:
+        MAX = 16
+        def __init__(self):
+            self.head = [None] * self.MAX     # forward pointers of header
+            self.level = 1
+        def _rand_level(self):
+            lvl = 1
+            while random.random() < 0.5 and lvl < self.MAX: lvl += 1
+            return lvl
+        def search(self, key):
+            nodes = self.head
+            for i in reversed(range(self.level)):
+                while nodes[i] and nodes[i].key < key:
+                    nodes = nodes[i].fwd
+            n = nodes[0]
+            return n.value if n and n.key == key else None
+        def insert(self, key, value):
+            update = [self.head] * self.MAX; nodes = self.head
+            for i in reversed(range(self.level)):
+                while nodes[i] and nodes[i].key < key:
+                    nodes = nodes[i].fwd
+                update[i] = nodes
+            if nodes[0] and nodes[0].key == key:
+                nodes[0].value = value; return
+            lvl = self._rand_level(); self.level = max(self.level, lvl)
+            n = type("N", (), {})(); n.key, n.value, n.fwd = key, value, [None] * lvl
+            for i in range(lvl):
+                n.fwd[i] = update[i][i]; update[i][i] = n
+    Why memtables: ordered (for flush to sorted SSTables and range scans),
+    O(log n) expected operations, simple to make concurrent (lock-free
+    insertion in RocksDB's implementation), no rebalancing.
+
+Q13. [H] Design and implement a write-ahead log API with crash-safe replay.
+  Answer: see Module 10 code. Key points interviewers check: length + CRC
+    framing, fsync policy and group commit, handling torn tail (stop at the
+    first invalid record and truncate), log segmenting and checkpoints to
+    allow truncation, idempotent replay (sequence numbers), and treating
+    fsync failure as fatal.
+
+Q14. [M] SQL: find each customer's first purchase date and the number of
+     days to their second purchase.
+  Answer:
+    WITH ranked AS (
+      SELECT customer_id, purchased_at::date AS d,
+             ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY purchased_at) AS rn
+      FROM purchases
+    )
+    SELECT f.customer_id, f.d AS first_purchase,
+           s.d - f.d AS days_to_second
+    FROM ranked f
+    LEFT JOIN ranked s ON s.customer_id = f.customer_id AND s.rn = 2
+    WHERE f.rn = 1;
+
+Q15. [H] Implement consistent hashing with virtual nodes and show how few
+     keys move when a node is added.
+  Answer:
+    import bisect, hashlib
+
+    def h(s: str) -> int:
+        return int.from_bytes(hashlib.md5(s.encode()).digest()[:8], "big")
+
+    class Ring:
+        def __init__(self, vnodes=100):
+            self.vnodes, self.keys, self.owner = vnodes, [], {}
+        def add(self, node):
+            for i in range(self.vnodes):
+                k = h(f"{node}#{i}")
+                bisect.insort(self.keys, k); self.owner[k] = node
+        def remove(self, node):
+            for i in range(self.vnodes):
+                k = h(f"{node}#{i}")
+                self.keys.remove(k); del self.owner[k]
+        def get(self, key):
+            i = bisect.bisect(self.keys, h(key)) % len(self.keys)
+            return self.owner[self.keys[i]]
+    Adding a node moves only keys whose positions fall in the new node's
+    ranges (about 1/(n+1) of keys on average), unlike modulo hashing where
+    most keys move. Virtual nodes smooth the distribution and allow weights.
+
+================================================================================
+10.4 DEBUGGING AND TROUBLESHOOTING SCENARIOS
+================================================================================
+
+Q16. [H] A query that took 20 ms yesterday takes 8 seconds today. No code
+     changed. How do you investigate?
+  Answer: get EXPLAIN (ANALYZE, BUFFERS) now and compare with a known good
+    plan (pg_stat_statements history, auto_explain logs). Typical causes:
+    statistics changed after autovacuum/analyze leading to a different plan
+    (misestimated cardinality); data distribution changed (a tenant grew
+    large -> skew); a generic cached plan replaced a custom plan for a
+    prepared statement; table/index bloat; cache cold after a restart or
+    failover; lock waits (check pg_locks/wait events - the query may be
+    waiting, not working); resource contention (I/O saturation from a
+    batch job, checkpoint). Fix the root cause (stats target / extended
+    stats, index, query rewrite, reschedule batch job) and add a plan
+    regression check.
+
+Q17. [H] The application sees frequent deadlocks on order processing.
+     What do you do?
+  Answer: read the deadlock log details (which statements, which locks).
+    Common causes: transactions update the same rows in different orders;
+    foreign key checks taking share locks on parent rows; gap locks in
+    InnoDB from range updates; long transactions widening the window. Fixes:
+    consistent lock ordering (sort IDs before updating), smaller and shorter
+    transactions, SELECT ... FOR UPDATE on the parent first, indexes to
+    reduce locked ranges, proper retry logic on deadlock errors with
+    backoff. Measure deadlock rate after the change.
+
+Q18. [H] Disk usage on the primary is growing fast and the database will be
+     full in hours. Walk through your response.
+  Answer: immediate: identify what is growing (pg_wal directory, table
+    files, temp files, logs). If pg_wal: check replication slots
+    (pg_replication_slots with large retained WAL - an inactive CDC slot is
+    a classic cause), failing WAL archiving, or high write volume; fix the
+    consumer or drop the slot with stakeholder agreement; ensure archiving
+    works. If tables: bloat from blocked vacuum (long transactions,
+    abandoned prepared transactions) or a runaway insert job. If temp files:
+    huge sorts/hashes from a bad query. Short-term: expand the volume if
+    possible. Long-term: alerts on growth rate, max_slot_wal_keep_size,
+    timeouts for idle transactions.
+
+Q19. [H] Users sometimes do not see the comment they just posted.
+  Answer: reads are served from asynchronous replicas that lag behind the
+    primary. Options: read-your-writes by routing the user's reads to the
+    primary for a short window after a write, waiting until the replica has
+    replayed the write's LSN (session token), sticky sessions to a replica
+    plus waiting, or client-side optimistic display. Also monitor replication
+    lag and investigate why it is high.
+
+Q20. [E] After a failover, a few payments appear twice in downstream systems
+     and some ledger entries are missing. Explain possible causes.
+  Answer: missing entries: async replication; the old primary acknowledged
+    commits that were not yet on the promoted replica (data loss within the
+    RPO window). Duplicates: clients retried requests whose first attempt
+    actually committed on the new primary (or were replayed), without
+    idempotency keys; or CDC consumers re-read events after offset/slot
+    resets during failover and were not idempotent; or a dual-write pattern
+    published an event whose transaction was lost. Fixes: synchronous or
+    quorum replication for ledger data, fencing the old primary, idempotency
+    keys enforced by unique constraints, outbox/CDC with idempotent
+    consumers, and reconciliation jobs.
+
+================================================================================
+10.5 PERFORMANCE OPTIMISATION QUESTIONS
+================================================================================
+
+Q21. [H] How would you design indexes for this query set on an orders table:
+     (a) orders of a customer newest first, (b) open orders older than 1 day,
+     (c) total revenue per day for the last 30 days?
+  Answer: (a) composite index (customer_id, created_at DESC) - equality then
+    sort; optionally INCLUDE commonly selected columns for index-only scans.
+    (b) partial index on (created_at) WHERE status = 'open' - small and hot.
+    (c) for OLTP, an index on (created_at) may help, but for repeated
+    analytics use a rollup table/materialised view maintained incrementally
+    or ship to an analytics store; BRIN on created_at if the table is huge
+    and append-ordered. Mention write overhead of each index.
+
+Q22. [H] Your system has 5,000 application instances, each with a 20-
+     connection pool, against one PostgreSQL primary. Problems and fixes?
+  Answer: up to 100,000 potential connections; PostgreSQL uses a process per
+    connection, so memory and context-switching overhead explode and
+    max_connections is far lower. Fix: central pooler (PgBouncer) in
+    transaction pooling mode, small per-instance pools, limit active
+    connections to roughly what the server's cores and I/O can execute
+    concurrently, queue the rest; watch for session-level features that
+    transaction pooling breaks (session variables, prepared statements
+    depending on version/config, advisory locks).
+
+Q23. [M] How do you speed up a bulk load of 500M rows into PostgreSQL?
+  Answer: COPY instead of INSERTs, load into a table without indexes and
+    constraints then build them afterwards (in parallel), increase
+    maintenance_work_mem for index builds, larger max_wal_size to reduce
+    checkpoints, consider UNLOGGED staging tables (not crash-safe), batch
+    commits, partitioned target tables loaded in parallel, ANALYZE at the
+    end. Be careful with replication (WAL volume) on production.
+
+================================================================================
+10.6 SYSTEM DESIGN AND ARCHITECTURE QUESTIONS
+================================================================================
+
+Q24. [E] Design a distributed key-value store (like Dynamo/Cassandra-style or
+     a Raft-based one).
+  Interviewer expects: API, partitioning, replication, consistency, failure
+  handling, storage engine, membership, operations.
+  Answer outline:
+    1. Requirements: get/put/delete, key size/value size, data size, QPS,
+       latency targets, consistency needs (strong vs eventual), availability
+       goals, multi-DC or not.
+    2. Partitioning: consistent hashing with virtual nodes (AP design) or
+       range partitioning with splits (CP design, Raft per range).
+    3. Replication: N replicas per partition across zones.
+       AP: leaderless quorums (R + W > N for read-your-quorum overlap),
+       hinted handoff, read repair, Merkle-tree anti-entropy, vector clocks
+       or LWW for conflicts. CP: Raft group per range, leader serves writes,
+       linearizable reads via ReadIndex/leases.
+    4. Storage engine: LSM (WAL + memtable + SSTables + compaction) per node.
+    5. Membership and failure detection: gossip (AP) or a metadata service
+       backed by consensus (CP); rebalancing with throttled streaming.
+    6. Client routing: smart clients with partition maps or coordinator
+       nodes.
+    7. Operations: adding nodes, repair, backups (snapshots of SSTables),
+       metrics (latency per percentile, compaction backlog, hinted handoff
+       queue).
+    8. Trade-offs: AP gives availability during partitions with conflict
+       resolution cost; CP gives simpler semantics with unavailability of
+       minority partitions and leader latency.
+  Follow-up: How do you handle a hot key? (Cache layer, replicate reads to
+    more replicas, split values, client-side batching, request coalescing.)
+
+Q25. [E] Design the data layer for a payments ledger handling high volume
+     with strict correctness.
+  Key points: double-entry immutable postings, idempotency keys with unique
+    constraints, atomic balance maintenance (same transaction) or derived
+    balances with snapshots, isolation strategy (serializable or ordered row
+    locks on accounts), hot accounts (e.g., a platform fee account - shard
+    sub-accounts and aggregate), synchronous replication, PITR, outbox for
+    events, reconciliation jobs, partitioning postings by time, sharding by
+    tenant/account later, audit trail, multi-currency handling.
+
+Q26. [E] Design a time-series database for infrastructure metrics.
+  Key points: data model (series = metric + labels, samples = (ts, value)),
+    high-cardinality label risks, write path (batching, WAL, in-memory head
+    block, compression like delta-of-delta timestamps and XOR floats),
+    blocks partitioned by time, inverted index on labels, downsampling and
+    retention, query engine (range aggregations), horizontal scaling
+    (sharding by series hash, replication), long-term storage on object
+    stores, out-of-order writes handling.
+
+Q27. [E] Design a globally distributed SQL database serving users on three
+     continents with strong consistency for some data.
+  Key points: ranges replicated with Paxos/Raft across regions, leaseholder
+    placement near writers, commit latency bounded by cross-region quorum
+    round trips, timestamp ordering (TrueTime-like bounded uncertainty or
+    HLC with uncertainty intervals and read restarts), regional tables for
+    data residency, global tables for read-mostly reference data, follower
+    reads with bounded staleness, survivability goals (zone vs region),
+    schema changes online, cost of cross-region traffic.
+
+Q28. [H] Design the schema and storage for a chat application (1:1 and group
+     chats, unread counts, search).
+  Key points: messages partitioned by (conversation_id, time bucket) in a
+    wide-column store or partitioned relational tables; monotonic message
+    IDs per conversation; membership table; unread counts via per-user
+    "last read message id" per conversation (compute unread as difference)
+    instead of incrementing counters; fan-out strategies for large groups;
+    search via CDC to a search engine; retention and deletion; media in
+    object storage.
+
+================================================================================
+10.7 PRODUCTION SCENARIO AND TRADE-OFF QUESTIONS
+================================================================================
+
+Q29. [H] PostgreSQL or a NoSQL database for a new product?
+  Answer: start from requirements: data relationships and query flexibility,
+    consistency needs, scale (realistic projections), write throughput,
+    latency, team expertise, operational model (managed?), and cost. Default
+    to PostgreSQL for most new products: rich querying, constraints,
+    transactions, JSONB for flexibility, extensions, mature tooling, and a
+    clear scaling path (replicas, partitioning, sharding/distributed SQL).
+    Choose NoSQL when access patterns are known and simple, write volume or
+    availability requirements exceed what a single primary can provide, or
+    the data model is naturally key-value/wide-column, and you accept
+    query-first modelling and weaker cross-item guarantees.
+
+Q30. [H] Synchronous or asynchronous replication for your primary database?
+  Answer: synchronous (or quorum) replication gives RPO near zero but adds
+    commit latency (round trip to the standby) and can block writes if the
+    standby is unavailable (use quorum of multiple standbys to avoid this).
+    Asynchronous gives lower latency and higher availability but loses
+    recently committed transactions on failover. Choose per data class:
+    financial ledgers synchronous/quorum; analytics or easily re-creatable
+    data async. Document RPO/RTO with business owners.
+
+Q31. [H] Application-level sharding or a distributed SQL database?
+  Answer: application sharding (or Vitess/Citus): proven, uses familiar
+    engines, good when the shard key covers almost all queries (e.g.,
+    tenant); costs: cross-shard queries/transactions are hard, resharding
+    tooling, operational burden. Distributed SQL: transparent sharding,
+    distributed transactions, automatic rebalancing, multi-region features;
+    costs: higher per-transaction latency, different performance
+    characteristics, newer operational knowledge, licensing/cost. Decide by
+    query patterns, consistency needs, team skills, and benchmark results.
+
+Q32. [M] Should you use triggers?
+  Answer: useful for invariants and audit that must hold regardless of the
+    writing application (audit trails, maintaining denormalised summaries,
+    enforcing complex constraints). Downsides: hidden logic, performance
+    cost on bulk operations, harder debugging and testing, interaction with
+    replication/CDC. Use sparingly, document, and test.
+
+================================================================================
+10.8 SENIOR EXPERIENCE-BASED QUESTIONS
+================================================================================
+Answer with STAR (Situation, Task, Action, Result) and real numbers.
+
+Q33. Tell me about the most serious database incident you handled. What did
+     you change afterwards?
+Q34. Describe a schema or data model decision you regret. How did you migrate
+     away from it?
+Q35. Tell me about a time you improved database performance significantly.
+     How did you find the bottleneck?
+Q36. Describe how you led a large data migration (new database, sharding,
+     major upgrade) without downtime.
+Q37. How did you convince a team to change their data access patterns (e.g.,
+     stop using OFFSET pagination, add idempotency, use outbox)?
+Q38. How do you review a schema design from another engineer? What do you
+     look for?
+
+================================================================================
+10.9 RAPID-FIRE CONCEPT CHECKS
+================================================================================
+- Latch vs lock? Latch: short, protects in-memory structures; lock: logical,
+  transaction-scoped.
+- Write skew? Two transactions read overlapping data and write disjoint rows,
+  violating an invariant; allowed by snapshot isolation.
+- Phantom? New rows matching a predicate appear in a repeated query.
+- HOT update? PostgreSQL update on the same page without changing indexed
+  columns; avoids index updates.
+- Bloom filter guarantee? No false negatives; tunable false positives.
+- Write amplification? Bytes written to storage per byte written by user.
+- Quorum overlap? R + W > N ensures read and write quorums intersect.
+- Fencing token? Monotonic number that lets storage reject an old leader.
+- Linearizability vs serializability? Single-object real-time order vs
+  multi-object transaction ordering; strict serializability = both.
+- 2PC weakness? Coordinator failure can block participants holding locks.
+- Group commit? Many transactions share one fsync.
+- CDC slot risk? Inactive slot retains WAL until disk fills.
+- Why fsync the directory? To persist the creation/rename of a file entry.
+- Index-only scan requirement (PostgreSQL)? Covering index + pages marked
+  all-visible in the visibility map.
+- Why SKIP LOCKED? Concurrent workers claim different queue rows without
+  blocking.
+
+
+################################################################################
+11. TOP-COMPANY-STYLE CODING AND SYSTEM DESIGN CHALLENGES
+################################################################################
+
+11.1 Coding challenges (45-60 min each; write tests)
+----------------------------------------------------
+C1. LRU and LFU caches with O(1) operations; then a sharded concurrent LRU.
+C2. Skip list with insert/search/delete and range iteration.
+C3. B+tree in memory: insert with splits, search, range scan; verify
+    invariants with randomised tests.
+C4. Write-ahead log with CRC framing, segment rotation, and replay that
+    tolerates a torn tail.
+C5. Bloom filter: choose bit array size and hash count for a target false
+    positive rate; implement and measure.
+C6. Consistent hashing ring with virtual nodes and weights; measure key
+    movement when adding/removing nodes.
+C7. Token bucket / sliding window rate limiter (single node, then
+    describe distributed version).
+C8. Merge K sorted SSTable iterators into one sorted stream, resolving
+    duplicate keys by newest sequence number and dropping tombstones
+    (heap-based).
+C9. Implement a simple MVCC key-value map: begin/get/put/commit with
+    snapshot isolation and first-committer-wins conflict detection.
+C10. SQL set: top-N per group, gaps and islands, running totals, median per
+    group, dedup keeping latest, sessionisation with 30-minute gaps,
+    recursive org chart traversal.
+
+11.2 System design challenges (45-60 min each)
+----------------------------------------------
+Answer framework:
+  1. Requirements: functional, data size, QPS (read/write split), latency,
+     consistency, availability, durability (RPO/RTO), compliance.
+  2. Capacity estimates: rows/day, bytes/row, index overhead, growth over
+     3 years, IOPS, replication bandwidth.
+  3. Data model and access patterns (schema or NoSQL keys).
+  4. Storage choice and engine (B+tree/LSM/columnar) with justification.
+  5. Partitioning/sharding and replication design.
+  6. Transactions and consistency approach.
+  7. Caching, CDC, secondary systems (search, analytics).
+  8. Failure handling, backup/DR, migrations, observability, security.
+  9. Trade-offs and evolution path.
+
+D1. Distributed key-value store (Q24).
+D2. Payments ledger data layer (Q25).
+D3. Time-series database for metrics (Q26).
+D4. Globally distributed SQL database for a multi-continent product (Q27).
+D5. Chat storage and unread counts (Q28).
+D6. Ticket booking system for a concert with 1M users at sale opening
+    (inventory contention, holds with expiry, queueing, fairness, no
+    overselling).
+D7. Multi-tenant SaaS database architecture for 10,000 tenants with a few
+    very large ones (tenancy model, noisy neighbours, tenant moves between
+    shards, per-tenant backup/restore).
+D8. Change data capture platform for a company with 200 databases
+    (connectors, schema registry, ordering, exactly-once concerns,
+    backfills, monitoring lag, slot safety).
+
+11.3 Mock interview plan (last 2 weeks)
+---------------------------------------
+| Day   | Activity                                                       |
+|-------|----------------------------------------------------------------|
+| 1-3   | 2 coding challenges/day (C1-C6), timed, with tests             |
+| 4-5   | System design D1 and D2, full write-ups with capacity math     |
+| 6     | Internals out loud: Q6-Q10 (write path, MVCC, B+tree/LSM,      |
+|       | ARIES, Raft)                                                   |
+| 7     | Debugging scenarios Q16-Q20 + SQL set C10                      |
+| 8-10  | Coding C7-C9 + design D3, D6                                   |
+| 11-12 | Full mock loops (coding + design + behavioural) with a peer    |
+| 13-14 | Fix gaps; revise checklist; redo weakest design                |
+
+
+################################################################################
+12. FINAL 6-YEAR EXPERIENCED DEVELOPER READINESS CHECKLIST
+################################################################################
+Mark each item only when you can explain it without notes AND have built it.
+
+Systems foundations
+  [ ] Explain the memory hierarchy, page cache, virtual memory, THP and swap
+      effects on databases.
+  [ ] Explain exactly what write/fsync/rename guarantee; implement durable
+      file replacement and a checksummed WAL.
+  [ ] Use mutexes, RW locks, atomics, condition variables correctly; explain
+      memory ordering and lock-free trade-offs; detect races and deadlocks.
+  [ ] Explain SSD internals (FTL, write amplification) and their effect on
+      storage engine design.
+  [ ] Diagnose memory growth (leak vs fragmentation) in a long-running service.
+
+Database design
+  [ ] Design normalised schemas with constraints that encode invariants.
+  [ ] Choose keys (identity, UUIDv7, Snowflake) with storage effects in mind.
+  [ ] Model hierarchies, history/temporal data, multi-tenancy, ledgers.
+  [ ] Model NoSQL tables from access patterns (DynamoDB, Cassandra).
+  [ ] Write advanced SQL: windows, CTEs, recursion, keyset pagination.
+
+Database internals
+  [ ] Explain slotted pages, heap vs clustered storage, B+tree operations.
+  [ ] Explain LSM write/read paths, compaction strategies, bloom filters.
+  [ ] Explain buffer pool replacement and the WAL-before-data rule.
+  [ ] Explain WAL, group commit and ARIES recovery phases.
+  [ ] Explain isolation anomalies, 2PL, MVCC internals, SSI, vacuum/purge.
+  [ ] Read EXPLAIN ANALYZE plans; explain join algorithms and cardinality
+      estimation; fix plan regressions.
+  [ ] Design index sets and explain why an index is or isn't used.
+
+Distributed data
+  [ ] Design replication (sync/async/quorum) with RPO/RTO; safe failover with
+      fencing; handle replica lag semantics.
+  [ ] Explain Raft in detail; implement leader election and log replication.
+  [ ] Choose shard keys, handle hot keys, plan online resharding.
+  [ ] Explain 2PC, consistency models, CAP/PACELC, clocks (HLC/TrueTime).
+  [ ] Explain distributed SQL architecture layer by layer.
+
+Architecture and operations
+  [ ] Apply outbox/CDC, CQRS, event sourcing, caching patterns correctly.
+  [ ] Run a performance investigation from query to kernel (perf, eBPF).
+  [ ] Configure least privilege, RLS, encryption, auditing; prevent injection.
+  [ ] Implement tested backups with PITR and DR drills.
+  [ ] Ship zero-downtime migrations (expand/contract, lock timeouts).
+  [ ] Monitor the right metrics: lag, locks, bloat, XID age, disk growth.
+  [ ] Test data systems with property-based, crash and fault-injection tests.
+
+Interview
+  [ ] Solve C1-C10 under time limits with tests.
+  [ ] Present D1-D8 with capacity estimates in 45 minutes.
+  [ ] Explain Q6-Q10 internals clearly in under 5 minutes each.
+  [ ] Prepare 6+ STAR stories with measurable results.
+  [ ] Complete "CoreLedger" with design doc, tests, load test, DR drill.
+
+================================================================================
+                                   END OF SYLLABUS
+================================================================================
